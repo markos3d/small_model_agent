@@ -5,6 +5,7 @@ from typing import Annotated
 import typer
 
 from smc import __version__
+from smc.application.dto import DiagnosticFailureKind, DiagnosticStatus
 from smc.bootstrap import (
     build_analyze_repository,
     build_diagnose_project,
@@ -79,13 +80,24 @@ def init_command(
 
 @app.command("doctor")
 def doctor_command(
+    context: typer.Context,
     path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
     output_format: Annotated[
         OutputFormat,
         typer.Option("--format", help="Output format."),
     ] = OutputFormat.HUMAN,
 ) -> None:
-    report = build_diagnose_project().execute(path)
+    writer = OutputWriter(output_format)
+    try:
+        report = build_diagnose_project().execute(path)
+    except Exception as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": "doctor", "status": "failed", "error": str(error)},
+            f"Diagnostics failed: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
     payload = {
         "command": "doctor",
         "root": str(report.root),
@@ -93,7 +105,7 @@ def doctor_command(
         "checks": [
             {
                 "name": check.name,
-                "status": check.status,
+                "status": check.status.value,
                 "message": check.message,
                 "corrective_action": check.corrective_action,
             }
@@ -101,13 +113,17 @@ def doctor_command(
         ],
     }
     lines = [f"SMC doctor: {'healthy' if report.healthy else 'failed'}"]
-    lines.extend(f"- {check.name}: {check.status} — {check.message}" for check in report.checks)
-    OutputWriter(output_format).write(payload, "\n".join(lines))
+    for check in report.checks:
+        lines.append(f"- {check.name}: {check.status.value} — {check.message}")
+        if check.status is DiagnosticStatus.FAILED:
+            lines.append(f"  Action: {check.corrective_action}")
+    writer.write(payload, "\n".join(lines))
     if not report.healthy:
-        configuration_failed = any(
-            check.name == "configuration" and check.status == "failed" for check in report.checks
+        code = (
+            ExitCode.INVALID_CONFIGURATION
+            if report.failure_kind is DiagnosticFailureKind.INVALID_CONFIGURATION
+            else ExitCode.GENERAL_FAILURE
         )
-        code = ExitCode.INVALID_CONFIGURATION if configuration_failed else ExitCode.GENERAL_FAILURE
         raise typer.Exit(code=int(code))
 
 

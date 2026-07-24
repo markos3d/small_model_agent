@@ -34,3 +34,27 @@ def test_non_mapping_configuration_is_rejected(tmp_path: Path) -> None:
 
     with pytest.raises(ConfigurationError, match="must be a mapping"):
         YamlConfigLoader().load(config_path)
+
+
+def test_malformed_yaml_is_rejected_as_configuration_error(tmp_path: Path) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text("project: [\n", encoding="utf-8")
+
+    with pytest.raises(ConfigurationError, match="invalid configuration"):
+        YamlConfigLoader().load(config_path)
+
+
+def test_unsupported_configuration_schema_is_rejected(tmp_path: Path) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text("schema_version: 2\n", encoding="utf-8")
+
+    with pytest.raises(ConfigurationError, match="schema_version"):
+        YamlConfigLoader().load(config_path)
+
+
+def test_non_utf8_configuration_is_reported_as_unreadable(tmp_path: Path) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_bytes(b"\xff\xfe")
+
+    with pytest.raises(ConfigurationError, match="cannot read configuration"):
+        YamlConfigLoader().load(config_path)

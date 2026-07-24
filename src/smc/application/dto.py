@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 from smc.domain.parser import ParserWarning
@@ -21,19 +22,54 @@ class InitializeResult:
 @dataclass(frozen=True)
 class DiagnosticCheck:
     name: str
-    status: str
+    status: "DiagnosticStatus"
     message: str
     corrective_action: str | None = None
+
+    def __post_init__(self) -> None:
+        if not self.name or not self.message:
+            raise ValueError("diagnostic checks require a stable name and message")
+        if self.status is DiagnosticStatus.FAILED and not self.corrective_action:
+            raise ValueError("failed diagnostic checks require a corrective action")
+
+
+class DiagnosticStatus(StrEnum):
+    PASSED = "passed"
+    WARNING = "warning"
+    NOT_CONFIGURED = "not_configured"
+    FAILED = "failed"
+
+
+class DiagnosticFailureKind(StrEnum):
+    NONE = "none"
+    INVALID_CONFIGURATION = "invalid_configuration"
+    REQUIRED_CAPABILITY = "required_capability"
+
+
+@dataclass(frozen=True)
+class DiagnosticConfiguration:
+    project_root: Path
+    sqlite_path: Path
+    stacks: tuple[str, ...]
+    max_file_size_bytes: int
+    allow_internal_symlinks: bool
+
+
+@dataclass(frozen=True)
+class ConfigurationDiagnosticResult:
+    checks: tuple[DiagnosticCheck, ...]
+    configuration: DiagnosticConfiguration | None
 
 
 @dataclass(frozen=True)
 class DiagnosticReport:
     root: Path
     checks: tuple[DiagnosticCheck, ...]
+    failure_kind: DiagnosticFailureKind
 
     @property
     def healthy(self) -> bool:
-        return all(check.status != "failed" for check in self.checks)
+        return self.failure_kind is DiagnosticFailureKind.NONE
 
 
 @dataclass(frozen=True)

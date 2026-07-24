@@ -4,6 +4,7 @@ from typing import Any
 
 from pydantic import ValidationError
 from ruamel.yaml import YAML
+from ruamel.yaml.error import YAMLError
 
 from smc.adapters.configuration.model import SmcConfig
 from smc.domain.errors import ConfigurationError
@@ -33,9 +34,9 @@ class YamlConfigLoader:
                     "storage": config.storage.model_copy(update={"path": storage_path}),
                 }
             )
-        except OSError as exc:
+        except (OSError, UnicodeError) as exc:
             raise ConfigurationError(f"cannot read configuration {path}: {exc}") from exc
-        except ValidationError as exc:
+        except (ValidationError, YAMLError) as exc:
             raise ConfigurationError(f"invalid configuration {path}: {exc}") from exc
 
     def render_default(self) -> str:

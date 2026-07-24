@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
+from smc.adapters.configuration.diagnostics import YamlConfigurationProbe
 from smc.adapters.configuration.yaml_loader import YamlConfigLoader
 from smc.adapters.diagnostics.local_environment import LocalEnvironmentProbe
 from smc.adapters.export.json_manifest_exporter import JsonManifestExporter
@@ -13,6 +14,7 @@ from smc.adapters.git.repository_metadata import GitRepositoryMetadata
 from smc.adapters.parsers.java_parser import JavaSpringParser
 from smc.adapters.parsers.typescript_parser import TypeScriptAngularParser
 from smc.adapters.persistence.sqlite_artifact_index import SQLiteArtifactIndex
+from smc.adapters.persistence.sqlite_diagnostics import SQLiteDiagnosticProbe
 from smc.application.analyze_repository import AnalyzeRepository
 from smc.application.diagnose_project import DiagnoseProject
 from smc.application.initialize_project import InitializeProject
@@ -29,7 +31,11 @@ def build_initialize_project() -> InitializeProject:
 
 
 def build_diagnose_project() -> DiagnoseProject:
-    return DiagnoseProject(LocalEnvironmentProbe(YamlConfigLoader()))
+    return DiagnoseProject(
+        YamlConfigurationProbe(YamlConfigLoader()),
+        LocalEnvironmentProbe(),
+        SQLiteDiagnosticProbe(),
+    )
 
 
 def build_analyze_repository(root: Path) -> AnalyzeRepository:

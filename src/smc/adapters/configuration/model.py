@@ -25,7 +25,7 @@ class ScanConfig(StrictModel):
 
 
 class SmcConfig(StrictModel):
-    schema_version: int = Field(default=1, ge=1)
+    schema_version: Literal[1] = 1
     project: ProjectConfig = ProjectConfig()
     storage: StorageConfig = StorageConfig()
     scan: ScanConfig = ScanConfig()

@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "artifacts": [
+    {
+      "path": "src/app/customer/customer-table.component.ts",
+      "role": "production",
+      "quality": "approved_candidate",
+      "eligible": true
+    },
+    {
+      "path": "src/app/customer/customer-table.component.spec.ts",
+      "role": "test",
+      "quality": "neutral",
+      "eligible": false
+    },
+    {
+      "path": "src/app/customer/customer-table.component.stories.ts",
+      "role": "storybook",
+      "quality": "forbidden",
+      "eligible": false
+    },
+    {
+      "path": "src/app/customer/demo/customer-demo.component.ts",
+      "role": "demo",
+      "quality": "forbidden",
+      "eligible": false
+    },
+    {
+      "path": "src/app/customer/mocks/customer.mock.ts",
+      "role": "mock",
+      "quality": "forbidden",
+      "eligible": false
+    },
+    {
+      "path": "src/app/generated/api.ts",
+      "role": "generated",
+      "quality": "forbidden",
+      "eligible": false
+    },
+    {
+      "path": "src/app/legacy/legacy-customer.component.ts",
+      "role": "production",
+      "quality": "discouraged",
+      "eligible": false
+    },
+    {
+      "path": "src/main/java/example/customer/CustomerController.java",
+      "role": "production",
+      "quality": "approved_candidate",
+      "eligible": true
+    },
+    {
+      "path": "src/main/java/example/customer/CustomerService.java",
+      "role": "production",
+      "quality": "approved_candidate",
+      "eligible": true
+    },
+    {
+      "path": "src/test/java/example/customer/CustomerControllerTest.java",
+      "role": "test",
+      "quality": "neutral",
+      "eligible": false
+    }
+  ],
+  "relationships": [
+    {
+      "source_path": "src/app/customer/customer-table.component.ts",
+      "source_type": "angular_component",
+      "kind": "uses_template",
+      "target_path": "src/app/customer/customer-table.component.html",
+      "target_type": "angular_template"
+    },
+    {
+      "source_path": "src/app/customer/customer-table.component.ts",
+      "source_type": "angular_component",
+      "kind": "uses_style",
+      "target_path": "src/app/customer/customer-table.component.scss",
+      "target_type": "stylesheet"
+    },
+    {
+      "source_path": "src/app/customer/customer-summary.component.ts",
+      "source_type": "angular_component",
+      "kind": "uses_style",
+      "target_path": "src/app/customer/customer-summary.component.css",
+      "target_type": "stylesheet"
+    },
+    {
+      "source_path": "src/app/customer/customer-summary.component.ts",
+      "source_type": "angular_component",
+      "kind": "uses_style",
+      "target_path": "src/app/customer/customer-summary.component.scss",
+      "target_type": "stylesheet"
+    },
+    {
+      "source_path": "src/app/customer/customer.module.ts",
+      "source_type": "angular_ng_module",
+      "kind": "declares",
+      "target_path": "src/app/customer/customer-summary.component.ts",
+      "target_type": "angular_component"
+    },
+    {
+      "source_path": "src/main/java/example/customer/CustomerController.java",
+      "source_type": "spring_controller",
+      "kind": "injects",
+      "target_path": "src/main/java/example/customer/CustomerService.java",
+      "target_type": "spring_service"
+    }
+  ],
+  "parser_warnings": [
+    {
+      "path": "src/app/customer/broken.component.ts",
+      "code": "typescript_syntax_error"
+    },
+    {
+      "path": "src/app/customer/unresolved.component.ts",
+      "code": "unsupported_template_url"
+    },
+    {
+      "path": "src/app/customer/unresolved.component.ts",
+      "code": "relationship_target_unavailable"
+    },
+    {
+      "path": "src/main/java/example/customer/BrokenController.java",
+      "code": "java_syntax_error"
+    },
+    {
+      "path": "src/main/java/example/customer/UnresolvedController.java",
+      "code": "unresolved_constructor_injection"
+    }
+  ]
+}

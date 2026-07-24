@@ -12,6 +12,7 @@ from smc.cli.main import app
 from smc.domain.policies import production_pattern_eligibility
 
 FIXTURE_ROOT = Path(__file__).parents[1] / "fixtures/angular_spring_repository"
+EXPECTED_ACCEPTANCE = Path(__file__).parents[1] / "fixtures/expected/phase1-acceptance-v1.json"
 MANIFEST_NAMES = {
     "repository.json",
     "artifacts.jsonl",
@@ -42,6 +43,37 @@ def _artifact_records(root: Path) -> list[dict[str, object]]:
         for line in (root / ".smc/artifacts.jsonl").read_text(encoding="utf-8").splitlines()
         if json.loads(line)["record_type"] == "artifact"
     ]
+
+
+def _source_bytes(root: Path) -> dict[str, bytes]:
+    return {
+        path.relative_to(root).as_posix(): path.read_bytes()
+        for path in root.rglob("*")
+        if path.is_file() and ".smc" not in path.relative_to(root).parts
+    }
+
+
+def _stable_manifest_content(root: Path) -> dict[str, object]:
+    def without_attempt_metadata(value: object) -> object:
+        if isinstance(value, list):
+            return [without_attempt_metadata(item) for item in value]
+        if not isinstance(value, dict):
+            return value
+        return {
+            key: without_attempt_metadata(item)
+            for key, item in value.items()
+            if key not in {"scan_id", "id", "started_at", "completed_at"}
+        }
+
+    result: dict[str, object] = {}
+    for name in MANIFEST_NAMES:
+        path = root / ".smc" / name
+        if name == "artifacts.jsonl":
+            value = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        else:
+            value = json.loads(path.read_text(encoding="utf-8"))
+        result[name] = without_attempt_metadata(value)
+    return result
 
 
 def test_analyze_help_is_available() -> None:
@@ -196,6 +228,74 @@ def test_incremental_reuse_changes_deletions_and_history(
     index = SQLiteArtifactIndex(root / ".smc/smc.db")
     history = index.load_completed_scan_history(str(first["repository_id"]))
     assert len(history) == 4
+    assert index.load_completed_scan(str(first["repository_id"]), str(first["scan_id"])) is not None
+
+
+def test_phase_one_fixture_contract_is_reproducible_and_source_read_only(tmp_path: Path) -> None:
+    root = _initialized_fixture(tmp_path)
+    expected = json.loads(EXPECTED_ACCEPTANCE.read_text(encoding="utf-8"))
+    source_before = _source_bytes(root)
+
+    first = _analyze_json(root)
+    first_content = _stable_manifest_content(root)
+    artifacts = _artifact_records(root)
+    by_id = {str(record["artifact_id"]): record for record in artifacts}
+    artifacts_by_path: dict[str, list[dict[str, object]]] = {}
+    for record in artifacts:
+        artifacts_by_path.setdefault(str(record["path"]), []).append(record)
+    index = SQLiteArtifactIndex(root / ".smc/smc.db")
+    persisted = index.load_completed_scan(str(first["repository_id"]), str(first["scan_id"]))
+    assert persisted is not None
+    persisted_by_id = {artifact.id: artifact for artifact in persisted.artifacts}
+
+    for item in expected["artifacts"]:
+        matching = artifacts_by_path[item["path"]]
+        assert matching
+        for record in matching:
+            classification = record["classification"]
+            assert isinstance(classification, dict)
+            assert classification["role"] == item["role"]
+            assert classification["quality"] == item["quality"]
+            assert classification["confidence"] > 0
+            assert classification["reasons"]
+            artifact = persisted_by_id[str(record["artifact_id"])]
+            assert production_pattern_eligibility(artifact).eligible is item["eligible"]
+
+    graph = json.loads((root / ".smc/graph.json").read_text(encoding="utf-8"))
+    actual_relationships = {
+        (
+            by_id[relationship["source_artifact_id"]]["path"],
+            by_id[relationship["source_artifact_id"]]["artifact_type"],
+            relationship["kind"],
+            by_id[relationship["target_artifact_id"]]["path"],
+            by_id[relationship["target_artifact_id"]]["artifact_type"],
+        )
+        for relationship in graph["relationships"]
+    }
+    assert {
+        (
+            item["source_path"],
+            item["source_type"],
+            item["kind"],
+            item["target_path"],
+            item["target_type"],
+        )
+        for item in expected["relationships"]
+    } <= actual_relationships
+
+    report = json.loads((root / ".smc/scan-report.json").read_text(encoding="utf-8"))
+    assert [
+        {"path": item["path"], "code": item["code"]} for item in report["parser_warnings"]
+    ] == expected["parser_warnings"]
+
+    second = _analyze_json(root)
+    assert second["fingerprint_counts"] == {"unchanged": second["fingerprint_count"]}
+    assert _stable_manifest_content(root) == first_content
+    assert _source_bytes(root) == source_before
+
+    history = index.load_completed_scan_history(str(first["repository_id"]))
+    assert [scan.id for scan in history] == [first["scan_id"], second["scan_id"]]
+    assert all(scan.status.value == "completed" for scan in history)
     assert index.load_completed_scan(str(first["repository_id"]), str(first["scan_id"])) is not None
 
 

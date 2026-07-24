@@ -35,7 +35,8 @@ _GENERATED_SEGMENTS = frozenset(
 )
 _STORYBOOK_SEGMENTS = frozenset({".storybook", "storybook"})
 _MOCK_SEGMENTS = frozenset({"mock", "mocks", "__mocks__", "fixtures"})
-_DEMO_SEGMENTS = frozenset({"demo", "demos", "example", "examples", "sample", "samples"})
+_DEMO_SEGMENTS = frozenset({"demo", "demos", "sample", "samples"})
+_EXAMPLE_SEGMENTS = frozenset({"example", "examples"})
 _TEST_SEGMENTS = frozenset({"test", "tests", "__tests__", "e2e", "cypress", "playwright"})
 
 _CONFIGURATION_NAMES = frozenset(
@@ -284,7 +285,7 @@ def _role_signals(document: SourceDocument) -> tuple[_RoleSignal, ...]:
     if _MOCK_DATA_PATTERN.search(code):
         add(ArtifactRole.MOCK, 0.90, "mock_data", "explicit mock-data declaration or import")
 
-    if segments & _DEMO_SEGMENTS:
+    if segments & _DEMO_SEGMENTS or _has_example_directory(pure_path.parts):
         add(ArtifactRole.DEMO, 0.97, "demo_path", "recognized demo, sample, or example directory")
     if _has_filename_token(name, {"demo", "sample", "example"}):
         add(ArtifactRole.DEMO, 0.92, "demo_filename", "demo, sample, or example filename token")
@@ -469,6 +470,23 @@ def _is_test_filename(name: str) -> bool:
 
 def _has_src_test_path(parts: tuple[str, ...]) -> bool:
     return any(parts[index : index + 2] == ("src", "test") for index in range(len(parts) - 1))
+
+
+def _has_example_directory(parts: tuple[str, ...]) -> bool:
+    directory_parts = parts[:-1]
+    java_source_root = next(
+        (
+            index + 3
+            for index in range(len(directory_parts) - 2)
+            if directory_parts[index : index + 3]
+            in {("src", "main", "java"), ("src", "test", "java")}
+        ),
+        None,
+    )
+    return any(
+        part in _EXAMPLE_SEGMENTS and (java_source_root is None or index < java_source_root)
+        for index, part in enumerate(directory_parts)
+    )
 
 
 def _is_migration_path(path: str) -> bool:

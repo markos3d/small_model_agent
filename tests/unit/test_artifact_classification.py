@@ -170,6 +170,28 @@ def test_comments_and_unrelated_weak_keywords_do_not_create_unsafe_roles() -> No
     )
 
 
+@pytest.mark.parametrize(
+    "path",
+    [
+        "src/main/java/example/customer/CustomerService.java",
+        "src/main/java/com/example/customer/CustomerService.java",
+    ],
+)
+def test_java_example_package_namespace_is_not_demo_code(path: str) -> None:
+    classification = _classify(
+        path,
+        """
+        package example.customer;
+        import org.springframework.stereotype.Service;
+        @Service public class CustomerService {}
+        """,
+    )
+
+    assert classification.role is ArtifactRole.PRODUCTION
+    assert classification.quality is ArtifactQuality.APPROVED_CANDIDATE
+    assert not any(reason.code == "demo_path" for reason in classification.reasons)
+
+
 def test_valid_manual_override_has_visible_provenance_and_deterministic_results() -> None:
     scan = SourceScanResult((_document("src/customer.ts", "export class Customer {}"),), ())
     override = ClassificationOverride(

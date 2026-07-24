@@ -1,6 +1,6 @@
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class RelationshipKind(StrEnum):
@@ -21,3 +21,9 @@ class ArtifactRelationship(BaseModel):
     kind: RelationshipKind
     confidence: float = Field(ge=0.0, le=1.0)
     reason: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_endpoints(self) -> "ArtifactRelationship":
+        if self.source_id == self.target_id:
+            raise ValueError("relationship endpoints must be different artifacts")
+        return self

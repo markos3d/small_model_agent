@@ -121,7 +121,7 @@ def _combine(
                 for result in file_results
                 for source_import in result.imports
             },
-            key=lambda item: (item.path, item.module),
+            key=lambda item: (item.path, item.module, item.static),
         )
     )
     relationships = {
@@ -189,6 +189,78 @@ def _combine(
                         f"NgModule {module.symbol} statically declares Angular component "
                         f"{component.symbol} from {component.path}"
                     ),
+                )
+            )
+
+    services_by_qualified_name: dict[str, list[ParsedArtifact]] = {}
+    for service in (
+        artifact for artifact in artifacts if artifact.kind is ParsedArtifactKind.SPRING_SERVICE
+    ):
+        assert service.java is not None
+        assert service.symbol is not None
+        qualified_name = (
+            f"{service.java.package}.{service.symbol}"
+            if service.java.package is not None
+            else service.symbol
+        )
+        services_by_qualified_name.setdefault(qualified_name, []).append(service)
+
+    for controller in (
+        artifact for artifact in artifacts if artifact.kind is ParsedArtifactKind.SPRING_CONTROLLER
+    ):
+        assert controller.java is not None
+        assert controller.symbol is not None
+        for candidate in controller.java.injection_candidates:
+            matches, evidence = _injected_service_matches(
+                controller,
+                candidate.type_name,
+                imports_by_path.get(controller.path, ()),
+                services_by_qualified_name,
+            )
+            if len(matches) == 1:
+                service = matches[0]
+                relationships.add(
+                    ArtifactRelationship(
+                        source_id=controller.id,
+                        target_id=service.id,
+                        kind=RelationshipKind.INJECTS,
+                        confidence=1.0,
+                        reason=(
+                            f"Spring controller {controller.symbol} constructor parameter "
+                            f"{candidate.type_name} resolves via {evidence} to parsed service "
+                            f"{service.symbol} at {service.path}"
+                        ),
+                    )
+                )
+                continue
+            if matches:
+                detail = ", ".join(
+                    f"{item.symbol} at {item.path}" for item in sorted(matches, key=_artifact_key)
+                )
+                warnings.add(
+                    ParserWarning(
+                        path=controller.path,
+                        code="ambiguous_constructor_injection_target",
+                        message=(
+                            f"Constructor-injected type {candidate.type_name!r} resolves to "
+                            f"multiple parsed Spring services ({detail}); no relationship "
+                            "was emitted"
+                        ),
+                        line=candidate.line,
+                        column=candidate.column,
+                    )
+                )
+                continue
+            warnings.add(
+                ParserWarning(
+                    path=controller.path,
+                    code="unresolved_constructor_injection",
+                    message=(
+                        f"Constructor-injected type {candidate.type_name!r} did not resolve "
+                        "to a protected parsed Spring service; no relationship was emitted"
+                    ),
+                    line=candidate.line,
+                    column=candidate.column,
                 )
             )
 
@@ -283,6 +355,52 @@ def _imported_component(
     return None
 
 
+def _injected_service_matches(
+    controller: ParsedArtifact,
+    type_name: str,
+    imports: tuple[SourceImport, ...],
+    services: dict[str, list[ParsedArtifact]],
+) -> tuple[tuple[ParsedArtifact, ...], str]:
+    assert controller.java is not None
+    qualified_names: set[str] = set()
+    evidence: list[str] = []
+    if "." in type_name:
+        qualified_names.add(type_name)
+        evidence.append("a fully qualified parameter type")
+    else:
+        for source_import in imports:
+            if source_import.static:
+                continue
+            if source_import.module.endswith(f".{type_name}"):
+                qualified_names.add(source_import.module)
+                evidence.append(f"explicit import {source_import.module}")
+            elif source_import.module.endswith(".*"):
+                qualified_names.add(f"{source_import.module[:-2]}.{type_name}")
+                evidence.append(f"wildcard import {source_import.module}")
+        qualified_names.add(
+            f"{controller.java.package}.{type_name}"
+            if controller.java.package is not None
+            else type_name
+        )
+        evidence.append(
+            f"same package {controller.java.package}"
+            if controller.java.package is not None
+            else "the default package"
+        )
+
+    matches = tuple(
+        sorted(
+            {
+                artifact
+                for qualified_name in qualified_names
+                for artifact in services.get(qualified_name, ())
+            },
+            key=_artifact_key,
+        )
+    )
+    return matches, " or ".join(sorted(set(evidence)))
+
+
 def _unique_artifacts(items: Iterable[ParsedArtifact]) -> tuple[ParsedArtifact, ...]:
     by_id: dict[str, ParsedArtifact] = {}
     for item in items:
@@ -296,6 +414,7 @@ def _unique_artifacts(items: Iterable[ParsedArtifact]) -> tuple[ParsedArtifact, 
             or previous.language != item.language
             or previous.symbol != item.symbol
             or previous.angular != item.angular
+            or previous.java != item.java
         ):
             raise ValueError(f"conflicting parsed artifact identity: {item.id}")
         by_id[item.id] = previous.model_copy(

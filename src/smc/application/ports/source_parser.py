@@ -44,8 +44,8 @@ class SourceParserPort(Protocol):
     def parse(self, document: SourceDocument) -> ParseResult: ...
 
 
-def _import_key(item: SourceImport) -> tuple[str, str]:
-    return (item.path, item.module)
+def _import_key(item: SourceImport) -> tuple[str, str, bool]:
+    return (item.path, item.module, item.static)
 
 
 def _artifact_key(item: ParsedArtifact) -> tuple[str, str, str]:

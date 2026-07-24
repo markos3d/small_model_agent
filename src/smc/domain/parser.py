@@ -14,6 +14,11 @@ class ParsedArtifactKind(StrEnum):
     ANGULAR_NG_MODULE = "angular_ng_module"
     ANGULAR_TEMPLATE = "angular_template"
     STYLESHEET = "stylesheet"
+    JAVA_SOURCE = "java_source"
+    SPRING_CONTROLLER = "spring_controller"
+    SPRING_SERVICE = "spring_service"
+    SPRING_REPOSITORY = "spring_repository"
+    JPA_ENTITY = "jpa_entity"
 
 
 class ImportBinding(BaseModel):
@@ -31,6 +36,7 @@ class SourceImport(BaseModel):
     module: str = Field(min_length=1)
     bindings: tuple[ImportBinding, ...] = ()
     resolved_path: str | None = None
+    static: bool = False
 
     @model_validator(mode="after")
     def validate_paths_and_order(self) -> SourceImport:
@@ -58,6 +64,32 @@ class AngularArtifactMetadata(BaseModel):
         return self
 
 
+class JavaInjectionCandidate(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    type_name: str = Field(min_length=1)
+    line: int = Field(ge=1)
+    column: int = Field(ge=1)
+
+
+class JavaArtifactMetadata(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    package: str | None = Field(default=None, min_length=1)
+    injection_candidates: tuple[JavaInjectionCandidate, ...] = ()
+
+    @model_validator(mode="after")
+    def validate_injection_candidates(self) -> JavaArtifactMetadata:
+        if (
+            tuple(sorted(set(self.injection_candidates), key=_java_injection_key))
+            != self.injection_candidates
+        ):
+            raise ValueError(
+                "Java injection candidates must be unique and deterministically ordered"
+            )
+        return self
+
+
 class ParsedArtifact(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -68,6 +100,7 @@ class ParsedArtifact(BaseModel):
     symbol: str | None = Field(default=None, min_length=1)
     symbols: tuple[str, ...] = ()
     angular: AngularArtifactMetadata | None = None
+    java: JavaArtifactMetadata | None = None
 
     @model_validator(mode="after")
     def validate_identity_and_shape(self) -> ParsedArtifact:
@@ -84,6 +117,26 @@ class ParsedArtifact(BaseModel):
             raise ValueError("Angular metadata must exist exactly for Angular artifacts")
         if angular_kind and self.symbol is None:
             raise ValueError("Angular artifacts require a declared symbol")
+        java_kind = self.kind in {
+            ParsedArtifactKind.JAVA_SOURCE,
+            ParsedArtifactKind.SPRING_CONTROLLER,
+            ParsedArtifactKind.SPRING_SERVICE,
+            ParsedArtifactKind.SPRING_REPOSITORY,
+            ParsedArtifactKind.JPA_ENTITY,
+        }
+        if java_kind is not (self.java is not None):
+            raise ValueError("Java metadata must exist exactly for Java artifacts")
+        if (
+            self.kind
+            in {
+                ParsedArtifactKind.SPRING_CONTROLLER,
+                ParsedArtifactKind.SPRING_SERVICE,
+                ParsedArtifactKind.SPRING_REPOSITORY,
+                ParsedArtifactKind.JPA_ENTITY,
+            }
+            and self.symbol is None
+        ):
+            raise ValueError("Spring and JPA artifacts require a declared symbol")
         return self
 
 
@@ -116,3 +169,7 @@ def stable_artifact_id(
 
 def _binding_key(binding: ImportBinding) -> tuple[str, str, bool]:
     return (binding.imported_name, binding.local_name, binding.type_only)
+
+
+def _java_injection_key(candidate: JavaInjectionCandidate) -> tuple[str, int, int]:
+    return (candidate.type_name, candidate.line, candidate.column)

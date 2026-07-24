@@ -773,6 +773,7 @@ def _unique_artifacts(items: Iterable[ParsedArtifact]) -> tuple[ParsedArtifact, 
             or previous.language != item.language
             or previous.symbol != item.symbol
             or previous.angular != item.angular
+            or previous.java != item.java
         ):
             raise ValueError(f"conflicting parsed artifact identity: {item.id}")
         by_id[item.id] = previous.model_copy(

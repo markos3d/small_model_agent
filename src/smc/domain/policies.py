@@ -27,6 +27,15 @@ _PROHIBITED_EVIDENCE_PREFIXES = (
     "deprecated_",
 )
 
+_PROHIBITED_EVIDENCE_CODES = frozenset(
+    prefix.removesuffix("_") for prefix in _PROHIBITED_EVIDENCE_PREFIXES
+)
+
+_ELIGIBLE_PRODUCTION_QUALITIES = {
+    ArtifactQuality.APPROVED,
+    ArtifactQuality.APPROVED_CANDIDATE,
+}
+
 
 def production_pattern_eligibility(artifact: RepositoryArtifact) -> EligibilityDecision:
     classification = artifact.classification
@@ -35,24 +44,22 @@ def production_pattern_eligibility(artifact: RepositoryArtifact) -> EligibilityD
             False,
             f"role '{classification.role.value}' is not eligible for production patterns",
         )
-    safety_reason = next(
+    safety_reason = min(
         (
             reason
             for reason in classification.reasons
-            if reason.code.startswith(_PROHIBITED_EVIDENCE_PREFIXES)
+            if reason.code in _PROHIBITED_EVIDENCE_CODES
+            or reason.code.startswith(_PROHIBITED_EVIDENCE_PREFIXES)
         ),
-        None,
+        key=lambda reason: (reason.code, reason.path, reason.detail),
+        default=None,
     )
     if safety_reason is not None:
         return EligibilityDecision(
             False,
             f"safety evidence '{safety_reason.code}' is not eligible for production patterns",
         )
-    if classification.quality in {
-        ArtifactQuality.DISCOURAGED,
-        ArtifactQuality.FORBIDDEN,
-        ArtifactQuality.UNKNOWN,
-    }:
+    if classification.quality not in _ELIGIBLE_PRODUCTION_QUALITIES:
         return EligibilityDecision(
             False,
             f"quality '{classification.quality.value}' is not eligible for production patterns",

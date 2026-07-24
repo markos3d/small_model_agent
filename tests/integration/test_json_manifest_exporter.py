@@ -203,25 +203,33 @@ def test_empty_snapshot_is_versioned_and_byte_stable(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("role", "quality", "reason_code"),
+    ("role", "quality", "reason_code", "expected_eligible"),
     [
-        (ArtifactRole.TEST, ArtifactQuality.NEUTRAL, "test_path"),
-        (ArtifactRole.MOCK, ArtifactQuality.NEUTRAL, "mock_path"),
-        (ArtifactRole.DEMO, ArtifactQuality.NEUTRAL, "demo_path"),
-        (ArtifactRole.STORYBOOK, ArtifactQuality.NEUTRAL, "storybook_path"),
-        (ArtifactRole.GENERATED, ArtifactQuality.NEUTRAL, "generated_header"),
-        (ArtifactRole.PRODUCTION, ArtifactQuality.NEUTRAL, "deprecated_annotation"),
-        (ArtifactRole.UNKNOWN, ArtifactQuality.NEUTRAL, "unclassified_source"),
-        (ArtifactRole.PRODUCTION, ArtifactQuality.FORBIDDEN, "quality_forbidden"),
-        (ArtifactRole.PRODUCTION, ArtifactQuality.DISCOURAGED, "quality_discouraged"),
-        (ArtifactRole.PRODUCTION, ArtifactQuality.UNKNOWN, "quality_unknown"),
+        (ArtifactRole.TEST, ArtifactQuality.NEUTRAL, "test_path", False),
+        (ArtifactRole.MOCK, ArtifactQuality.NEUTRAL, "mock_path", False),
+        (ArtifactRole.DEMO, ArtifactQuality.NEUTRAL, "demo_path", False),
+        (ArtifactRole.STORYBOOK, ArtifactQuality.NEUTRAL, "storybook_path", False),
+        (ArtifactRole.GENERATED, ArtifactQuality.NEUTRAL, "generated_header", False),
+        (ArtifactRole.PRODUCTION, ArtifactQuality.NEUTRAL, "deprecated_annotation", False),
+        (ArtifactRole.UNKNOWN, ArtifactQuality.NEUTRAL, "unclassified_source", False),
+        (ArtifactRole.PRODUCTION, ArtifactQuality.FORBIDDEN, "quality_forbidden", False),
+        (ArtifactRole.PRODUCTION, ArtifactQuality.DISCOURAGED, "quality_discouraged", False),
+        (ArtifactRole.PRODUCTION, ArtifactQuality.UNKNOWN, "quality_unknown", False),
+        (ArtifactRole.PRODUCTION, ArtifactQuality.APPROVED, "manual_review", True),
+        (
+            ArtifactRole.PRODUCTION,
+            ArtifactQuality.APPROVED_CANDIDATE,
+            "production_source",
+            True,
+        ),
     ],
 )
-def test_unsafe_classification_remains_ineligible_after_serialization(
+def test_production_pattern_eligibility_survives_manifest_reload(
     tmp_path: Path,
     role: ArtifactRole,
     quality: ArtifactQuality,
     reason_code: str,
+    expected_eligible: bool,
 ) -> None:
     path = "src/item.py"
     artifact = RepositoryArtifact(
@@ -264,7 +272,7 @@ def test_unsafe_classification_remains_ineligible_after_serialization(
     assert reloaded.classification.role is role
     assert reloaded.classification.quality is quality
     assert reloaded.classification.confidence == 0.73
-    assert not production_pattern_eligibility(reloaded).eligible
+    assert production_pattern_eligibility(reloaded).eligible is expected_eligible
 
 
 def test_invalid_relationship_rejects_export_before_destination_changes(

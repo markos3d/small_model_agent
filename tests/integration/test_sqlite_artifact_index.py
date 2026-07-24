@@ -544,22 +544,30 @@ def test_malformed_or_invalid_persisted_values_fail_actionably(
 
 
 @pytest.mark.parametrize(
-    ("role", "quality", "reason_code"),
+    ("role", "quality", "reason_code", "expected_eligible"),
     [
-        (ArtifactRole.TEST, ArtifactQuality.NEUTRAL, "test_path"),
-        (ArtifactRole.MOCK, ArtifactQuality.FORBIDDEN, "mock_path"),
-        (ArtifactRole.DEMO, ArtifactQuality.FORBIDDEN, "demo_path"),
-        (ArtifactRole.STORYBOOK, ArtifactQuality.FORBIDDEN, "storybook_path"),
-        (ArtifactRole.GENERATED, ArtifactQuality.FORBIDDEN, "generated_path"),
-        (ArtifactRole.PRODUCTION, ArtifactQuality.DISCOURAGED, "deprecated_path"),
-        (ArtifactRole.UNKNOWN, ArtifactQuality.UNKNOWN, "unknown_role"),
+        (ArtifactRole.TEST, ArtifactQuality.NEUTRAL, "test_path", False),
+        (ArtifactRole.MOCK, ArtifactQuality.FORBIDDEN, "mock_path", False),
+        (ArtifactRole.DEMO, ArtifactQuality.FORBIDDEN, "demo_path", False),
+        (ArtifactRole.STORYBOOK, ArtifactQuality.FORBIDDEN, "storybook_path", False),
+        (ArtifactRole.GENERATED, ArtifactQuality.FORBIDDEN, "generated_path", False),
+        (ArtifactRole.PRODUCTION, ArtifactQuality.DISCOURAGED, "deprecated_path", False),
+        (ArtifactRole.UNKNOWN, ArtifactQuality.UNKNOWN, "unknown_role", False),
+        (ArtifactRole.PRODUCTION, ArtifactQuality.APPROVED, "manual_review", True),
+        (
+            ArtifactRole.PRODUCTION,
+            ArtifactQuality.APPROVED_CANDIDATE,
+            "production_source",
+            True,
+        ),
     ],
 )
-def test_unsafe_classifications_remain_ineligible_after_round_trip(
+def test_production_pattern_eligibility_is_preserved_after_round_trip(
     tmp_path: Path,
     role: ArtifactRole,
     quality: ArtifactQuality,
     reason_code: str,
+    expected_eligible: bool,
 ) -> None:
     index = SQLiteArtifactIndex(tmp_path / f"{role.value}-{quality.value}.db")
     index.initialize()
@@ -580,4 +588,4 @@ def test_unsafe_classifications_remain_ineligible_after_round_trip(
     snapshot = index.load_latest_completed_scan("repo-1")
     assert snapshot is not None
     assert snapshot.artifacts == (artifact,)
-    assert not production_pattern_eligibility(snapshot.artifacts[0]).eligible
+    assert production_pattern_eligibility(snapshot.artifacts[0]).eligible is expected_eligible

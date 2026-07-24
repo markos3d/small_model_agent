@@ -1,0 +1,115 @@
+# 10 — Benchmark and Observability
+
+## 1. Objective
+
+Prove whether SMC improves Qwen 27B on real repository tasks.
+
+## 2. Baselines
+
+A. Qwen 27B with user prompt only  
+B. Qwen 27B with AGENTS.md  
+C. Qwen 27B with manually selected files  
+D. Qwen 27B with SMC context packet  
+
+## 3. Benchmark task set
+
+Create 20–30 tasks from real work:
+
+- Angular component modification
+- Angular form
+- NgRx change
+- SCSS change
+- Spring endpoint
+- service-layer modification
+- repository query
+- PostgreSQL migration
+- cross-stack feature
+- bug investigation
+- refactoring plan
+
+Store expected evidence, not only expected code.
+
+## 4. Metrics
+
+### Retrieval
+
+- precision of included artifacts
+- recall of required artifacts
+- forbidden artifact inclusion rate
+- approved pattern inclusion rate
+- context token count
+
+### Model result
+
+- plan correctness
+- company rule compliance
+- architecture compliance
+- invented file rate
+- mock data leakage
+- unnecessary file modification count
+- human correction time
+
+### Runtime
+
+- total latency
+- embedding latency
+- reranking latency
+- model latency
+- tool call count
+- repeated tool calls
+- context size
+
+## 5. Trace model
+
+Every run records:
+
+```yaml
+run_id: run_123
+task_id: task_123
+baseline: smc
+repository_version: abc123
+retrieval:
+  candidates: 85
+  included: 9
+  excluded_for_quality: 6
+context_tokens: 8420
+model:
+  provider: vllm
+  model: qwen-27b
+  latency_ms: 22000
+result:
+  score: pending_human_review
+```
+
+## 6. Human evaluation rubric
+
+Score 0–4:
+
+- task understanding
+- selected files
+- selected patterns
+- rule compliance
+- plan feasibility
+- risk awareness
+
+## 7. MVP success threshold
+
+Proceed to execution features only if SMC shows:
+
+- at least 30% reduction in irrelevant context
+- zero mock/Storybook pattern leakage in benchmark set
+- measurable improvement in selected-file precision
+- lower human correction time in most tasks
+- stable context generation across repeated runs
+
+## 8. Failure interpretation
+
+If model quality does not improve:
+
+1. inspect retrieval precision
+2. inspect context ordering
+3. inspect conflicting rules
+4. inspect pattern quality
+5. only then question model capability
+
+Do not hide retrieval failures behind prompt changes.

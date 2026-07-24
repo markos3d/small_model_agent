@@ -1,0 +1,8 @@
+{
+  "name": "smc-angular-spring-fixture",
+  "private": true,
+  "dependencies": {
+    "@angular/core": "^19.0.0"
+  }
+}
+

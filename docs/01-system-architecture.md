@@ -1,0 +1,219 @@
+# 01 — System Architecture
+
+## 1. System context
+
+```mermaid
+flowchart TD
+    U[Developer] --> CLI[SMC CLI]
+    CLI --> TC[Task Controller]
+    TC --> RI[Repository Intelligence]
+    TC --> KE[Knowledge Engine]
+    TC --> RE[Retrieval Engine]
+    RE --> CB[Context Builder]
+    CB --> WM[Task Session]
+    CB --> LLM[LLM Provider]
+    TC --> TG[Tool Governor]
+    TG --> RT[Read-only Tools]
+    LLM --> TC
+    TC --> OBS[Observability]
+```
+
+## 2. Architectural layers
+
+### 2.1 Interface layer
+
+Responsibilities:
+
+- CLI commands
+- configuration loading
+- human-readable output
+- machine-readable JSON output
+
+The interface layer contains no retrieval logic.
+
+### 2.2 Application layer
+
+Main component: `TaskController`.
+
+Responsibilities:
+
+- create task session
+- classify task
+- request repository candidates
+- request knowledge candidates
+- invoke retrieval
+- build context packet
+- invoke model
+- record trace
+- clean task state
+
+### 2.3 Domain layer
+
+Contains domain entities and policies:
+
+- Task
+- RepositoryArtifact
+- KnowledgeItem
+- Pattern
+- ContextPacket
+- RetrievalDecision
+- ToolPolicy
+- TaskSession
+
+The domain layer must not depend on CLI, Redis, vLLM, or a specific database.
+
+### 2.4 Infrastructure layer
+
+Contains adapters:
+
+- filesystem scanner
+- Git adapter
+- parser adapters
+- embedding provider
+- reranker provider
+- SQLite or PostgreSQL persistence
+- optional Redis session adapter
+- vLLM provider
+- shell execution adapter
+
+## 3. Recommended repository layout
+
+```text
+smc/
+├── pyproject.toml
+├── README.md
+├── docs/
+├── src/
+│   └── smc/
+│       ├── cli/
+│       │   ├── main.py
+│       │   └── commands/
+│       ├── application/
+│       │   ├── task_controller.py
+│       │   ├── analyze_repository.py
+│       │   ├── build_context.py
+│       │   └── run_benchmark.py
+│       ├── domain/
+│       │   ├── task.py
+│       │   ├── artifact.py
+│       │   ├── knowledge.py
+│       │   ├── pattern.py
+│       │   ├── context.py
+│       │   ├── session.py
+│       │   └── policies.py
+│       ├── repository_intelligence/
+│       │   ├── scanner.py
+│       │   ├── classifier.py
+│       │   ├── graph.py
+│       │   └── parsers/
+│       ├── knowledge/
+│       │   ├── loader.py
+│       │   ├── validator.py
+│       │   └── store.py
+│       ├── retrieval/
+│       │   ├── candidate_generator.py
+│       │   ├── filters.py
+│       │   ├── scorer.py
+│       │   └── reranker.py
+│       ├── context/
+│       │   ├── builder.py
+│       │   ├── budget.py
+│       │   ├── serializer.py
+│       │   └── explainer.py
+│       ├── tools/
+│       │   ├── registry.py
+│       │   ├── governor.py
+│       │   ├── loop_detector.py
+│       │   └── builtins/
+│       ├── memory/
+│       │   ├── store.py
+│       │   ├── in_memory.py
+│       │   └── redis_store.py
+│       ├── llm/
+│       │   ├── provider.py
+│       │   ├── vllm_provider.py
+│       │   └── prompts.py
+│       ├── persistence/
+│       │   ├── sqlite.py
+│       │   └── migrations/
+│       └── observability/
+│           ├── trace.py
+│           ├── metrics.py
+│           └── logging.py
+└── tests/
+    ├── unit/
+    ├── integration/
+    └── fixtures/
+```
+
+## 4. Main runtime flow
+
+```mermaid
+sequenceDiagram
+    participant D as Developer
+    participant C as CLI
+    participant T as TaskController
+    participant R as Retrieval
+    participant B as ContextBuilder
+    participant M as LLM
+    participant O as Observability
+
+    D->>C: smc context "task"
+    C->>T: create task
+    T->>R: retrieve candidates
+    R-->>T: ranked evidence + exclusions
+    T->>B: build packet under budget
+    B-->>T: context packet
+    T->>M: optional analysis request
+    M-->>T: plan or answer
+    T->>O: persist trace and metrics
+    T-->>C: packet + explanation
+    C-->>D: output
+```
+
+## 5. Dependency rules
+
+- `domain` imports nothing from infrastructure.
+- `application` depends on domain interfaces.
+- infrastructure implements domain/application ports.
+- CLI calls application services.
+- parsers do not call the LLM.
+- retrieval does not directly format prompts.
+- context builder does not execute tools.
+- tool governor does not retrieve knowledge.
+- working memory does not become persistent knowledge automatically.
+
+## 6. MVP storage decision
+
+Use SQLite for:
+
+- artifact metadata
+- knowledge metadata
+- retrieval traces
+- context packets
+- benchmark results
+
+Use filesystem for:
+
+- original Markdown knowledge
+- approved pattern source files
+- exported JSON manifests
+
+Do not require Redis in MVP.
+
+Introduce Redis only when one of these becomes real:
+
+- concurrent sessions
+- remote workers
+- session sharing
+- process-independent TTL state
+- high-volume temporary tool results
+
+## 7. Architecture constraints
+
+- All retrieval decisions must be explainable.
+- Every artifact must have a quality classification.
+- Every context packet must have a token budget.
+- Excluded high-similarity artifacts must be recorded.
+- Tool calls must be phase-gated.
+- The system must support deterministic runs with the LLM disabled.

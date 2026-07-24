@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "smc-runtime"
+version = "0.1.0"
+description = "Terminal-first repository intelligence runtime for smaller coding models"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "pathspec>=0.12,<1",
+  "pydantic>=2.10,<3",
+  "pydantic-settings>=2.7,<3",
+  "rich>=13.9,<15",
+  "ruamel-yaml>=0.18,<1",
+  "typer>=0.15,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "import-linter>=2.1,<3",
+  "mypy>=1.14,<2",
+  "pytest>=8.3,<9",
+  "pytest-cov>=6,<8",
+  "pytest-timeout>=2.3,<3",
+  "ruff>=0.9,<1",
+]
+
+[project.scripts]
+smc = "smc.cli.main:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/smc"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/smc/adapters/persistence/migrations/001_initial.sql" = "smc/adapters/persistence/migrations/001_initial.sql"
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
+testpaths = ["tests"]
+timeout = 10
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["smc"]
+mypy_path = "src"
+
+[tool.importlinter]
+root_packages = ["smc"]
+
+[[tool.importlinter.contracts]]
+name = "Domain has no outward dependencies"
+type = "forbidden"
+source_modules = ["smc.domain"]
+forbidden_modules = ["smc.application", "smc.adapters", "smc.cli"]
+
+[[tool.importlinter.contracts]]
+name = "Application does not depend on adapters or CLI"
+type = "forbidden"
+source_modules = ["smc.application"]
+forbidden_modules = ["smc.adapters", "smc.cli"]

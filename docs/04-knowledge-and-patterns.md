@@ -1,0 +1,151 @@
+# 04 — Knowledge Layer and Pattern Library
+
+## 1. Knowledge hierarchy
+
+Conflict priority:
+
+1. company mandatory rule
+2. project mandatory rule
+3. architecture decision
+4. project recommendation
+5. stack recommendation
+6. general guideline
+
+A lower-priority item cannot override a higher-priority mandatory item.
+
+## 2. Filesystem format
+
+```text
+knowledge/
+├── company/
+│   ├── architecture.md
+│   ├── security.md
+│   └── coding-rules.md
+├── project/
+│   ├── modules.md
+│   ├── frontend.md
+│   └── backend.md
+├── stack/
+│   ├── angular.md
+│   ├── spring.md
+│   └── postgres.md
+└── adr/
+    └── ADR-0001-example.md
+```
+
+Each document should start with YAML front matter.
+
+```yaml
+---
+id: rule-angular-no-direct-http
+kind: rule
+priority: mandatory
+status: active
+scope:
+  stack:
+    - angular
+  artifact_types:
+    - angular_component
+tags:
+  - architecture
+  - http
+---
+```
+
+## 3. Pattern library layout
+
+```text
+patterns/
+├── angular/
+│   ├── table-filtering/
+│   │   ├── pattern.yaml
+│   │   ├── component.ts
+│   │   ├── component.html
+│   │   └── facade.ts
+│   └── reactive-form/
+├── spring/
+│   ├── rest-endpoint/
+│   └── transactional-service/
+└── postgres/
+    └── additive-migration/
+```
+
+## 4. Pattern metadata
+
+```yaml
+id: angular-table-filtering-v1
+name: Angular table filtering
+status: approved
+quality: production
+intents:
+  - add_filtering
+  - create_table
+stack:
+  angular: ">=17"
+source:
+  repository: customer-portal
+  commit: abc123
+allowed_copy:
+  - structure
+  - naming
+  - control_flow
+prohibited_copy:
+  - identifiers
+  - business_constants
+  - mock_data
+constraints:
+  - component_uses_facade
+  - no_direct_http
+```
+
+## 5. Anti-patterns
+
+Anti-patterns are first-class knowledge.
+
+```yaml
+id: anti-inline-mock-data
+kind: anti_pattern
+severity: high
+match:
+  artifact_roles:
+    - production
+  indicators:
+    - large_inline_object_array
+message: Production components must not contain inline mock data.
+action:
+  retrieval: exclude_as_pattern
+  review: fail
+```
+
+## 6. Pattern approval workflow
+
+MVP:
+
+1. user runs `smc patterns propose <path>`
+2. SMC extracts related files and metadata
+3. user reviews generated `pattern.yaml`
+4. user marks status `approved`
+5. approved pattern is indexed
+
+The LLM must not approve patterns.
+
+## 7. Staleness
+
+Each knowledge item and pattern may define:
+
+- `status`
+- `valid_from`
+- `valid_until`
+- compatible framework versions
+- source commit
+- replacement id
+
+Deprecated items remain searchable for explanation but are excluded from normal pattern selection.
+
+## 8. Acceptance criteria
+
+- mandatory rules can be selected by task scope
+- approved patterns are distinguishable from ordinary source files
+- mock data is explicitly prohibited from pattern copying
+- deprecated patterns are excluded by default
+- every included pattern has provenance

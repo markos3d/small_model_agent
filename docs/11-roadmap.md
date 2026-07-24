@@ -1,0 +1,225 @@
+# 11 — Implementation Roadmap
+
+## Phase 0 — Repository and test harness
+
+Deliverables:
+
+- Python project skeleton
+- CLI framework
+- configuration schema
+- logging
+- unit test setup
+- sample fixture repository
+- architecture tests for dependency boundaries
+
+Exit criteria:
+
+- `smc --help`
+- `smc init`
+- tests run locally
+
+## Phase 1 — Repository Intelligence
+
+Deliverables:
+
+- scanner
+- ignore rules
+- stack detection
+- artifact model
+- role classification
+- initial Angular and Spring parser adapters
+- JSON manifest export
+- incremental fingerprints
+
+Commands:
+
+```bash
+smc analyze
+smc doctor
+```
+
+Exit criteria:
+
+- target repository scans successfully
+- mock, test, Storybook, generated, and production roles are distinguishable
+- component/template/style links work
+- controller/service relationships work for common cases
+
+## Phase 2 — Knowledge and Pattern Library
+
+Deliverables:
+
+- YAML front matter loader
+- knowledge validation
+- conflict priority
+- pattern metadata
+- pattern proposal command
+- anti-pattern representation
+
+Commands:
+
+```bash
+smc knowledge validate
+smc patterns propose
+smc patterns validate
+```
+
+Exit criteria:
+
+- company/project/stack rules load
+- approved patterns are queryable
+- forbidden and deprecated patterns are excluded by default
+
+## Phase 3 — Retrieval Engine
+
+Deliverables:
+
+- task classifier
+- lexical candidate generator
+- embedding candidate generator
+- graph candidate generator
+- hard filters
+- hybrid score
+- reranker integration
+- explanation output
+
+Command:
+
+```bash
+smc context "task" --no-llm
+```
+
+Exit criteria:
+
+- relevant files rank near top
+- mock examples are excluded even with high semantic score
+- retrieval trace explains decisions
+
+## Phase 4 — Context Builder
+
+Deliverables:
+
+- token estimator
+- section budgets
+- file excerpting
+- context serializer
+- warnings
+- context explanation
+- stored context packet
+
+Commands:
+
+```bash
+smc context "task"
+smc explain-context <id>
+```
+
+Exit criteria:
+
+- packets remain below budget
+- required rules are preserved
+- outputs are useful without model invocation
+
+## Phase 5 — Benchmark
+
+Deliverables:
+
+- benchmark task format
+- baseline runners
+- trace storage
+- human scoring sheet
+- report generation
+
+Commands:
+
+```bash
+smc benchmark run
+smc benchmark report
+```
+
+Decision gate:
+
+Do not implement coding execution unless Phase 5 demonstrates value.
+
+## Phase 6 — LLM integration
+
+Deliverables:
+
+- vLLM adapter
+- structured prompt
+- plan-only mode
+- output schema validation
+- retry policy
+
+Command:
+
+```bash
+smc plan "task"
+```
+
+Exit criteria:
+
+- model produces grounded plan referencing supplied evidence
+- no unrestricted tools
+- failures are observable
+
+## Phase 7 — Tool Governor
+
+Deliverables:
+
+- tool registry
+- phase policies
+- read-only tools
+- call limits
+- loop detection
+- MCP adapters behind governor
+
+Exit criteria:
+
+- model sees only phase tools
+- loops terminate
+- shell is last resort
+
+## Phase 8 — Controlled execution
+
+Deliverables:
+
+- patch generation
+- patch validation
+- optional human approval
+- test command policy
+- diff review
+- rollback
+
+Commands:
+
+```bash
+smc execute "task"
+smc review <session-id>
+```
+
+Exit criteria:
+
+- edits are patch-based
+- writes stay inside allowed scope
+- tests and diff are captured
+- no automatic commits
+
+## Phase 9 — Optional Redis
+
+Introduce only after concurrency or remote workers justify it.
+
+Do not block earlier phases on Redis.
+
+## First ten implementation issues
+
+1. Create Python package and CLI.
+2. Define Pydantic domain models.
+3. Implement `.smcignore`.
+4. Implement repository scanner.
+5. Implement artifact role classifier.
+6. Implement Angular file relationship detector.
+7. Implement Spring annotation detector.
+8. Export repository manifest.
+9. Implement knowledge front matter loader.
+10. Implement retrieval trace schema.

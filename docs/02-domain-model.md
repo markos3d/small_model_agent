@@ -1,0 +1,226 @@
+# 02 — Domain Model
+
+## 1. Task
+
+```yaml
+id: task_01J...
+text: Add server-side filtering to customer table
+repository_id: repo_customer_portal
+mode: context_only
+created_at: 2026-07-24T20:00:00Z
+constraints:
+  max_context_tokens: 10000
+  allowed_scopes:
+    - frontend
+    - backend
+```
+
+Fields:
+
+- `id`
+- `text`
+- `repository_id`
+- `mode`: `context_only`, `plan`, `execute`, `review`
+- `constraints`
+- `status`
+- timestamps
+
+## 2. RepositoryArtifact
+
+Represents a file, symbol, migration, template, style, or configuration unit.
+
+```yaml
+id: artifact_123
+path: src/app/customer/customer-table.component.ts
+language: typescript
+artifact_type: angular_component
+role: production
+quality: approved_candidate
+module: customer
+symbols:
+  - CustomerTableComponent
+flags:
+  mock: false
+  test: false
+  storybook: false
+  generated: false
+  deprecated: false
+```
+
+### Artifact role
+
+Allowed values:
+
+- `production`
+- `test`
+- `mock`
+- `demo`
+- `storybook`
+- `generated`
+- `migration`
+- `configuration`
+- `documentation`
+- `unknown`
+
+### Artifact quality
+
+Allowed values:
+
+- `approved`
+- `approved_candidate`
+- `neutral`
+- `discouraged`
+- `forbidden`
+- `unknown`
+
+Role and quality are separate.
+
+A test may be approved as a test pattern, but forbidden as a production implementation pattern.
+
+## 3. KnowledgeItem
+
+```yaml
+id: knowledge_angular_facade
+kind: rule
+scope:
+  stack: angular
+  modules:
+    - customer
+priority: mandatory
+content: Components must not call HTTP services directly.
+source: knowledge/company/angular.md
+status: active
+valid_from: 2026-01-01
+```
+
+Kinds:
+
+- `rule`
+- `guideline`
+- `architecture_decision`
+- `constraint`
+- `warning`
+- `documentation`
+
+Priorities:
+
+- `mandatory`
+- `recommended`
+- `informational`
+
+## 4. Pattern
+
+```yaml
+id: pattern_customer_filter
+name: Customer table filtering
+intent:
+  - add_filtering
+  - angular_table
+status: approved
+source_artifacts:
+  - artifact_customer_component
+  - artifact_customer_facade
+  - artifact_customer_api
+applies_to:
+  stack:
+    - angular
+    - spring
+prohibited_elements:
+  - inline_mock_data
+  - direct_http_from_component
+```
+
+Pattern status:
+
+- `approved`
+- `candidate`
+- `deprecated`
+- `forbidden`
+
+## 5. RetrievalDecision
+
+```yaml
+candidate_id: artifact_123
+decision: included
+score:
+  semantic: 0.81
+  lexical: 0.67
+  graph: 0.92
+  quality: 1.0
+  recency: 0.8
+final_score: 0.86
+reasons:
+  - same feature module
+  - approved production artifact
+  - depends on target facade
+```
+
+Decision:
+
+- `included`
+- `excluded`
+- `truncated`
+
+## 6. ContextPacket
+
+```yaml
+id: context_123
+task_id: task_123
+budget:
+  maximum_tokens: 10000
+  used_tokens: 8420
+sections:
+  task: 120
+  rules: 1100
+  architecture: 900
+  patterns: 2100
+  repository_files: 3600
+  warnings: 300
+  output_contract: 300
+excluded_candidates:
+  - artifact_customer_mock
+```
+
+Required sections:
+
+1. task
+2. task classification
+3. mandatory rules
+4. architecture summary
+5. approved patterns
+6. relevant repository evidence
+7. explicit exclusions and warnings
+8. output contract
+
+## 7. TaskSession
+
+Temporary task state.
+
+```yaml
+id: session_123
+task_id: task_123
+phase: analyze
+selected_artifacts: []
+selected_knowledge: []
+tool_calls: []
+decisions: []
+expires_at: 2026-07-25T20:00:00Z
+```
+
+Session state must not automatically become permanent knowledge.
+
+## 8. ToolPolicy
+
+```yaml
+phase: analyze
+allowed:
+  - search_code
+  - read_file
+  - find_symbol
+blocked:
+  - apply_patch
+  - git_commit
+limits:
+  max_total_calls: 20
+  max_same_call_repetition: 3
+```

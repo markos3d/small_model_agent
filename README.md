@@ -1,0 +1,92 @@
+# SMC — Small Model Coding Runtime
+
+SMC is a terminal-first runtime for improving the effectiveness of smaller local language models on company-specific software development tasks.
+
+The first target environment is:
+
+- Qwen 27B served through vLLM
+- Angular
+- Java / Spring Boot
+- PostgreSQL
+- local embedding model
+- BAAI reranker
+- Linux or WSL terminal workflow
+
+SMC is not intended to compete with GitHub Copilot, Codex, OpenCode, or other general-purpose coding agents.
+
+Its purpose is to improve everything around a smaller local model:
+
+- repository understanding
+- company and project knowledge
+- approved pattern selection
+- anti-pattern filtering
+- context construction
+- tool governance
+- task-scoped working memory
+- validation and observability
+
+## Core hypothesis
+
+A smaller model often fails not because it lacks programming knowledge, but because it receives:
+
+- too much context
+- irrelevant context
+- low-quality examples
+- mock or demo code
+- conflicting instructions
+- unrestricted tools
+- no explicit workflow
+
+SMC attempts to make model behavior more reliable by controlling those inputs.
+
+## Project status
+
+This repository currently contains the architecture and MVP implementation plan.
+
+Start with:
+
+1. [`docs/00-overview.md`](docs/00-overview.md)
+2. [`docs/01-system-architecture.md`](docs/01-system-architecture.md)
+3. [`docs/02-domain-model.md`](docs/02-domain-model.md)
+4. [`docs/11-roadmap.md`](docs/11-roadmap.md)
+5. [`docs/12-codex-initial-prompt.md`](docs/12-codex-initial-prompt.md)
+6. [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md)
+
+## Initial commands
+
+The first prototype should support:
+
+```bash
+smc init
+smc analyze
+smc context "Add filtering to the customer table"
+smc explain-context <context-id>
+smc benchmark run
+```
+
+The first implementation must remain read-only. It should not modify source code.
+
+## Phase 0 development
+
+Requirements:
+
+- Python 3.12 or newer
+- `uv`
+
+Set up and run the quality gates:
+
+```bash
+uv sync --extra dev
+uv run python scripts/check.py
+```
+
+Available Phase 0 commands:
+
+```bash
+uv run smc --help
+uv run smc init
+uv run smc doctor
+```
+
+The accepted Phase 0/1 architecture and issue plan is recorded in
+[`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

@@ -1,0 +1,167 @@
+# 06 — Context Builder
+
+## 1. Responsibility
+
+The Context Builder transforms retrieval results into a bounded, ordered context packet.
+
+It does not discover candidates and does not call tools.
+
+## 2. Context packet structure
+
+```markdown
+# Task
+...
+
+# Task Classification
+...
+
+# Mandatory Rules
+...
+
+# Architecture Constraints
+...
+
+# Approved Patterns
+...
+
+# Relevant Repository Evidence
+...
+
+# Excluded or Dangerous Examples
+...
+
+# Output Contract
+...
+```
+
+## 3. Budget strategy
+
+Default MVP budget:
+
+```yaml
+maximum_tokens: 10000
+reserve_for_model_output: 3000
+sections:
+  task: 3%
+  mandatory_rules: 15%
+  architecture: 10%
+  patterns: 25%
+  repository_evidence: 37%
+  warnings: 5%
+  output_contract: 5%
+```
+
+These are starting values, not permanent constants.
+
+## 4. Priority order
+
+When budget is exceeded, preserve:
+
+1. task
+2. mandatory rules
+3. target files
+4. approved pattern summary
+5. architecture constraints
+6. adjacent files
+7. recommendations
+8. historical context
+
+Never truncate mandatory rules silently.
+
+## 5. File representation
+
+Do not always include full files.
+
+Supported representations:
+
+- full file
+- relevant symbol
+- relevant line range
+- structural summary
+- dependency summary
+- diff since base branch
+
+The representation must include path and reason.
+
+## 6. Pattern representation
+
+Patterns should be summarized first.
+
+Include full source only when needed.
+
+Pattern section must explicitly state:
+
+- what may be copied
+- what must not be copied
+- why the pattern is approved
+- source provenance
+
+## 7. Warning section
+
+Example:
+
+```text
+Do not use these files as templates:
+- customer-table.mock.ts — mock data
+- customer-table.stories.ts — Storybook
+- legacy-customer-table.component.ts — deprecated
+```
+
+This is part of model guidance and traceability.
+
+## 8. Output contract
+
+For context-only mode:
+
+```text
+Return:
+1. concise task interpretation
+2. files that should change
+3. implementation plan
+4. risks and unknowns
+
+Do not write code.
+Do not call tools not listed by the runtime.
+```
+
+## 9. Serialization formats
+
+Human-readable Markdown:
+
+```bash
+smc context "task"
+```
+
+Machine-readable JSON:
+
+```bash
+smc context "task" --format json
+```
+
+## 10. Explainability
+
+Every included section must map back to retrieval decisions.
+
+Command:
+
+```bash
+smc explain-context <context-id>
+```
+
+Output:
+
+- included item
+- source
+- score
+- reason
+- token cost
+- policy effects
+- alternatives excluded
+
+## 11. Acceptance criteria
+
+- packet is below configured budget
+- mandatory rules are never silently dropped
+- every repository excerpt has path and inclusion reason
+- explicit warnings list dangerous examples
+- context is reproducible from stored trace

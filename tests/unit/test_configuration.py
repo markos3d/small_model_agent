@@ -1,0 +1,36 @@
+from pathlib import Path
+
+import pytest
+
+from smc.adapters.configuration.yaml_loader import YamlConfigLoader
+from smc.domain.errors import ConfigurationError
+
+
+def test_default_configuration_round_trips(tmp_path: Path) -> None:
+    loader = YamlConfigLoader()
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(loader.render_default(), encoding="utf-8")
+
+    config = loader.load(config_path)
+
+    assert config.schema_version == 1
+    assert config.storage.metadata == "sqlite"
+    assert config.scan.max_file_size_bytes == 2 * 1024 * 1024
+    assert config.project.root == tmp_path.resolve()
+    assert config.storage.path == (tmp_path / ".smc/smc.db").resolve()
+
+
+def test_unknown_configuration_keys_are_rejected(tmp_path: Path) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text("schema_version: 1\nunexpected: true\n", encoding="utf-8")
+
+    with pytest.raises(ConfigurationError, match="unexpected"):
+        YamlConfigLoader().load(config_path)
+
+
+def test_non_mapping_configuration_is_rejected(tmp_path: Path) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text("- invalid\n- structure\n", encoding="utf-8")
+
+    with pytest.raises(ConfigurationError, match="must be a mapping"):
+        YamlConfigLoader().load(config_path)

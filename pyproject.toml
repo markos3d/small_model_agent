@@ -39,6 +39,7 @@ packages = ["src/smc"]
 [tool.hatch.build.targets.wheel.force-include]
 "src/smc/adapters/persistence/migrations/001_initial.sql" = "smc/adapters/persistence/migrations/001_initial.sql"
 "src/smc/adapters/persistence/migrations/002_fingerprint_schema_version.sql" = "smc/adapters/persistence/migrations/002_fingerprint_schema_version.sql"
+"src/smc/adapters/persistence/migrations/003_repository_index.sql" = "smc/adapters/persistence/migrations/003_repository_index.sql"
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers"

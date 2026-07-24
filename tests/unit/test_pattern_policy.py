@@ -23,7 +23,7 @@ def artifact(
             role=role,
             quality=quality,
             confidence=1.0,
-            reasons=(EvidenceSignal(code=reason, detail="test evidence"),),
+            reasons=(EvidenceSignal(code=reason, path="src/example.ts", detail="test evidence"),),
         ),
     )
 
@@ -43,6 +43,13 @@ def test_prohibited_roles_are_never_production_patterns(role: ArtifactRole) -> N
     assert not decision.eligible
 
 
+def test_unknown_role_is_never_a_production_pattern() -> None:
+    decision = production_pattern_eligibility(
+        artifact(ArtifactRole.UNKNOWN, ArtifactQuality.NEUTRAL)
+    )
+    assert not decision.eligible
+
+
 @pytest.mark.parametrize(
     "quality",
     [
@@ -58,7 +65,7 @@ def test_unsafe_quality_is_never_a_production_pattern(quality: ArtifactQuality) 
 
 def test_deprecated_evidence_blocks_production_pattern() -> None:
     decision = production_pattern_eligibility(
-        artifact(ArtifactRole.PRODUCTION, ArtifactQuality.APPROVED, reason="deprecated")
+        artifact(ArtifactRole.PRODUCTION, ArtifactQuality.APPROVED, reason="deprecated_path")
     )
     assert not decision.eligible
 

@@ -15,7 +15,17 @@ _PROHIBITED_PRODUCTION_ROLES = {
     ArtifactRole.DEMO,
     ArtifactRole.STORYBOOK,
     ArtifactRole.GENERATED,
+    ArtifactRole.UNKNOWN,
 }
+
+_PROHIBITED_EVIDENCE_PREFIXES = (
+    "generated_",
+    "storybook_",
+    "mock_",
+    "demo_",
+    "test_",
+    "deprecated_",
+)
 
 
 def production_pattern_eligibility(artifact: RepositoryArtifact) -> EligibilityDecision:
@@ -24,6 +34,19 @@ def production_pattern_eligibility(artifact: RepositoryArtifact) -> EligibilityD
         return EligibilityDecision(
             False,
             f"role '{classification.role.value}' is not eligible for production patterns",
+        )
+    safety_reason = next(
+        (
+            reason
+            for reason in classification.reasons
+            if reason.code.startswith(_PROHIBITED_EVIDENCE_PREFIXES)
+        ),
+        None,
+    )
+    if safety_reason is not None:
+        return EligibilityDecision(
+            False,
+            f"safety evidence '{safety_reason.code}' is not eligible for production patterns",
         )
     if classification.quality in {
         ArtifactQuality.DISCOURAGED,
@@ -34,6 +57,4 @@ def production_pattern_eligibility(artifact: RepositoryArtifact) -> EligibilityD
             False,
             f"quality '{classification.quality.value}' is not eligible for production patterns",
         )
-    if any(reason.code == "deprecated" for reason in classification.reasons):
-        return EligibilityDecision(False, "deprecated artifacts are not eligible")
     return EligibilityDecision(True, "artifact satisfies the production-pattern safety policy")

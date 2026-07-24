@@ -29,7 +29,23 @@ class EvidenceSignal(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     code: str = Field(min_length=1)
+    path: str = Field(min_length=1)
     detail: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_repository_relative_path(self) -> "EvidenceSignal":
+        _validate_repository_relative_path(self.path, label="evidence path")
+        return self
+
+
+class OverrideProvenance(BaseModel):
+    """Human-visible origin and rationale for a manual classification decision."""
+
+    model_config = ConfigDict(frozen=True)
+
+    source: str = Field(min_length=1)
+    reason: str = Field(min_length=1)
+    author: str | None = Field(default=None, min_length=1)
 
 
 class ArtifactClassification(BaseModel):
@@ -39,15 +55,24 @@ class ArtifactClassification(BaseModel):
     quality: ArtifactQuality
     confidence: float = Field(ge=0.0, le=1.0)
     reasons: tuple[EvidenceSignal, ...] = Field(min_length=1)
-    manually_overridden: bool = False
-    override_source: str | None = None
+    override_provenance: OverrideProvenance | None = None
 
     @model_validator(mode="after")
-    def validate_override_provenance(self) -> "ArtifactClassification":
-        if self.manually_overridden and not self.override_source:
-            raise ValueError("manual classification overrides require provenance")
-        if not self.manually_overridden and self.override_source:
-            raise ValueError("override_source requires manually_overridden=true")
+    def validate_consistency(self) -> "ArtifactClassification":
+        if len(set(self.reasons)) != len(self.reasons):
+            raise ValueError("classification reasons must not contain duplicates")
+        has_override_reasons = any(
+            reason.code.startswith("manual_override_") for reason in self.reasons
+        )
+        if has_override_reasons is not (self.override_provenance is not None):
+            raise ValueError(
+                "manual classification overrides require visible provenance and reasons"
+            )
+        if self.role is ArtifactRole.UNKNOWN and self.quality in {
+            ArtifactQuality.APPROVED,
+            ArtifactQuality.APPROVED_CANDIDATE,
+        }:
+            raise ValueError("unknown role cannot have approved quality")
         return self
 
 
@@ -60,3 +85,16 @@ class RepositoryArtifact(BaseModel):
     artifact_type: str = Field(min_length=1)
     classification: ArtifactClassification
     symbols: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def validate_paths(self) -> "RepositoryArtifact":
+        _validate_repository_relative_path(self.path, label="artifact path")
+        if any(reason.path != self.path for reason in self.classification.reasons):
+            raise ValueError("classification evidence path must match artifact path")
+        return self
+
+
+def _validate_repository_relative_path(path: str, *, label: str) -> None:
+    parts = path.split("/")
+    if "\\" in path or path.startswith("/") or any(part in {"", ".", ".."} for part in parts):
+        raise ValueError(f"{label} must be a normalized repository-relative path")

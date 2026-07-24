@@ -52,14 +52,30 @@ def test_completed_scan_is_stored_atomically(tmp_path: Path) -> None:
         role=ArtifactRole.PRODUCTION,
         quality=ArtifactQuality.APPROVED_CANDIDATE,
         confidence=0.9,
-        reasons=(EvidenceSignal(code="source_path", detail="production source path"),),
+        reasons=(
+            EvidenceSignal(
+                code="source_path",
+                path="src/file-0.ts",
+                detail="production source path",
+            ),
+        ),
     )
     duplicate_artifacts = [
         RepositoryArtifact(
             id="duplicate",
             path=f"src/file-{position}.ts",
             artifact_type="typescript_source",
-            classification=classification,
+            classification=classification.model_copy(
+                update={
+                    "reasons": (
+                        EvidenceSignal(
+                            code="source_path",
+                            path=f"src/file-{position}.ts",
+                            detail="production source path",
+                        ),
+                    )
+                }
+            ),
         )
         for position in range(2)
     ]

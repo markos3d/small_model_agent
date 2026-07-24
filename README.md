@@ -80,13 +80,21 @@ uv sync --extra dev
 uv run python scripts/check.py
 ```
 
-Available Phase 0 commands:
+Available Phase 0/1 commands:
 
 ```bash
 uv run smc --help
 uv run smc init
+uv run smc analyze
 uv run smc doctor
 ```
+
+`smc analyze [PATH]` loads `.smc/config.yaml`, stores the completed scan in
+SQLite, and then publishes the five deterministic manifests in `.smc/`.
+Repository IDs are SHA-256 identities of the canonical project-root location,
+so the absolute root is never exported or displayed. Each scan attempt receives
+a fresh UUID-based ID, and a Git commit SHA is recorded only when `HEAD` can be
+resolved.
 
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

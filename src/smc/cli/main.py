@@ -5,9 +5,15 @@ from typing import Annotated
 import typer
 
 from smc import __version__
-from smc.bootstrap import build_diagnose_project, build_initialize_project
+from smc.bootstrap import (
+    build_analyze_repository,
+    build_diagnose_project,
+    build_initialize_project,
+)
 from smc.cli.errors import ExitCode
 from smc.cli.output import OutputFormat, OutputWriter
+from smc.domain.errors import ConfigurationError
+from smc.domain.stack import StackDetectionStatus
 
 app = typer.Typer(
     name="smc",
@@ -25,6 +31,7 @@ def _version_callback(value: bool) -> None:
 
 @app.callback()
 def root(
+    context: typer.Context,
     version: Annotated[
         bool,
         typer.Option(
@@ -44,6 +51,8 @@ def root(
         level=logging.DEBUG if debug else logging.WARNING,
         format="%(levelname)s %(name)s: %(message)s",
     )
+    context.ensure_object(dict)
+    context.obj["debug"] = debug
 
 
 @app.command("init")
@@ -100,3 +109,100 @@ def doctor_command(
         )
         code = ExitCode.INVALID_CONFIGURATION if configuration_failed else ExitCode.GENERAL_FAILURE
         raise typer.Exit(code=int(code))
+
+
+@app.command("analyze")
+def analyze_command(
+    context: typer.Context,
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat,
+        typer.Option("--format", help="Output format."),
+    ] = OutputFormat.HUMAN,
+) -> None:
+    writer = OutputWriter(output_format)
+    try:
+        result = build_analyze_repository(path).execute()
+    except ConfigurationError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": "analyze", "status": "failed", "error": str(error)},
+            f"Analysis failed: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except Exception as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": "analyze", "status": "failed", "error": str(error)},
+            f"Analysis failed: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.REPOSITORY_ANALYSIS_FAILURE)) from None
+
+    detected_stacks = [
+        stack.stack.value
+        for stack in result.stacks
+        if stack.status is StackDetectionStatus.DETECTED
+    ]
+    payload = {
+        "command": "analyze",
+        "repository_id": result.repository_id,
+        "scan_id": result.scan_id,
+        "scan_status": result.scan_status.value,
+        "detected_stacks": detected_stacks,
+        "stacks": [
+            {
+                "stack": stack.stack.value,
+                "status": stack.status.value,
+                "reason": stack.reason,
+                "evidence_count": len(stack.evidence),
+            }
+            for stack in result.stacks
+        ],
+        "artifacts_by_role": result.artifacts_by_role,
+        "artifacts_by_quality": result.artifacts_by_quality,
+        "artifact_count": sum(result.artifacts_by_role.values()),
+        "relationship_count": result.relationship_count,
+        "fingerprint_counts": result.fingerprint_counts,
+        "fingerprint_count": sum(
+            count for decision, count in result.fingerprint_counts.items() if decision != "deleted"
+        ),
+        "parser_warning_count": len(result.parser_warnings),
+        "parser_warnings": [
+            {
+                "path": warning.path,
+                "code": warning.code,
+                "message": warning.message,
+                "line": warning.line,
+                "column": warning.column,
+            }
+            for warning in result.parser_warnings
+        ],
+        "skipped_source_count": len(result.skipped_sources),
+        "skipped_sources": list(result.skipped_sources),
+        "exported_manifest_paths": list(result.exported_manifest_paths),
+    }
+    lines = [
+        f"Analyzed repository {result.repository_id}",
+        f"Scan: {result.scan_id} ({result.scan_status.value})",
+        f"Stacks: {', '.join(detected_stacks) if detected_stacks else 'none detected'}",
+        (
+            f"Artifacts: {payload['artifact_count']}; "
+            f"relationships: {result.relationship_count}; "
+            f"warnings: {len(result.parser_warnings)}; "
+            f"skipped: {len(result.skipped_sources)}"
+        ),
+        "Incremental: "
+        + ", ".join(f"{decision}={count}" for decision, count in result.fingerprint_counts.items()),
+        "Manifests: " + ", ".join(result.exported_manifest_paths),
+    ]
+    lines.extend(
+        f"Warning {warning.path} [{warning.code}]: {warning.message}"
+        for warning in result.parser_warnings
+    )
+    lines.extend(
+        f"Skipped {item['path']} [{item['reason']}]: {item['detail']}"
+        for item in result.skipped_sources
+    )
+    writer.write(payload, "\n".join(lines))

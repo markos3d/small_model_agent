@@ -1,11 +1,22 @@
 """Application composition root."""
 
+from datetime import UTC, datetime
+from pathlib import Path
+from uuid import uuid4
+
 from smc.adapters.configuration.yaml_loader import YamlConfigLoader
 from smc.adapters.diagnostics.local_environment import LocalEnvironmentProbe
+from smc.adapters.export.json_manifest_exporter import JsonManifestExporter
 from smc.adapters.filesystem.project_workspace import FilesystemProjectWorkspace
+from smc.adapters.filesystem.repository_source import FilesystemSourceRepository
+from smc.adapters.git.repository_metadata import GitRepositoryMetadata
+from smc.adapters.parsers.java_parser import JavaSpringParser
+from smc.adapters.parsers.typescript_parser import TypeScriptAngularParser
 from smc.adapters.persistence.sqlite_artifact_index import SQLiteArtifactIndex
+from smc.application.analyze_repository import AnalyzeRepository
 from smc.application.diagnose_project import DiagnoseProject
 from smc.application.initialize_project import InitializeProject
+from smc.application.ports.source_parser import SourceParserPort
 
 
 def build_initialize_project() -> InitializeProject:
@@ -19,3 +30,31 @@ def build_initialize_project() -> InitializeProject:
 
 def build_diagnose_project() -> DiagnoseProject:
     return DiagnoseProject(LocalEnvironmentProbe(YamlConfigLoader()))
+
+
+def build_analyze_repository(root: Path) -> AnalyzeRepository:
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    repository = GitRepositoryMetadata().describe(config.project.root)
+    source_repository = FilesystemSourceRepository(
+        repository.root,
+        max_file_size_bytes=config.scan.max_file_size_bytes,
+        allow_internal_symlinks=config.scan.allow_internal_symlinks,
+    )
+
+    def parser_factory(protected_paths: tuple[str, ...]) -> tuple[SourceParserPort, ...]:
+        return (
+            TypeScriptAngularParser(protected_paths),
+            JavaSpringParser(protected_paths),
+        )
+
+    return AnalyzeRepository(
+        repository=repository,
+        source_repository=source_repository,
+        parser_factory=parser_factory,
+        artifact_index=SQLiteArtifactIndex(config.storage.path),
+        manifest_exporter=JsonManifestExporter(),
+        manifest_destination=repository.root / ".smc",
+        clock=lambda: datetime.now(UTC),
+        scan_id_factory=lambda: f"scan_{uuid4().hex}",
+    )

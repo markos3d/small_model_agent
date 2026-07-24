@@ -9,6 +9,7 @@ from smc.adapters.persistence.sqlite_artifact_index import (
     SCHEMA_VERSION,
     SQLiteArtifactIndex,
 )
+from smc.application.ports.source_parser import ParseResult
 from smc.domain.artifact import (
     ArtifactClassification,
     ArtifactQuality,
@@ -18,6 +19,7 @@ from smc.domain.artifact import (
     RepositoryArtifact,
 )
 from smc.domain.fingerprint import SourceFingerprint, fingerprint_source_text
+from smc.domain.parser import ParsedArtifact, ParsedArtifactKind, stable_artifact_id
 from smc.domain.policies import production_pattern_eligibility
 from smc.domain.relationship import ArtifactRelationship, RelationshipKind
 from smc.domain.scan import ScanRecord, ScanStatus
@@ -125,14 +127,46 @@ def test_initialize_is_idempotent_and_fresh_database_reaches_current_schema(
                 "SELECT name FROM sqlite_master WHERE type = 'table'"
             ).fetchall()
         }
-    assert versions == [(1,), (2,), (SCHEMA_VERSION,)]
+    assert versions == [(version,) for version in range(1, SCHEMA_VERSION + 1)]
     assert {
         "scans",
         "artifacts",
         "relationships",
         "fingerprints",
         "scan_fingerprints",
+        "parse_results",
     } <= tables
+
+
+def test_completed_parse_results_round_trip_for_incremental_reuse(tmp_path: Path) -> None:
+    index = SQLiteArtifactIndex(tmp_path / "index.db")
+    index.initialize()
+    path = "src/example.ts"
+    parsed_artifact = ParsedArtifact(
+        id=stable_artifact_id(path, ParsedArtifactKind.TYPESCRIPT_SOURCE),
+        path=path,
+        kind=ParsedArtifactKind.TYPESCRIPT_SOURCE,
+        language="typescript",
+        symbols=("Example",),
+    )
+    parse_result = ParseResult(
+        path=path,
+        symbols=("Example",),
+        imports=(),
+        artifacts=(parsed_artifact,),
+        relationships=(),
+    )
+
+    index.store_completed_scan(
+        _scan("scan"),
+        (_artifact(parsed_artifact.id, path, symbols=("Example",)),),
+        (),
+        (_fingerprint(path, "export class Example {}"),),
+        (parse_result,),
+    )
+
+    assert index.load_latest_completed_parse_results("repo-1") == (parse_result,)
+    assert index.load_latest_completed_parse_results("missing") == ()
 
 
 def test_schema_version_two_database_upgrades_and_backfills_latest_fingerprints(
@@ -323,6 +357,28 @@ def test_later_and_empty_scans_remove_current_artifacts_and_stale_relationships_
     assert latest.artifacts == latest.relationships == latest.fingerprints == ()
     assert index.load_active_fingerprints("repo-1") == ()
     assert index.load_completed_scan("repo-1", "first") == historical
+
+
+def test_discard_completed_scan_restores_previous_snapshot_and_active_fingerprints(
+    tmp_path: Path,
+) -> None:
+    index = SQLiteArtifactIndex(tmp_path / "index.db")
+    index.initialize()
+    first_fingerprint = _fingerprint("src/first.ts", "first")
+    index.store_completed_scan(_scan("first"), (), (), (first_fingerprint,))
+    index.store_completed_scan(
+        _scan("unpublished", offset=1),
+        (),
+        (),
+        (_fingerprint("src/second.ts", "second"),),
+    )
+
+    index.discard_completed_scan("repo-1", "unpublished")
+
+    latest = index.load_latest_completed_scan("repo-1")
+    assert latest is not None and latest.scan.id == "first"
+    assert index.load_active_fingerprints("repo-1") == (first_fingerprint,)
+    assert index.load_completed_scan("repo-1", "unpublished") is None
 
 
 def test_invalid_relationship_rejects_transaction_and_preserves_previous_state(

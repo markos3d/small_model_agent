@@ -9,6 +9,7 @@ from smc.domain.artifact import _validate_repository_relative_path
 
 
 class ParsedArtifactKind(StrEnum):
+    SOURCE_FILE = "source_file"
     TYPESCRIPT_SOURCE = "typescript_source"
     ANGULAR_COMPONENT = "angular_component"
     ANGULAR_NG_MODULE = "angular_ng_module"

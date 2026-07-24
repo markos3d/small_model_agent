@@ -9,12 +9,14 @@ from typing import Any, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
+from smc.application.ports.source_parser import ParseResult
 from smc.domain.artifact import ArtifactClassification, RepositoryArtifact
 from smc.domain.fingerprint import SourceFingerprint
+from smc.domain.parser import ParsedArtifact, ParserWarning, SourceImport
 from smc.domain.relationship import ArtifactRelationship
 from smc.domain.scan import RepositoryScanSnapshot, ScanRecord, ScanStatus
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 ModelT = TypeVar("ModelT", bound=BaseModel)
 
 
@@ -104,6 +106,35 @@ class SQLiteArtifactIndex:
                 return None
             return self._load_snapshot(connection, repository_id, str(row[0]))
 
+    def load_latest_completed_parse_results(self, repository_id: str) -> tuple[ParseResult, ...]:
+        with self._connect() as connection:
+            row = connection.execute(
+                """
+                SELECT id
+                FROM scans
+                WHERE repository_id = ? AND status = ?
+                ORDER BY completed_at DESC, id DESC
+                LIMIT 1
+                """,
+                (repository_id, ScanStatus.COMPLETED.value),
+            ).fetchone()
+            if row is None:
+                return ()
+            scan_id = str(row[0])
+            rows = connection.execute(
+                """
+                SELECT path, result_json
+                FROM parse_results
+                WHERE scan_id = ?
+                ORDER BY path
+                """,
+                (scan_id,),
+            ).fetchall()
+        return tuple(
+            self._parse_result_from_json(str(result_json), path=str(path), scan_id=scan_id)
+            for path, result_json in rows
+        )
+
     def load_completed_scan(
         self, repository_id: str, scan_id: str
     ) -> RepositoryScanSnapshot | None:
@@ -137,12 +168,67 @@ class SQLiteArtifactIndex:
             for row in rows
         )
 
+    def discard_completed_scan(self, repository_id: str, scan_id: str) -> None:
+        """Remove a just-completed unpublished scan and restore prior active state."""
+
+        with self._connect() as connection:
+            row = connection.execute(
+                """
+                SELECT 1
+                FROM scans
+                WHERE repository_id = ? AND id = ? AND status = ?
+                """,
+                (repository_id, scan_id, ScanStatus.COMPLETED.value),
+            ).fetchone()
+            if row is None:
+                raise ValueError(
+                    f"completed scan does not exist for discard: {repository_id}/{scan_id}"
+                )
+            connection.execute("DELETE FROM scans WHERE id = ?", (scan_id,))
+            connection.execute(
+                "UPDATE fingerprints SET active = 0 WHERE repository_id = ?",
+                (repository_id,),
+            )
+            previous = connection.execute(
+                """
+                SELECT id
+                FROM scans
+                WHERE repository_id = ? AND status = ?
+                ORDER BY completed_at DESC, id DESC
+                LIMIT 1
+                """,
+                (repository_id, ScanStatus.COMPLETED.value),
+            ).fetchone()
+            if previous is not None:
+                connection.execute(
+                    """
+                    INSERT INTO fingerprints(
+                        repository_id, path, fingerprint_schema_version, algorithm,
+                        algorithm_version, digest, size_bytes, modified_ns, active
+                    )
+                    SELECT ?, path, fingerprint_schema_version, algorithm,
+                           algorithm_version, digest, size_bytes, 0, 1
+                    FROM scan_fingerprints
+                    WHERE scan_id = ?
+                    ON CONFLICT(repository_id, path) DO UPDATE SET
+                        fingerprint_schema_version = excluded.fingerprint_schema_version,
+                        algorithm = excluded.algorithm,
+                        algorithm_version = excluded.algorithm_version,
+                        digest = excluded.digest,
+                        size_bytes = excluded.size_bytes,
+                        modified_ns = excluded.modified_ns,
+                        active = 1
+                    """,
+                    (repository_id, str(previous[0])),
+                )
+
     def store_completed_scan(
         self,
         scan: ScanRecord,
         artifacts: Sequence[RepositoryArtifact],
         relationships: Sequence[ArtifactRelationship],
         fingerprints: Sequence[SourceFingerprint] = (),
+        parse_results: Sequence[ParseResult] = (),
     ) -> None:
         snapshot = RepositoryScanSnapshot(
             scan=scan,
@@ -165,6 +251,13 @@ class SQLiteArtifactIndex:
             )
         )
         ordered_fingerprints = tuple(sorted(snapshot.fingerprints, key=lambda item: item.path))
+        ordered_parse_results = tuple(sorted(parse_results, key=lambda item: item.path))
+        parse_paths = [result.path for result in ordered_parse_results]
+        if len(set(parse_paths)) != len(parse_paths):
+            raise ValueError("parse result paths must be unique within a scan")
+        fingerprint_paths = {fingerprint.path for fingerprint in ordered_fingerprints}
+        if any(path not in fingerprint_paths for path in parse_paths):
+            raise ValueError("parse results must belong to active fingerprint paths")
 
         with self._connect() as connection:
             connection.execute(
@@ -221,6 +314,20 @@ class SQLiteArtifactIndex:
                         relationship.reason,
                     )
                     for relationship in ordered_relationships
+                ),
+            )
+            connection.executemany(
+                """
+                INSERT INTO parse_results(scan_id, path, result_json)
+                VALUES (?, ?, ?)
+                """,
+                (
+                    (
+                        scan.id,
+                        result.path,
+                        self._parse_result_json(result),
+                    )
+                    for result in ordered_parse_results
                 ),
             )
             connection.executemany(
@@ -413,6 +520,46 @@ class SQLiteArtifactIndex:
             },
             context=context,
         )
+
+    @staticmethod
+    def _parse_result_json(result: ParseResult) -> str:
+        payload = {
+            "path": result.path,
+            "symbols": list(result.symbols),
+            "imports": [item.model_dump(mode="json") for item in result.imports],
+            "artifacts": [item.model_dump(mode="json") for item in result.artifacts],
+            "relationships": [item.model_dump(mode="json") for item in result.relationships],
+            "warnings": [item.model_dump(mode="json") for item in result.warnings],
+        }
+        return json.dumps(payload, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+
+    def _parse_result_from_json(self, value: str, *, path: str, scan_id: str) -> ParseResult:
+        try:
+            payload = json.loads(value)
+            if not isinstance(payload, dict) or payload.get("path") != path:
+                raise ValueError("stored path disagrees with parse result JSON")
+            return ParseResult(
+                path=path,
+                symbols=tuple(payload["symbols"]),
+                imports=tuple(SourceImport.model_validate(item) for item in payload["imports"]),
+                artifacts=tuple(
+                    ParsedArtifact.model_validate(item) for item in payload["artifacts"]
+                ),
+                relationships=tuple(
+                    ArtifactRelationship.model_validate(item) for item in payload["relationships"]
+                ),
+                warnings=tuple(ParserWarning.model_validate(item) for item in payload["warnings"]),
+            )
+        except (
+            KeyError,
+            ValidationError,
+            ValueError,
+            TypeError,
+            json.JSONDecodeError,
+        ) as error:
+            raise ValueError(
+                f"invalid persisted parse result {path} in scan {scan_id}: {error}"
+            ) from error
 
     @staticmethod
     def _validated_model(model: type[ModelT], value: object, *, context: str) -> ModelT:

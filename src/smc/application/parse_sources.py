@@ -7,7 +7,13 @@ from smc.application.incremental_fingerprints import IncrementalScanPlan
 from smc.application.ports.source_parser import ParseResult, SourceParserPort
 from smc.domain.artifact import RepositoryArtifact
 from smc.domain.classification import ClassifiedSource
-from smc.domain.parser import ParsedArtifact, ParsedArtifactKind, ParserWarning, SourceImport
+from smc.domain.parser import (
+    ParsedArtifact,
+    ParsedArtifactKind,
+    ParserWarning,
+    SourceImport,
+    stable_artifact_id,
+)
 from smc.domain.relationship import ArtifactRelationship, RelationshipKind
 
 
@@ -74,10 +80,12 @@ def materialize_repository_artifacts(
     if len(classification_by_path) != len(classifications):
         raise ValueError("classifications contain duplicate paths")
     artifacts: list[RepositoryArtifact] = []
+    represented_paths: set[str] = set()
     for item in parsed.artifacts:
         classification = classification_by_path.get(item.path)
         if classification is None:
             raise ValueError(f"parsed artifact has no source classification: {item.path}")
+        represented_paths.add(item.path)
         symbols = item.symbols
         if item.symbol is not None:
             symbols = tuple(sorted(set((*symbols, item.symbol))))
@@ -89,6 +97,15 @@ def materialize_repository_artifacts(
                 artifact_type=item.kind.value,
                 classification=classification,
                 symbols=symbols,
+            )
+        )
+    for path in sorted(classification_by_path.keys() - represented_paths):
+        artifacts.append(
+            RepositoryArtifact(
+                id=stable_artifact_id(path, ParsedArtifactKind.SOURCE_FILE),
+                path=path,
+                artifact_type=ParsedArtifactKind.SOURCE_FILE.value,
+                classification=classification_by_path[path],
             )
         )
     return tuple(sorted(artifacts, key=lambda item: (item.path, item.artifact_type, item.id)))

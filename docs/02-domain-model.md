@@ -113,21 +113,28 @@ Priorities:
 ```yaml
 id: pattern_customer_filter
 name: Customer table filtering
-intent:
+status: approved
+quality: production
+intents:
   - add_filtering
   - angular_table
-status: approved
-source_artifacts:
-  - artifact_customer_component
-  - artifact_customer_facade
-  - artifact_customer_api
-applies_to:
-  stack:
-    - angular
-    - spring
-prohibited_elements:
-  - inline_mock_data
-  - direct_http_from_component
+stack:
+  angular: ">=17"
+  spring: ">=3.3"
+source:
+  repository: customer-portal
+  commit: abc123
+allowed_copy:
+  - structure
+  - naming
+  - control_flow
+prohibited_copy:
+  - identifiers
+  - business_constants
+  - mock_data
+constraints:
+  - component_uses_facade
+  - no_direct_http
 ```
 
 Pattern status:
@@ -136,6 +143,12 @@ Pattern status:
 - `candidate`
 - `deprecated`
 - `forbidden`
+
+The Pattern entity uses the `pattern.yaml` metadata contract defined in
+[`04-knowledge-and-patterns.md`](04-knowledge-and-patterns.md). Intents and
+constraints are symbolic identifiers, and `stack` maps stack identifiers to
+non-empty compatibility constraints. Pattern provenance requires both a source
+repository and source commit.
 
 ## 5. RetrievalDecision
 

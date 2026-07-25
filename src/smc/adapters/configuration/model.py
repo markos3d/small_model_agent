@@ -36,3 +36,4 @@ class SmcConfig(StrictModel):
     storage: StorageConfig = StorageConfig()
     scan: ScanConfig = ScanConfig()
     knowledge: KnowledgeConfig = KnowledgeConfig()
+    patterns: Path = Path("patterns")

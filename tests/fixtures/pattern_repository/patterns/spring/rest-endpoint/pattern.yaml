@@ -1,0 +1,20 @@
+id: spring-rest-endpoint-v1
+name: Spring REST endpoint
+status: deprecated
+quality: production
+intents:
+  - create_endpoint
+stack:
+  spring: ">=3.3"
+source:
+  repository: customer-service
+  commit: def456
+allowed_copy:
+  - control_flow
+  - structure
+prohibited_copy:
+  - business_constants
+  - identifiers
+  - mock_data
+constraints:
+  - controller_uses_service

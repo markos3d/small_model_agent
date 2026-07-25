@@ -5,3 +5,7 @@ representative artifact classifications, production-pattern eligibility,
 Angular and Spring relationships, and partial-parser warnings. Dynamic scan
 identity and timestamps remain runtime metadata and are intentionally excluded
 from this fixture contract.
+
+`phase2-knowledge-loading-v1.json` and `phase2-pattern-loading-v1.json` record
+the deterministic order and normalized source-path contracts for the Phase 2
+read-only loaders.

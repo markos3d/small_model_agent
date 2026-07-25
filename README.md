@@ -88,6 +88,7 @@ uv run smc init
 uv run smc analyze
 uv run smc doctor
 uv run smc knowledge validate
+uv run smc patterns validate
 ```
 
 `smc analyze [PATH]` loads `.smc/config.yaml`, stores the completed scan in
@@ -100,6 +101,10 @@ resolved.
 `smc knowledge validate [PATH]` loads Markdown items from the configured company,
 project, and stack knowledge directories, validates their YAML front matter, and
 reports deterministic results without modifying the source documents.
+
+`smc patterns validate [PATH]` loads `pattern.yaml` files from the configured
+pattern directory, validates their metadata and associated source paths, and
+reports deterministic results without modifying pattern files.
 
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

@@ -4,6 +4,7 @@ from pathlib import Path
 
 from smc.domain.knowledge import KnowledgeItem
 from smc.domain.parser import ParserWarning
+from smc.domain.pattern import Pattern
 from smc.domain.scan import ScanStatus
 from smc.domain.stack import StackDetection
 
@@ -92,4 +93,10 @@ class AnalyzeResult:
 class KnowledgeValidationResult:
     items: tuple[KnowledgeItem, ...]
     counts_by_kind: dict[str, int]
+    counts_by_status: dict[str, int]
+
+
+@dataclass(frozen=True)
+class PatternValidationResult:
+    patterns: tuple[Pattern, ...]
     counts_by_status: dict[str, int]

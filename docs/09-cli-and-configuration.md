@@ -108,6 +108,8 @@ knowledge:
   project: knowledge/project
   stack: knowledge/stack
 
+patterns: patterns
+
 context:
   max_tokens: 10000
   output_reserve_tokens: 3000
@@ -137,7 +139,7 @@ observability:
 - `1`: general failure
 - `2`: invalid configuration
 - `3`: repository analysis failure
-- `4`: knowledge validation failure
+- `4`: knowledge or pattern validation failure
 - `5`: context budget failure
 - `6`: tool policy violation
 - `7`: model provider failure

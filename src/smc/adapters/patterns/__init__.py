@@ -1,0 +1,1 @@
+"""Pattern metadata adapters."""

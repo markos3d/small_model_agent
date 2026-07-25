@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "ordered_patterns": [
+    {
+      "id": "angular-table-filtering-v1",
+      "metadata_path": "patterns/angular/table-filtering/pattern.yaml",
+      "name": "Angular table filtering",
+      "quality": "production",
+      "source_paths": [
+        "patterns/angular/table-filtering/component.html",
+        "patterns/angular/table-filtering/component.ts",
+        "patterns/angular/table-filtering/facade.ts"
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "spring-rest-endpoint-v1",
+      "metadata_path": "patterns/spring/rest-endpoint/pattern.yaml",
+      "name": "Spring REST endpoint",
+      "quality": "production",
+      "source_paths": [
+        "patterns/spring/rest-endpoint/CustomerController.java"
+      ],
+      "status": "deprecated"
+    }
+  ]
+}

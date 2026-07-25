@@ -14,6 +14,7 @@ from smc.adapters.git.repository_metadata import GitRepositoryMetadata
 from smc.adapters.knowledge.markdown_source import MarkdownKnowledgeSource
 from smc.adapters.parsers.java_parser import JavaSpringParser
 from smc.adapters.parsers.typescript_parser import TypeScriptAngularParser
+from smc.adapters.patterns.yaml_source import YamlPatternSource
 from smc.adapters.persistence.sqlite_artifact_index import SQLiteArtifactIndex
 from smc.adapters.persistence.sqlite_diagnostics import SQLiteDiagnosticProbe
 from smc.application.analyze_repository import AnalyzeRepository
@@ -21,6 +22,7 @@ from smc.application.diagnose_project import DiagnoseProject
 from smc.application.initialize_project import InitializeProject
 from smc.application.ports.source_parser import SourceParserPort
 from smc.application.validate_knowledge import ValidateKnowledge
+from smc.application.validate_patterns import ValidatePatterns
 
 
 def build_initialize_project() -> InitializeProject:
@@ -79,5 +81,16 @@ def build_validate_knowledge(root: Path) -> ValidateKnowledge:
                 config.knowledge.project,
                 config.knowledge.stack,
             ),
+        )
+    )
+
+
+def build_validate_patterns(root: Path) -> ValidatePatterns:
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    return ValidatePatterns(
+        YamlPatternSource(
+            project_root=config.project.root,
+            location=config.patterns,
         )
     )

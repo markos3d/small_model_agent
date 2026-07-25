@@ -72,6 +72,13 @@ patterns/
 
 ## 4. Pattern metadata
 
+Only files named exactly `pattern.yaml` beneath the configured pattern directory
+are pattern metadata. Associated source files are the regular sibling files in
+the same pattern directory. Metadata and source paths are normalized,
+repository-relative paths. Each metadata file must have the documented
+`<pattern-directory>/<stack>/<pattern>/pattern.yaml` layout, and its `stack`
+mapping must constrain that library stack.
+
 ```yaml
 id: angular-table-filtering-v1
 name: Angular table filtering
@@ -97,6 +104,18 @@ constraints:
   - component_uses_facade
   - no_direct_http
 ```
+
+All shown metadata fields are required. Unknown fields are invalid. Lists must
+be non-empty, contain unique symbolic identifiers, and are normalized
+deterministically. Stack names are symbolic identifiers whose values are
+non-empty compatibility constraints. Copy permissions and prohibitions must not
+overlap, and `mock_data` must be prohibited. `source.repository` and
+`source.commit` are required provenance.
+
+The staleness fields `valid_from`, `valid_until`, and `replacement_id` are
+optional. When both dates are present, `valid_until` cannot precede
+`valid_from`; a replacement identifier uses the same identifier syntax as a
+pattern identifier.
 
 ## 5. Anti-patterns
 

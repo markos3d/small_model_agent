@@ -11,10 +11,15 @@ from smc.bootstrap import (
     build_diagnose_project,
     build_initialize_project,
     build_validate_knowledge,
+    build_validate_patterns,
 )
 from smc.cli.errors import ExitCode
 from smc.cli.output import OutputFormat, OutputWriter
-from smc.domain.errors import ConfigurationError, KnowledgeValidationError
+from smc.domain.errors import (
+    ConfigurationError,
+    KnowledgeValidationError,
+    PatternValidationError,
+)
 from smc.domain.stack import StackDetectionStatus
 
 app = typer.Typer(
@@ -24,7 +29,9 @@ app = typer.Typer(
     pretty_exceptions_enable=False,
 )
 knowledge_app = typer.Typer(help="Validate repository knowledge.", no_args_is_help=True)
+patterns_app = typer.Typer(help="Validate repository patterns.", no_args_is_help=True)
 app.add_typer(knowledge_app, name="knowledge")
+app.add_typer(patterns_app, name="patterns")
 
 
 def _version_callback(value: bool) -> None:
@@ -308,4 +315,85 @@ def knowledge_validate_command(
             f"Knowledge is valid: {len(result.items)} item(s) loaded from "
             "company, project, and stack locations."
         ),
+    )
+
+
+@patterns_app.command("validate")
+def patterns_validate_command(
+    context: typer.Context,
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat,
+        typer.Option("--format", help="Output format."),
+    ] = OutputFormat.HUMAN,
+) -> None:
+    writer = OutputWriter(output_format)
+    try:
+        result = build_validate_patterns(path).execute()
+    except ConfigurationError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "patterns validate",
+                "status": "failed",
+                "error": str(error),
+                "issues": [],
+            },
+            f"Pattern validation failed: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except PatternValidationError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        issues = [
+            {"path": issue.path, "code": issue.code, "message": issue.message}
+            for issue in error.issues
+        ]
+        lines = ["Pattern validation failed:"]
+        lines.extend(f"- {issue.path} [{issue.code}]: {issue.message}" for issue in error.issues)
+        writer.write(
+            {
+                "command": "patterns validate",
+                "status": "failed",
+                "error": str(error),
+                "issues": issues,
+            },
+            "\n".join(lines),
+        )
+        raise typer.Exit(code=int(ExitCode.KNOWLEDGE_VALIDATION_FAILURE)) from None
+    except Exception as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "patterns validate",
+                "status": "failed",
+                "error": str(error),
+                "issues": [],
+            },
+            f"Pattern validation failed: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.KNOWLEDGE_VALIDATION_FAILURE)) from None
+
+    payload = {
+        "command": "patterns validate",
+        "status": "valid",
+        "pattern_count": len(result.patterns),
+        "counts_by_status": result.counts_by_status,
+        "patterns": [
+            {
+                "id": pattern.id,
+                "name": pattern.name,
+                "status": pattern.status.value,
+                "quality": pattern.quality.value,
+                "metadata_path": pattern.metadata_path,
+                "source_paths": list(pattern.source_paths),
+            }
+            for pattern in result.patterns
+        ],
+    }
+    writer.write(
+        payload,
+        f"Patterns are valid: {len(result.patterns)} pattern(s) loaded.",
     )

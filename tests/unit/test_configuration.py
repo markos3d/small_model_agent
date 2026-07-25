@@ -21,6 +21,7 @@ def test_default_configuration_round_trips(tmp_path: Path) -> None:
     assert config.knowledge.company == (tmp_path / "knowledge/company").resolve()
     assert config.knowledge.project == (tmp_path / "knowledge/project").resolve()
     assert config.knowledge.stack == (tmp_path / "knowledge/stack").resolve()
+    assert config.patterns == (tmp_path / "patterns").resolve()
 
 
 def test_unknown_configuration_keys_are_rejected(tmp_path: Path) -> None:
@@ -89,4 +90,23 @@ def test_knowledge_locations_must_be_distinct_and_inside_project_root(
     )
 
     with pytest.raises(ConfigurationError, match="non-overlapping"):
+        YamlConfigLoader().load(config_path)
+
+
+def test_pattern_location_must_remain_inside_project_root(tmp_path: Path) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "schema_version: 1\npatterns: ../external-patterns\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ConfigurationError, match="pattern location must remain"):
+        YamlConfigLoader().load(config_path)
+
+    config_path.write_text(
+        "schema_version: 1\npatterns: knowledge\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ConfigurationError, match="pattern and knowledge locations"):
         YamlConfigLoader().load(config_path)

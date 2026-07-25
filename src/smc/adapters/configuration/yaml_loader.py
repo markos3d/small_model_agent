@@ -37,11 +37,18 @@ class YamlConfigLoader:
                 )
             }
             self._validate_knowledge_paths(knowledge_paths)
+            pattern_path = self._resolve_project_path(
+                project_root,
+                config.patterns,
+                label="pattern location",
+            )
+            self._validate_pattern_path(pattern_path, knowledge_paths)
             return config.model_copy(
                 update={
                     "project": config.project.model_copy(update={"root": project_root}),
                     "storage": config.storage.model_copy(update={"path": storage_path}),
                     "knowledge": config.knowledge.model_copy(update=knowledge_paths),
+                    "patterns": pattern_path,
                 }
             )
         except (OSError, UnicodeError) as exc:
@@ -67,6 +74,7 @@ class YamlConfigLoader:
                 "project": "knowledge/project",
                 "stack": "knowledge/stack",
             },
+            "patterns": "patterns",
         }
         output = StringIO()
         self._yaml.dump(data, output)
@@ -74,10 +82,18 @@ class YamlConfigLoader:
 
     @staticmethod
     def _resolve_knowledge_path(project_root: Path, path: Path) -> Path:
+        return YamlConfigLoader._resolve_project_path(
+            project_root,
+            path,
+            label="knowledge location",
+        )
+
+    @staticmethod
+    def _resolve_project_path(project_root: Path, path: Path, *, label: str) -> Path:
         resolved = path.resolve() if path.is_absolute() else (project_root / path).resolve()
         if not resolved.is_relative_to(project_root):
             raise ConfigurationError(
-                f"knowledge location must remain inside project root {project_root}: {path}"
+                f"{label} must remain inside project root {project_root}: {path}"
             )
         return resolved
 
@@ -91,3 +107,14 @@ class YamlConfigLoader:
                         "knowledge locations must be distinct and non-overlapping: "
                         f"{left_name}={left_path}, {right_name}={right_path}"
                     )
+
+    @staticmethod
+    def _validate_pattern_path(pattern_path: Path, knowledge_paths: dict[str, Path]) -> None:
+        for name, knowledge_path in sorted(knowledge_paths.items()):
+            if pattern_path.is_relative_to(knowledge_path) or knowledge_path.is_relative_to(
+                pattern_path
+            ):
+                raise ConfigurationError(
+                    "pattern and knowledge locations must be non-overlapping: "
+                    f"patterns={pattern_path}, {name}={knowledge_path}"
+                )

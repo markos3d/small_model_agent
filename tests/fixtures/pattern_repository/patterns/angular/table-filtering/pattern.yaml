@@ -1,0 +1,23 @@
+id: angular-table-filtering-v1
+name: Angular table filtering
+status: approved
+quality: production
+intents:
+  - create_table
+  - add_filtering
+stack:
+  angular: ">=17"
+source:
+  repository: customer-portal
+  commit: abc123
+allowed_copy:
+  - structure
+  - naming
+  - control_flow
+prohibited_copy:
+  - identifiers
+  - business_constants
+  - mock_data
+constraints:
+  - component_uses_facade
+  - no_direct_http

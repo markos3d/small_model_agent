@@ -87,6 +87,7 @@ uv run smc --help
 uv run smc init
 uv run smc analyze
 uv run smc doctor
+uv run smc knowledge list
 uv run smc knowledge validate
 uv run smc patterns list
 uv run smc patterns validate
@@ -102,6 +103,11 @@ resolved.
 `smc knowledge validate [PATH]` loads Markdown items from the configured company,
 project, and stack knowledge directories, validates their YAML front matter, and
 reports deterministic results without modifying the source documents.
+
+`smc knowledge list [PATH]` provides a deterministic read-only inventory of all
+validated knowledge, including active and deprecated items. It does not perform
+task-scope selection, conflict resolution, retrieval filtering, ranking, or
+semantic interpretation.
 
 `smc patterns validate [PATH]` loads `pattern.yaml` files from the configured
 pattern directory, validates their metadata and associated source paths, and

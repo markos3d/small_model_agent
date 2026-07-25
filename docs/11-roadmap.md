@@ -59,6 +59,7 @@ Deliverables:
 Commands:
 
 ```bash
+smc knowledge list
 smc knowledge validate
 smc patterns list
 smc patterns propose
@@ -68,6 +69,7 @@ smc patterns validate
 Exit criteria:
 
 - company/project/stack rules load
+- the complete validated knowledge inventory is queryable
 - the complete validated pattern inventory is queryable
 - forbidden and deprecated patterns are excluded by default
 

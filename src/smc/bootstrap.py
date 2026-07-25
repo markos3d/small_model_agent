@@ -20,6 +20,7 @@ from smc.adapters.persistence.sqlite_diagnostics import SQLiteDiagnosticProbe
 from smc.application.analyze_repository import AnalyzeRepository
 from smc.application.diagnose_project import DiagnoseProject
 from smc.application.initialize_project import InitializeProject
+from smc.application.list_knowledge import ListKnowledge
 from smc.application.list_patterns import ListPatterns
 from smc.application.ports.source_parser import SourceParserPort
 from smc.application.validate_knowledge import ValidateKnowledge
@@ -75,6 +76,21 @@ def build_validate_knowledge(root: Path) -> ValidateKnowledge:
     requested_root = root.resolve(strict=True)
     config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
     return ValidateKnowledge(
+        MarkdownKnowledgeSource(
+            project_root=config.project.root,
+            locations=(
+                config.knowledge.company,
+                config.knowledge.project,
+                config.knowledge.stack,
+            ),
+        )
+    )
+
+
+def build_list_knowledge(root: Path) -> ListKnowledge:
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    return ListKnowledge(
         MarkdownKnowledgeSource(
             project_root=config.project.root,
             locations=(

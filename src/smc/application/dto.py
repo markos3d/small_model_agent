@@ -97,6 +97,13 @@ class KnowledgeValidationResult:
 
 
 @dataclass(frozen=True)
+class KnowledgeListResult:
+    items: tuple[KnowledgeItem, ...]
+    counts_by_kind: dict[str, int]
+    counts_by_status: dict[str, int]
+
+
+@dataclass(frozen=True)
 class PatternValidationResult:
     patterns: tuple[Pattern, ...]
     counts_by_status: dict[str, int]

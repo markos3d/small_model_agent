@@ -75,6 +75,27 @@ smc knowledge validate
 smc knowledge list
 ```
 
+`smc knowledge list [PATH]` lists active and deprecated knowledge as a
+deterministic read-only inventory ordered by knowledge identifier and source
+path. It loads through the existing `KnowledgeSourcePort` and performs no
+conflict detection, priority resolution, semantic interpretation, retrieval,
+ranking, task-scope filtering, date filtering, or selection. Invalid
+configuration returns exit code `2`; invalid knowledge content returns exit
+code `4`.
+
+Its successful JSON object contains:
+
+- `command`: `knowledge list`
+- `status`: `success`
+- `item_count`
+- `counts_by_kind`
+- `counts_by_status`
+- `items`
+
+Each knowledge entry contains only `id`, `kind`, `priority`, `status`, and
+`source`. No filters, aliases, as-of-date behavior, or selection semantics are
+defined for this command.
+
 ### Benchmark
 
 ```bash

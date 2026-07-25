@@ -161,7 +161,26 @@ Each knowledge item and pattern may define:
 
 Deprecated items remain searchable for explanation but are excluded from normal pattern selection.
 
-## 8. Pattern inventory
+## 8. Knowledge inventory
+
+`smc knowledge list [PATH]` is a read-only inventory command. It loads and
+validates the configured company, project, and stack knowledge locations through
+the same `KnowledgeSourcePort` contract as `smc knowledge validate`, then lists
+both active and deprecated knowledge.
+
+Inventory listing is not task-scope selection or conflict resolution. It does
+not perform conflict detection, priority resolution, semantic interpretation,
+retrieval, ranking, task-scope filtering, or date filtering. Its deterministic
+order is knowledge identifier followed by source path.
+
+Invalid configuration returns exit code `2`. Invalid knowledge content returns
+exit code `4`. Successful JSON output contains `command`, `status`,
+`item_count`, `counts_by_kind`, `counts_by_status`, and `items`. Each item
+summary contains only `id`, `kind`, `priority`, `status`, and `source`. No
+filters, aliases, as-of-date behavior, or selection semantics are defined for
+this command.
+
+## 9. Pattern inventory
 
 `smc patterns list [PATH]` is a read-only inventory command. It loads and
 validates the configured pattern library through the same source contract as
@@ -178,9 +197,10 @@ exit code `4`. Successful JSON output contains `command`, `status`,
 `pattern_count`, `counts_by_status`, and `patterns`. Each pattern summary
 contains `id`, `name`, `status`, `quality`, `metadata_path`, and `source_paths`.
 
-## 9. Acceptance criteria
+## 10. Acceptance criteria
 
 - mandatory rules can be selected by task scope
+- the complete validated knowledge inventory is queryable without mutation
 - approved patterns are distinguishable from ordinary source files
 - mock data is explicitly prohibited from pattern copying
 - deprecated patterns are excluded by default

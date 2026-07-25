@@ -10,6 +10,7 @@ from smc.bootstrap import (
     build_analyze_repository,
     build_diagnose_project,
     build_initialize_project,
+    build_list_knowledge,
     build_list_patterns,
     build_validate_knowledge,
     build_validate_patterns,
@@ -317,6 +318,90 @@ def knowledge_validate_command(
             "company, project, and stack locations."
         ),
     )
+
+
+@knowledge_app.command("list")
+def knowledge_list_command(
+    context: typer.Context,
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat,
+        typer.Option("--format", help="Output format."),
+    ] = OutputFormat.HUMAN,
+) -> None:
+    writer = OutputWriter(output_format)
+    try:
+        result = build_list_knowledge(path).execute()
+    except ConfigurationError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "knowledge list",
+                "status": "failed",
+                "error": str(error),
+                "issues": [],
+            },
+            f"Knowledge listing failed: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except KnowledgeValidationError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        issues = [
+            {"path": issue.path, "code": issue.code, "message": issue.message}
+            for issue in error.issues
+        ]
+        lines = ["Knowledge listing failed:"]
+        lines.extend(f"- {issue.path} [{issue.code}]: {issue.message}" for issue in error.issues)
+        writer.write(
+            {
+                "command": "knowledge list",
+                "status": "failed",
+                "error": str(error),
+                "issues": issues,
+            },
+            "\n".join(lines),
+        )
+        raise typer.Exit(code=int(ExitCode.KNOWLEDGE_VALIDATION_FAILURE)) from None
+    except Exception as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "knowledge list",
+                "status": "failed",
+                "error": str(error),
+                "issues": [],
+            },
+            f"Knowledge listing failed: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.KNOWLEDGE_VALIDATION_FAILURE)) from None
+
+    payload = {
+        "command": "knowledge list",
+        "status": "success",
+        "item_count": len(result.items),
+        "counts_by_kind": result.counts_by_kind,
+        "counts_by_status": result.counts_by_status,
+        "items": [
+            {
+                "id": item.id,
+                "kind": item.kind.value,
+                "priority": item.priority.value,
+                "status": item.status.value,
+                "source": item.source,
+            }
+            for item in result.items
+        ],
+    }
+    lines = [f"Knowledge items: {len(result.items)}"]
+    lines.extend(
+        f"- {item.id} ({item.status.value}): {item.kind.value}, "
+        f"{item.priority.value} ({item.source})"
+        for item in result.items
+    )
+    writer.write(payload, "\n".join(lines))
 
 
 @patterns_app.command("validate")

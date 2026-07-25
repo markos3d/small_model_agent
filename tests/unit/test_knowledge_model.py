@@ -18,6 +18,7 @@ def make_item(**updates: object) -> KnowledgeItem:
         "kind": KnowledgeKind.RULE,
         "priority": KnowledgePriority.MANDATORY,
         "status": KnowledgeStatus.ACTIVE,
+        "origin": "company",
         "scope": {"stack": ["angular"]},
         "tags": ["http", "architecture"],
         "content": "Components must use a facade.\n",
@@ -66,7 +67,7 @@ def test_knowledge_item_rejects_unknown_fields_and_invalid_dates() -> None:
 
 @pytest.mark.parametrize(
     "field",
-    ["id", "kind", "priority", "status", "scope", "content", "source"],
+    ["id", "kind", "priority", "status", "origin", "scope", "content", "source"],
 )
 def test_knowledge_item_requires_documented_fields(field: str) -> None:
     values = make_item().model_dump()

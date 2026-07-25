@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import date
-from enum import StrEnum
+from enum import IntEnum, StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -24,6 +25,22 @@ class KnowledgePriority(StrEnum):
 class KnowledgeStatus(StrEnum):
     ACTIVE = "active"
     DEPRECATED = "deprecated"
+
+
+class KnowledgeOrigin(StrEnum):
+    COMPANY = "company"
+    PROJECT = "project"
+    STACK = "stack"
+
+
+class KnowledgePrecedence(IntEnum):
+    COMPANY_MANDATORY = 1
+    PROJECT_MANDATORY = 2
+    ARCHITECTURE_DECISION = 3
+    PROJECT_RECOMMENDED = 4
+    STACK_RECOMMENDED = 5
+    GUIDELINE = 6
+    UNSPECIFIED = 7
 
 
 class KnowledgeScope(BaseModel):
@@ -57,6 +74,7 @@ class KnowledgeItem(BaseModel):
     kind: KnowledgeKind
     priority: KnowledgePriority
     status: KnowledgeStatus
+    origin: KnowledgeOrigin
     scope: KnowledgeScope
     tags: tuple[str, ...] = ()
     valid_from: date | None = None
@@ -104,3 +122,28 @@ class KnowledgeItem(BaseModel):
         ):
             raise ValueError("valid_until must not be earlier than valid_from")
         return self
+
+
+def knowledge_precedence(item: KnowledgeItem) -> KnowledgePrecedence:
+    if item.origin is KnowledgeOrigin.COMPANY and item.priority is KnowledgePriority.MANDATORY:
+        return KnowledgePrecedence.COMPANY_MANDATORY
+    if item.origin is KnowledgeOrigin.PROJECT and item.priority is KnowledgePriority.MANDATORY:
+        return KnowledgePrecedence.PROJECT_MANDATORY
+    if item.kind is KnowledgeKind.ARCHITECTURE_DECISION:
+        return KnowledgePrecedence.ARCHITECTURE_DECISION
+    if item.origin is KnowledgeOrigin.PROJECT and item.priority is KnowledgePriority.RECOMMENDED:
+        return KnowledgePrecedence.PROJECT_RECOMMENDED
+    if item.origin is KnowledgeOrigin.STACK and item.priority is KnowledgePriority.RECOMMENDED:
+        return KnowledgePrecedence.STACK_RECOMMENDED
+    if item.kind is KnowledgeKind.GUIDELINE:
+        return KnowledgePrecedence.GUIDELINE
+    return KnowledgePrecedence.UNSPECIFIED
+
+
+def order_knowledge_by_precedence(items: Iterable[KnowledgeItem]) -> tuple[KnowledgeItem, ...]:
+    return tuple(
+        sorted(
+            items,
+            key=lambda item: (knowledge_precedence(item), item.id, item.source),
+        )
+    )

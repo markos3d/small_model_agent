@@ -14,6 +14,7 @@ def knowledge_item(
             "kind": kind,
             "priority": "mandatory",
             "status": status,
+            "origin": "company",
             "scope": {"stack": ["angular"]},
             "content": "Use the approved architecture.\n",
             "source": source,

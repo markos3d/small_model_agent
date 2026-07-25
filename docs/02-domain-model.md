@@ -91,6 +91,7 @@ content: Components must not call HTTP services directly.
 source: knowledge/company/angular.md
 status: active
 valid_from: 2026-01-01
+origin: company
 ```
 
 Kinds:
@@ -107,6 +108,17 @@ Priorities:
 - `mandatory`
 - `recommended`
 - `informational`
+
+Origins:
+
+- `company`
+- `project`
+- `stack`
+
+Origin is assigned by the knowledge source adapter from the configured
+location. It is not authored in YAML front matter. The deterministic Phase 2
+precedence classification is defined in
+[`04-knowledge-and-patterns.md`](04-knowledge-and-patterns.md).
 
 ## 4. Pattern
 

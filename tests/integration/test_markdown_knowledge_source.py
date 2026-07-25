@@ -5,6 +5,7 @@ import pytest
 
 from smc.adapters.knowledge.markdown_source import MarkdownKnowledgeSource
 from smc.domain.errors import KnowledgeValidationError
+from smc.domain.knowledge import KnowledgeOrigin
 
 FIXTURE_ROOT = Path(__file__).parents[1] / "fixtures/knowledge_repository"
 EXPECTED_PATH = Path(__file__).parents[1] / "fixtures/expected/phase2-knowledge-loading-v1.json"
@@ -13,11 +14,11 @@ EXPECTED_PATH = Path(__file__).parents[1] / "fixtures/expected/phase2-knowledge-
 def source(root: Path) -> MarkdownKnowledgeSource:
     return MarkdownKnowledgeSource(
         root,
-        (
-            root / "knowledge/company",
-            root / "knowledge/project",
-            root / "knowledge/stack",
-        ),
+        {
+            KnowledgeOrigin.COMPANY: root / "knowledge/company",
+            KnowledgeOrigin.PROJECT: root / "knowledge/project",
+            KnowledgeOrigin.STACK: root / "knowledge/stack",
+        },
     )
 
 
@@ -66,6 +67,11 @@ def test_fixture_loads_in_versioned_deterministic_order_without_modification(
     second = source(FIXTURE_ROOT).load()
 
     assert [render_item(item) for item in first] == expected["ordered_items"]
+    assert {item.id: item.origin for item in first} == {
+        "company-spring-security": KnowledgeOrigin.COMPANY,
+        "project-customer-boundary": KnowledgeOrigin.PROJECT,
+        "stack-angular-facade": KnowledgeOrigin.STACK,
+    }
     assert second == first
     assert {path: path.read_bytes() for path in fixture_paths} == before
 

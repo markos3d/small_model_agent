@@ -25,6 +25,7 @@ from smc.application.list_patterns import ListPatterns
 from smc.application.ports.source_parser import SourceParserPort
 from smc.application.validate_knowledge import ValidateKnowledge
 from smc.application.validate_patterns import ValidatePatterns
+from smc.domain.knowledge import KnowledgeOrigin
 
 
 def build_initialize_project() -> InitializeProject:
@@ -78,11 +79,11 @@ def build_validate_knowledge(root: Path) -> ValidateKnowledge:
     return ValidateKnowledge(
         MarkdownKnowledgeSource(
             project_root=config.project.root,
-            locations=(
-                config.knowledge.company,
-                config.knowledge.project,
-                config.knowledge.stack,
-            ),
+            locations={
+                KnowledgeOrigin.COMPANY: config.knowledge.company,
+                KnowledgeOrigin.PROJECT: config.knowledge.project,
+                KnowledgeOrigin.STACK: config.knowledge.stack,
+            },
         )
     )
 
@@ -93,11 +94,11 @@ def build_list_knowledge(root: Path) -> ListKnowledge:
     return ListKnowledge(
         MarkdownKnowledgeSource(
             project_root=config.project.root,
-            locations=(
-                config.knowledge.company,
-                config.knowledge.project,
-                config.knowledge.stack,
-            ),
+            locations={
+                KnowledgeOrigin.COMPANY: config.knowledge.company,
+                KnowledgeOrigin.PROJECT: config.knowledge.project,
+                KnowledgeOrigin.STACK: config.knowledge.stack,
+            },
         )
     )
 

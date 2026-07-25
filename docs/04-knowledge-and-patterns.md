@@ -13,6 +13,30 @@ Conflict priority:
 
 A lower-priority item cannot override a higher-priority mandatory item.
 
+### 1.1 Phase 2 precedence classification
+
+Each loaded knowledge item has an origin derived from the configured location
+that supplied it: `company`, `project`, or `stack`. Origin is adapter-supplied
+provenance; it is not front matter and must not be inferred from path names.
+
+The read-only Phase 2 precedence policy classifies an item using the first
+matching level:
+
+1. `company` origin and `mandatory` priority
+2. `project` origin and `mandatory` priority
+3. `architecture_decision` kind
+4. `project` origin and `recommended` priority
+5. `stack` origin and `recommended` priority
+6. `guideline` kind
+7. `unspecified` when no documented level matches
+
+Knowledge ordered by precedence uses `(precedence, id, source)` as its stable
+sort key. This policy only classifies and orders already validated items. It
+does not detect semantic conflicts, suppress lower-precedence items, select
+knowledge for a task, filter by status or validity date, interpret scope, or
+perform retrieval or ranking. The inventory and validation commands retain
+their existing output and ordering contracts.
+
 ## 2. Filesystem format
 
 ```text

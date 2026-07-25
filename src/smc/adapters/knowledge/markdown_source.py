@@ -9,7 +9,7 @@ from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
 from smc.domain.errors import KnowledgeValidationError, KnowledgeValidationIssue
-from smc.domain.knowledge import KnowledgeItem
+from smc.domain.knowledge import KnowledgeItem, KnowledgeOrigin
 
 _FRONT_MATTER_FIELDS = frozenset(
     {
@@ -26,17 +26,21 @@ _FRONT_MATTER_FIELDS = frozenset(
 
 
 class MarkdownKnowledgeSource:
-    def __init__(self, project_root: Path, locations: tuple[Path, ...]) -> None:
+    def __init__(
+        self,
+        project_root: Path,
+        locations: Mapping[KnowledgeOrigin, Path],
+    ) -> None:
         self._project_root = project_root.resolve()
-        self._locations = locations
+        self._locations = tuple(sorted(locations.items(), key=lambda item: item[0].value))
 
     def load(self) -> tuple[KnowledgeItem, ...]:
         issues: list[KnowledgeValidationIssue] = []
         candidates = self._discover(issues)
         items: list[KnowledgeItem] = []
 
-        for source, path in candidates:
-            item = self._load_item(source, path, issues)
+        for source, path, origin in candidates:
+            item = self._load_item(source, path, origin, issues)
             if item is not None:
                 items.append(item)
 
@@ -46,9 +50,12 @@ class MarkdownKnowledgeSource:
             raise KnowledgeValidationError(tuple(issues))
         return tuple(items)
 
-    def _discover(self, issues: list[KnowledgeValidationIssue]) -> tuple[tuple[str, Path], ...]:
-        candidates: dict[str, Path] = {}
-        for location in self._locations:
+    def _discover(
+        self,
+        issues: list[KnowledgeValidationIssue],
+    ) -> tuple[tuple[str, Path, KnowledgeOrigin], ...]:
+        candidates: dict[str, tuple[Path, KnowledgeOrigin]] = {}
+        for origin, location in self._locations:
             if not location.exists():
                 continue
             source = self._display_path(location)
@@ -97,8 +104,10 @@ class MarkdownKnowledgeSource:
                     continue
                 normalized = self._validated_source_path(path, issues)
                 if normalized is not None:
-                    candidates.setdefault(normalized, path)
-        return tuple(sorted(candidates.items()))
+                    candidates.setdefault(normalized, (path, origin))
+        return tuple(
+            (source, path, origin) for source, (path, origin) in sorted(candidates.items())
+        )
 
     def _validated_source_path(
         self, path: Path, issues: list[KnowledgeValidationIssue]
@@ -130,6 +139,7 @@ class MarkdownKnowledgeSource:
         self,
         source: str,
         path: Path,
+        origin: KnowledgeOrigin,
         issues: list[KnowledgeValidationIssue],
     ) -> KnowledgeItem | None:
         try:
@@ -159,7 +169,14 @@ class MarkdownKnowledgeSource:
             )
             return None
         try:
-            return KnowledgeItem.model_validate({**metadata, "content": content, "source": source})
+            return KnowledgeItem.model_validate(
+                {
+                    **metadata,
+                    "content": content,
+                    "source": source,
+                    "origin": origin,
+                }
+            )
         except ValidationError as error:
             for detail in error.errors(include_url=False):
                 location = ".".join(str(part) for part in detail["loc"]) or "front matter"

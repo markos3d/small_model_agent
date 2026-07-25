@@ -103,6 +103,11 @@ storage:
   path: .smc/smc.db
   session_store: memory
 
+knowledge:
+  company: knowledge/company
+  project: knowledge/project
+  stack: knowledge/stack
+
 context:
   max_tokens: 10000
   output_reserve_tokens: 3000

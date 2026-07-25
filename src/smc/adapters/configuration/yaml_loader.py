@@ -28,10 +28,20 @@ class YamlConfigLoader:
             storage_path = config.storage.path
             if not storage_path.is_absolute():
                 storage_path = (project_root / storage_path).resolve()
+            knowledge_paths = {
+                name: self._resolve_knowledge_path(project_root, path)
+                for name, path in (
+                    ("company", config.knowledge.company),
+                    ("project", config.knowledge.project),
+                    ("stack", config.knowledge.stack),
+                )
+            }
+            self._validate_knowledge_paths(knowledge_paths)
             return config.model_copy(
                 update={
                     "project": config.project.model_copy(update={"root": project_root}),
                     "storage": config.storage.model_copy(update={"path": storage_path}),
+                    "knowledge": config.knowledge.model_copy(update=knowledge_paths),
                 }
             )
         except (OSError, UnicodeError) as exc:
@@ -52,7 +62,32 @@ class YamlConfigLoader:
                 "max_file_size_bytes": 2 * 1024 * 1024,
                 "allow_internal_symlinks": True,
             },
+            "knowledge": {
+                "company": "knowledge/company",
+                "project": "knowledge/project",
+                "stack": "knowledge/stack",
+            },
         }
         output = StringIO()
         self._yaml.dump(data, output)
         return output.getvalue()
+
+    @staticmethod
+    def _resolve_knowledge_path(project_root: Path, path: Path) -> Path:
+        resolved = path.resolve() if path.is_absolute() else (project_root / path).resolve()
+        if not resolved.is_relative_to(project_root):
+            raise ConfigurationError(
+                f"knowledge location must remain inside project root {project_root}: {path}"
+            )
+        return resolved
+
+    @staticmethod
+    def _validate_knowledge_paths(paths: dict[str, Path]) -> None:
+        ordered = sorted(paths.items())
+        for index, (left_name, left_path) in enumerate(ordered):
+            for right_name, right_path in ordered[index + 1 :]:
+                if left_path.is_relative_to(right_path) or right_path.is_relative_to(left_path):
+                    raise ConfigurationError(
+                        "knowledge locations must be distinct and non-overlapping: "
+                        f"{left_name}={left_path}, {right_name}={right_path}"
+                    )

@@ -80,13 +80,14 @@ uv sync --extra dev
 uv run python scripts/check.py
 ```
 
-Available Phase 0/1 commands:
+Available commands:
 
 ```bash
 uv run smc --help
 uv run smc init
 uv run smc analyze
 uv run smc doctor
+uv run smc knowledge validate
 ```
 
 `smc analyze [PATH]` loads `.smc/config.yaml`, stores the completed scan in
@@ -95,6 +96,10 @@ Repository IDs are SHA-256 identities of the canonical project-root location,
 so the absolute root is never exported or displayed. Each scan attempt receives
 a fresh UUID-based ID, and a Git commit SHA is recorded only when `HEAD` can be
 resolved.
+
+`smc knowledge validate [PATH]` loads Markdown items from the configured company,
+project, and stack knowledge directories, validates their YAML front matter, and
+reports deterministic results without modifying the source documents.
 
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

@@ -10,10 +10,11 @@ from smc.bootstrap import (
     build_analyze_repository,
     build_diagnose_project,
     build_initialize_project,
+    build_validate_knowledge,
 )
 from smc.cli.errors import ExitCode
 from smc.cli.output import OutputFormat, OutputWriter
-from smc.domain.errors import ConfigurationError
+from smc.domain.errors import ConfigurationError, KnowledgeValidationError
 from smc.domain.stack import StackDetectionStatus
 
 app = typer.Typer(
@@ -22,6 +23,8 @@ app = typer.Typer(
     no_args_is_help=True,
     pretty_exceptions_enable=False,
 )
+knowledge_app = typer.Typer(help="Validate repository knowledge.", no_args_is_help=True)
+app.add_typer(knowledge_app, name="knowledge")
 
 
 def _version_callback(value: bool) -> None:
@@ -222,3 +225,87 @@ def analyze_command(
         for item in result.skipped_sources
     )
     writer.write(payload, "\n".join(lines))
+
+
+@knowledge_app.command("validate")
+def knowledge_validate_command(
+    context: typer.Context,
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat,
+        typer.Option("--format", help="Output format."),
+    ] = OutputFormat.HUMAN,
+) -> None:
+    writer = OutputWriter(output_format)
+    try:
+        result = build_validate_knowledge(path).execute()
+    except ConfigurationError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "knowledge validate",
+                "status": "failed",
+                "error": str(error),
+                "issues": [],
+            },
+            f"Knowledge validation failed: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except KnowledgeValidationError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        issues = [
+            {"path": issue.path, "code": issue.code, "message": issue.message}
+            for issue in error.issues
+        ]
+        lines = ["Knowledge validation failed:"]
+        lines.extend(f"- {issue.path} [{issue.code}]: {issue.message}" for issue in error.issues)
+        writer.write(
+            {
+                "command": "knowledge validate",
+                "status": "failed",
+                "error": str(error),
+                "issues": issues,
+            },
+            "\n".join(lines),
+        )
+        raise typer.Exit(code=int(ExitCode.KNOWLEDGE_VALIDATION_FAILURE)) from None
+    except Exception as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "knowledge validate",
+                "status": "failed",
+                "error": str(error),
+                "issues": [],
+            },
+            f"Knowledge validation failed: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.KNOWLEDGE_VALIDATION_FAILURE)) from None
+
+    payload = {
+        "command": "knowledge validate",
+        "status": "valid",
+        "item_count": len(result.items),
+        "counts_by_kind": result.counts_by_kind,
+        "counts_by_status": result.counts_by_status,
+        "items": [
+            {
+                "id": item.id,
+                "kind": item.kind.value,
+                "priority": item.priority.value,
+                "status": item.status.value,
+                "source": item.source,
+            }
+            for item in result.items
+        ],
+    }
+    writer.write(
+        payload,
+        (
+            f"Knowledge is valid: {len(result.items)} item(s) loaded from "
+            "company, project, and stack locations."
+        ),
+    )

@@ -24,8 +24,15 @@ class ScanConfig(StrictModel):
     allow_internal_symlinks: bool = True
 
 
+class KnowledgeConfig(StrictModel):
+    company: Path = Path("knowledge/company")
+    project: Path = Path("knowledge/project")
+    stack: Path = Path("knowledge/stack")
+
+
 class SmcConfig(StrictModel):
     schema_version: Literal[1] = 1
     project: ProjectConfig = ProjectConfig()
     storage: StorageConfig = StorageConfig()
     scan: ScanConfig = ScanConfig()
+    knowledge: KnowledgeConfig = KnowledgeConfig()

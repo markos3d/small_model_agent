@@ -11,6 +11,7 @@ from smc.adapters.export.json_manifest_exporter import JsonManifestExporter
 from smc.adapters.filesystem.project_workspace import FilesystemProjectWorkspace
 from smc.adapters.filesystem.repository_source import FilesystemSourceRepository
 from smc.adapters.git.repository_metadata import GitRepositoryMetadata
+from smc.adapters.knowledge.markdown_source import MarkdownKnowledgeSource
 from smc.adapters.parsers.java_parser import JavaSpringParser
 from smc.adapters.parsers.typescript_parser import TypeScriptAngularParser
 from smc.adapters.persistence.sqlite_artifact_index import SQLiteArtifactIndex
@@ -19,6 +20,7 @@ from smc.application.analyze_repository import AnalyzeRepository
 from smc.application.diagnose_project import DiagnoseProject
 from smc.application.initialize_project import InitializeProject
 from smc.application.ports.source_parser import SourceParserPort
+from smc.application.validate_knowledge import ValidateKnowledge
 
 
 def build_initialize_project() -> InitializeProject:
@@ -63,4 +65,19 @@ def build_analyze_repository(root: Path) -> AnalyzeRepository:
         manifest_destination=repository.root / ".smc",
         clock=lambda: datetime.now(UTC),
         scan_id_factory=lambda: f"scan_{uuid4().hex}",
+    )
+
+
+def build_validate_knowledge(root: Path) -> ValidateKnowledge:
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    return ValidateKnowledge(
+        MarkdownKnowledgeSource(
+            project_root=config.project.root,
+            locations=(
+                config.knowledge.company,
+                config.knowledge.project,
+                config.knowledge.stack,
+            ),
+        )
     )

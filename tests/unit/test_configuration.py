@@ -18,6 +18,9 @@ def test_default_configuration_round_trips(tmp_path: Path) -> None:
     assert config.scan.max_file_size_bytes == 2 * 1024 * 1024
     assert config.project.root == tmp_path.resolve()
     assert config.storage.path == (tmp_path / ".smc/smc.db").resolve()
+    assert config.knowledge.company == (tmp_path / "knowledge/company").resolve()
+    assert config.knowledge.project == (tmp_path / "knowledge/project").resolve()
+    assert config.knowledge.stack == (tmp_path / "knowledge/stack").resolve()
 
 
 def test_unknown_configuration_keys_are_rejected(tmp_path: Path) -> None:
@@ -57,4 +60,33 @@ def test_non_utf8_configuration_is_reported_as_unreadable(tmp_path: Path) -> Non
     config_path.write_bytes(b"\xff\xfe")
 
     with pytest.raises(ConfigurationError, match="cannot read configuration"):
+        YamlConfigLoader().load(config_path)
+
+
+def test_knowledge_locations_must_be_distinct_and_inside_project_root(
+    tmp_path: Path,
+) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "schema_version: 1\n"
+        "knowledge:\n"
+        "  company: knowledge/shared\n"
+        "  project: knowledge/shared\n"
+        "  stack: ../external\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ConfigurationError, match="inside project root"):
+        YamlConfigLoader().load(config_path)
+
+    config_path.write_text(
+        "schema_version: 1\n"
+        "knowledge:\n"
+        "  company: knowledge\n"
+        "  project: knowledge/project\n"
+        "  stack: knowledge/stack\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ConfigurationError, match="non-overlapping"):
         YamlConfigLoader().load(config_path)

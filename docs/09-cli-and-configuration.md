@@ -51,6 +51,23 @@ smc patterns propose src/app/customer
 smc patterns validate
 ```
 
+`smc patterns list [PATH]` lists all validated pattern statuses as a
+deterministic read-only inventory ordered by pattern identifier and metadata
+path. It performs no retrieval filtering or selection. Invalid configuration
+returns exit code `2`; invalid pattern content returns exit code `4`.
+
+Its successful JSON object contains:
+
+- `command`: `patterns list`
+- `status`: `success`
+- `pattern_count`
+- `counts_by_status`
+- `patterns`
+
+Each pattern entry contains `id`, `name`, `status`, `quality`,
+`metadata_path`, and `source_paths`. No filters, aliases, ranking, selection,
+or as-of-date semantics are defined for this command.
+
 ### Knowledge management
 
 ```bash

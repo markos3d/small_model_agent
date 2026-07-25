@@ -161,10 +161,28 @@ Each knowledge item and pattern may define:
 
 Deprecated items remain searchable for explanation but are excluded from normal pattern selection.
 
-## 8. Acceptance criteria
+## 8. Pattern inventory
+
+`smc patterns list [PATH]` is a read-only inventory command. It loads and
+validates the configured pattern library through the same source contract as
+`smc patterns validate`, then lists every pattern status: `approved`,
+`candidate`, `deprecated`, and `forbidden`.
+
+Inventory listing is not normal pattern selection. It does not filter, rank,
+select, or evaluate framework compatibility, validity dates, intents, or
+constraints. Its deterministic order is pattern identifier followed by
+metadata path.
+
+Invalid configuration returns exit code `2`. Invalid pattern content returns
+exit code `4`. Successful JSON output contains `command`, `status`,
+`pattern_count`, `counts_by_status`, and `patterns`. Each pattern summary
+contains `id`, `name`, `status`, `quality`, `metadata_path`, and `source_paths`.
+
+## 9. Acceptance criteria
 
 - mandatory rules can be selected by task scope
 - approved patterns are distinguishable from ordinary source files
 - mock data is explicitly prohibited from pattern copying
 - deprecated patterns are excluded by default
 - every included pattern has provenance
+- the complete validated pattern inventory is queryable without mutation

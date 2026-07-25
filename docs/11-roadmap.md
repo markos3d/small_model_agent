@@ -60,6 +60,7 @@ Commands:
 
 ```bash
 smc knowledge validate
+smc patterns list
 smc patterns propose
 smc patterns validate
 ```
@@ -67,7 +68,7 @@ smc patterns validate
 Exit criteria:
 
 - company/project/stack rules load
-- approved patterns are queryable
+- the complete validated pattern inventory is queryable
 - forbidden and deprecated patterns are excluded by default
 
 ## Phase 3 — Retrieval Engine

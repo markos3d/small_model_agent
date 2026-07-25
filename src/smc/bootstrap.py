@@ -20,6 +20,7 @@ from smc.adapters.persistence.sqlite_diagnostics import SQLiteDiagnosticProbe
 from smc.application.analyze_repository import AnalyzeRepository
 from smc.application.diagnose_project import DiagnoseProject
 from smc.application.initialize_project import InitializeProject
+from smc.application.list_patterns import ListPatterns
 from smc.application.ports.source_parser import SourceParserPort
 from smc.application.validate_knowledge import ValidateKnowledge
 from smc.application.validate_patterns import ValidatePatterns
@@ -89,6 +90,17 @@ def build_validate_patterns(root: Path) -> ValidatePatterns:
     requested_root = root.resolve(strict=True)
     config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
     return ValidatePatterns(
+        YamlPatternSource(
+            project_root=config.project.root,
+            location=config.patterns,
+        )
+    )
+
+
+def build_list_patterns(root: Path) -> ListPatterns:
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    return ListPatterns(
         YamlPatternSource(
             project_root=config.project.root,
             location=config.patterns,

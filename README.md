@@ -88,6 +88,7 @@ uv run smc init
 uv run smc analyze
 uv run smc doctor
 uv run smc knowledge validate
+uv run smc patterns list
 uv run smc patterns validate
 ```
 
@@ -105,6 +106,10 @@ reports deterministic results without modifying the source documents.
 `smc patterns validate [PATH]` loads `pattern.yaml` files from the configured
 pattern directory, validates their metadata and associated source paths, and
 reports deterministic results without modifying pattern files.
+
+`smc patterns list [PATH]` provides a deterministic read-only inventory of all
+validated patterns, including candidate, deprecated, and forbidden entries. It
+does not perform retrieval filtering, ranking, or pattern selection.
 
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

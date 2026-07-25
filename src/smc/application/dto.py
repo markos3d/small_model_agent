@@ -100,3 +100,9 @@ class KnowledgeValidationResult:
 class PatternValidationResult:
     patterns: tuple[Pattern, ...]
     counts_by_status: dict[str, int]
+
+
+@dataclass(frozen=True)
+class PatternListResult:
+    patterns: tuple[Pattern, ...]
+    counts_by_status: dict[str, int]

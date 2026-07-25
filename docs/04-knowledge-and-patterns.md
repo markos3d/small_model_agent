@@ -185,6 +185,21 @@ Each knowledge item and pattern may define:
 
 Deprecated items remain searchable for explanation but are excluded from normal pattern selection.
 
+### 7.1 Phase 2 default pattern eligibility
+
+The read-only Phase 2 default eligibility policy classifies an already validated
+pattern-library entry using its status:
+
+- `approved` is eligible for normal pattern selection
+- `candidate`, `deprecated`, and `forbidden` are ineligible
+
+The policy returns a deterministic eligibility decision and reason. It does not
+select patterns, provide a historical-use override, evaluate validity dates or
+stack compatibility, interpret intents or constraints, perform retrieval or
+ranking, or mutate pattern metadata. Those behaviors remain outside this Phase
+2 slice. Pattern inventory and validation commands retain their existing output
+and ordering contracts and continue to include every status.
+
 ## 8. Knowledge inventory
 
 `smc knowledge list [PATH]` is a read-only inventory command. It loads and

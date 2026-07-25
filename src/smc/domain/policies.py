@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from smc.domain.artifact import ArtifactQuality, ArtifactRole, RepositoryArtifact
+from smc.domain.pattern import Pattern, PatternStatus
 
 
 @dataclass(frozen=True)
@@ -65,3 +66,12 @@ def production_pattern_eligibility(artifact: RepositoryArtifact) -> EligibilityD
             f"quality '{classification.quality.value}' is not eligible for production patterns",
         )
     return EligibilityDecision(True, "artifact satisfies the production-pattern safety policy")
+
+
+def default_pattern_eligibility(pattern: Pattern) -> EligibilityDecision:
+    if pattern.status is not PatternStatus.APPROVED:
+        return EligibilityDecision(
+            False,
+            f"status '{pattern.status.value}' is not eligible for normal pattern selection",
+        )
+    return EligibilityDecision(True, "pattern is approved for normal pattern selection")

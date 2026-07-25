@@ -7,7 +7,8 @@ from smc.domain.artifact import (
     EvidenceSignal,
     RepositoryArtifact,
 )
-from smc.domain.policies import production_pattern_eligibility
+from smc.domain.pattern import Pattern, PatternStatus
+from smc.domain.policies import default_pattern_eligibility, production_pattern_eligibility
 
 
 def artifact(
@@ -31,6 +32,60 @@ def artifact(
             ),
         ),
     )
+
+
+def pattern(status: PatternStatus) -> Pattern:
+    return Pattern.model_validate(
+        {
+            "id": f"{status.value}-pattern",
+            "name": "Pattern eligibility example",
+            "status": status,
+            "quality": "production",
+            "intents": ["create_feature"],
+            "stack": {"angular": ">=17"},
+            "source": {"repository": "customer-portal", "commit": "abc123"},
+            "allowed_copy": ["structure"],
+            "prohibited_copy": ["identifiers", "mock_data"],
+            "constraints": ["use_facade"],
+            "valid_from": "2099-01-01",
+            "metadata_path": f"patterns/angular/{status.value}/pattern.yaml",
+        }
+    )
+
+
+def test_approved_library_pattern_is_eligible_for_normal_selection() -> None:
+    approved = pattern(PatternStatus.APPROVED)
+    decision = default_pattern_eligibility(approved)
+
+    assert decision == type(decision)(
+        eligible=True,
+        reason="pattern is approved for normal pattern selection",
+    )
+
+
+@pytest.mark.parametrize(
+    "status",
+    [PatternStatus.CANDIDATE, PatternStatus.DEPRECATED, PatternStatus.FORBIDDEN],
+)
+def test_unapproved_library_statuses_are_ineligible_by_default(status: PatternStatus) -> None:
+    decision = default_pattern_eligibility(pattern(status))
+
+    assert decision.eligible is False
+    assert decision.reason == (
+        f"status '{status.value}' is not eligible for normal pattern selection"
+    )
+
+
+def test_default_library_eligibility_is_deterministic_read_only_and_status_only() -> None:
+    approved = pattern(PatternStatus.APPROVED)
+    snapshot = approved.model_dump()
+
+    first = default_pattern_eligibility(approved)
+    second = default_pattern_eligibility(approved)
+
+    assert first == second
+    assert first.eligible is True
+    assert approved.model_dump() == snapshot
 
 
 @pytest.mark.parametrize(

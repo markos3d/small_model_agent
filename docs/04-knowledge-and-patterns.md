@@ -143,7 +143,9 @@ pattern identifier.
 
 ## 5. Anti-patterns
 
-Anti-patterns are first-class knowledge.
+Anti-patterns are first-class domain knowledge represented by the separate
+immutable `AntiPattern` model. They are not members of `KnowledgeKind` and do
+not change the `KnowledgeItem` schema.
 
 ```yaml
 id: anti-inline-mock-data
@@ -159,6 +161,10 @@ action:
   retrieval: exclude_as_pattern
   review: fail
 ```
+
+The Phase 2 representation validates and normalizes this metadata without
+performing matching, retrieval filtering, review enforcement, loading, or
+inventory behavior.
 
 ## 6. Pattern approval workflow
 

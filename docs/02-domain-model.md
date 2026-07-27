@@ -162,7 +162,31 @@ constraints are symbolic identifiers, and `stack` maps stack identifiers to
 non-empty compatibility constraints. Pattern provenance requires both a source
 repository and source commit.
 
-## 5. RetrievalDecision
+## 5. AntiPattern
+
+Anti-patterns use a separate immutable domain model. They are not a
+`KnowledgeKind` and do not alter the `KnowledgeItem` metadata contract.
+
+```yaml
+id: anti-inline-mock-data
+kind: anti_pattern
+severity: high
+match:
+  artifact_roles:
+    - production
+  indicators:
+    - large_inline_object_array
+message: Production components must not contain inline mock data.
+action:
+  retrieval: exclude_as_pattern
+  review: fail
+```
+
+The Phase 2 model represents validated anti-pattern metadata only. Loading,
+inventory, matching, retrieval filtering, and review enforcement are separate
+application or policy concerns.
+
+## 6. RetrievalDecision
 
 ```yaml
 candidate_id: artifact_123
@@ -186,7 +210,7 @@ Decision:
 - `excluded`
 - `truncated`
 
-## 6. ContextPacket
+## 7. ContextPacket
 
 ```yaml
 id: context_123
@@ -217,7 +241,7 @@ Required sections:
 7. explicit exclusions and warnings
 8. output contract
 
-## 7. TaskSession
+## 8. TaskSession
 
 Temporary task state.
 
@@ -234,7 +258,7 @@ expires_at: 2026-07-25T20:00:00Z
 
 Session state must not automatically become permanent knowledge.
 
-## 8. ToolPolicy
+## 9. ToolPolicy
 
 ```yaml
 phase: analyze

@@ -125,5 +125,11 @@ It requires explicit semantic metadata, a clean Git worktree with a resolvable
 contents. It never writes files, infers related files, invokes an LLM, or
 approves a pattern.
 
+Phase 3 has begun with an immutable, deterministic task-classification contract
+and a rule-first application service. It classifies stack, intent, artifact
+target, feature module, and risk with stable explanation codes. It is not yet
+registered as `smc context`; candidate generation, retrieval traces, context
+building, embeddings, reranking, and LLM use remain future slices.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

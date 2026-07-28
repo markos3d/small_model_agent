@@ -13,3 +13,7 @@ read-only loaders.
 `phase2-pattern-proposal-v1.json` records the stable portion of the deterministic
 read-only pattern proposal preview. Runtime scan and Git commit identities, plus
 the equivalent rendered YAML string, are intentionally excluded.
+
+`phase3-task-classification-v1.json` records the complete deterministic,
+rule-first task-classification result for the primary filtering example,
+including stable reason codes and canonical explanation ordering.

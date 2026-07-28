@@ -25,6 +25,38 @@ Fields:
 - `status`
 - timestamps
 
+### 1.1 Phase 3 task classification
+
+The initial Phase 3 classification is a separate immutable value object:
+
+```yaml
+stack: mixed
+intent: modify
+artifact_target: component
+feature_module: customer
+risk: medium
+reasons:
+  - dimension: stack
+    code: stack_keyword_match
+    matched_terms:
+      - server-side
+    detail: matched explicit stack terms
+```
+
+Values are:
+
+- stack: `angular`, `spring`, `postgresql`, `mixed`, `unknown`
+- intent: `create`, `modify`, `debug`, `refactor`, `review`, `explain`, `unknown`
+- artifact target: `component`, `service`, `controller`, `repository`,
+  `migration`, `unknown`
+- feature module: a normalized known module identifier or `null`
+- risk: `low`, `medium`, `high`
+
+Every dimension has at least one reason. Reason codes are a closed, stable enum,
+and reasons use canonical dimension, code, matched-term, and detail ordering.
+The value object is an input to later retrieval work; it does not select
+candidates, build context, create a task session, or invoke an LLM.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

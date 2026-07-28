@@ -90,6 +90,11 @@ Deliverables:
 - reranker integration
 - explanation output
 
+The initial task-classifier slice is complete as a deterministic domain and
+application contract. It covers stack, intent, artifact target, feature module,
+and risk with stable reason codes. `smc context` remains unregistered until the
+candidate, trace, output, and failure contracts form a coherent read-only flow.
+
 Command:
 
 ```bash

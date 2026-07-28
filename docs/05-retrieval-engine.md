@@ -29,6 +29,33 @@ Initial task dimensions:
 
 Classification may use rules first and LLM second.
 
+### 3.1 Initial deterministic Phase 3 slice
+
+The first Phase 3 slice implements only rule-first classification. It accepts
+validated task text and an optional catalog of known feature-module names. It
+has no ports, filesystem access, repository mutation, model call, or CLI
+registration.
+
+Rules and precedence:
+
+1. stack keywords and stack-specific artifact targets contribute stack matches;
+   more than one matched stack produces `mixed`
+2. the earliest matching intent term is primary; other matched intents remain
+   visible through an ambiguity reason
+3. the earliest matching artifact-target term is primary; other matched targets
+   remain visible through an ambiguity reason
+4. feature modules are case-insensitively matched only against the supplied
+   catalog; zero or multiple matches remain unresolved
+5. risk is `high` for security, privacy, financial, or migration scope; then
+   `medium` for mixed-stack work, changing intents, or unresolved intent; review
+   and explanation are otherwise `low`
+
+Reason codes are closed domain values and explanations use deterministic
+ordering by dimension, code, matched terms, and detail. Unknown and ambiguous
+outcomes are explicit rather than being passed to an LLM. This slice does not
+generate candidates, filter or score evidence, use embeddings or a reranker,
+build a context packet, or register `smc context`.
+
 ## 4. Candidate generation
 
 Candidate sources:

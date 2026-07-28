@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "task": "Add server-side filtering to the customer table.",
+  "known_feature_modules": [
+    "customer",
+    "orders"
+  ],
+  "classification": {
+    "stack": "mixed",
+    "intent": "modify",
+    "artifact_target": "component",
+    "feature_module": "customer",
+    "risk": "medium",
+    "reasons": [
+      {
+        "dimension": "stack",
+        "code": "stack_artifact_target_match",
+        "detail": "inferred stack scope from documented artifact targets",
+        "matched_terms": [
+          "table"
+        ]
+      },
+      {
+        "dimension": "stack",
+        "code": "stack_keyword_match",
+        "detail": "matched explicit stack terms",
+        "matched_terms": [
+          "server-side"
+        ]
+      },
+      {
+        "dimension": "stack",
+        "code": "stack_multiple_matches",
+        "detail": "independent rules matched more than one stack",
+        "matched_terms": [
+          "angular",
+          "spring"
+        ]
+      },
+      {
+        "dimension": "intent",
+        "code": "intent_keyword_match",
+        "detail": "selected modify from the earliest intent term",
+        "matched_terms": [
+          "add"
+        ]
+      },
+      {
+        "dimension": "artifact_target",
+        "code": "artifact_target_keyword_match",
+        "detail": "selected component from the earliest artifact-target term",
+        "matched_terms": [
+          "table"
+        ]
+      },
+      {
+        "dimension": "feature_module",
+        "code": "feature_module_match",
+        "detail": "matched one module from the supplied feature-module catalog",
+        "matched_terms": [
+          "customer"
+        ]
+      },
+      {
+        "dimension": "risk",
+        "code": "risk_cross_stack",
+        "detail": "cross-stack scope is classified as medium risk",
+        "matched_terms": []
+      }
+    ]
+  }
+}

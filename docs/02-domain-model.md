@@ -246,6 +246,35 @@ This contract does not truncate, diversify, select, rerank, persist retrieval
 traces, build context, or register `smc context`. It adds no semantic, graph,
 quality, intent, recency, Git-history, embedding, or LLM signal.
 
+### 1.6 Phase 3 repository-candidate retrieval trace
+
+The initial retrieval trace is an immutable in-memory explanation over completed
+decisions. It preserves the complete task classification, lexical candidate
+generation, hard-filter result, lexical-score result, and lexical-rank result as
+separate fields. The nested candidate identity, provenance, exact lexical
+evidence, filter reasons, score components, and rank decisions are therefore
+retained without flattening or recomputation.
+
+The trace has a closed overall outcome of `matches`, `empty_index`, or
+`no_match`. Its five stage decisions use closed stage, outcome, and reason codes
+in this canonical order:
+
+1. task classification
+2. lexical candidate generation
+3. repository-candidate hard filtering
+4. repository-candidate lexical scoring
+5. repository-candidate lexical ranking
+
+Classification uses the `completed` stage outcome. Every later stage explicitly
+repeats the source outcome. Validation requires every generated candidate to be
+preserved by filtering, every filter decision by scoring, and every score
+decision by ranking; it also rejects missing, reordered, or disconnected
+stages.
+
+Trace construction is read-only and in-memory. It does not persist, truncate,
+diversify, select, rerank, build context, mutate source, or register
+`smc context`, and it introduces no additional retrieval signal.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

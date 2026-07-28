@@ -91,20 +91,23 @@ Deliverables:
 - explanation output
 
 The initial task-classifier, lexical candidate-generation, repository-artifact
-hard-filtering, lexical-scoring, and lexical-ranking slices are complete as
-deterministic domain and application contracts. Classification covers stack,
-intent, artifact target, feature module, and risk. Lexical generation consumes
-already indexed artifacts and emits adapter-independent identity, provenance,
-and exact token evidence. Hard filtering gives every generated candidate an
-explicit included or excluded decision before scoring, preserves unsafe
-high-match evidence, and permits only production artifacts plus explicitly
-targeted migrations. Lexical scoring assigns fixed integer points to the
-recorded evidence of included candidates while excluded candidates remain
-visible and unscored. Lexical ranking orders only those scored inclusions by
-descending total with a canonical candidate-key tie-breaker; excluded candidates
-remain visible and unranked. Hybrid signals, truncation, diversity, selection,
-and reranking remain future work. `smc context` remains unregistered until the
-candidate, trace, output, and failure contracts form a coherent read-only flow.
+hard-filtering, lexical-scoring, lexical-ranking, and retrieval-trace slices are
+complete as deterministic domain and application contracts. Classification
+covers stack, intent, artifact target, feature module, and risk. Lexical
+generation consumes already indexed artifacts and emits adapter-independent
+identity, provenance, and exact token evidence. Hard filtering gives every
+generated candidate an explicit included or excluded decision before scoring,
+preserves unsafe high-match evidence, and permits only production artifacts
+plus explicitly targeted migrations. Lexical scoring assigns fixed integer
+points to the recorded evidence of included candidates while excluded
+candidates remain visible and unscored. Lexical ranking orders only those
+scored inclusions by descending total with a canonical candidate-key
+tie-breaker; excluded candidates remain visible and unranked. The in-memory
+trace preserves all five results, validates their continuity, and explains
+their canonical stages and explicit source outcomes without making a new
+decision. Hybrid signals, truncation, diversity, selection, reranking, and trace
+persistence remain future work. `smc context` remains unregistered until the
+output and failure contracts form a coherent read-only flow.
 
 Command:
 
@@ -245,4 +248,6 @@ Do not block earlier phases on Redis.
 7. Implement Spring annotation detector.
 8. Export repository manifest.
 9. Implement knowledge front matter loader.
-10. Implement retrieval trace schema.
+10. Implement retrieval trace schema. (Initial deterministic lexical trace
+    contract complete; persistence and broader retrieval signals remain
+    deferred.)

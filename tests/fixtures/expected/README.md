@@ -34,3 +34,8 @@ visible unscored disposition of an excluded high-match candidate.
 `phase3-repository-candidate-lexical-ranking-v1.json` records descending lexical
 rank for scored included candidates, the canonical candidate-key tie-breaker,
 and the visible unranked disposition of an excluded candidate.
+
+`phase3-repository-candidate-retrieval-trace-v1.json` records the canonical
+five-stage explanation over the complete classification, candidate-generation,
+hard-filter, lexical-score, and lexical-rank chain without making a new
+retrieval decision.

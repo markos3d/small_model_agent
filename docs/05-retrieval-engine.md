@@ -228,6 +228,33 @@ rerank candidates. It adds no semantic similarity, graph proximity, quality
 boost, task-intent score, recency, Git history, embedding, or LLM signal, and
 does not persist retrieval traces, build context, or register `smc context`.
 
+### 6.3 Initial deterministic retrieval-explanation slice
+
+The initial explanation slice consumes the five completed deterministic
+results: task classification, lexical candidate generation, repository hard
+filtering, lexical scoring, and lexical ranking. It performs no task,
+repository, filesystem, persistence, or source lookup and makes no retrieval
+decision.
+
+The immutable trace retains each complete result and adds one stage explanation
+for each result. Stage, outcome, and reason values are closed codes. Stages use
+pipeline order, classification is explicitly `completed`, and every retrieval
+stage explicitly records `matches`, `empty_index`, or `no_match`.
+
+Contract validation proves that:
+
+- filtering preserves every generated candidate in canonical candidate order
+- scoring preserves every hard-filter decision
+- ranking preserves every lexical-score decision even though ranked inclusions
+  precede canonically ordered exclusions
+- all retrieval stages preserve the same source outcome
+- the five explanations are complete and canonically ordered
+
+Construction does not rescore or rerank, restore exclusions, truncate,
+diversify, select, build context, mutate source, register `smc context`, or
+persist a trace. Semantic, graph, quality, intent, recency, Git-history,
+embedding, reranker, and LLM signals remain outside this slice.
+
 ## 7. Diversity
 
 Do not return ten similar components.

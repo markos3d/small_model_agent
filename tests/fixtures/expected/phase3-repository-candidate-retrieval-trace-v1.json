@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "classification_fixture": "phase3-task-classification-v1.json",
+  "rank_fixture": "phase3-repository-candidate-lexical-ranking-v1.json",
+  "result": {
+    "outcome": "matches",
+    "stages": [
+      {
+        "stage": "task_classification",
+        "outcome": "completed",
+        "reason": "task_classification_preserved"
+      },
+      {
+        "stage": "lexical_candidate_generation",
+        "outcome": "matches",
+        "reason": "lexical_matches_preserved"
+      },
+      {
+        "stage": "repository_candidate_hard_filtering",
+        "outcome": "matches",
+        "reason": "hard_filter_decisions_preserved"
+      },
+      {
+        "stage": "repository_candidate_lexical_scoring",
+        "outcome": "matches",
+        "reason": "lexical_score_decisions_preserved"
+      },
+      {
+        "stage": "repository_candidate_lexical_ranking",
+        "outcome": "matches",
+        "reason": "lexical_rank_decisions_preserved"
+      }
+    ],
+    "query_terms": [
+      "add",
+      "customer",
+      "filtering",
+      "server",
+      "side",
+      "table"
+    ],
+    "decisions": [
+      {
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-component"
+        },
+        "candidate_reason_codes": [
+          "artifact_target_token_match",
+          "feature_module_token_match",
+          "stack_token_match",
+          "task_text_token_match"
+        ],
+        "filter_disposition": "included",
+        "filter_reason_codes": [
+          "production_role_allowed"
+        ],
+        "score_disposition": "scored",
+        "score_reason": "included_candidate_scored",
+        "lexical_total": 30,
+        "rank_disposition": "ranked",
+        "rank_reason": "scored_candidate_ranked",
+        "rank": 1,
+        "tie_breaker": "canonical_candidate_key"
+      },
+      {
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-service"
+        },
+        "candidate_reason_codes": [
+          "feature_module_token_match",
+          "stack_token_match",
+          "task_text_token_match"
+        ],
+        "filter_disposition": "included",
+        "filter_reason_codes": [
+          "production_role_allowed"
+        ],
+        "score_disposition": "scored",
+        "score_reason": "included_candidate_scored",
+        "lexical_total": 17,
+        "rank_disposition": "ranked",
+        "rank_reason": "scored_candidate_ranked",
+        "rank": 2,
+        "tie_breaker": "canonical_candidate_key"
+      },
+      {
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-mock"
+        },
+        "candidate_reason_codes": [
+          "feature_module_token_match",
+          "stack_token_match",
+          "task_text_token_match"
+        ],
+        "filter_disposition": "excluded",
+        "filter_reason_codes": [
+          "quality_not_allowed",
+          "role_not_allowed"
+        ],
+        "score_disposition": "unscored",
+        "score_reason": "hard_filter_excluded",
+        "lexical_total": null,
+        "rank_disposition": "unranked",
+        "rank_reason": "hard_filter_excluded",
+        "rank": null,
+        "tie_breaker": null
+      }
+    ]
+  }
+}

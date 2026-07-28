@@ -90,10 +90,13 @@ Deliverables:
 - reranker integration
 - explanation output
 
-The initial task-classifier slice is complete as a deterministic domain and
-application contract. It covers stack, intent, artifact target, feature module,
-and risk with stable reason codes. `smc context` remains unregistered until the
-candidate, trace, output, and failure contracts form a coherent read-only flow.
+The initial task-classifier and lexical candidate-generation slices are complete
+as deterministic domain and application contracts. Classification covers stack,
+intent, artifact target, feature module, and risk. Lexical generation consumes
+already indexed artifacts and emits adapter-independent identity, provenance,
+and exact token evidence without filtering, scoring, or ranking. `smc context`
+remains unregistered until the candidate, trace, output, and failure contracts
+form a coherent read-only flow.
 
 Command:
 

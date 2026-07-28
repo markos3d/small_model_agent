@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "task": "Add server-side filtering to the customer table.",
+  "known_feature_modules": [
+    "customer",
+    "orders"
+  ],
+  "artifacts": [
+    {
+      "id": "artifact-service",
+      "path": "src/main/java/example/customer/CustomerService.java",
+      "language": "java",
+      "artifact_type": "spring_service",
+      "classification": {
+        "role": "production",
+        "quality": "approved_candidate",
+        "confidence": 1.0,
+        "reasons": [
+          {
+            "code": "fixture",
+            "path": "src/main/java/example/customer/CustomerService.java",
+            "detail": "fixture artifact"
+          }
+        ],
+        "override_provenance": null
+      },
+      "symbols": [
+        "CustomerService"
+      ]
+    },
+    {
+      "id": "artifact-component",
+      "path": "src/app/customer/customer-table.component.ts",
+      "language": "typescript",
+      "artifact_type": "angular_component",
+      "classification": {
+        "role": "production",
+        "quality": "approved_candidate",
+        "confidence": 1.0,
+        "reasons": [
+          {
+            "code": "fixture",
+            "path": "src/app/customer/customer-table.component.ts",
+            "detail": "fixture artifact"
+          }
+        ],
+        "override_provenance": null
+      },
+      "symbols": [
+        "CustomerTableComponent"
+      ]
+    },
+    {
+      "id": "artifact-mock",
+      "path": "src/app/customer/mocks/customer.mock.ts",
+      "language": "typescript",
+      "artifact_type": "typescript_source",
+      "classification": {
+        "role": "mock",
+        "quality": "forbidden",
+        "confidence": 1.0,
+        "reasons": [
+          {
+            "code": "fixture",
+            "path": "src/app/customer/mocks/customer.mock.ts",
+            "detail": "fixture artifact"
+          }
+        ],
+        "override_provenance": null
+      },
+      "symbols": []
+    }
+  ],
+  "result": {
+    "outcome": "matches",
+    "query_terms": [
+      "add",
+      "customer",
+      "filtering",
+      "server",
+      "side",
+      "table"
+    ],
+    "candidates": [
+      {
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-component"
+        },
+        "provenance": {
+          "path": "src/app/customer/customer-table.component.ts",
+          "artifact_type": "angular_component",
+          "language": "typescript",
+          "symbols": [
+            "CustomerTableComponent"
+          ]
+        },
+        "reasons": [
+          {
+            "code": "artifact_target_token_match",
+            "matches": [
+              {
+                "term": "component",
+                "fields": [
+                  "path",
+                  "artifact_type",
+                  "symbol"
+                ]
+              }
+            ],
+            "detail": "classified artifact-target tokens matched indexed artifact metadata"
+          },
+          {
+            "code": "feature_module_token_match",
+            "matches": [
+              {
+                "term": "customer",
+                "fields": [
+                  "path",
+                  "symbol"
+                ]
+              }
+            ],
+            "detail": "classified feature-module tokens matched indexed artifact metadata"
+          },
+          {
+            "code": "stack_token_match",
+            "matches": [
+              {
+                "term": "angular",
+                "fields": [
+                  "artifact_type"
+                ]
+              },
+              {
+                "term": "typescript",
+                "fields": [
+                  "language"
+                ]
+              }
+            ],
+            "detail": "classified stack tokens matched indexed artifact metadata"
+          },
+          {
+            "code": "task_text_token_match",
+            "matches": [
+              {
+                "term": "customer",
+                "fields": [
+                  "path",
+                  "symbol"
+                ]
+              },
+              {
+                "term": "table",
+                "fields": [
+                  "path",
+                  "symbol"
+                ]
+              }
+            ],
+            "detail": "normalized task tokens matched indexed artifact metadata"
+          }
+        ]
+      },
+      {
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-mock"
+        },
+        "provenance": {
+          "path": "src/app/customer/mocks/customer.mock.ts",
+          "artifact_type": "typescript_source",
+          "language": "typescript",
+          "symbols": []
+        },
+        "reasons": [
+          {
+            "code": "feature_module_token_match",
+            "matches": [
+              {
+                "term": "customer",
+                "fields": [
+                  "path"
+                ]
+              }
+            ],
+            "detail": "classified feature-module tokens matched indexed artifact metadata"
+          },
+          {
+            "code": "stack_token_match",
+            "matches": [
+              {
+                "term": "typescript",
+                "fields": [
+                  "artifact_type",
+                  "language"
+                ]
+              }
+            ],
+            "detail": "classified stack tokens matched indexed artifact metadata"
+          },
+          {
+            "code": "task_text_token_match",
+            "matches": [
+              {
+                "term": "customer",
+                "fields": [
+                  "path"
+                ]
+              }
+            ],
+            "detail": "normalized task tokens matched indexed artifact metadata"
+          }
+        ]
+      },
+      {
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-service"
+        },
+        "provenance": {
+          "path": "src/main/java/example/customer/CustomerService.java",
+          "artifact_type": "spring_service",
+          "language": "java",
+          "symbols": [
+            "CustomerService"
+          ]
+        },
+        "reasons": [
+          {
+            "code": "feature_module_token_match",
+            "matches": [
+              {
+                "term": "customer",
+                "fields": [
+                  "path",
+                  "symbol"
+                ]
+              }
+            ],
+            "detail": "classified feature-module tokens matched indexed artifact metadata"
+          },
+          {
+            "code": "stack_token_match",
+            "matches": [
+              {
+                "term": "java",
+                "fields": [
+                  "path",
+                  "language"
+                ]
+              },
+              {
+                "term": "spring",
+                "fields": [
+                  "artifact_type"
+                ]
+              }
+            ],
+            "detail": "classified stack tokens matched indexed artifact metadata"
+          },
+          {
+            "code": "task_text_token_match",
+            "matches": [
+              {
+                "term": "customer",
+                "fields": [
+                  "path",
+                  "symbol"
+                ]
+              }
+            ],
+            "detail": "normalized task tokens matched indexed artifact metadata"
+          }
+        ]
+      }
+    ]
+  }
+}

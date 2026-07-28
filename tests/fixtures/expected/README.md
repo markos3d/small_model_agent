@@ -17,3 +17,8 @@ the equivalent rendered YAML string, are intentionally excluded.
 `phase3-task-classification-v1.json` records the complete deterministic,
 rule-first task-classification result for the primary filtering example,
 including stable reason codes and canonical explanation ordering.
+
+`phase3-lexical-candidate-generation-v1.json` records deterministic lexical
+candidate identity, repository-artifact provenance, explicit token evidence,
+canonical candidate and reason ordering, and the pre-filter inclusion of an
+unsafe artifact for the primary filtering example.

@@ -57,6 +57,44 @@ and reasons use canonical dimension, code, matched-term, and detail ordering.
 The value object is an input to later retrieval work; it does not select
 candidates, build context, create a task session, or invoke an LLM.
 
+### 1.2 Phase 3 lexical retrieval candidate
+
+The initial lexical candidate contract represents an indexed repository
+artifact independently from persistence adapters:
+
+```yaml
+identity:
+  source: repository_artifact
+  value: artifact_123
+provenance:
+  path: src/app/customer/customer-table.component.ts
+  artifact_type: angular_component
+  language: typescript
+  symbols:
+    - CustomerTableComponent
+reasons:
+  - code: task_text_token_match
+    matches:
+      - term: customer
+        fields:
+          - path
+          - symbol
+      - term: table
+        fields:
+          - path
+          - symbol
+    detail: normalized task tokens matched indexed artifact metadata
+```
+
+Candidate reason codes are closed values for task text, classified feature
+module, classified artifact target, and classified stack token matches. Candidate
+and reason ordering is canonical. Generation outcomes distinguish matches, an
+empty artifact index, and a non-empty index with no lexical match.
+
+This contract contains evidence for later retrieval stages. It is not a
+retrieval decision and contains no score, rank, filter result, eligibility
+decision, or selection state.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

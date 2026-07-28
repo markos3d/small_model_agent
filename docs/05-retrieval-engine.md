@@ -68,6 +68,35 @@ Candidate sources:
 - applicable knowledge metadata
 - Git co-change edges
 
+### 4.1 Initial deterministic lexical slice
+
+The initial candidate-generation slice uses only validated task text, the
+completed task classification, and immutable `RepositoryArtifact` values already
+loaded from an index. It has no filesystem, persistence, CLI, model, embedding,
+or graph dependency.
+
+Tokenization is case-insensitive and boundary-aware across path separators,
+punctuation, underscores, and camel case. Exact normalized tokens are matched
+against repository-relative path, artifact type, language, and symbol metadata.
+Common grammatical task words are excluded. Substrings are not matches, so
+`customer` does not match `customization`.
+
+Candidate evidence uses closed reason codes for:
+
+- normalized task-text token matches
+- classified feature-module token matches
+- classified artifact-target token matches
+- classified stack token matches
+
+Each reason records exact matched terms and metadata fields. Reasons and
+candidates have canonical ordering, independent of artifact input order.
+Outcomes distinguish `matches`, `empty_index`, and `no_match`.
+
+This stage deliberately returns matching mock, test, generated, deprecated, and
+forbidden artifacts. It does not evaluate production-pattern eligibility.
+Those decisions belong to later hard filters. It also does not score, rank,
+truncate, diversify, or select candidates.
+
 ## 5. Hard filters
 
 Before scoring, reject candidates when:

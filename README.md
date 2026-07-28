@@ -128,8 +128,14 @@ approves a pattern.
 Phase 3 has begun with an immutable, deterministic task-classification contract
 and a rule-first application service. It classifies stack, intent, artifact
 target, feature module, and risk with stable explanation codes. It is not yet
-registered as `smc context`; candidate generation, retrieval traces, context
-building, embeddings, reranking, and LLM use remain future slices.
+registered as `smc context`.
+
+Phase 3 also includes deterministic lexical candidate generation over already
+indexed repository artifacts. It preserves repository-artifact identity and
+provenance, exposes exact token evidence with stable reason codes, and keeps
+candidate generation separate from filtering, scoring, ranking, and selection.
+Retrieval traces, context building, embeddings, reranking, and LLM use remain
+future slices.
 
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

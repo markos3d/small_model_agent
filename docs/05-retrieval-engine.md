@@ -255,6 +255,26 @@ diversify, select, build context, mutate source, register `smc context`, or
 persist a trace. Semantic, graph, quality, intent, recency, Git-history,
 embedding, reranker, and LLM signals remain outside this slice.
 
+### 6.4 Deterministic retrieval-explanation output contract
+
+The output builder consumes only a validated
+`RepositoryCandidateRetrievalTrace`. It retains the complete trace and exposes
+the overall outcome, canonical stage explanations, ranked included candidates,
+and visible excluded candidates as explicit fields.
+
+Candidate views wrap complete lexical-rank decisions rather than reducing them
+to paths or scores. Closed output and reason codes distinguish a preserved
+ranked inclusion from a preserved hard-filter exclusion. Included views retain
+the trace's rank order; excluded views retain its canonical unranked order.
+Validation requires both views together to preserve every ranking decision
+exactly once and rejects missing, reordered, altered, or reclassified outputs.
+
+Construction is a read-only in-memory projection. It performs no lookup,
+filtering, scoring, reranking, truncation, diversification, selection, context
+construction, persistence, source mutation, or CLI registration. It introduces
+no semantic, graph, quality, intent, recency, Git-history, embedding, reranker,
+or LLM signal.
+
 ## 7. Diversity
 
 Do not return ten similar components.

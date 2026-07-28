@@ -275,6 +275,33 @@ Trace construction is read-only and in-memory. It does not persist, truncate,
 diversify, select, rerank, build context, mutate source, or register
 `smc context`, and it introduces no additional retrieval signal.
 
+### 1.7 Phase 3 repository-candidate retrieval-explanation output
+
+The output contract is an immutable canonical projection over one complete
+`RepositoryCandidateRetrievalTrace`. It retains that trace as a first-class
+field and separately exposes:
+
+1. the unchanged overall trace outcome
+2. the unchanged five canonical stage explanations
+3. included candidates in their existing contiguous lexical-rank order
+4. excluded candidates in their existing canonical unranked order
+
+Every candidate output contains the complete lexical-rank decision, and
+therefore the nested score decision, filter decision, candidate identity,
+provenance, and exact lexical evidence. Ranked inclusions use the closed
+`ranked_included_candidate` output and `lexical_rank_preserved` reason.
+Exclusions use the closed `excluded_candidate` output and
+`hard_filter_exclusion_preserved` reason.
+
+Validation rejects an altered outcome, missing or reordered stage explanation,
+missing or reordered candidate, changed decision, and output or reason that
+disagrees with its rank disposition. Empty-index and no-match traces produce
+explicit outcomes and empty candidate views.
+
+Output construction is read-only and in-memory. It does not rescore, rerank,
+restore exclusions, truncate, diversify, select, build context, persist,
+mutate source, or register `smc context`, and it adds no retrieval signal.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "trace_fixture": "phase3-repository-candidate-retrieval-trace-v1.json",
+  "result": {
+    "outcome": "matches",
+    "stage_explanations": [
+      {
+        "stage": "task_classification",
+        "outcome": "completed",
+        "reason": "task_classification_preserved"
+      },
+      {
+        "stage": "lexical_candidate_generation",
+        "outcome": "matches",
+        "reason": "lexical_matches_preserved"
+      },
+      {
+        "stage": "repository_candidate_hard_filtering",
+        "outcome": "matches",
+        "reason": "hard_filter_decisions_preserved"
+      },
+      {
+        "stage": "repository_candidate_lexical_scoring",
+        "outcome": "matches",
+        "reason": "lexical_score_decisions_preserved"
+      },
+      {
+        "stage": "repository_candidate_lexical_ranking",
+        "outcome": "matches",
+        "reason": "lexical_rank_decisions_preserved"
+      }
+    ],
+    "ranked_included_candidates": [
+      {
+        "output": "ranked_included_candidate",
+        "reason": "lexical_rank_preserved",
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-component"
+        },
+        "rank": 1,
+        "lexical_total": 30
+      },
+      {
+        "output": "ranked_included_candidate",
+        "reason": "lexical_rank_preserved",
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-service"
+        },
+        "rank": 2,
+        "lexical_total": 17
+      }
+    ],
+    "excluded_candidates": [
+      {
+        "output": "excluded_candidate",
+        "reason": "hard_filter_exclusion_preserved",
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-mock"
+        },
+        "candidate_reasons": [
+          {
+            "code": "feature_module_token_match",
+            "matches": [
+              {
+                "term": "customer",
+                "fields": [
+                  "path"
+                ]
+              }
+            ],
+            "detail": "classified feature-module tokens matched indexed artifact metadata"
+          },
+          {
+            "code": "stack_token_match",
+            "matches": [
+              {
+                "term": "typescript",
+                "fields": [
+                  "artifact_type",
+                  "language"
+                ]
+              }
+            ],
+            "detail": "classified stack tokens matched indexed artifact metadata"
+          },
+          {
+            "code": "task_text_token_match",
+            "matches": [
+              {
+                "term": "customer",
+                "fields": [
+                  "path"
+                ]
+              }
+            ],
+            "detail": "normalized task tokens matched indexed artifact metadata"
+          }
+        ],
+        "filter_reasons": [
+          {
+            "code": "quality_not_allowed",
+            "values": [
+              "forbidden"
+            ],
+            "detail": "artifact quality is not allowed by the pre-scoring safety policy"
+          },
+          {
+            "code": "role_not_allowed",
+            "values": [
+              "mock"
+            ],
+            "detail": "artifact role is not allowed by the current task-sensitive filter policy"
+          }
+        ],
+        "score_disposition": "unscored",
+        "score_reason": "hard_filter_excluded",
+        "rank_disposition": "unranked",
+        "rank_reason": "hard_filter_excluded",
+        "rank": null
+      }
+    ]
+  }
+}

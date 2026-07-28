@@ -91,8 +91,9 @@ Deliverables:
 - explanation output
 
 The initial task-classifier, lexical candidate-generation, repository-artifact
-hard-filtering, lexical-scoring, lexical-ranking, and retrieval-trace slices are
-complete as deterministic domain and application contracts. Classification
+hard-filtering, lexical-scoring, lexical-ranking, retrieval-trace, and
+retrieval-explanation output slices are complete as deterministic domain and
+application contracts. Classification
 covers stack, intent, artifact target, feature module, and risk. Lexical
 generation consumes already indexed artifacts and emits adapter-independent
 identity, provenance, and exact token evidence. Hard filtering gives every
@@ -105,9 +106,12 @@ scored inclusions by descending total with a canonical candidate-key
 tie-breaker; excluded candidates remain visible and unranked. The in-memory
 trace preserves all five results, validates their continuity, and explains
 their canonical stages and explicit source outcomes without making a new
-decision. Hybrid signals, truncation, diversity, selection, reranking, and trace
-persistence remain future work. `smc context` remains unregistered until the
-output and failure contracts form a coherent read-only flow.
+decision. The output projection retains that complete trace while exposing its
+outcome, stages, ranked inclusions, and visible exclusions under closed codes
+and canonical ordering. Hybrid signals, truncation, diversity, selection,
+reranking, trace persistence, and the retrieval failure contract remain future
+work. `smc context` remains unregistered until the failure contract completes a
+coherent read-only flow.
 
 Command:
 
@@ -248,6 +252,6 @@ Do not block earlier phases on Redis.
 7. Implement Spring annotation detector.
 8. Export repository manifest.
 9. Implement knowledge front matter loader.
-10. Implement retrieval trace schema. (Initial deterministic lexical trace
-    contract complete; persistence and broader retrieval signals remain
-    deferred.)
+10. Implement retrieval trace schema. (Initial deterministic lexical trace and
+    retrieval-explanation output contracts complete; persistence, failure
+    output, and broader retrieval signals remain deferred.)

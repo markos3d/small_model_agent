@@ -39,3 +39,8 @@ and the visible unranked disposition of an excluded candidate.
 five-stage explanation over the complete classification, candidate-generation,
 hard-filter, lexical-score, and lexical-rank chain without making a new
 retrieval decision.
+
+`phase3-repository-candidate-retrieval-explanation-v1.json` records the
+deterministic output projection over that complete trace: explicit overall
+outcome, canonical stage explanations, ranked included candidates, and visible
+excluded candidates with their evidence and decisions intact.

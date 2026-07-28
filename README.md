@@ -156,5 +156,12 @@ tie-breaker. Ranking does not truncate, diversify, select, rerank, persist
 traces, build context, or use semantic, graph, quality, intent, recency, Git
 history, embedding, or LLM signals.
 
+The deterministic retrieval-explanation output slice projects the complete
+validated trace into explicit output views without flattening it. It repeats
+the overall outcome and canonical five-stage explanation, exposes included
+candidates in their existing rank order, and keeps excluded candidates visible
+with their complete candidate, filter, score, and rank decisions. Construction
+is immutable, read-only, in-memory, and is not registered as a CLI command.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

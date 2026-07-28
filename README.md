@@ -134,8 +134,14 @@ Phase 3 also includes deterministic lexical candidate generation over already
 indexed repository artifacts. It preserves repository-artifact identity and
 provenance, exposes exact token evidence with stable reason codes, and keeps
 candidate generation separate from filtering, scoring, ranking, and selection.
-Retrieval traces, context building, embeddings, reranking, and LLM use remain
-future slices.
+
+The repository-artifact hard-filtering slice applies deterministic policy to
+those generated candidates. Every lexical match receives an immutable
+included or excluded decision, unsafe matches remain visible with their lexical
+evidence, and centralized role, quality, and safety-evidence policy runs before
+any future score. Only production artifacts and explicitly targeted migrations
+can pass this initial policy. Scoring, ranking, selection, retrieval traces,
+context building, embeddings, reranking, and LLM use remain future slices.
 
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

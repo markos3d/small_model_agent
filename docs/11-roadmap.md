@@ -90,13 +90,16 @@ Deliverables:
 - reranker integration
 - explanation output
 
-The initial task-classifier and lexical candidate-generation slices are complete
-as deterministic domain and application contracts. Classification covers stack,
-intent, artifact target, feature module, and risk. Lexical generation consumes
-already indexed artifacts and emits adapter-independent identity, provenance,
-and exact token evidence without filtering, scoring, or ranking. `smc context`
-remains unregistered until the candidate, trace, output, and failure contracts
-form a coherent read-only flow.
+The initial task-classifier, lexical candidate-generation, and repository-
+artifact hard-filtering slices are complete as deterministic domain and
+application contracts. Classification covers stack, intent, artifact target,
+feature module, and risk. Lexical generation consumes already indexed artifacts
+and emits adapter-independent identity, provenance, and exact token evidence.
+Hard filtering gives every generated candidate an explicit included or excluded
+decision before scoring, preserves unsafe high-match evidence, and permits only
+production artifacts plus explicitly targeted migrations. `smc context` remains
+unregistered until the candidate, trace, output, and failure contracts form a
+coherent read-only flow.
 
 Command:
 

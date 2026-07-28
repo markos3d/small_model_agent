@@ -111,6 +111,42 @@ Before scoring, reject candidates when:
 
 Hard filtering is more important than reranking.
 
+### 5.1 Initial deterministic repository-artifact slice
+
+The initial hard-filter slice consumes completed task classification, a lexical
+candidate-generation result, and the same already indexed `RepositoryArtifact`
+values used by generation. Candidate identity and provenance must resolve
+exactly to those artifacts. The service has no filesystem, persistence, CLI,
+model, embedding, graph, or source-mutation dependency.
+
+The centralized policy applies these deterministic rules before any score:
+
+1. production artifacts with `approved`, `approved_candidate`, or `neutral`
+   quality pass unless retained classification evidence identifies a safety
+   signal
+2. migration artifacts pass only when task classification explicitly identifies
+   a migration target
+3. test, mock, demo, Storybook, generated, configuration, documentation, and
+   unknown roles are excluded
+4. `discouraged`, `forbidden`, and `unknown` quality is excluded
+5. mock, demo, Storybook, generated, test, or deprecated classification evidence
+   is excluded even when a manual override changed role or quality
+
+The current task taxonomy has no explicit test, generated-source, historical,
+configuration, or documentation scope. Raw task wording therefore cannot bypass
+those filters. A future slice must add and validate such task dimensions before
+any corresponding exception is allowed. Deprecated artifacts remain excluded
+until historical intent is represented explicitly.
+
+Every generated candidate receives an immutable `included` or `excluded`
+decision with closed reason codes and canonical ordering. Excluded candidates
+retain their complete lexical identity, provenance, and match evidence, making
+unsafe high-match artifacts visible without allowing them into later scoring.
+
+This slice does not evaluate production-pattern eligibility and does not score,
+rank, truncate, diversify, select, build context, create retrieval traces, or
+register `smc context`.
+
 ## 6. Hybrid score
 
 Suggested initial formula:

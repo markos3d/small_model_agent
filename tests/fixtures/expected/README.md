@@ -22,3 +22,7 @@ including stable reason codes and canonical explanation ordering.
 candidate identity, repository-artifact provenance, explicit token evidence,
 canonical candidate and reason ordering, and the pre-filter inclusion of an
 unsafe artifact for the primary filtering example.
+
+`phase3-repository-candidate-hard-filtering-v1.json` records the deterministic
+included and excluded decisions over that candidate set, including retained
+lexical evidence and closed pre-scoring safety reason codes.

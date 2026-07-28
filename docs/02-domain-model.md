@@ -95,6 +95,51 @@ This contract contains evidence for later retrieval stages. It is not a
 retrieval decision and contains no score, rank, filter result, eligibility
 decision, or selection state.
 
+### 1.3 Phase 3 repository-candidate hard-filter decision
+
+The initial hard-filter contract associates each lexical candidate with an
+explicit pre-scoring disposition while retaining its identity, provenance, and
+lexical evidence:
+
+```yaml
+candidate:
+  identity:
+    source: repository_artifact
+    value: artifact_mock
+  provenance:
+    path: src/app/customer/mocks/customer.mock.ts
+    artifact_type: typescript_source
+    language: typescript
+    symbols: []
+  reasons:
+    - code: task_text_token_match
+      matches:
+        - term: customer
+          fields:
+            - path
+      detail: normalized task tokens matched indexed artifact metadata
+disposition: excluded
+reasons:
+  - code: quality_not_allowed
+    values:
+      - forbidden
+    detail: artifact quality is not allowed by the pre-scoring safety policy
+  - code: role_not_allowed
+    values:
+      - mock
+    detail: artifact role is not allowed by the current task-sensitive filter policy
+```
+
+Filter reason codes are closed values for production-role acceptance, targeted
+migration acceptance, disallowed roles, disallowed quality, and retained
+classification safety evidence. Decisions and reasons use canonical ordering,
+and source outcomes remain visible when candidate generation produced an empty
+index or no lexical match.
+
+The contract is not a score, rank, truncation, diversity, selection,
+production-pattern eligibility, or context decision. Excluded candidates remain
+first-class results so a strong lexical match cannot hide unsafe provenance.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

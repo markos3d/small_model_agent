@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "candidate_fixture": "phase3-lexical-candidate-generation-v1.json",
+  "result": {
+    "source_outcome": "matches",
+    "decisions": [
+      {
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-component"
+        },
+        "path": "src/app/customer/customer-table.component.ts",
+        "lexical_reason_codes": [
+          "artifact_target_token_match",
+          "feature_module_token_match",
+          "stack_token_match",
+          "task_text_token_match"
+        ],
+        "disposition": "included",
+        "filter_reasons": [
+          {
+            "code": "production_role_allowed",
+            "values": [
+              "production"
+            ],
+            "detail": "production role satisfies the repository-artifact hard filter"
+          }
+        ]
+      },
+      {
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-mock"
+        },
+        "path": "src/app/customer/mocks/customer.mock.ts",
+        "lexical_reason_codes": [
+          "feature_module_token_match",
+          "stack_token_match",
+          "task_text_token_match"
+        ],
+        "disposition": "excluded",
+        "filter_reasons": [
+          {
+            "code": "quality_not_allowed",
+            "values": [
+              "forbidden"
+            ],
+            "detail": "artifact quality is not allowed by the pre-scoring safety policy"
+          },
+          {
+            "code": "role_not_allowed",
+            "values": [
+              "mock"
+            ],
+            "detail": "artifact role is not allowed by the current task-sensitive filter policy"
+          }
+        ]
+      },
+      {
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-service"
+        },
+        "path": "src/main/java/example/customer/CustomerService.java",
+        "lexical_reason_codes": [
+          "feature_module_token_match",
+          "stack_token_match",
+          "task_text_token_match"
+        ],
+        "disposition": "included",
+        "filter_reasons": [
+          {
+            "code": "production_role_allowed",
+            "values": [
+              "production"
+            ],
+            "detail": "production role satisfies the repository-artifact hard filter"
+          }
+        ]
+      }
+    ]
+  }
+}

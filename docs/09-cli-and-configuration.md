@@ -47,7 +47,13 @@ smc explain-context <context-id>
 
 ```bash
 smc patterns list
-smc patterns propose src/app/customer
+smc patterns propose src/app/customer/customer-table.component.ts \
+  --id angular-customer-table-v1 \
+  --name "Angular customer table" \
+  --stack "angular=>=17" \
+  --intent create_table \
+  --constraint use_facade \
+  --allow-copy structure
 smc patterns validate
 ```
 
@@ -67,6 +73,41 @@ Its successful JSON object contains:
 Each pattern entry contains `id`, `name`, `status`, `quality`,
 `metadata_path`, and `source_paths`. No filters, aliases, ranking, selection,
 or as-of-date semantics are defined for this command.
+
+`smc patterns propose <SOURCE>` is a read-only candidate preview. `--project`
+sets the repository root and defaults to the current directory. `--intent`,
+`--constraint`, `--allow-copy`, and `--prohibit-copy` are repeatable.
+`--stack` uses `NAME=CONSTRAINT`; for example, `angular=>=17` represents the
+constraint `>=17`.
+
+The preview requires a clean Git worktree and resolvable `HEAD`, plus a completed
+repository scan whose fingerprints still match current repository contents.
+File input selects exactly one file; directory input selects direct regular-file
+children only. Every selected artifact must pass the production-pattern safety
+policy. The identifier and destination must not already exist.
+
+Successful JSON contains:
+
+- `command`: `patterns propose`
+- `status`: `success`
+- `mode`: `preview`
+- repository-relative `input`
+- `scan_id`
+- proposed `destination`
+- exact structured `proposal` metadata
+- `metadata_yaml`
+- ordered `source_files` entries with `source` and `destination`
+- `warnings`
+
+The proposed status is always `candidate`. No filesystem mutation, related-file
+inference, graph discovery, LLM use, approval, retrieval, or ranking occurs.
+
+Proposal failures use existing exit-code categories:
+
+- `2`: invalid arguments, source path, stack, or configuration
+- `3`: missing Git provenance, dirty worktree, missing scan, or stale scan
+- `4`: invalid metadata, ineligible source, identifier collision, or destination collision
+- `1`: unexpected failure
 
 ### Knowledge management
 
@@ -198,3 +239,4 @@ Every command supports:
 - `smc doctor` checks vLLM, embedding model, reranker, database, and repository
 - commands work without Redis
 - context-only mode works without vLLM
+- pattern proposals can be reviewed without writing files or invoking an LLM

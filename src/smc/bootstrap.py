@@ -14,6 +14,7 @@ from smc.adapters.git.repository_metadata import GitRepositoryMetadata
 from smc.adapters.knowledge.markdown_source import MarkdownKnowledgeSource
 from smc.adapters.parsers.java_parser import JavaSpringParser
 from smc.adapters.parsers.typescript_parser import TypeScriptAngularParser
+from smc.adapters.patterns.proposal_support import FilesystemPatternProposalSupport
 from smc.adapters.patterns.yaml_source import YamlPatternSource
 from smc.adapters.persistence.sqlite_artifact_index import SQLiteArtifactIndex
 from smc.adapters.persistence.sqlite_diagnostics import SQLiteDiagnosticProbe
@@ -23,8 +24,10 @@ from smc.application.initialize_project import InitializeProject
 from smc.application.list_knowledge import ListKnowledge
 from smc.application.list_patterns import ListPatterns
 from smc.application.ports.source_parser import SourceParserPort
+from smc.application.propose_pattern import ProposePattern
 from smc.application.validate_knowledge import ValidateKnowledge
 from smc.application.validate_patterns import ValidatePatterns
+from smc.domain.errors import PatternProposalRepositoryError
 from smc.domain.knowledge import KnowledgeOrigin
 
 
@@ -122,4 +125,35 @@ def build_list_patterns(root: Path) -> ListPatterns:
             project_root=config.project.root,
             location=config.patterns,
         )
+    )
+
+
+def build_propose_pattern(root: Path) -> ProposePattern:
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    if not config.storage.path.is_file():
+        raise PatternProposalRepositoryError(
+            "missing_artifact_index",
+            "a completed smc analyze scan is required before proposing a pattern",
+        )
+    git = GitRepositoryMetadata()
+    repository = git.describe(config.project.root)
+    pattern_location = config.patterns.relative_to(config.project.root).as_posix()
+    return ProposePattern(
+        repository=repository,
+        repository_name=config.project.name,
+        configured_stacks=tuple(config.project.stacks),
+        pattern_location=pattern_location,
+        working_tree_clean=git.working_tree_is_clean(config.project.root),
+        source_repository=FilesystemSourceRepository(
+            repository.root,
+            max_file_size_bytes=config.scan.max_file_size_bytes,
+            allow_internal_symlinks=config.scan.allow_internal_symlinks,
+        ),
+        artifact_index=SQLiteArtifactIndex(config.storage.path),
+        pattern_source=YamlPatternSource(
+            project_root=config.project.root,
+            location=config.patterns,
+        ),
+        proposal_support=FilesystemPatternProposalSupport(config.project.root),
     )

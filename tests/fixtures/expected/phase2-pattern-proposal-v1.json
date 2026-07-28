@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "payload_without_runtime_identity": {
+    "command": "patterns propose",
+    "status": "success",
+    "mode": "preview",
+    "input": "src/app/customer/customer-table.component.ts",
+    "destination": "patterns/angular/angular-customer-table-v1",
+    "proposal": {
+      "id": "angular-customer-table-v1",
+      "name": "Angular customer table",
+      "status": "candidate",
+      "quality": "production",
+      "intents": [
+        "create_table"
+      ],
+      "stack": {
+        "angular": ">=17"
+      },
+      "source": {
+        "repository": "smc-project"
+      },
+      "allowed_copy": [
+        "structure"
+      ],
+      "prohibited_copy": [
+        "business_constants",
+        "identifiers",
+        "mock_data"
+      ],
+      "constraints": [
+        "use_facade"
+      ]
+    },
+    "source_files": [
+      {
+        "source": "src/app/customer/customer-table.component.ts",
+        "destination": "patterns/angular/angular-customer-table-v1/customer-table.component.ts"
+      }
+    ],
+    "warnings": []
+  }
+}

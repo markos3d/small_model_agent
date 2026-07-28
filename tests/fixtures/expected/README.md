@@ -9,3 +9,7 @@ from this fixture contract.
 `phase2-knowledge-loading-v1.json` and `phase2-pattern-loading-v1.json` record
 the deterministic order and normalized source-path contracts for the Phase 2
 read-only loaders.
+
+`phase2-pattern-proposal-v1.json` records the stable portion of the deterministic
+read-only pattern proposal preview. Runtime scan and Git commit identities, plus
+the equivalent rendered YAML string, are intentionally excluded.

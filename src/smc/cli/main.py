@@ -6,12 +6,14 @@ import typer
 
 from smc import __version__
 from smc.application.dto import DiagnosticFailureKind, DiagnosticStatus
+from smc.application.propose_pattern import ProposePatternRequest
 from smc.bootstrap import (
     build_analyze_repository,
     build_diagnose_project,
     build_initialize_project,
     build_list_knowledge,
     build_list_patterns,
+    build_propose_pattern,
     build_validate_knowledge,
     build_validate_patterns,
 )
@@ -20,8 +22,11 @@ from smc.cli.output import OutputFormat, OutputWriter
 from smc.domain.errors import (
     ConfigurationError,
     KnowledgeValidationError,
+    PatternProposalInputError,
+    PatternProposalRepositoryError,
     PatternValidationError,
 )
+from smc.domain.pattern import Pattern
 from smc.domain.stack import StackDetectionStatus
 
 app = typer.Typer(
@@ -566,3 +571,186 @@ def patterns_list_command(
         for pattern in result.patterns
     )
     writer.write(payload, "\n".join(lines))
+
+
+@patterns_app.command("propose")
+def patterns_propose_command(
+    context: typer.Context,
+    source: Annotated[Path, typer.Argument(help="Repository-relative source file or directory.")],
+    project: Annotated[
+        Path,
+        typer.Option("--project", help="Repository root."),
+    ] = Path("."),
+    identifier: Annotated[
+        str,
+        typer.Option("--id", help="Candidate pattern identifier."),
+    ] = "",
+    name: Annotated[
+        str,
+        typer.Option("--name", help="Human-readable pattern name."),
+    ] = "",
+    stack: Annotated[
+        str,
+        typer.Option("--stack", help="Primary stack as NAME=CONSTRAINT."),
+    ] = "",
+    intents: Annotated[
+        list[str] | None,
+        typer.Option("--intent", help="Repeatable symbolic intent."),
+    ] = None,
+    constraints: Annotated[
+        list[str] | None,
+        typer.Option("--constraint", help="Repeatable symbolic constraint."),
+    ] = None,
+    allowed_copy: Annotated[
+        list[str] | None,
+        typer.Option("--allow-copy", help="Repeatable permitted copy element."),
+    ] = None,
+    prohibited_copy: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--prohibit-copy",
+            help="Repeatable additional prohibited copy element.",
+        ),
+    ] = None,
+    output_format: Annotated[
+        OutputFormat,
+        typer.Option("--format", help="Output format."),
+    ] = OutputFormat.HUMAN,
+) -> None:
+    writer = OutputWriter(output_format)
+    try:
+        stack_name, stack_constraint = _parse_stack_option(stack)
+        result = build_propose_pattern(project).execute(
+            ProposePatternRequest(
+                source_path=source.as_posix(),
+                identifier=identifier,
+                name=name,
+                stack_name=stack_name,
+                stack_constraint=stack_constraint,
+                intents=tuple(intents or ()),
+                constraints=tuple(constraints or ()),
+                allowed_copy=tuple(allowed_copy or ()),
+                prohibited_copy=tuple(prohibited_copy or ()),
+            )
+        )
+    except (ConfigurationError, PatternProposalInputError) as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        code = getattr(error, "code", "invalid_configuration")
+        writer.write(
+            {
+                "command": "patterns propose",
+                "status": "failed",
+                "code": code,
+                "error": str(error),
+                "issues": [],
+            },
+            f"Pattern proposal failed [{code}]: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except PatternProposalRepositoryError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "patterns propose",
+                "status": "failed",
+                "code": error.code,
+                "error": str(error),
+                "issues": [],
+            },
+            f"Pattern proposal failed [{error.code}]: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.REPOSITORY_ANALYSIS_FAILURE)) from None
+    except PatternValidationError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        issues = [
+            {"path": issue.path, "code": issue.code, "message": issue.message}
+            for issue in error.issues
+        ]
+        lines = ["Pattern proposal failed:"]
+        lines.extend(f"- {issue.path} [{issue.code}]: {issue.message}" for issue in error.issues)
+        writer.write(
+            {
+                "command": "patterns propose",
+                "status": "failed",
+                "code": "invalid_pattern_proposal",
+                "error": str(error),
+                "issues": issues,
+            },
+            "\n".join(lines),
+        )
+        raise typer.Exit(code=int(ExitCode.KNOWLEDGE_VALIDATION_FAILURE)) from None
+    except Exception as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "patterns propose",
+                "status": "failed",
+                "code": "unexpected_failure",
+                "error": str(error),
+                "issues": [],
+            },
+            f"Pattern proposal failed: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+
+    payload = {
+        "command": "patterns propose",
+        "status": "success",
+        "mode": "preview",
+        "input": result.input_path,
+        "scan_id": result.scan_id,
+        "destination": result.destination,
+        "proposal": _pattern_metadata(result.pattern),
+        "metadata_yaml": result.metadata_yaml,
+        "source_files": [
+            {"source": item.source, "destination": item.destination} for item in result.source_files
+        ],
+        "warnings": list(result.warnings),
+    }
+    lines = [
+        "Pattern proposal preview (no files written)",
+        f"Input: {result.input_path}",
+        f"Scan: {result.scan_id}",
+        f"Destination: {result.destination}",
+        "Source copies:",
+    ]
+    lines.extend(f"- {item.source} -> {item.destination}" for item in result.source_files)
+    lines.extend(("pattern.yaml:", result.metadata_yaml.rstrip()))
+    writer.write(payload, "\n".join(lines))
+
+
+def _parse_stack_option(value: str) -> tuple[str, str]:
+    if "=" not in value:
+        raise PatternProposalInputError(
+            "invalid_stack_option",
+            "--stack must use NAME=CONSTRAINT, for example angular=>=17",
+        )
+    name, constraint = value.split("=", maxsplit=1)
+    if not name or not constraint:
+        raise PatternProposalInputError(
+            "invalid_stack_option",
+            "--stack must contain a non-empty name and compatibility constraint",
+        )
+    return name, constraint
+
+
+def _pattern_metadata(pattern: Pattern) -> dict[str, object]:
+    return {
+        "id": pattern.id,
+        "name": pattern.name,
+        "status": pattern.status.value,
+        "quality": pattern.quality.value,
+        "intents": list(pattern.intents),
+        "stack": dict(pattern.stack),
+        "source": {
+            "repository": pattern.source.repository,
+            "commit": pattern.source.commit,
+        },
+        "allowed_copy": list(pattern.allowed_copy),
+        "prohibited_copy": list(pattern.prohibited_copy),
+        "constraints": list(pattern.constraints),
+    }

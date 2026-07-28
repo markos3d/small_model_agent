@@ -170,13 +170,58 @@ inventory behavior.
 
 MVP:
 
-1. user runs `smc patterns propose <path>`
-2. SMC extracts related files and metadata
-3. user reviews generated `pattern.yaml`
-4. user marks status `approved`
-5. approved pattern is indexed
+1. user runs the read-only `smc patterns propose <source>` preview
+2. SMC validates the selected source files against the current completed scan
+3. SMC displays exact candidate `pattern.yaml` metadata and a source-copy plan
+4. user reviews the preview
+5. a separately authorized future workflow may write the candidate
+6. user explicitly marks a reviewed candidate `approved`
+7. the approved pattern becomes eligible for normal selection
 
 The LLM must not approve patterns.
+
+### 6.1 Phase 2 proposal preview
+
+The initial proposal command is deterministic and read-only:
+
+```bash
+smc patterns propose src/app/customer/customer-table.component.ts \
+  --project . \
+  --id angular-customer-table-v1 \
+  --name "Angular customer table" \
+  --stack "angular=>=17" \
+  --intent create_table \
+  --constraint use_facade \
+  --allow-copy structure
+```
+
+The source is one repository-relative file or directory. A file selects exactly
+that file. A directory selects only its direct regular-file children in
+normalized path order. The command does not recursively traverse the input,
+infer related siblings, consult the repository graph, or accept an artifact ID.
+Existing pattern-library content cannot be used as proposal source.
+
+A proposal requires:
+
+- a resolvable Git `HEAD`
+- a clean Git worktree; generated `.smc` state is excluded from this check
+- a completed `smc analyze` scan
+- a current source scan whose fingerprints exactly match that completed scan
+- a configured primary stack
+- explicit id, name, stack constraint, intents, constraints, and copy permissions
+- every selected artifact to pass the centralized production-pattern safety policy
+- an unused pattern identifier and destination
+
+Generated status is always `candidate` and quality is always `production`.
+`source.repository` is the configured project name and `source.commit` is the
+current `HEAD`. The destination preview is
+`<patterns>/<stack>/<id>/pattern.yaml`, with selected sources shown as sibling
+copy destinations. The command always prohibits `business_constants`,
+`identifiers`, and `mock_data`; `--prohibit-copy` adds further symbolic values.
+
+No files or directories are created. The command does not write
+`pattern.yaml`, copy sources, approve patterns, use an LLM, rank artifacts, or
+select patterns for retrieval.
 
 ## 7. Staleness
 
@@ -251,3 +296,4 @@ contains `id`, `name`, `status`, `quality`, `metadata_path`, and `source_paths`.
 - deprecated patterns are excluded by default
 - every included pattern has provenance
 - the complete validated pattern inventory is queryable without mutation
+- candidate pattern metadata and source copies can be previewed without mutation

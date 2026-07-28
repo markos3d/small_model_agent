@@ -66,6 +66,10 @@ smc patterns propose
 smc patterns validate
 ```
 
+The initial `smc patterns propose` delivery is a deterministic read-only
+candidate preview. Candidate writing and approval remain separate future
+workflow decisions.
+
 Exit criteria:
 
 - company/project/stack rules load

@@ -51,3 +51,23 @@ class PatternValidationError(SmcError):
             f"{issue.path} [{issue.code}]: {issue.message}" for issue in self.issues
         )
         super().__init__(f"pattern validation failed: {summary}")
+
+
+class PatternProposalInputError(SmcError):
+    """A pattern proposal request is syntactically or structurally invalid."""
+
+    def __init__(self, code: str, message: str) -> None:
+        if not code or not message:
+            raise ValueError("pattern proposal input errors require a code and message")
+        self.code = code
+        super().__init__(message)
+
+
+class PatternProposalRepositoryError(SmcError):
+    """Repository state cannot support a reproducible pattern proposal."""
+
+    def __init__(self, code: str, message: str) -> None:
+        if not code or not message:
+            raise ValueError("pattern proposal repository errors require a code and message")
+        self.code = code
+        super().__init__(message)

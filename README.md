@@ -90,6 +90,7 @@ uv run smc doctor
 uv run smc knowledge list
 uv run smc knowledge validate
 uv run smc patterns list
+uv run smc patterns propose --help
 uv run smc patterns validate
 ```
 
@@ -116,6 +117,13 @@ reports deterministic results without modifying pattern files.
 `smc patterns list [PATH]` provides a deterministic read-only inventory of all
 validated patterns, including candidate, deprecated, and forbidden entries. It
 does not perform retrieval filtering, ranking, or pattern selection.
+
+`smc patterns propose <SOURCE> --project <PATH> ...` produces a deterministic
+read-only preview of candidate `pattern.yaml` metadata and the source-copy plan.
+It requires explicit semantic metadata, a clean Git worktree with a resolvable
+`HEAD`, and a completed `smc analyze` scan that still matches repository
+contents. It never writes files, infers related files, invokes an LLM, or
+approves a pattern.
 
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

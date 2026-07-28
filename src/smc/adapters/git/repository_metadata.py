@@ -21,6 +21,36 @@ class GitRepositoryMetadata:
         )
 
     @staticmethod
+    def working_tree_is_clean(root: Path) -> bool | None:
+        """Return repository cleanliness while excluding generated `.smc` state."""
+
+        try:
+            completed = subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(root.resolve(strict=True)),
+                    "status",
+                    "--porcelain=v1",
+                    "--untracked-files=all",
+                    "--",
+                    ".",
+                    ":(exclude).smc",
+                    ":(exclude).smc/**",
+                ],
+                check=False,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=5,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        if completed.returncode != 0:
+            return None
+        return not completed.stdout.strip()
+
+    @staticmethod
     def _commit_sha(root: Path) -> str | None:
         try:
             completed = subprocess.run(

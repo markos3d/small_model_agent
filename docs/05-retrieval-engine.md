@@ -198,6 +198,36 @@ graph proximity, quality boost, task-intent score, recency, Git history, or
 reranker. It also does not rank, reorder by score, truncate, diversify, select,
 persist retrieval traces, build context, or register `smc context`.
 
+### 6.2 Initial deterministic lexical-ranking slice
+
+The initial ranking slice consumes the complete lexical-score result without
+performing repository, filesystem, persistence, or task lookup. It ranks only
+`scored` decisions, which the score contract restricts to included hard-filter
+decisions.
+
+Ranking uses this total order:
+
+1. descending lexical score total
+2. ascending candidate source
+3. ascending candidate identity value
+4. ascending normalized repository-relative provenance path
+
+Ranks are contiguous integers starting at one. Each immutable ranked decision
+uses the closed `scored_candidate_ranked` reason and records the closed
+`canonical_candidate_key` tie-breaker code. Recording the tie-breaker on every
+ranked decision makes the ordering contract explicit even when totals differ.
+
+Excluded candidates remain complete, visible decisions after the ranked set.
+They use the `unranked` disposition and `hard_filter_excluded` reason and cannot
+receive a rank or tie-breaker. Their own order remains the canonical candidate
+order. `matches`, `empty_index`, and `no_match` source outcomes pass through
+unchanged.
+
+This is ordering, not selection: it does not truncate, diversify, select, or
+rerank candidates. It adds no semantic similarity, graph proximity, quality
+boost, task-intent score, recency, Git history, embedding, or LLM signal, and
+does not persist retrieval traces, build context, or register `smc context`.
+
 ## 7. Diversity
 
 Do not return ten similar components.

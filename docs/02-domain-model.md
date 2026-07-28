@@ -208,6 +208,44 @@ This contract does not add semantic, graph, quality, intent, or recency
 components. It does not rank, truncate, diversify, select, rerank, persist a
 retrieval trace, build context, or register `smc context`.
 
+### 1.5 Phase 3 repository-candidate lexical rank decision
+
+The lexical rank contract wraps every score decision and keeps rank separate
+from the lexical score. Its abbreviated shape is:
+
+```yaml
+score_decision:
+  filter_decision:
+    candidate: complete lexical candidate
+    disposition: included
+    reasons: complete filter reasons
+  disposition: scored
+  reason: included_candidate_scored
+  score:
+    total: 30
+    components: complete lexical score components
+disposition: ranked
+reason: scored_candidate_ranked
+rank: 1
+tie_breaker: canonical_candidate_key
+```
+
+Only scored, included candidates receive ranks. They are ordered by descending
+lexical total and then by the canonical candidate key `(source, identity value,
+provenance path)`. Ranks are unique and contiguous from one. The tie-breaker
+code is closed and recorded on every ranked decision, including candidates
+whose totals do not happen to tie.
+
+Excluded candidates retain their complete score, filter, candidate, provenance,
+and lexical-evidence chain. They have the `unranked` disposition, the
+`hard_filter_excluded` reason, and no rank or tie-breaker. Ranked decisions
+precede excluded decisions; excluded decisions retain canonical candidate
+ordering. Empty-index and no-match source outcomes remain explicit.
+
+This contract does not truncate, diversify, select, rerank, persist retrieval
+traces, build context, or register `smc context`. It adds no semantic, graph,
+quality, intent, recency, Git-history, embedding, or LLM signal.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

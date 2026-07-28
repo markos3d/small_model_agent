@@ -146,9 +146,15 @@ The deterministic lexical-scoring slice scores only included repository
 candidates from their recorded token-to-metadata evidence. Immutable score
 decisions expose closed reason and component codes, fixed integer weights, exact
 evidence counts, component points, and a validated total. Excluded candidates
-remain visible and unscored. Scoring does not reorder, rank, truncate, diversify,
-select, persist traces, build context, or use semantic, graph, recency, reranker,
-or LLM signals.
+remain visible and unscored.
+
+The deterministic lexical-ranking slice orders scored, included candidates by
+descending lexical total. Equal totals use the canonical candidate identity and
+provenance key as an explicit stable tie-breaker. Rank is separate from score,
+and excluded candidates remain visible after the ranked set with no rank or
+tie-breaker. Ranking does not truncate, diversify, select, rerank, persist
+traces, build context, or use semantic, graph, quality, intent, recency, Git
+history, embedding, or LLM signals.
 
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

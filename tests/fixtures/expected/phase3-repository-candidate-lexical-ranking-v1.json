@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "score_fixture": "phase3-repository-candidate-lexical-scoring-v1.json",
+  "result": {
+    "source_outcome": "matches",
+    "decisions": [
+      {
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-component"
+        },
+        "path": "src/app/customer/customer-table.component.ts",
+        "filter_disposition": "included",
+        "score_disposition": "scored",
+        "lexical_total": 30,
+        "rank_disposition": "ranked",
+        "reason": "scored_candidate_ranked",
+        "rank": 1,
+        "tie_breaker": "canonical_candidate_key"
+      },
+      {
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-service"
+        },
+        "path": "src/main/java/example/customer/CustomerService.java",
+        "filter_disposition": "included",
+        "score_disposition": "scored",
+        "lexical_total": 17,
+        "rank_disposition": "ranked",
+        "reason": "scored_candidate_ranked",
+        "rank": 2,
+        "tie_breaker": "canonical_candidate_key"
+      },
+      {
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-mock"
+        },
+        "path": "src/app/customer/mocks/customer.mock.ts",
+        "filter_disposition": "excluded",
+        "score_disposition": "unscored",
+        "lexical_total": null,
+        "rank_disposition": "unranked",
+        "reason": "hard_filter_excluded",
+        "rank": null,
+        "tie_breaker": null
+      }
+    ]
+  }
+}

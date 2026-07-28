@@ -140,6 +140,74 @@ The contract is not a score, rank, truncation, diversity, selection,
 production-pattern eligibility, or context decision. Excluded candidates remain
 first-class results so a strong lexical match cannot hide unsafe provenance.
 
+### 1.4 Phase 3 repository-candidate lexical score decision
+
+The initial lexical score contract wraps every hard-filter decision without
+discarding its candidate, provenance, lexical evidence, disposition, or filter
+reasons:
+
+```yaml
+filter_decision:
+  candidate:
+    identity:
+      source: repository_artifact
+      value: artifact_123
+    provenance:
+      path: src/app/customer/customer-table.component.ts
+      artifact_type: angular_component
+      language: typescript
+      symbols:
+        - CustomerTableComponent
+    reasons:
+      - code: artifact_target_token_match
+        matches:
+          - term: component
+            fields:
+              - path
+              - artifact_type
+              - symbol
+        detail: classified artifact-target tokens matched indexed artifact metadata
+  disposition: included
+  reasons:
+    - code: production_role_allowed
+      values:
+        - production
+      detail: production role satisfies the repository-artifact hard filter
+disposition: scored
+reason: included_candidate_scored
+score:
+  total: 6
+  components:
+    - code: artifact_target_match
+      source_reason: artifact_target_token_match
+      matches:
+        - term: component
+          fields:
+            - path
+            - artifact_type
+            - symbol
+      unit_weight: 2
+      evidence_count: 3
+      points: 6
+```
+
+Score dispositions and reason codes are closed values. Components use closed
+codes for task-text, feature-module, artifact-target, and stack evidence. One
+evidence occurrence is one matched normalized term in one indexed metadata
+field. Fixed integer unit weights are `4`, `3`, `2`, and `1` respectively.
+Component points equal unit weight times evidence occurrences, and the total
+equals the component sum.
+
+Only included hard-filter decisions receive scores. Excluded candidates have
+the `unscored` disposition, the `hard_filter_excluded` reason, and no score, so
+no lexical value can restore them. Decisions remain in canonical candidate
+identity order rather than score order. Empty-index and no-match source outcomes
+remain explicit.
+
+This contract does not add semantic, graph, quality, intent, or recency
+components. It does not rank, truncate, diversify, select, rerank, persist a
+retrieval trace, build context, or register `smc context`.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

@@ -139,9 +139,16 @@ The repository-artifact hard-filtering slice applies deterministic policy to
 those generated candidates. Every lexical match receives an immutable
 included or excluded decision, unsafe matches remain visible with their lexical
 evidence, and centralized role, quality, and safety-evidence policy runs before
-any future score. Only production artifacts and explicitly targeted migrations
-can pass this initial policy. Scoring, ranking, selection, retrieval traces,
-context building, embeddings, reranking, and LLM use remain future slices.
+scoring. Only production artifacts and explicitly targeted migrations can pass
+this initial policy.
+
+The deterministic lexical-scoring slice scores only included repository
+candidates from their recorded token-to-metadata evidence. Immutable score
+decisions expose closed reason and component codes, fixed integer weights, exact
+evidence counts, component points, and a validated total. Excluded candidates
+remain visible and unscored. Scoring does not reorder, rank, truncate, diversify,
+select, persist traces, build context, or use semantic, graph, recency, reranker,
+or LLM signals.
 
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

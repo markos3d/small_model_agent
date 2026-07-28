@@ -165,6 +165,39 @@ For approved patterns, quality may boost the score above ordinary files.
 
 For forbidden artifacts, final score is irrelevant because they are filtered first.
 
+### 6.1 Initial deterministic lexical-scoring slice
+
+The initial scoring slice consumes the complete repository-candidate hard-filter
+result and performs no additional repository, filesystem, persistence, or task
+lookup. It preserves every filter decision in canonical candidate identity
+order.
+
+Included candidates receive integer points only from lexical evidence already
+recorded during candidate generation:
+
+| Component | Points per matched term-field occurrence |
+| --- | ---: |
+| task-text match | 4 |
+| feature-module match | 3 |
+| artifact-target match | 2 |
+| stack match | 1 |
+
+An occurrence is one exact normalized term matched in one metadata field. Each
+immutable component records its closed component code, source candidate-reason
+code, complete matches, unit weight, occurrence count, and points. The score
+total is validated as the sum of component points. Score decisions use closed
+reasons for an included candidate being scored or a hard-filtered candidate
+remaining unscored.
+
+Excluded candidates retain the complete filter and lexical decision but have no
+score. They cannot be restored by lexical evidence. The result preserves
+`matches`, `empty_index`, and `no_match` source outcomes.
+
+This slice is not the hybrid score above: it introduces no semantic similarity,
+graph proximity, quality boost, task-intent score, recency, Git history, or
+reranker. It also does not rank, reorder by score, truncate, diversify, select,
+persist retrieval traces, build context, or register `smc context`.
+
 ## 7. Diversity
 
 Do not return ten similar components.

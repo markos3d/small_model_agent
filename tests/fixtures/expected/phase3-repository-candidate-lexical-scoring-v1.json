@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "filter_fixture": "phase3-repository-candidate-hard-filtering-v1.json",
+  "result": {
+    "source_outcome": "matches",
+    "decisions": [
+      {
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-component"
+        },
+        "path": "src/app/customer/customer-table.component.ts",
+        "filter_disposition": "included",
+        "score_disposition": "scored",
+        "reason": "included_candidate_scored",
+        "score": {
+          "total": 30,
+          "components": [
+            {
+              "code": "artifact_target_match",
+              "source_reason": "artifact_target_token_match",
+              "unit_weight": 2,
+              "evidence_count": 3,
+              "points": 6
+            },
+            {
+              "code": "feature_module_match",
+              "source_reason": "feature_module_token_match",
+              "unit_weight": 3,
+              "evidence_count": 2,
+              "points": 6
+            },
+            {
+              "code": "stack_match",
+              "source_reason": "stack_token_match",
+              "unit_weight": 1,
+              "evidence_count": 2,
+              "points": 2
+            },
+            {
+              "code": "task_text_match",
+              "source_reason": "task_text_token_match",
+              "unit_weight": 4,
+              "evidence_count": 4,
+              "points": 16
+            }
+          ]
+        }
+      },
+      {
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-mock"
+        },
+        "path": "src/app/customer/mocks/customer.mock.ts",
+        "filter_disposition": "excluded",
+        "score_disposition": "unscored",
+        "reason": "hard_filter_excluded",
+        "score": null
+      },
+      {
+        "identity": {
+          "source": "repository_artifact",
+          "value": "artifact-service"
+        },
+        "path": "src/main/java/example/customer/CustomerService.java",
+        "filter_disposition": "included",
+        "score_disposition": "scored",
+        "reason": "included_candidate_scored",
+        "score": {
+          "total": 17,
+          "components": [
+            {
+              "code": "feature_module_match",
+              "source_reason": "feature_module_token_match",
+              "unit_weight": 3,
+              "evidence_count": 2,
+              "points": 6
+            },
+            {
+              "code": "stack_match",
+              "source_reason": "stack_token_match",
+              "unit_weight": 1,
+              "evidence_count": 3,
+              "points": 3
+            },
+            {
+              "code": "task_text_match",
+              "source_reason": "task_text_token_match",
+              "unit_weight": 4,
+              "evidence_count": 2,
+              "points": 8
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

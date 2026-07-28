@@ -26,3 +26,7 @@ unsafe artifact for the primary filtering example.
 `phase3-repository-candidate-hard-filtering-v1.json` records the deterministic
 included and excluded decisions over that candidate set, including retained
 lexical evidence and closed pre-scoring safety reason codes.
+
+`phase3-repository-candidate-lexical-scoring-v1.json` records deterministic
+integer lexical components and totals for included filter decisions, plus the
+visible unscored disposition of an excluded high-match candidate.

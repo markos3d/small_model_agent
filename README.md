@@ -206,5 +206,16 @@ successful, and passes existing retrieval failures through unchanged. It does
 not budget tokens, select excerpts or representations, render or persist
 context, mutate source, or register a CLI command.
 
+The deterministic repository context-input token estimator projects successful
+loaded inputs through an explicit estimation port. The initial versioned adapter
+uses the stable `ceil(UTF-8 byte length / 4)` contract, while the application
+validates returned estimator identity, candidate identity, path, one-based
+order, exact content, and strict non-negative integer estimates. It preserves
+the complete loaded result and every exclusion, returns valid empty outcomes,
+passes existing retrieval and loading failures through unchanged, and stops on
+the first closed evidence failure. It does not allocate budgets, truncate or
+select content, render or persist context, mutate source, or register a CLI
+command.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

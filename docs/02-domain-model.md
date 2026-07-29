@@ -423,6 +423,35 @@ or representations, render context, persist output, register a CLI command,
 diversify, rerank, mutate source, or introduce semantic similarity, graph
 proximity, recency, Git history, quality boosts, embeddings, or an LLM.
 
+### 1.13 Phase 3 estimated repository context inputs
+
+The token-estimation contract is an immutable projection over one successful
+`LoadedRepositoryContextInputs` result. It retains that complete loaded result,
+the unchanged successful outcome, estimated inputs in exact loaded-input order,
+and every existing hard-filter exclusion unchanged.
+
+Each estimated input retains its complete loaded input and repeats its unchanged
+candidate identity, indexed provenance, original lexical rank, inclusion
+reason, and exact content. It adds only a contiguous one-based input order, the
+versioned estimator identity, and a strict non-negative integer estimate. The
+initial adapter contract is `utf8_bytes_ceiling_divided_by_four` version `1`:
+the estimate is the UTF-8 byte length divided by four and rounded up, with empty
+content estimated as zero.
+
+The application validates adapter-returned estimator identity, candidate
+identity, repository-relative path, input order, exact content, and estimate.
+Missing, negative, non-integer, reordered, or disconnected evidence becomes a
+closed failure for the first affected loaded input; no partial successful result
+is returned. `empty_index` and `no_match` remain successful empty estimated
+results without estimator calls. Existing retrieval and content-loading
+failures pass through as the same objects without reclassification.
+
+Estimation is deterministic, read-only, and in-memory. It does not allocate
+section budgets, truncate content, choose excerpts or representations, render
+context, persist output, register a CLI command, diversify, rerank, mutate
+source, or introduce semantic similarity, graph proximity, recency, Git
+history, quality boosts, embeddings, a reranker, or an LLM.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

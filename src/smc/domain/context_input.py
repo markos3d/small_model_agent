@@ -133,6 +133,111 @@ class RepositoryContextInputLoadingFailure(BaseModel):
         return self
 
 
+class RepositoryContextTokenEstimatorIdentity(BaseModel):
+    """Stable name and version of one deterministic token-estimation contract."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    name: str = Field(pattern=r"^[a-z][a-z0-9_]*$", strict=True)
+    version: int = Field(gt=0, strict=True)
+
+
+class RepositoryContextTokenEstimationFailureCode(StrEnum):
+    """Closed evidence failures produced while estimating loaded inputs."""
+
+    INCONSISTENT_ESTIMATOR_IDENTITY = "inconsistent_estimator_identity"
+    INCONSISTENT_CANDIDATE_IDENTITY = "inconsistent_candidate_identity"
+    INCONSISTENT_PATH_EVIDENCE = "inconsistent_path_evidence"
+    INCONSISTENT_ORDER_EVIDENCE = "inconsistent_order_evidence"
+    INCONSISTENT_CONTENT_EVIDENCE = "inconsistent_content_evidence"
+    MISSING_ESTIMATE = "missing_estimate"
+    NEGATIVE_ESTIMATE = "negative_estimate"
+    INVALID_ESTIMATE = "invalid_estimate"
+
+
+class EstimatedRepositoryContextInput(BaseModel):
+    """Token estimate for one complete unchanged loaded repository input."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    loaded_input: LoadedRepositoryContextInput
+    estimator_identity: RepositoryContextTokenEstimatorIdentity
+    candidate_identity: RetrievalCandidateIdentity
+    provenance: RepositoryArtifactProvenance
+    lexical_rank: int = Field(gt=0, strict=True)
+    inclusion_reason: RetrievalExplanationReasonCode
+    content: str
+    input_order: int = Field(gt=0, strict=True)
+    estimated_tokens: int = Field(ge=0, strict=True)
+
+    @model_validator(mode="after")
+    def validate_estimated_input(self) -> EstimatedRepositoryContextInput:
+        expected = estimated_repository_context_input(
+            self.loaded_input,
+            self.estimator_identity,
+            self.input_order,
+            self.estimated_tokens,
+        )
+        if self != expected:
+            raise ValueError("estimated input must preserve its loaded input unchanged")
+        return self
+
+
+class EstimatedRepositoryContextInputs(BaseModel):
+    """Ordered token estimates over one successful loaded-input result."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_loaded_inputs: LoadedRepositoryContextInputs
+    estimator_identity: RepositoryContextTokenEstimatorIdentity
+    outcome: RetrievalTraceOutcomeCode
+    estimated_inputs: tuple[EstimatedRepositoryContextInput, ...] = ()
+    excluded_candidates: tuple[RepositoryCandidateExplanationOutput, ...] = ()
+
+    @model_validator(mode="after")
+    def validate_estimated_inputs(self) -> EstimatedRepositoryContextInputs:
+        if self.outcome is not self.source_loaded_inputs.outcome:
+            raise ValueError("estimated-input outcome must preserve the loaded-input outcome")
+        loaded_inputs = tuple(item.loaded_input for item in self.estimated_inputs)
+        if loaded_inputs != self.source_loaded_inputs.loaded_inputs:
+            raise ValueError("estimated inputs must preserve loaded input order and identity")
+        if tuple(item.input_order for item in self.estimated_inputs) != tuple(
+            range(1, len(self.estimated_inputs) + 1)
+        ):
+            raise ValueError("estimated inputs require contiguous one-based input order")
+        if any(
+            item.estimator_identity != self.estimator_identity for item in self.estimated_inputs
+        ):
+            raise ValueError("estimated inputs must use one estimator identity")
+        if self.excluded_candidates != self.source_loaded_inputs.excluded_candidates:
+            raise ValueError("estimated inputs must preserve every hard-filter exclusion unchanged")
+        return self
+
+
+class RepositoryContextTokenEstimationFailure(BaseModel):
+    """Deterministic closed failure for one loaded repository input."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_loaded_inputs: LoadedRepositoryContextInputs
+    estimator_identity: RepositoryContextTokenEstimatorIdentity
+    failed_input: LoadedRepositoryContextInput
+    input_order: int = Field(gt=0, strict=True)
+    failure: RepositoryContextTokenEstimationFailureCode
+
+    @model_validator(mode="after")
+    def validate_failed_input(self) -> RepositoryContextTokenEstimationFailure:
+        try:
+            expected_order = self.source_loaded_inputs.loaded_inputs.index(self.failed_input) + 1
+        except ValueError as error:
+            raise ValueError(
+                "token-estimation failure input must belong to the loaded inputs"
+            ) from error
+        if self.input_order != expected_order:
+            raise ValueError("token-estimation failure order must identify the failed input")
+        return self
+
+
 def repository_context_input(
     candidate: RepositoryCandidateExplanationOutput,
 ) -> RepositoryContextInput:
@@ -159,4 +264,23 @@ def loaded_repository_context_input(
         lexical_rank=planned_input.lexical_rank,
         inclusion_reason=planned_input.inclusion_reason,
         content=content,
+    )
+
+
+def estimated_repository_context_input(
+    loaded_input: LoadedRepositoryContextInput,
+    estimator_identity: RepositoryContextTokenEstimatorIdentity,
+    input_order: int,
+    estimated_tokens: int,
+) -> EstimatedRepositoryContextInput:
+    return EstimatedRepositoryContextInput.model_construct(
+        loaded_input=loaded_input,
+        estimator_identity=estimator_identity,
+        candidate_identity=loaded_input.candidate_identity,
+        provenance=loaded_input.provenance,
+        lexical_rank=loaded_input.lexical_rank,
+        inclusion_reason=loaded_input.inclusion_reason,
+        content=loaded_input.content,
+        input_order=input_order,
+        estimated_tokens=estimated_tokens,
     )

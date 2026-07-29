@@ -94,8 +94,9 @@ The initial task-classifier, lexical candidate-generation, repository-artifact
 hard-filtering, lexical-scoring, lexical-ranking, retrieval-trace,
 retrieval-explanation output, retrieval-failure output, in-memory retrieval-flow
 coordinator, ranked-candidate selection, and metadata-only repository
-context-input planning, and repository context-input content-loading slices are
-complete as deterministic domain and application contracts. Classification
+context-input planning, repository context-input content-loading, and repository
+context-input token-estimation slices are complete as deterministic domain and
+application contracts. Classification
 covers stack, intent, artifact target, feature module, and risk. Lexical
 generation consumes already indexed artifacts and emits adapter-independent
 identity, provenance, and exact token evidence. Hard filtering gives every
@@ -115,7 +116,7 @@ from valid empty-index and no-match outcomes and exposes only closed diagnostics
 plus normalized project-relative evidence. Hybrid signals, diversity,
 reranking, trace and failure persistence, retrieval orchestration beyond the
 completed bounded lexical selection, and context construction beyond ordered
-full-content inputs remain future work. Selection preserves an
+full-content inputs with per-input estimates remain future work. Selection preserves an
 explicit maximum-length lexical-rank prefix, all hard-filter exclusions, valid
 empty outcomes, and existing failures without adding another retrieval signal.
 The context-input planner projects that selection to ordered existing identity,
@@ -124,7 +125,13 @@ exclusions, empty outcomes, and failures. The content loader resolves only
 those planned repository-relative paths through an application port, preserves
 the plan exactly, and returns complete UTF-8 text or closed path and file
 failures without partial success. It does not budget tokens, select excerpts or
-representations, or render context.
+representations, or render context. The token-estimation service preserves that
+complete loaded result and uses an explicit port with a versioned
+`ceil(UTF-8 byte length / 4)` adapter contract. It validates estimator identity,
+candidate identity, path, order, content, and strict non-negative integer
+estimates, while preserving empty outcomes and passing upstream failures through
+unchanged. It does not allocate budgets, truncate or select content, or render
+context.
 `smc context` remains unregistered.
 
 Command:
@@ -143,7 +150,7 @@ Exit criteria:
 
 Deliverables:
 
-- token estimator
+- token estimator (initial deterministic repository-input estimate contract complete)
 - section budgets
 - file excerpting
 - context serializer

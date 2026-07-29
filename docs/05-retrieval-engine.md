@@ -394,6 +394,31 @@ excerpts or representations, render context, persist output, register
 similarity, graph proximity, recency, Git history, quality boosts, embeddings,
 or an LLM.
 
+### 6.10 Deterministic repository context-input token estimation
+
+The estimator service consumes the loader's existing
+loaded-input-or-failure result through an explicit application port. Existing
+retrieval and content-loading failures are returned as the same objects. For a
+successful loaded result, the service calls the adapter once per input in exact
+loaded order and returns an immutable estimate projection that preserves the
+complete loaded result, content, identity, provenance, lexical rank, inclusion
+reason, and every hard-filter exclusion unchanged.
+
+The initial versioned adapter estimates `ceil(UTF-8 byte length / 4)` under the
+identity `utf8_bytes_ceiling_divided_by_four` version `1`; empty content is zero.
+Adapter results repeat estimator identity, candidate identity,
+repository-relative path, one-based order, and exact content. The application
+rejects any mismatch, plus missing, negative, boolean, or other non-integer
+estimates, under closed deterministic failure codes. Estimation stops at the
+first failure rather than omitting inputs or returning partial success.
+
+`empty_index` and `no_match` remain successful empty estimated-input results
+without adapter calls. Estimation is read-only and in-memory. It does not
+allocate section budgets, truncate content, select excerpts or representations,
+render context, persist output, register `smc context`, diversify, rerank,
+mutate source, or introduce semantic similarity, graph proximity, recency, Git
+history, quality boosts, embeddings, a reranker, or an LLM.
+
 ## 7. Diversity
 
 Do not return ten similar components.

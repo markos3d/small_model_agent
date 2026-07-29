@@ -74,3 +74,10 @@ read-only UTF-8 content loading over successful metadata-only plans: exact
 planned order and metadata, complete file contents, unchanged visible
 hard-filter exclusions, successful empty outcomes, unchanged retrieval
 failures, and a closed missing-input failure.
+
+`phase3-repository-context-input-token-estimation-v1.json` records deterministic
+read-only estimation over successful loaded repository inputs: the versioned
+UTF-8-byte estimator identity, exact loaded order, content and metadata,
+one-based order evidence, non-negative estimates, unchanged visible hard-filter
+exclusions, successful empty outcomes, and unchanged retrieval and loading
+failures.

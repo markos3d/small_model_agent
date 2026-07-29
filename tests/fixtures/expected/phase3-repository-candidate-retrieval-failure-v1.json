@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "reason": "task_text_invalid",
+      "result": {
+        "outcome": "failed",
+        "failure": "invalid_retrieval_input",
+        "stage": "task_classification",
+        "reason": "task_text_invalid",
+        "explanation": "task input did not satisfy the deterministic retrieval contract",
+        "evidence": null
+      }
+    },
+    {
+      "reason": "indexed_artifact_identities_not_unique",
+      "candidate_identity": "artifact-customer",
+      "repository_relative_paths": [
+        "src/customer/customer.component.ts",
+        "src/customer/customer.service.ts"
+      ],
+      "result": {
+        "outcome": "failed",
+        "failure": "invalid_retrieval_input",
+        "stage": "lexical_candidate_generation",
+        "reason": "indexed_artifact_identities_not_unique",
+        "explanation": "indexed repository artifacts did not have unique identities",
+        "evidence": {
+          "candidate_identity": {
+            "source": "repository_artifact",
+            "value": "artifact-customer"
+          },
+          "repository_relative_paths": [
+            "src/customer/customer.component.ts",
+            "src/customer/customer.service.ts"
+          ]
+        }
+      }
+    },
+    {
+      "reason": "candidate_artifact_missing",
+      "candidate_identity": "artifact-missing",
+      "repository_relative_paths": [
+        "src/customer/missing.component.ts"
+      ],
+      "result": {
+        "outcome": "failed",
+        "failure": "inconsistent_retrieval_evidence",
+        "stage": "repository_candidate_hard_filtering",
+        "reason": "candidate_artifact_missing",
+        "explanation": "candidate identity did not resolve to an indexed repository artifact",
+        "evidence": {
+          "candidate_identity": {
+            "source": "repository_artifact",
+            "value": "artifact-missing"
+          },
+          "repository_relative_paths": [
+            "src/customer/missing.component.ts"
+          ]
+        }
+      }
+    },
+    {
+      "reason": "candidate_provenance_mismatch",
+      "candidate_identity": "artifact-customer",
+      "repository_relative_paths": [
+        "src/customer/customer.component.ts",
+        "src/customer/index.ts"
+      ],
+      "result": {
+        "outcome": "failed",
+        "failure": "inconsistent_retrieval_evidence",
+        "stage": "repository_candidate_hard_filtering",
+        "reason": "candidate_provenance_mismatch",
+        "explanation": "candidate provenance did not match the indexed repository artifact",
+        "evidence": {
+          "candidate_identity": {
+            "source": "repository_artifact",
+            "value": "artifact-customer"
+          },
+          "repository_relative_paths": [
+            "src/customer/customer.component.ts",
+            "src/customer/index.ts"
+          ]
+        }
+      }
+    }
+  ]
+}

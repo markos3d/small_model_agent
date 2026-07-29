@@ -44,3 +44,8 @@ retrieval decision.
 deterministic output projection over that complete trace: explicit overall
 outcome, canonical stage explanations, ranked included candidates, and visible
 excluded candidates with their evidence and decisions intact.
+
+`phase3-repository-candidate-retrieval-failure-v1.json` records the closed
+failure and reason codes, deterministic failed-stage explanations, and safe
+canonical candidate identity and project-relative path evidence. Its `failed`
+outcome is distinct from valid empty-index and no-match explanation outcomes.

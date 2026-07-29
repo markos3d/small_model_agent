@@ -275,6 +275,31 @@ construction, persistence, source mutation, or CLI registration. It introduces
 no semantic, graph, quality, intent, recency, Git-history, embedding, reranker,
 or LLM signal.
 
+### 6.5 Deterministic retrieval-failure output contract
+
+The adjacent failure builder consumes only a closed reason code plus optional
+structured evidence that is already safe to expose. It derives the broader
+failure code, failed pipeline stage, and fixed explanation; callers cannot
+supply exception text or another free-form diagnostic message.
+
+The initial reasons correspond to existing deterministic validation
+boundaries: invalid task text, duplicate indexed artifact identities, a
+candidate missing from the supplied artifact index, and candidate provenance
+that conflicts with its indexed artifact. Evidence is limited to the existing
+candidate identity contract and normalized project-relative paths. Paths are
+canonicalized by the builder and validated against absolute, parent-relative,
+Windows-separated, duplicate, and otherwise non-normalized values.
+
+`failed` is deliberately separate from `matches`, `empty_index`, and
+`no_match`. An empty index or a valid query with no lexical match still produces
+a normal complete trace and retrieval explanation.
+
+The builder is a read-only in-memory projection. It does not catch exceptions,
+read repositories or the filesystem, persist failures, restore exclusions,
+rescore, rank, rerank, truncate, diversify, select, construct context, mutate
+source, or register a CLI command. It adds no semantic, graph, quality, intent,
+recency, Git-history, embedding, reranker, or LLM signal.
+
 ## 7. Diversity
 
 Do not return ten similar components.

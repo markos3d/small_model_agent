@@ -163,5 +163,13 @@ candidates in their existing rank order, and keeps excluded candidates visible
 with their complete candidate, filter, score, and rank decisions. Construction
 is immutable, read-only, in-memory, and is not registered as a CLI command.
 
+The adjacent deterministic retrieval-failure output slice represents invalid
+input and inconsistent candidate evidence with closed failure and reason codes,
+fixed explanations, and only normalized project-relative diagnostic evidence.
+Its `failed` outcome remains distinct from valid empty-index and no-match
+retrieval explanations. It does not retain exception text, tracebacks, absolute
+paths, secrets, or environment-dependent details and is not registered as a
+CLI command.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

@@ -302,6 +302,28 @@ Output construction is read-only and in-memory. It does not rescore, rerank,
 restore exclusions, truncate, diversify, select, build context, persist,
 mutate source, or register `smc context`, and it adds no retrieval signal.
 
+### 1.8 Phase 3 repository-candidate retrieval-failure output
+
+Retrieval failures use a separate immutable output contract with the sole
+outcome `failed`; valid `empty_index` and `no_match` explanation outcomes are
+not failures. The initial closed failure taxonomy covers only deterministic
+boundaries already present in the lexical flow:
+
+1. invalid task text
+2. duplicate indexed repository-artifact identities
+3. a candidate identity missing from the supplied index
+4. candidate provenance that disagrees with its indexed artifact
+
+Each reason deterministically fixes its broader failure code, failed pipeline
+stage, and canonical explanation. Optional diagnostics preserve only an
+existing repository-candidate identity and one or more normalized
+project-relative paths in canonical order. The contract accepts no exception
+message, traceback, absolute path, secret, or environment-derived detail.
+
+Failure construction is read-only and in-memory. It does not catch or retain
+exceptions, access persistence or the filesystem, reconsider retrieval
+decisions, construct context, mutate source, or register `smc context`.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

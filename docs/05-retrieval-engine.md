@@ -300,6 +300,31 @@ rescore, rank, rerank, truncate, diversify, select, construct context, mutate
 source, or register a CLI command. It adds no semantic, graph, quality, intent,
 recency, Git-history, embedding, reranker, or LLM signal.
 
+### 6.6 Deterministic in-memory retrieval-flow coordinator
+
+The coordinator is the narrow composition boundary over the seven completed
+lexical services. Given task text, validated indexed artifacts, and an optional
+validated feature-module catalog, it runs classification, candidate generation,
+hard filtering, lexical scoring, lexical ranking, trace construction, and
+explanation construction in that order.
+
+The return type is explicitly the existing retrieval explanation or retrieval
+failure contract. Matches, an empty index, and no lexical match are successful
+explanations with their complete five-stage trace. Invalid task text, duplicate
+indexed identities, a missing candidate artifact, and candidate provenance
+disagreement map to their existing closed failure reasons. Other validation or
+programming errors are not caught or relabeled.
+
+Duplicate and reconciliation checks are deterministic and expose only existing
+candidate identities and normalized repository-relative paths. The coordinator
+does not retain exception messages or tracebacks and performs no filesystem or
+repository lookup.
+
+Execution is read-only and in-memory. The coordinator does not persist output,
+register `smc context`, build context, truncate, diversify, select, rerank,
+mutate source, or add semantic, graph, quality, intent, recency, Git-history,
+embedding, reranker, or LLM signals.
+
 ## 7. Diversity
 
 Do not return ten similar components.

@@ -324,6 +324,27 @@ Failure construction is read-only and in-memory. It does not catch or retain
 exceptions, access persistence or the filesystem, reconsider retrieval
 decisions, construct context, mutate source, or register `smc context`.
 
+### 1.9 Phase 3 repository-candidate retrieval-flow result
+
+The in-memory retrieval-flow result is the explicit union of the existing
+`RepositoryCandidateRetrievalExplanation` success contract and
+`RepositoryCandidateRetrievalFailure` failure contract. No wrapper flattens or
+duplicates either model. Successful results retain `matches`, `empty_index`, or
+`no_match`; only the closed known invalid-input and candidate-reconciliation
+reasons produce `failed`.
+
+The coordinator accepts task text, a validated indexed-artifact tuple, and the
+optional validated feature-module catalog. It composes the completed
+classification, generation, filtering, scoring, ranking, trace, and explanation
+services. Duplicate identity evidence is selected by canonical identity and
+path order. Candidate reconciliation exposes only the candidate identity and
+the normalized project-relative candidate and artifact paths already present
+in memory.
+
+This result adds no retrieval signal and performs no filesystem access,
+persistence, truncation, diversity, selection, reranking, context construction,
+source mutation, or CLI registration.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

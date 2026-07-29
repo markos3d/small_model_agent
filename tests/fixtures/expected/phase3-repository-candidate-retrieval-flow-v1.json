@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "candidate_fixture": "phase3-lexical-candidate-generation-v1.json",
+  "results": {
+    "matches": {
+      "kind": "success",
+      "outcome": "matches",
+      "stage_outcomes": [
+        "completed",
+        "matches",
+        "matches",
+        "matches",
+        "matches"
+      ],
+      "ranked_identities": [
+        "artifact-component",
+        "artifact-service"
+      ],
+      "excluded_identities": [
+        "artifact-mock"
+      ]
+    },
+    "empty_index": {
+      "kind": "success",
+      "outcome": "empty_index",
+      "stage_outcomes": [
+        "completed",
+        "empty_index",
+        "empty_index",
+        "empty_index",
+        "empty_index"
+      ],
+      "ranked_identities": [],
+      "excluded_identities": []
+    },
+    "no_match": {
+      "kind": "success",
+      "outcome": "no_match",
+      "stage_outcomes": [
+        "completed",
+        "no_match",
+        "no_match",
+        "no_match",
+        "no_match"
+      ],
+      "ranked_identities": [],
+      "excluded_identities": []
+    },
+    "invalid_task": {
+      "kind": "failure",
+      "outcome": "failed",
+      "failure": "invalid_retrieval_input",
+      "stage": "task_classification",
+      "reason": "task_text_invalid",
+      "explanation": "task input did not satisfy the deterministic retrieval contract",
+      "evidence": null
+    },
+    "duplicate_identity": {
+      "kind": "failure",
+      "outcome": "failed",
+      "failure": "invalid_retrieval_input",
+      "stage": "lexical_candidate_generation",
+      "reason": "indexed_artifact_identities_not_unique",
+      "explanation": "indexed repository artifacts did not have unique identities",
+      "evidence": {
+        "candidate_identity": {
+          "source": "repository_artifact",
+          "value": "artifact-component"
+        },
+        "repository_relative_paths": [
+          "src/app/customer/customer-table.component.ts"
+        ]
+      }
+    }
+  }
+}

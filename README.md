@@ -171,5 +171,14 @@ retrieval explanations. It does not retain exception text, tracebacks, absolute
 paths, secrets, or environment-dependent details and is not registered as a
 CLI command.
 
+The deterministic in-memory retrieval-flow coordinator composes task
+classification, lexical candidate generation, repository hard filtering,
+lexical scoring, lexical ranking, trace construction, and explanation
+construction. It returns the existing explanation output for matches,
+empty-index, and no-match outcomes, or the existing closed failure output for
+known invalid task and candidate-reconciliation boundaries. It performs no I/O,
+selection, persistence, context construction, source mutation, or CLI
+registration.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

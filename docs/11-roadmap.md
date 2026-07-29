@@ -92,8 +92,9 @@ Deliverables:
 
 The initial task-classifier, lexical candidate-generation, repository-artifact
 hard-filtering, lexical-scoring, lexical-ranking, retrieval-trace,
-retrieval-explanation output, and retrieval-failure output slices are complete
-as deterministic domain and application contracts. Classification
+retrieval-explanation output, retrieval-failure output, and in-memory
+retrieval-flow coordinator slices are complete as deterministic domain and
+application contracts. Classification
 covers stack, intent, artifact target, feature module, and risk. Lexical
 generation consumes already indexed artifacts and emits adapter-independent
 identity, provenance, and exact token evidence. Hard filtering gives every
@@ -112,7 +113,8 @@ and canonical ordering. The separate failure projection distinguishes `failed`
 from valid empty-index and no-match outcomes and exposes only closed diagnostics
 plus normalized project-relative evidence. Hybrid signals, truncation,
 diversity, selection, reranking, trace and failure persistence, and retrieval
-orchestration remain future work. `smc context` remains unregistered.
+orchestration beyond the completed lexical flow remain future work.
+`smc context` remains unregistered.
 
 Command:
 
@@ -254,6 +256,6 @@ Do not block earlier phases on Redis.
 8. Export repository manifest.
 9. Implement knowledge front matter loader.
 10. Implement retrieval trace schema. (Initial deterministic lexical trace,
-    retrieval-explanation output, and retrieval-failure output contracts
-    complete; persistence, orchestration, and broader retrieval signals remain
-    deferred.)
+    retrieval-explanation output, retrieval-failure output, and in-memory
+    lexical-flow coordination contracts are complete; persistence and broader
+    retrieval signals remain deferred.)

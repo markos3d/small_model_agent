@@ -49,3 +49,9 @@ excluded candidates with their evidence and decisions intact.
 failure and reason codes, deterministic failed-stage explanations, and safe
 canonical candidate identity and project-relative path evidence. Its `failed`
 outcome is distinct from valid empty-index and no-match explanation outcomes.
+
+`phase3-repository-candidate-retrieval-flow-v1.json` records the explicit
+success-or-failure boundary of the deterministic in-memory coordinator,
+including matches, valid empty-index and no-match successes, invalid task
+input, duplicate indexed identity evidence, canonical stage outcomes, ranked
+inclusions, and visible exclusions.

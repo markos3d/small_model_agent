@@ -371,6 +371,32 @@ contents, persist output, register a CLI command, diversify, rerank, mutate
 source, or add semantic similarity, graph proximity, recency, Git history,
 quality boosts, embeddings, or an LLM.
 
+### 1.11 Phase 3 repository context-input plan
+
+The repository context-input planning contract is an immutable metadata-only
+projection over one successful `RepositoryCandidateSelection`. It exposes:
+
+1. the complete unchanged source selection
+2. the unchanged successful outcome
+3. one planned input for each selected candidate, in exact lexical-rank order
+4. every existing hard-filter exclusion unchanged and in its existing order
+
+Each planned input contains only the existing repository-candidate identity,
+complete indexed provenance, original lexical rank, and existing inclusion
+reason. Provenance includes the normalized repository-relative path, artifact
+type, optional language, and complete canonical symbol tuple. The plan neither
+reconstructs nor changes those values.
+
+`empty_index` and `no_match` selections produce successful empty plans. The
+adjacent application result remains an explicit union with the existing
+retrieval-failure contract, and existing failures pass through as the same
+object without reclassification.
+
+Planning is read-only and in-memory. It does not read file contents, estimate
+or allocate tokens, render context, persist output, register a CLI command,
+diversify, rerank, mutate source, or introduce semantic similarity, graph
+proximity, recency, Git history, quality boosts, embeddings, or an LLM.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

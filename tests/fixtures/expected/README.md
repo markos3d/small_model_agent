@@ -61,3 +61,10 @@ selection over coordinator results: exact lexical-rank prefixes under explicit
 positive maxima, complete selected rank evidence, unchanged visible
 hard-filter exclusions, successful empty-index and no-match selections, and
 unchanged existing failure output.
+
+`phase3-repository-context-input-planning-v1.json` records the deterministic
+metadata-only projection over ranked-candidate selections: selected lexical
+rank order, existing candidate identities, complete indexed provenance,
+original ranks and inclusion reasons, unchanged visible hard-filter
+exclusions, successful empty-index and no-match plans, and unchanged existing
+failure output.

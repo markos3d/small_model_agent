@@ -189,5 +189,12 @@ It remains read-only, in-memory, and separate from context construction,
 persistence, diversification, reranking, file-content access, and CLI
 registration.
 
+The deterministic repository context-input planner projects successful
+selections to ordered metadata-only inputs. Each input preserves the existing
+candidate identity, complete indexed provenance, original lexical rank, and
+inclusion reason; exclusions, empty outcomes, and failures remain unchanged.
+The planner does not read contents, budget tokens, choose representations,
+render context, persist output, or register a CLI command.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

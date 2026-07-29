@@ -345,6 +345,27 @@ read file contents, persist output, register `smc context`, diversify, rerank,
 mutate source, or introduce semantic similarity, graph proximity, recency, Git
 history, quality boosts, embeddings, or an LLM.
 
+### 6.8 Deterministic repository context-input planning
+
+The planner consumes the selector's existing selection-or-failure result. For
+a successful selection it returns an immutable metadata-only plan containing
+the complete source selection, its unchanged outcome, an ordered input
+projection for every selected candidate, and every hard-filter exclusion
+unchanged.
+
+Planned input order is exactly selected lexical-rank order. Each input preserves
+the existing candidate identity, full indexed provenance, original lexical
+rank, and existing inclusion reason. No path, artifact type, language, symbol,
+rank, or reason is inferred, normalized again, reordered, or recomputed.
+`empty_index` and `no_match` remain successful empty plans. An existing
+retrieval failure is returned as the same object without reclassification.
+
+Execution is read-only and in-memory. Planning does not read file contents,
+estimate or allocate tokens, render context, persist output, register
+`smc context`, diversify, rerank, mutate source, or introduce semantic
+similarity, graph proximity, recency, Git history, quality boosts, embeddings,
+or an LLM.
+
 ## 7. Diversity
 
 Do not return ten similar components.

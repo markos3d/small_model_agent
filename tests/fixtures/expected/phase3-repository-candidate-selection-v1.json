@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "candidate_fixture": "phase3-lexical-candidate-generation-v1.json",
+  "results": {
+    "bounded_matches": {
+      "kind": "selection",
+      "outcome": "matches",
+      "maximum_included_candidates": 1,
+      "selected": [
+        {
+          "identity": "artifact-component",
+          "path": "src/app/customer/customer-table.component.ts",
+          "rank": 1,
+          "lexical_total": 30,
+          "output": "ranked_included_candidate",
+          "reason": "lexical_rank_preserved"
+        }
+      ],
+      "excluded": [
+        {
+          "identity": "artifact-mock",
+          "path": "src/app/customer/mocks/customer.mock.ts",
+          "rank": null,
+          "rank_reason": "hard_filter_excluded",
+          "output": "excluded_candidate",
+          "reason": "hard_filter_exclusion_preserved"
+        }
+      ]
+    },
+    "all_matches": {
+      "kind": "selection",
+      "outcome": "matches",
+      "maximum_included_candidates": 5,
+      "selected": [
+        {
+          "identity": "artifact-component",
+          "path": "src/app/customer/customer-table.component.ts",
+          "rank": 1,
+          "lexical_total": 30,
+          "output": "ranked_included_candidate",
+          "reason": "lexical_rank_preserved"
+        },
+        {
+          "identity": "artifact-service",
+          "path": "src/main/java/example/customer/CustomerService.java",
+          "rank": 2,
+          "lexical_total": 17,
+          "output": "ranked_included_candidate",
+          "reason": "lexical_rank_preserved"
+        }
+      ],
+      "excluded": [
+        {
+          "identity": "artifact-mock",
+          "path": "src/app/customer/mocks/customer.mock.ts",
+          "rank": null,
+          "rank_reason": "hard_filter_excluded",
+          "output": "excluded_candidate",
+          "reason": "hard_filter_exclusion_preserved"
+        }
+      ]
+    },
+    "empty_index": {
+      "kind": "selection",
+      "outcome": "empty_index",
+      "maximum_included_candidates": 2,
+      "selected": [],
+      "excluded": []
+    },
+    "no_match": {
+      "kind": "selection",
+      "outcome": "no_match",
+      "maximum_included_candidates": 2,
+      "selected": [],
+      "excluded": []
+    },
+    "failure": {
+      "kind": "failure",
+      "outcome": "failed",
+      "failure": "invalid_retrieval_input",
+      "stage": "task_classification",
+      "reason": "task_text_invalid",
+      "explanation": "task input did not satisfy the deterministic retrieval contract",
+      "evidence": null
+    }
+  }
+}

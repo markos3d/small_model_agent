@@ -180,5 +180,14 @@ known invalid task and candidate-reconciliation boundaries. It performs no I/O,
 selection, persistence, context construction, source mutation, or CLI
 registration.
 
+The deterministic ranked-candidate selector applies an explicit strict positive
+maximum to successful coordinator explanations. It preserves the exact lexical
+rank prefix with complete rank decisions, keeps every hard-filter exclusion
+visible and unchanged, treats empty-index and no-match outcomes as successful
+empty selections, and passes existing retrieval failures through unchanged.
+It remains read-only, in-memory, and separate from context construction,
+persistence, diversification, reranking, file-content access, and CLI
+registration.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

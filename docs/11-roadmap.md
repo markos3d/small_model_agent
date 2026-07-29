@@ -92,9 +92,9 @@ Deliverables:
 
 The initial task-classifier, lexical candidate-generation, repository-artifact
 hard-filtering, lexical-scoring, lexical-ranking, retrieval-trace,
-retrieval-explanation output, retrieval-failure output, and in-memory
-retrieval-flow coordinator slices are complete as deterministic domain and
-application contracts. Classification
+retrieval-explanation output, retrieval-failure output, in-memory retrieval-flow
+coordinator, and ranked-candidate selection slices are complete as deterministic
+domain and application contracts. Classification
 covers stack, intent, artifact target, feature module, and risk. Lexical
 generation consumes already indexed artifacts and emits adapter-independent
 identity, provenance, and exact token evidence. Hard filtering gives every
@@ -111,9 +111,12 @@ decision. The output projection retains that complete trace while exposing its
 outcome, stages, ranked inclusions, and visible exclusions under closed codes
 and canonical ordering. The separate failure projection distinguishes `failed`
 from valid empty-index and no-match outcomes and exposes only closed diagnostics
-plus normalized project-relative evidence. Hybrid signals, truncation,
-diversity, selection, reranking, trace and failure persistence, and retrieval
-orchestration beyond the completed lexical flow remain future work.
+plus normalized project-relative evidence. Hybrid signals, diversity,
+reranking, trace and failure persistence, context construction, and
+retrieval orchestration beyond the completed bounded lexical selection remain
+future work. Selection preserves an explicit maximum-length lexical-rank prefix,
+all hard-filter exclusions, valid empty outcomes, and existing failures without
+adding another retrieval signal.
 `smc context` remains unregistered.
 
 Command:

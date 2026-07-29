@@ -325,6 +325,26 @@ register `smc context`, build context, truncate, diversify, select, rerank,
 mutate source, or add semantic, graph, quality, intent, recency, Git-history,
 embedding, reranker, or LLM signals.
 
+### 6.7 Deterministic ranked-candidate selection
+
+The selector consumes the coordinator's existing explanation-or-failure result
+and an explicitly validated strict positive maximum included-candidate count.
+For a successful explanation it returns an immutable selection containing the
+complete source explanation, its unchanged outcome, the bounded prefix of
+ranked inclusion outputs, and every hard-filter exclusion unchanged.
+
+The prefix operation is the only new decision. Selected candidates keep their
+complete existing lexical-rank decisions and original ranks; the selector does
+not reorder, renumber, rescore, or reconstruct them. A maximum larger than the
+ranked set selects all ranked inclusions. Valid `empty_index` and `no_match`
+explanations remain successful results with empty selections. An existing
+retrieval failure is returned as the same object without reclassification.
+
+Execution is read-only and in-memory. Selection does not construct context,
+read file contents, persist output, register `smc context`, diversify, rerank,
+mutate source, or introduce semantic similarity, graph proximity, recency, Git
+history, quality boosts, embeddings, or an LLM.
+
 ## 7. Diversity
 
 Do not return ten similar components.

@@ -55,3 +55,9 @@ success-or-failure boundary of the deterministic in-memory coordinator,
 including matches, valid empty-index and no-match successes, invalid task
 input, duplicate indexed identity evidence, canonical stage outcomes, ranked
 inclusions, and visible exclusions.
+
+`phase3-repository-candidate-selection-v1.json` records deterministic bounded
+selection over coordinator results: exact lexical-rank prefixes under explicit
+positive maxima, complete selected rank evidence, unchanged visible
+hard-filter exclusions, successful empty-index and no-match selections, and
+unchanged existing failure output.

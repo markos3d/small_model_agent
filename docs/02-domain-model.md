@@ -345,6 +345,32 @@ This result adds no retrieval signal and performs no filesystem access,
 persistence, truncation, diversity, selection, reranking, context construction,
 source mutation, or CLI registration.
 
+### 1.10 Phase 3 repository-candidate selection result
+
+The ranked-candidate selection contract is an immutable bounded view over one
+successful `RepositoryCandidateRetrievalExplanation`. It accepts a strict
+positive integer maximum included-candidate count and exposes:
+
+1. the complete unchanged source explanation
+2. the unchanged successful outcome
+3. at most that many ranked inclusions, as the exact lexical-rank prefix
+4. every existing hard-filter exclusion unchanged and in its existing order
+
+Selected outputs retain their complete lexical-rank decisions, including their
+original contiguous ranks, scores, filter decisions, candidate provenance, and
+lexical evidence. Selection never renumbers, reorders, or recomputes a decision.
+A limit larger than the ranked set retains the complete set. `empty_index` and
+`no_match` explanations produce successful empty selections.
+
+The adjacent application result is the explicit union of this success contract
+and the existing retrieval-failure contract. Existing failures pass through
+unchanged and are not reclassified as selection failures.
+
+Selection is read-only and in-memory. It does not construct context, read file
+contents, persist output, register a CLI command, diversify, rerank, mutate
+source, or add semantic similarity, graph proximity, recency, Git history,
+quality boosts, embeddings, or an LLM.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

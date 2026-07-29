@@ -366,6 +366,34 @@ estimate or allocate tokens, render context, persist output, register
 similarity, graph proximity, recency, Git history, quality boosts, embeddings,
 or an LLM.
 
+### 6.9 Deterministic repository context-input content loading
+
+The loader consumes the planner's existing plan-or-retrieval-failure result and
+an explicit repository-content application port. For each successful plan it
+requests only the normalized repository-relative paths already present in the
+plan, in exact planned lexical-rank order. Each returned input preserves the
+complete planned input, candidate identity, indexed provenance, original rank,
+inclusion reason, and every hard-filter exclusion unchanged.
+
+The filesystem adapter resolves each requested path beneath one canonical
+repository root and returns its complete UTF-8 text. Repository escapes,
+resolved-path disagreement, missing paths, non-files, unreadable inputs,
+invalid UTF-8, and file identity or size changes during the read become closed
+deterministic failures. Host exception text and absolute paths are not exposed.
+The application also rejects inconsistent path evidence from any port
+implementation. Loading stops at the first failure rather than skipping an
+input or returning partial success.
+
+`empty_index` and `no_match` remain successful empty loaded-input results
+without port calls. An existing retrieval failure is returned as the same
+object without reclassification.
+
+Execution is read-only. Loading does not estimate or allocate tokens, choose
+excerpts or representations, render context, persist output, register
+`smc context`, diversify, rerank, mutate source, or introduce semantic
+similarity, graph proximity, recency, Git history, quality boosts, embeddings,
+or an LLM.
+
 ## 7. Diversity
 
 Do not return ten similar components.

@@ -397,6 +397,32 @@ or allocate tokens, render context, persist output, register a CLI command,
 diversify, rerank, mutate source, or introduce semantic similarity, graph
 proximity, recency, Git history, quality boosts, embeddings, or an LLM.
 
+### 1.12 Phase 3 loaded repository context inputs
+
+The content-loading contract is an immutable projection over one successful
+`RepositoryContextInputPlan`. It contains the complete unchanged source plan,
+its unchanged outcome, loaded inputs in exact planned order, and every existing
+hard-filter exclusion unchanged.
+
+Each loaded input retains its complete planned input plus the same candidate
+identity, indexed provenance, original lexical rank, and inclusion reason. Its
+only new value is the exact UTF-8 text read for the planned
+repository-relative path. Validation rejects reordered inputs, disconnected
+planned evidence, changed metadata, changed exclusions, and unplanned fields.
+
+The adjacent failure contract identifies the exact planned input and one closed
+failure code: `repository_escape`, `inconsistent_path_evidence`,
+`missing_input`, `non_file_input`, `unreadable_input`, `invalid_utf8`, or
+`changed_input`. It exposes no absolute path or host exception text. Loading
+stops at the first failure and never returns a partial successful result.
+`empty_index` and `no_match` plans remain successful empty loaded results, and
+an existing retrieval failure passes through as the same object.
+
+Loading is read-only and does not estimate or allocate tokens, choose excerpts
+or representations, render context, persist output, register a CLI command,
+diversify, rerank, mutate source, or introduce semantic similarity, graph
+proximity, recency, Git history, quality boosts, embeddings, or an LLM.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

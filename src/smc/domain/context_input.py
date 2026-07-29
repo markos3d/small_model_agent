@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from enum import StrEnum
+
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from smc.domain.retrieval_candidate import (
@@ -61,6 +63,76 @@ class RepositoryContextInputPlan(BaseModel):
         return self
 
 
+class RepositoryContextInputLoadFailureCode(StrEnum):
+    """Closed failures produced while resolving one planned repository input."""
+
+    REPOSITORY_ESCAPE = "repository_escape"
+    INCONSISTENT_PATH_EVIDENCE = "inconsistent_path_evidence"
+    MISSING_INPUT = "missing_input"
+    NON_FILE_INPUT = "non_file_input"
+    UNREADABLE_INPUT = "unreadable_input"
+    INVALID_UTF8 = "invalid_utf8"
+    CHANGED_INPUT = "changed_input"
+
+
+class LoadedRepositoryContextInput(BaseModel):
+    """Exact text loaded for one unchanged planned repository input."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    planned_input: RepositoryContextInput
+    candidate_identity: RetrievalCandidateIdentity
+    provenance: RepositoryArtifactProvenance
+    lexical_rank: int = Field(gt=0, strict=True)
+    inclusion_reason: RetrievalExplanationReasonCode
+    content: str
+
+    @model_validator(mode="after")
+    def validate_loaded_input(self) -> LoadedRepositoryContextInput:
+        expected = loaded_repository_context_input(self.planned_input, self.content)
+        if self != expected:
+            raise ValueError("loaded input must preserve its planned metadata unchanged")
+        return self
+
+
+class LoadedRepositoryContextInputs(BaseModel):
+    """Ordered full-content inputs over one successful metadata-only plan."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_plan: RepositoryContextInputPlan
+    outcome: RetrievalTraceOutcomeCode
+    loaded_inputs: tuple[LoadedRepositoryContextInput, ...] = ()
+    excluded_candidates: tuple[RepositoryCandidateExplanationOutput, ...] = ()
+
+    @model_validator(mode="after")
+    def validate_loaded_inputs(self) -> LoadedRepositoryContextInputs:
+        if self.outcome is not self.source_plan.outcome:
+            raise ValueError("loaded-input outcome must preserve the plan outcome")
+        planned_inputs = tuple(item.planned_input for item in self.loaded_inputs)
+        if planned_inputs != self.source_plan.planned_inputs:
+            raise ValueError("loaded inputs must preserve planned input order and identity")
+        if self.excluded_candidates != self.source_plan.excluded_candidates:
+            raise ValueError("loaded inputs must preserve every hard-filter exclusion unchanged")
+        return self
+
+
+class RepositoryContextInputLoadingFailure(BaseModel):
+    """Deterministic closed failure for one planned repository input."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_plan: RepositoryContextInputPlan
+    failed_input: RepositoryContextInput
+    failure: RepositoryContextInputLoadFailureCode
+
+    @model_validator(mode="after")
+    def validate_failed_input(self) -> RepositoryContextInputLoadingFailure:
+        if self.failed_input not in self.source_plan.planned_inputs:
+            raise ValueError("loading failure input must belong to the source plan")
+        return self
+
+
 def repository_context_input(
     candidate: RepositoryCandidateExplanationOutput,
 ) -> RepositoryContextInput:
@@ -73,4 +145,18 @@ def repository_context_input(
         provenance=ranked_candidate.provenance,
         lexical_rank=decision.rank,
         inclusion_reason=candidate.reason,
+    )
+
+
+def loaded_repository_context_input(
+    planned_input: RepositoryContextInput,
+    content: str,
+) -> LoadedRepositoryContextInput:
+    return LoadedRepositoryContextInput.model_construct(
+        planned_input=planned_input,
+        candidate_identity=planned_input.candidate_identity,
+        provenance=planned_input.provenance,
+        lexical_rank=planned_input.lexical_rank,
+        inclusion_reason=planned_input.inclusion_reason,
+        content=content,
     )

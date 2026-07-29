@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "candidate_fixture": "phase3-lexical-candidate-generation-v1.json",
+  "results": {
+    "bounded_matches": {
+      "kind": "loaded_context_inputs",
+      "outcome": "matches",
+      "loaded_inputs": [
+        {
+          "candidate_identity": {
+            "source": "repository_artifact",
+            "value": "artifact-component"
+          },
+          "provenance": {
+            "path": "src/app/customer/customer-table.component.ts",
+            "artifact_type": "angular_component",
+            "language": "typescript",
+            "symbols": [
+              "CustomerTableComponent"
+            ]
+          },
+          "lexical_rank": 1,
+          "inclusion_reason": "lexical_rank_preserved",
+          "content": "import { Component } from '@angular/core';\n\n@Component({\n  selector: 'app-customer-table',\n  standalone: true,\n  templateUrl: './customer-table.component.html',\n  styleUrl: './customer-table.component.scss'\n})\nexport class CustomerTableComponent {}\n\n"
+        }
+      ],
+      "excluded": [
+        {
+          "identity": "artifact-mock",
+          "path": "src/app/customer/mocks/customer.mock.ts",
+          "rank": null,
+          "rank_reason": "hard_filter_excluded",
+          "output": "excluded_candidate",
+          "reason": "hard_filter_exclusion_preserved"
+        }
+      ]
+    },
+    "all_matches": {
+      "kind": "loaded_context_inputs",
+      "outcome": "matches",
+      "loaded_inputs": [
+        {
+          "candidate_identity": {
+            "source": "repository_artifact",
+            "value": "artifact-component"
+          },
+          "provenance": {
+            "path": "src/app/customer/customer-table.component.ts",
+            "artifact_type": "angular_component",
+            "language": "typescript",
+            "symbols": [
+              "CustomerTableComponent"
+            ]
+          },
+          "lexical_rank": 1,
+          "inclusion_reason": "lexical_rank_preserved",
+          "content": "import { Component } from '@angular/core';\n\n@Component({\n  selector: 'app-customer-table',\n  standalone: true,\n  templateUrl: './customer-table.component.html',\n  styleUrl: './customer-table.component.scss'\n})\nexport class CustomerTableComponent {}\n\n"
+        },
+        {
+          "candidate_identity": {
+            "source": "repository_artifact",
+            "value": "artifact-service"
+          },
+          "provenance": {
+            "path": "src/main/java/example/customer/CustomerService.java",
+            "artifact_type": "spring_service",
+            "language": "java",
+            "symbols": [
+              "CustomerService"
+            ]
+          },
+          "lexical_rank": 2,
+          "inclusion_reason": "lexical_rank_preserved",
+          "content": "package example.customer;\n\nimport org.springframework.stereotype.Service;\n\n@Service\npublic class CustomerService {}\n\n"
+        }
+      ],
+      "excluded": [
+        {
+          "identity": "artifact-mock",
+          "path": "src/app/customer/mocks/customer.mock.ts",
+          "rank": null,
+          "rank_reason": "hard_filter_excluded",
+          "output": "excluded_candidate",
+          "reason": "hard_filter_exclusion_preserved"
+        }
+      ]
+    },
+    "empty_index": {
+      "kind": "loaded_context_inputs",
+      "outcome": "empty_index",
+      "loaded_inputs": [],
+      "excluded": []
+    },
+    "no_match": {
+      "kind": "loaded_context_inputs",
+      "outcome": "no_match",
+      "loaded_inputs": [],
+      "excluded": []
+    },
+    "missing_input": {
+      "kind": "content_loading_failure",
+      "candidate_identity": {
+        "source": "repository_artifact",
+        "value": "artifact-component"
+      },
+      "path": "src/app/customer/customer-table.component.ts",
+      "failure": "missing_input"
+    },
+    "retrieval_failure": {
+      "kind": "retrieval_failure",
+      "outcome": "failed",
+      "failure": "invalid_retrieval_input",
+      "stage": "task_classification",
+      "reason": "task_text_invalid",
+      "explanation": "task input did not satisfy the deterministic retrieval contract",
+      "evidence": null
+    }
+  }
+}

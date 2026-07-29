@@ -68,3 +68,9 @@ rank order, existing candidate identities, complete indexed provenance,
 original ranks and inclusion reasons, unchanged visible hard-filter
 exclusions, successful empty-index and no-match plans, and unchanged existing
 failure output.
+
+`phase3-repository-context-input-loading-v1.json` records deterministic
+read-only UTF-8 content loading over successful metadata-only plans: exact
+planned order and metadata, complete file contents, unchanged visible
+hard-filter exclusions, successful empty outcomes, unchanged retrieval
+failures, and a closed missing-input failure.

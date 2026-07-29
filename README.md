@@ -196,5 +196,15 @@ inclusion reason; exclusions, empty outcomes, and failures remain unchanged.
 The planner does not read contents, budget tokens, choose representations,
 render context, persist output, or register a CLI command.
 
+The adjacent deterministic repository context-input loader resolves only those
+planned repository-relative paths through an explicit read port. Its filesystem
+adapter returns exact UTF-8 file contents in planned order and rejects escapes,
+path-evidence disagreement, missing or non-file paths, unreadable or invalid
+UTF-8 files, and inputs changed while loading under closed failure codes. It
+preserves all planned metadata and exclusions, keeps valid empty outcomes
+successful, and passes existing retrieval failures through unchanged. It does
+not budget tokens, select excerpts or representations, render or persist
+context, mutate source, or register a CLI command.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

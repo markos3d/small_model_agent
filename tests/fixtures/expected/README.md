@@ -88,3 +88,11 @@ strict positive maximum, exact estimate sum, closed within-budget or
 exceeds-budget outcome, exact remaining or excess tokens, every estimated input
 and hard-filter exclusion unchanged, successful zero-total empty outcomes, and
 unchanged retrieval, loading, and token-estimation failures.
+
+`phase3-repository-context-input-budget-selection-v1.json` records deterministic
+whole-input selection over successful accounting: all-input admission within
+budget, the longest fitting lexical-order prefix over budget, complete
+unchanged suffix exclusions, the first-input-exceeds boundary, exact admitted,
+excluded, and remaining totals, unchanged hard-filter exclusions, successful
+empty outcomes, and unchanged retrieval, loading, and token-estimation
+failures.

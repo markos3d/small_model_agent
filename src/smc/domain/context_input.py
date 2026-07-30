@@ -269,6 +269,99 @@ class RepositoryContextInputTokenAccounting(BaseModel):
         return self
 
 
+class RepositoryContextInputBudgetExclusion(BaseModel):
+    """One complete estimated input excluded by whole-input prefix selection."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    estimated_input: EstimatedRepositoryContextInput
+    candidate_identity: RetrievalCandidateIdentity
+    provenance: RepositoryArtifactProvenance
+    lexical_rank: int = Field(gt=0, strict=True)
+    inclusion_reason: RetrievalExplanationReasonCode
+    content: str
+    input_order: int = Field(gt=0, strict=True)
+    estimated_tokens: int = Field(ge=0, strict=True)
+
+    @model_validator(mode="after")
+    def validate_exclusion(self) -> RepositoryContextInputBudgetExclusion:
+        expected = repository_context_input_budget_exclusion(self.estimated_input)
+        if self != expected:
+            raise ValueError("budget exclusion must preserve its estimated input unchanged")
+        return self
+
+
+class RepositoryContextInputBudgetSelection(BaseModel):
+    """Longest whole-input prefix selected from one complete accounting result."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_accounting: RepositoryContextInputTokenAccounting
+    estimator_identity: RepositoryContextTokenEstimatorIdentity
+    outcome: RetrievalTraceOutcomeCode
+    estimated_inputs: tuple[EstimatedRepositoryContextInput, ...] = ()
+    excluded_candidates: tuple[RepositoryCandidateExplanationOutput, ...] = ()
+    maximum_context_tokens: int = Field(gt=0, strict=True)
+    total_estimated_tokens: int = Field(ge=0, strict=True)
+    budget_outcome: RepositoryContextBudgetOutcomeCode
+    excess_tokens: int | None = Field(default=None, gt=0, strict=True)
+    admitted_inputs: tuple[EstimatedRepositoryContextInput, ...] = ()
+    budget_exclusions: tuple[RepositoryContextInputBudgetExclusion, ...] = ()
+    admitted_estimated_tokens: int = Field(ge=0, strict=True)
+    excluded_estimated_tokens: int = Field(ge=0, strict=True)
+    remaining_tokens: int = Field(ge=0, strict=True)
+
+    @model_validator(mode="after")
+    def validate_selection(self) -> RepositoryContextInputBudgetSelection:
+        source = self.source_accounting
+        if self.estimator_identity != source.estimator_identity:
+            raise ValueError("budget selection must preserve the estimator identity")
+        if self.outcome is not source.outcome:
+            raise ValueError("budget selection must preserve the source outcome")
+        if self.estimated_inputs != source.estimated_inputs:
+            raise ValueError("budget selection must preserve every estimated input unchanged")
+        if self.excluded_candidates != source.excluded_candidates:
+            raise ValueError("budget selection must preserve every hard-filter exclusion unchanged")
+        if self.maximum_context_tokens != source.maximum_context_tokens:
+            raise ValueError("budget selection must preserve the maximum context tokens")
+        if self.total_estimated_tokens != source.total_estimated_tokens:
+            raise ValueError("budget selection must preserve the total estimated tokens")
+        if (
+            self.budget_outcome is not source.budget_outcome
+            or self.excess_tokens != source.excess_tokens
+        ):
+            raise ValueError("budget selection must preserve the accounting budget evidence")
+
+        admitted_count = longest_fitting_repository_context_input_prefix_length(source)
+        expected_admitted = source.estimated_inputs[:admitted_count]
+        expected_exclusions = tuple(
+            repository_context_input_budget_exclusion(item)
+            for item in source.estimated_inputs[admitted_count:]
+        )
+        if self.admitted_inputs != expected_admitted:
+            raise ValueError("admitted inputs must be the longest whole-input lexical-order prefix")
+        if self.budget_exclusions != expected_exclusions:
+            raise ValueError(
+                "budget exclusions must preserve the complete non-admitted suffix unchanged"
+            )
+
+        expected_admitted_total = sum(item.estimated_tokens for item in expected_admitted)
+        expected_excluded_total = sum(
+            item.estimated_tokens for item in source.estimated_inputs[admitted_count:]
+        )
+        if self.admitted_estimated_tokens != expected_admitted_total:
+            raise ValueError("admitted token total must equal the exact admitted estimate sum")
+        if self.excluded_estimated_tokens != expected_excluded_total:
+            raise ValueError("excluded token total must equal the exact excluded estimate sum")
+        if expected_admitted_total + expected_excluded_total != source.total_estimated_tokens:
+            raise ValueError(
+                "admitted and excluded token totals must preserve the accounting total"
+            )
+        if self.remaining_tokens != source.maximum_context_tokens - expected_admitted_total:
+            raise ValueError("remaining tokens must equal maximum minus admitted tokens")
+        return self
+
+
 class RepositoryContextTokenEstimationFailure(BaseModel):
     """Deterministic closed failure for one loaded repository input."""
 
@@ -339,3 +432,29 @@ def estimated_repository_context_input(
         input_order=input_order,
         estimated_tokens=estimated_tokens,
     )
+
+
+def repository_context_input_budget_exclusion(
+    estimated_input: EstimatedRepositoryContextInput,
+) -> RepositoryContextInputBudgetExclusion:
+    return RepositoryContextInputBudgetExclusion.model_construct(
+        estimated_input=estimated_input,
+        candidate_identity=estimated_input.candidate_identity,
+        provenance=estimated_input.provenance,
+        lexical_rank=estimated_input.lexical_rank,
+        inclusion_reason=estimated_input.inclusion_reason,
+        content=estimated_input.content,
+        input_order=estimated_input.input_order,
+        estimated_tokens=estimated_input.estimated_tokens,
+    )
+
+
+def longest_fitting_repository_context_input_prefix_length(
+    accounting: RepositoryContextInputTokenAccounting,
+) -> int:
+    admitted_tokens = 0
+    for index, item in enumerate(accounting.estimated_inputs):
+        if admitted_tokens + item.estimated_tokens > accounting.maximum_context_tokens:
+            return index
+        admitted_tokens += item.estimated_tokens
+    return len(accounting.estimated_inputs)

@@ -1,0 +1,246 @@
+{
+  "schema_version": 1,
+  "candidate_fixture": "phase3-lexical-candidate-generation-v1.json",
+  "estimator_contract": {
+    "name": "utf8_bytes_ceiling_divided_by_four",
+    "version": 1
+  },
+  "results": {
+    "within_budget": {
+      "kind": "context_input_budget_selection",
+      "estimator": {
+        "name": "utf8_bytes_ceiling_divided_by_four",
+        "version": 1
+      },
+      "outcome": "matches",
+      "maximum_context_tokens": 100,
+      "total_estimated_tokens": 93,
+      "budget_outcome": "within_budget",
+      "excess_tokens": null,
+      "admitted_estimated_tokens": 93,
+      "excluded_estimated_tokens": 0,
+      "remaining_tokens": 7,
+      "estimated_inputs": [
+        {
+          "identity": "artifact-component",
+          "path": "src/app/customer/customer-table.component.ts",
+          "input_order": 1,
+          "estimated_tokens": 63
+        },
+        {
+          "identity": "artifact-service",
+          "path": "src/main/java/example/customer/CustomerService.java",
+          "input_order": 2,
+          "estimated_tokens": 30
+        }
+      ],
+      "admitted_inputs": [
+        {
+          "identity": "artifact-component",
+          "path": "src/app/customer/customer-table.component.ts",
+          "input_order": 1,
+          "estimated_tokens": 63
+        },
+        {
+          "identity": "artifact-service",
+          "path": "src/main/java/example/customer/CustomerService.java",
+          "input_order": 2,
+          "estimated_tokens": 30
+        }
+      ],
+      "budget_exclusions": [],
+      "hard_filter_exclusions": [
+        {
+          "identity": "artifact-mock",
+          "path": "src/app/customer/mocks/customer.mock.ts",
+          "rank": null,
+          "rank_reason": "hard_filter_excluded",
+          "output": "excluded_candidate",
+          "reason": "hard_filter_exclusion_preserved"
+        }
+      ]
+    },
+    "prefix_fit": {
+      "kind": "context_input_budget_selection",
+      "estimator": {
+        "name": "utf8_bytes_ceiling_divided_by_four",
+        "version": 1
+      },
+      "outcome": "matches",
+      "maximum_context_tokens": 92,
+      "total_estimated_tokens": 93,
+      "budget_outcome": "exceeds_budget",
+      "excess_tokens": 1,
+      "admitted_estimated_tokens": 63,
+      "excluded_estimated_tokens": 30,
+      "remaining_tokens": 29,
+      "estimated_inputs": [
+        {
+          "identity": "artifact-component",
+          "path": "src/app/customer/customer-table.component.ts",
+          "input_order": 1,
+          "estimated_tokens": 63
+        },
+        {
+          "identity": "artifact-service",
+          "path": "src/main/java/example/customer/CustomerService.java",
+          "input_order": 2,
+          "estimated_tokens": 30
+        }
+      ],
+      "admitted_inputs": [
+        {
+          "identity": "artifact-component",
+          "path": "src/app/customer/customer-table.component.ts",
+          "input_order": 1,
+          "estimated_tokens": 63
+        }
+      ],
+      "budget_exclusions": [
+        {
+          "identity": "artifact-service",
+          "path": "src/main/java/example/customer/CustomerService.java",
+          "input_order": 2,
+          "estimated_tokens": 30,
+          "preserves_estimated_input": true
+        }
+      ],
+      "hard_filter_exclusions": [
+        {
+          "identity": "artifact-mock",
+          "path": "src/app/customer/mocks/customer.mock.ts",
+          "rank": null,
+          "rank_reason": "hard_filter_excluded",
+          "output": "excluded_candidate",
+          "reason": "hard_filter_exclusion_preserved"
+        }
+      ]
+    },
+    "first_input_exceeds": {
+      "kind": "context_input_budget_selection",
+      "estimator": {
+        "name": "utf8_bytes_ceiling_divided_by_four",
+        "version": 1
+      },
+      "outcome": "matches",
+      "maximum_context_tokens": 62,
+      "total_estimated_tokens": 93,
+      "budget_outcome": "exceeds_budget",
+      "excess_tokens": 31,
+      "admitted_estimated_tokens": 0,
+      "excluded_estimated_tokens": 93,
+      "remaining_tokens": 62,
+      "estimated_inputs": [
+        {
+          "identity": "artifact-component",
+          "path": "src/app/customer/customer-table.component.ts",
+          "input_order": 1,
+          "estimated_tokens": 63
+        },
+        {
+          "identity": "artifact-service",
+          "path": "src/main/java/example/customer/CustomerService.java",
+          "input_order": 2,
+          "estimated_tokens": 30
+        }
+      ],
+      "admitted_inputs": [],
+      "budget_exclusions": [
+        {
+          "identity": "artifact-component",
+          "path": "src/app/customer/customer-table.component.ts",
+          "input_order": 1,
+          "estimated_tokens": 63,
+          "preserves_estimated_input": true
+        },
+        {
+          "identity": "artifact-service",
+          "path": "src/main/java/example/customer/CustomerService.java",
+          "input_order": 2,
+          "estimated_tokens": 30,
+          "preserves_estimated_input": true
+        }
+      ],
+      "hard_filter_exclusions": [
+        {
+          "identity": "artifact-mock",
+          "path": "src/app/customer/mocks/customer.mock.ts",
+          "rank": null,
+          "rank_reason": "hard_filter_excluded",
+          "output": "excluded_candidate",
+          "reason": "hard_filter_exclusion_preserved"
+        }
+      ]
+    },
+    "empty_index": {
+      "kind": "context_input_budget_selection",
+      "estimator": {
+        "name": "utf8_bytes_ceiling_divided_by_four",
+        "version": 1
+      },
+      "outcome": "empty_index",
+      "maximum_context_tokens": 10,
+      "total_estimated_tokens": 0,
+      "budget_outcome": "within_budget",
+      "excess_tokens": null,
+      "admitted_estimated_tokens": 0,
+      "excluded_estimated_tokens": 0,
+      "remaining_tokens": 10,
+      "estimated_inputs": [],
+      "admitted_inputs": [],
+      "budget_exclusions": [],
+      "hard_filter_exclusions": []
+    },
+    "no_match": {
+      "kind": "context_input_budget_selection",
+      "estimator": {
+        "name": "utf8_bytes_ceiling_divided_by_four",
+        "version": 1
+      },
+      "outcome": "no_match",
+      "maximum_context_tokens": 10,
+      "total_estimated_tokens": 0,
+      "budget_outcome": "within_budget",
+      "excess_tokens": null,
+      "admitted_estimated_tokens": 0,
+      "excluded_estimated_tokens": 0,
+      "remaining_tokens": 10,
+      "estimated_inputs": [],
+      "admitted_inputs": [],
+      "budget_exclusions": [],
+      "hard_filter_exclusions": []
+    },
+    "missing_input": {
+      "kind": "content_loading_failure",
+      "candidate_identity": {
+        "source": "repository_artifact",
+        "value": "artifact-component"
+      },
+      "path": "src/app/customer/customer-table.component.ts",
+      "failure": "missing_input"
+    },
+    "estimation_failure": {
+      "kind": "token_estimation_failure",
+      "estimator": {
+        "name": "utf8_bytes_ceiling_divided_by_four",
+        "version": 1
+      },
+      "candidate_identity": {
+        "source": "repository_artifact",
+        "value": "artifact-component"
+      },
+      "path": "src/app/customer/customer-table.component.ts",
+      "input_order": 1,
+      "failure": "missing_estimate"
+    },
+    "retrieval_failure": {
+      "kind": "retrieval_failure",
+      "outcome": "failed",
+      "failure": "invalid_retrieval_input",
+      "stage": "task_classification",
+      "reason": "task_text_invalid",
+      "explanation": "task input did not satisfy the deterministic retrieval contract",
+      "evidence": null
+    }
+  }
+}

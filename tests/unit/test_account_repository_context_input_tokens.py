@@ -37,10 +37,15 @@ from smc.application.select_repository_candidates import (
     DeterministicRepositoryCandidateSelector,
     SelectRepositoryCandidatesRequest,
 )
+from smc.application.select_repository_context_inputs import (
+    DeterministicRepositoryContextInputSelector,
+    SelectRepositoryContextInputsRequest,
+)
 from smc.domain.artifact import RepositoryArtifact
 from smc.domain.context_input import (
     EstimatedRepositoryContextInputs,
     RepositoryContextBudgetOutcomeCode,
+    RepositoryContextInputBudgetSelection,
     RepositoryContextInputLoadingFailure,
     RepositoryContextInputTokenAccounting,
     RepositoryContextTokenEstimationFailure,
@@ -51,6 +56,8 @@ from smc.domain.retrieval_explanation import RepositoryCandidateRetrievalFailure
 
 @dataclass(frozen=True)
 class _Estimator:
+    estimates: tuple[int, ...] = (10, 20)
+
     @property
     def identity(self) -> RepositoryContextTokenEstimatorIdentity:
         return UTF8_BYTES_CEILING_DIVIDED_BY_FOUR_V1
@@ -65,7 +72,7 @@ class _Estimator:
             relative_path=request.relative_path,
             input_order=request.input_order,
             content=request.content,
-            estimated_tokens=request.input_order * 10,
+            estimated_tokens=self.estimates[request.input_order - 1],
         )
 
 
@@ -96,6 +103,7 @@ def _estimated_result(
     *,
     text: str = "Modify customer component",
     artifacts: tuple[RepositoryArtifact, ...] | None = None,
+    estimator: _Estimator | None = None,
 ) -> EstimatedRepositoryContextInputs | RepositoryCandidateRetrievalFailure:
     if artifacts is None:
         artifacts = (
@@ -133,7 +141,7 @@ def _estimated_result(
     loaded = DeterministicRepositoryContextInputLoader(_Reader()).load(
         LoadRepositoryContextInputsRequest(plan=plan)
     )
-    result = DeterministicRepositoryContextInputTokenEstimator(_Estimator()).estimate(
+    result = DeterministicRepositoryContextInputTokenEstimator(estimator or _Estimator()).estimate(
         EstimateRepositoryContextInputTokensRequest(loaded_inputs=loaded)
     )
     assert isinstance(result, EstimatedRepositoryContextInputs)
@@ -295,4 +303,187 @@ def test_exceeds_budget_contract_rejects_inconsistent_excess_evidence_and_extra_
     with pytest.raises(ValidationError):
         RepositoryContextInputTokenAccounting.model_validate(
             {**valid.model_dump(), "section_budgets": {}}
+        )
+
+
+@pytest.mark.parametrize(
+    (
+        "maximum",
+        "admitted_orders",
+        "excluded_orders",
+        "admitted_total",
+        "excluded_total",
+        "remaining",
+    ),
+    (
+        (40, (1, 2), (), 30, 0, 10),
+        (30, (1, 2), (), 30, 0, 0),
+        (15, (1,), (2,), 10, 20, 5),
+        (9, (), (1, 2), 0, 30, 9),
+    ),
+)
+def test_whole_input_budget_selection_admits_only_the_longest_fitting_prefix(
+    maximum: int,
+    admitted_orders: tuple[int, ...],
+    excluded_orders: tuple[int, ...],
+    admitted_total: int,
+    excluded_total: int,
+    remaining: int,
+) -> None:
+    estimated = _estimated_result()
+    accounting = _account(estimated, maximum)
+    assert isinstance(accounting, RepositoryContextInputTokenAccounting)
+
+    result = DeterministicRepositoryContextInputSelector().select(
+        SelectRepositoryContextInputsRequest(accounting=accounting)
+    )
+
+    assert isinstance(result, RepositoryContextInputBudgetSelection)
+    assert result.source_accounting is accounting
+    assert result.estimator_identity == accounting.estimator_identity
+    assert result.outcome is accounting.outcome
+    assert result.estimated_inputs == accounting.estimated_inputs
+    assert result.excluded_candidates == accounting.excluded_candidates
+    assert result.maximum_context_tokens == maximum
+    assert result.total_estimated_tokens == 30
+    assert result.budget_outcome is accounting.budget_outcome
+    assert result.excess_tokens == accounting.excess_tokens
+    assert tuple(item.input_order for item in result.admitted_inputs) == admitted_orders
+    assert tuple(item.input_order for item in result.budget_exclusions) == excluded_orders
+    assert (
+        tuple(item.estimated_input for item in result.budget_exclusions)
+        == (accounting.estimated_inputs[len(result.admitted_inputs) :])
+    )
+    assert result.admitted_estimated_tokens == admitted_total
+    assert result.excluded_estimated_tokens == excluded_total
+    assert result.remaining_tokens == remaining
+
+
+@pytest.mark.parametrize(
+    ("text", "artifacts"),
+    (
+        ("Review customer component", ()),
+        (
+            "Explain banana orchard",
+            (_artifact("artifact-a", "src/customer.component.ts"),),
+        ),
+    ),
+)
+def test_empty_successes_select_nothing_with_the_complete_maximum_remaining(
+    text: str,
+    artifacts: tuple[RepositoryArtifact, ...],
+) -> None:
+    accounting = _account(_estimated_result(text=text, artifacts=artifacts), 17)
+    assert isinstance(accounting, RepositoryContextInputTokenAccounting)
+
+    result = DeterministicRepositoryContextInputSelector().select(
+        SelectRepositoryContextInputsRequest(accounting=accounting)
+    )
+
+    assert isinstance(result, RepositoryContextInputBudgetSelection)
+    assert result.admitted_inputs == ()
+    assert result.budget_exclusions == ()
+    assert result.admitted_estimated_tokens == 0
+    assert result.excluded_estimated_tokens == 0
+    assert result.remaining_tokens == 17
+
+
+@pytest.mark.parametrize(
+    ("estimates", "admitted_orders", "excluded_orders", "remaining"),
+    (
+        ((10, 0), (1, 2), (), 0),
+        ((11, 0), (), (1, 2), 10),
+    ),
+)
+def test_zero_token_inputs_still_obey_exact_prefix_continuity(
+    estimates: tuple[int, ...],
+    admitted_orders: tuple[int, ...],
+    excluded_orders: tuple[int, ...],
+    remaining: int,
+) -> None:
+    accounting = _account(_estimated_result(estimator=_Estimator(estimates)), 10)
+    assert isinstance(accounting, RepositoryContextInputTokenAccounting)
+
+    result = DeterministicRepositoryContextInputSelector().select(
+        SelectRepositoryContextInputsRequest(accounting=accounting)
+    )
+
+    assert isinstance(result, RepositoryContextInputBudgetSelection)
+    assert tuple(item.input_order for item in result.admitted_inputs) == admitted_orders
+    assert tuple(item.input_order for item in result.budget_exclusions) == excluded_orders
+    assert result.remaining_tokens == remaining
+
+
+def test_whole_input_budget_selection_passes_existing_failures_through_by_identity() -> None:
+    estimated = _estimated_result()
+    assert isinstance(estimated, EstimatedRepositoryContextInputs)
+    retrieval_failure = _estimated_result(text=" invalid", artifacts=())
+    assert isinstance(retrieval_failure, RepositoryCandidateRetrievalFailure)
+    loading_failure = RepositoryContextInputLoadingFailure(
+        source_plan=estimated.source_loaded_inputs.source_plan,
+        failed_input=estimated.source_loaded_inputs.source_plan.planned_inputs[0],
+        failure="missing_input",
+    )
+    estimation_failure = RepositoryContextTokenEstimationFailure(
+        source_loaded_inputs=estimated.source_loaded_inputs,
+        estimator_identity=estimated.estimator_identity,
+        failed_input=estimated.source_loaded_inputs.loaded_inputs[0],
+        input_order=1,
+        failure="missing_estimate",
+    )
+
+    for failure in (retrieval_failure, loading_failure, estimation_failure):
+        result = DeterministicRepositoryContextInputSelector().select(
+            SelectRepositoryContextInputsRequest(accounting=failure)
+        )
+        assert result is failure
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    (
+        ({"estimator_identity": {"name": "other", "version": 1}}, "estimator identity"),
+        ({"outcome": "no_match"}, "source outcome"),
+        ({"estimated_inputs": ()}, "every estimated input"),
+        ({"excluded_candidates": ()}, "hard-filter exclusion"),
+        ({"maximum_context_tokens": 16}, "maximum context tokens"),
+        ({"total_estimated_tokens": 29}, "total estimated tokens"),
+        ({"budget_outcome": "within_budget"}, "accounting budget evidence"),
+        ({"excess_tokens": 2}, "accounting budget evidence"),
+        ({"admitted_inputs": ()}, "longest whole-input"),
+        ({"budget_exclusions": ()}, "non-admitted suffix"),
+        ({"admitted_estimated_tokens": 11}, "admitted token total"),
+        ({"excluded_estimated_tokens": 19}, "excluded token total"),
+        ({"remaining_tokens": 4}, "remaining tokens"),
+    ),
+)
+def test_budget_selection_rejects_disconnected_or_inconsistent_evidence(
+    change: dict[str, object],
+    message: str,
+) -> None:
+    accounting = _account(_estimated_result(), 15)
+    assert isinstance(accounting, RepositoryContextInputTokenAccounting)
+    valid = DeterministicRepositoryContextInputSelector().select(
+        SelectRepositoryContextInputsRequest(accounting=accounting)
+    )
+    assert isinstance(valid, RepositoryContextInputBudgetSelection)
+
+    with pytest.raises(ValidationError, match=message):
+        RepositoryContextInputBudgetSelection.model_validate({**valid.model_dump(), **change})
+
+
+def test_budget_exclusion_rejects_rewritten_input_evidence_and_extra_fields() -> None:
+    accounting = _account(_estimated_result(), 9)
+    assert isinstance(accounting, RepositoryContextInputTokenAccounting)
+    valid = DeterministicRepositoryContextInputSelector().select(
+        SelectRepositoryContextInputsRequest(accounting=accounting)
+    )
+    assert isinstance(valid, RepositoryContextInputBudgetSelection)
+    exclusion = valid.budget_exclusions[0]
+
+    with pytest.raises(ValidationError, match="preserve its estimated input unchanged"):
+        type(exclusion).model_validate({**exclusion.model_dump(), "estimated_tokens": 11})
+    with pytest.raises(ValidationError):
+        RepositoryContextInputBudgetSelection.model_validate(
+            {**valid.model_dump(), "representations": ()}
         )

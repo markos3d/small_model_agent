@@ -6,13 +6,15 @@ The Context Builder transforms retrieval results into a bounded, ordered context
 
 It does not discover candidates and does not call tools.
 
-The completed Phase 3 repository context-input planner and content loader form
-a narrower pre-construction boundary. Planning projects successful ranked
-selections to ordered identity, provenance, rank, and inclusion-reason
-metadata. Loading then resolves only those planned repository-relative paths
-and adds complete UTF-8 text while preserving the plan and exclusions. These
-slices do not perform token budgeting, representation or excerpt selection, or
-rendering described in this document.
+The completed Phase 3 repository context-input pipeline forms a narrower
+pre-construction boundary. Planning projects successful ranked selections to
+ordered metadata, loading resolves complete UTF-8 contents, estimation adds
+versioned whole-input token estimates, accounting reports exact total fit, and
+whole-input selection admits the longest unchanged lexical-order prefix that
+fits one maximum. It preserves every omitted suffix input as explicit budget
+evidence. These slices do not allocate the multi-section budgets, select
+representations or excerpts, or perform the rendering described in this
+document.
 
 ## 2. Context packet structure
 

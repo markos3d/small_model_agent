@@ -443,6 +443,35 @@ context, persist output, register `smc context`, diversify, rerank, mutate
 source, or introduce semantic similarity, graph proximity, recency, Git
 history, quality boosts, embeddings, a reranker, or an LLM.
 
+### 6.12 Deterministic whole-input budget selection
+
+The budget selector consumes the accountant's existing
+accounting-or-failure result. Retrieval, content-loading, and token-estimation
+failures are returned as the same objects. A successful result preserves the
+complete accounting object, estimator identity, source outcome, maximum,
+total, accounting fit evidence, every input and estimate, and every hard-filter
+exclusion unchanged.
+
+Within budget, all inputs are admitted. Over budget, the selector walks the
+existing lexical order once and admits only the longest prefix whose exact
+estimates fit the maximum. The first non-fitting input and the complete suffix
+become explicit immutable budget exclusions. This remains true when a later
+input would fit independently or has a zero estimate. If the first input
+exceeds the maximum, no input is admitted. No input is split, truncated,
+rewritten, or reordered.
+
+The result reports exact admitted and excluded token totals and the exact
+remaining capacity after admission. Validation recomputes the prefix boundary,
+suffix evidence, totals, continuity, identities, orders, estimates, and source
+connections. `empty_index` and `no_match` remain successful empty selections
+with the complete maximum remaining.
+
+Selection is read-only and in-memory. It does not allocate section budgets,
+choose excerpts or representations, render or persist context, register
+`smc context`, diversify, rerank, mutate source, or introduce semantic
+similarity, graph proximity, recency, Git history, quality boosts, embeddings,
+a reranker, or an LLM.
+
 ## 7. Diversity
 
 Do not return ten similar components.

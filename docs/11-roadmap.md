@@ -141,6 +141,14 @@ excess tokens. It preserves empty outcomes and passes all upstream failures
 through unchanged. It does not allocate section budgets, truncate or omit
 inputs, select excerpts or representations, or render context.
 
+The whole-input budget selector preserves that complete accounting and admits
+every input when it fits, or only the longest exact-estimate lexical prefix when
+it does not. The untouched suffix remains explicit immutable budget-exclusion
+evidence, including the first-input-exceeds case. Exact admitted, excluded, and
+remaining totals are exposed; empty outcomes and upstream failure identities
+remain unchanged. It does not allocate section budgets, select excerpts or
+representations, or render context.
+
 `smc context` remains unregistered.
 
 Command:
@@ -161,6 +169,7 @@ Deliverables:
 
 - token estimator (initial deterministic repository-input estimate contract complete)
 - total token accounting and budget fit (initial deterministic contract complete)
+- whole-input repository budget selection (initial deterministic contract complete)
 - section budgets
 - file excerpting
 - context serializer

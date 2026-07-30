@@ -479,6 +479,38 @@ diversify, rerank, mutate source, or introduce semantic similarity, graph
 proximity, recency, Git history, quality boosts, embeddings, a reranker, or an
 LLM.
 
+### 1.15 Phase 3 repository context-input budget selection
+
+The whole-input budget-selection contract is an immutable projection over one
+successful `RepositoryContextInputTokenAccounting` result. It preserves that
+complete accounting result and repeats its estimator identity, source outcome,
+strict positive maximum, exact total, budget-fit evidence, every estimated
+input, and every hard-filter exclusion unchanged.
+
+When the accounted total fits, every input is admitted unchanged. When it
+exceeds the maximum, the admitted inputs are exactly the longest
+lexical-order prefix whose existing estimates fit. Selection stops at the
+first input that would exceed the maximum, even if a later input has a smaller
+or zero estimate. If the first input does not fit, the admitted prefix is
+empty. Inputs are never split, truncated, rewritten, or reordered.
+
+Every non-admitted input is preserved as immutable budget-exclusion evidence
+that retains the complete estimated input and repeats its identity, provenance,
+rank, inclusion reason, content, one-based order, and estimate unchanged. The
+selection exposes exact admitted and excluded estimate sums plus the
+non-negative difference between the maximum and admitted sum. Validation
+reconstructs the required prefix and suffix, checks their continuity and source
+connections, and closes over all totals and repeated accounting evidence.
+
+`empty_index` and `no_match` remain successful empty selections with the
+complete maximum remaining. Existing retrieval, content-loading, and
+token-estimation failures pass through as the same objects. Selection is
+deterministic, read-only, and in-memory. It does not allocate section budgets,
+choose excerpts or representations, render or persist context, register a CLI
+command, diversify, rerank, mutate source, or introduce semantic similarity,
+graph proximity, recency, Git history, quality boosts, embeddings, a reranker,
+or an LLM.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

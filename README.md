@@ -227,5 +227,17 @@ upstream failures pass through as the same objects. It does not allocate
 section budgets, truncate or omit inputs, choose excerpts or representations,
 render or persist context, mutate source, or register a CLI command.
 
+The deterministic whole-input budget selector consumes that complete
+accounting result. It admits every input when the total fits; otherwise it
+admits only the longest lexical-order prefix whose existing estimates fit the
+maximum. Every non-admitted input remains complete and ordered as explicit
+immutable budget-exclusion evidence. The result exposes exact admitted,
+excluded, and remaining token totals while preserving the accounting,
+estimator, outcome, maximum, inputs, estimates, and hard-filter exclusions.
+Empty outcomes retain the complete maximum, and upstream failures pass through
+by identity. It does not split, truncate, rewrite, reorder, or render inputs;
+allocate section budgets; persist output; mutate source; or register a CLI
+command.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

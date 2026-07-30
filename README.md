@@ -239,5 +239,17 @@ by identity. It does not split, truncate, rewrite, reorder, or render inputs;
 allocate section budgets; persist output; mutate source; or register a CLI
 command.
 
+The deterministic repository context-input pipeline coordinator composes only
+the existing ranked-candidate selection, metadata planning, content loading,
+token estimation, total accounting, and whole-input budget selection services.
+It accepts the existing retrieval result, explicit strict positive candidate
+and context maxima, and the existing content-reader and token-estimator ports.
+Its result is the final selector result unchanged: successful results retain
+the complete nested source chain and all evidence, while retrieval, loading,
+and estimation failures pass through without reclassification. Empty-index and
+no-match outcomes are successful empty selections with the complete context
+maximum remaining. The coordinator adds no retrieval or budgeting decision,
+partial success, rendering, persistence, mutation, or CLI registration.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

@@ -12,9 +12,13 @@ ordered metadata, loading resolves complete UTF-8 contents, estimation adds
 versioned whole-input token estimates, accounting reports exact total fit, and
 whole-input selection admits the longest unchanged lexical-order prefix that
 fits one maximum. It preserves every omitted suffix input as explicit budget
-evidence. These slices do not allocate the multi-section budgets, select
-representations or excerpts, or perform the rendering described in this
-document.
+evidence. A narrow application coordinator composes those existing services
+from an existing retrieval result and explicit candidate and context maxima,
+using only the existing content-reader and token-estimator ports. It preserves
+the complete successful source chain and returns existing retrieval, loading,
+and estimation failures unchanged. These slices and their coordinator do not
+allocate the multi-section budgets, select representations or excerpts, or
+perform the rendering described in this document.
 
 ## 2. Context packet structure
 

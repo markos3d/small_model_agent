@@ -96,3 +96,10 @@ unchanged suffix exclusions, the first-input-exceeds boundary, exact admitted,
 excluded, and remaining totals, unchanged hard-filter exclusions, successful
 empty outcomes, and unchanged retrieval, loading, and token-estimation
 failures.
+
+`phase3-repository-context-input-pipeline-v1.json` records the deterministic
+application coordinator over the completed repository context-input slices:
+explicit candidate and context maxima, unchanged lexical order and exclusions,
+complete successful source continuity, successful empty outcomes with the full
+maximum remaining, and unchanged retrieval, loading, and estimation failure
+boundaries.

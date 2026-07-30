@@ -95,8 +95,9 @@ hard-filtering, lexical-scoring, lexical-ranking, retrieval-trace,
 retrieval-explanation output, retrieval-failure output, in-memory retrieval-flow
 coordinator, ranked-candidate selection, and metadata-only repository
 context-input planning, repository context-input content-loading, and repository
-context-input token-estimation, and repository context-input total-accounting
-slices are complete as deterministic domain and application contracts.
+context-input token-estimation, repository context-input total-accounting,
+whole-input budget selection, and their narrow application coordinator are
+complete as deterministic domain and application contracts.
 Classification covers stack, intent, artifact target, feature module, and risk. Lexical
 generation consumes already indexed artifacts and emits adapter-independent
 identity, provenance, and exact token evidence. Hard filtering gives every
@@ -149,6 +150,16 @@ remaining totals are exposed; empty outcomes and upstream failure identities
 remain unchanged. It does not allocate section budgets, select excerpts or
 representations, or render context.
 
+The repository context-input pipeline coordinator accepts an existing
+retrieval result, explicit strict positive candidate and context maxima, and
+the existing content-reader and token-estimator ports. It composes the six
+completed services without introducing another retrieval, accounting, or
+budget-selection decision. Successful results retain their complete nested
+source chain; empty-index and no-match outcomes retain the full maximum; and
+retrieval, loading, and estimation failures pass through without
+reclassification. It does not introduce partial success, rendering,
+persistence, source mutation, or CLI registration.
+
 `smc context` remains unregistered.
 
 Command:
@@ -170,6 +181,7 @@ Deliverables:
 - token estimator (initial deterministic repository-input estimate contract complete)
 - total token accounting and budget fit (initial deterministic contract complete)
 - whole-input repository budget selection (initial deterministic contract complete)
+- repository context-input application coordination (initial deterministic contract complete)
 - section budgets
 - file excerpting
 - context serializer

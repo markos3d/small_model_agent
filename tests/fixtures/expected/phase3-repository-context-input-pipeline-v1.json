@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "candidate_fixture": "phase3-lexical-candidate-generation-v1.json",
+  "estimator_contract": {
+    "name": "utf8_bytes_ceiling_divided_by_four",
+    "version": 1
+  },
+  "results": {
+    "prefix_fit": {
+      "kind": "context_input_budget_selection",
+      "outcome": "matches",
+      "maximum_context_tokens": 92,
+      "total_estimated_tokens": 93,
+      "budget_outcome": "exceeds_budget",
+      "admitted_estimated_tokens": 63,
+      "excluded_estimated_tokens": 30,
+      "remaining_tokens": 29,
+      "estimated_inputs": [
+        {
+          "identity": "artifact-component",
+          "path": "src/app/customer/customer-table.component.ts",
+          "input_order": 1,
+          "estimated_tokens": 63
+        },
+        {
+          "identity": "artifact-service",
+          "path": "src/main/java/example/customer/CustomerService.java",
+          "input_order": 2,
+          "estimated_tokens": 30
+        }
+      ],
+      "admitted_identities": [
+        "artifact-component"
+      ],
+      "budget_exclusion_identities": [
+        "artifact-service"
+      ],
+      "hard_filter_exclusion_identities": [
+        "artifact-mock"
+      ]
+    },
+    "empty_index": {
+      "kind": "context_input_budget_selection",
+      "outcome": "empty_index",
+      "maximum_context_tokens": 10,
+      "total_estimated_tokens": 0,
+      "budget_outcome": "within_budget",
+      "admitted_estimated_tokens": 0,
+      "excluded_estimated_tokens": 0,
+      "remaining_tokens": 10,
+      "estimated_inputs": [],
+      "admitted_identities": [],
+      "budget_exclusion_identities": [],
+      "hard_filter_exclusion_identities": []
+    },
+    "no_match": {
+      "kind": "context_input_budget_selection",
+      "outcome": "no_match",
+      "maximum_context_tokens": 10,
+      "total_estimated_tokens": 0,
+      "budget_outcome": "within_budget",
+      "admitted_estimated_tokens": 0,
+      "excluded_estimated_tokens": 0,
+      "remaining_tokens": 10,
+      "estimated_inputs": [],
+      "admitted_identities": [],
+      "budget_exclusion_identities": [],
+      "hard_filter_exclusion_identities": []
+    },
+    "missing_input": {
+      "kind": "content_loading_failure",
+      "identity": "artifact-component",
+      "path": "src/app/customer/customer-table.component.ts",
+      "failure": "missing_input"
+    },
+    "estimation_failure": {
+      "kind": "token_estimation_failure",
+      "identity": "artifact-component",
+      "path": "src/app/customer/customer-table.component.ts",
+      "input_order": 1,
+      "failure": "missing_estimate"
+    },
+    "retrieval_failure": {
+      "kind": "retrieval_failure",
+      "reason": "task_text_invalid"
+    }
+  }
+}

@@ -452,6 +452,33 @@ context, persist output, register a CLI command, diversify, rerank, mutate
 source, or introduce semantic similarity, graph proximity, recency, Git
 history, quality boosts, embeddings, a reranker, or an LLM.
 
+### 1.14 Phase 3 repository context-input token accounting
+
+The token-accounting contract is an immutable projection over one successful
+`EstimatedRepositoryContextInputs` result and one explicit strict positive
+maximum-context-token value. It preserves that complete estimated result, its
+estimator identity and successful outcome, every estimated input in exact
+input order, and every hard-filter exclusion unchanged.
+
+The total is only the exact sum of the existing strict non-negative per-input
+estimates. A closed `within_budget` or `exceeds_budget` outcome exposes,
+respectively, the exact non-negative remaining tokens or exact positive excess
+tokens. Equality is within budget. Validation rejects an inconsistent total,
+maximum, fit outcome, remaining or excess evidence, estimator identity, source
+outcome, input ordering or evidence, exclusions, and unplanned fields.
+
+`empty_index` and `no_match` remain successful zero-total, within-budget
+results whose remaining tokens equal the complete maximum. Existing retrieval,
+content-loading, and token-estimation failures pass through as the same objects
+without reclassification or reconstruction.
+
+Accounting is deterministic, read-only, and in-memory. It does not allocate
+section budgets, truncate content, omit inputs, select excerpts or
+representations, render context, persist output, register a CLI command,
+diversify, rerank, mutate source, or introduce semantic similarity, graph
+proximity, recency, Git history, quality boosts, embeddings, a reranker, or an
+LLM.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

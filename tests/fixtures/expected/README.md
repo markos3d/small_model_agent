@@ -81,3 +81,10 @@ UTF-8-byte estimator identity, exact loaded order, content and metadata,
 one-based order evidence, non-negative estimates, unchanged visible hard-filter
 exclusions, successful empty outcomes, and unchanged retrieval and loading
 failures.
+
+`phase3-repository-context-input-token-accounting-v1.json` records deterministic
+read-only total accounting over successful estimated repository inputs: the
+strict positive maximum, exact estimate sum, closed within-budget or
+exceeds-budget outcome, exact remaining or excess tokens, every estimated input
+and hard-filter exclusion unchanged, successful zero-total empty outcomes, and
+unchanged retrieval, loading, and token-estimation failures.

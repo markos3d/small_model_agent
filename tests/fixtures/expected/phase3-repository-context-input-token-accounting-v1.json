@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "candidate_fixture": "phase3-lexical-candidate-generation-v1.json",
+  "estimator_contract": {
+    "name": "utf8_bytes_ceiling_divided_by_four",
+    "version": 1
+  },
+  "results": {
+    "exact_fit": {
+      "kind": "context_input_token_accounting",
+      "estimator": {
+        "name": "utf8_bytes_ceiling_divided_by_four",
+        "version": 1
+      },
+      "outcome": "matches",
+      "maximum_context_tokens": 63,
+      "total_estimated_tokens": 63,
+      "budget_outcome": "within_budget",
+      "remaining_tokens": 0,
+      "excess_tokens": null,
+      "estimated_inputs": [
+        {
+          "candidate_identity": {
+            "source": "repository_artifact",
+            "value": "artifact-component"
+          },
+          "provenance": {
+            "path": "src/app/customer/customer-table.component.ts",
+            "artifact_type": "angular_component",
+            "language": "typescript",
+            "symbols": [
+              "CustomerTableComponent"
+            ]
+          },
+          "lexical_rank": 1,
+          "inclusion_reason": "lexical_rank_preserved",
+          "content": "import { Component } from '@angular/core';\n\n@Component({\n  selector: 'app-customer-table',\n  standalone: true,\n  templateUrl: './customer-table.component.html',\n  styleUrl: './customer-table.component.scss'\n})\nexport class CustomerTableComponent {}\n\n",
+          "input_order": 1,
+          "estimated_tokens": 63
+        }
+      ],
+      "excluded": [
+        {
+          "identity": "artifact-mock",
+          "path": "src/app/customer/mocks/customer.mock.ts",
+          "rank": null,
+          "rank_reason": "hard_filter_excluded",
+          "output": "excluded_candidate",
+          "reason": "hard_filter_exclusion_preserved"
+        }
+      ]
+    },
+    "exceeds_budget": {
+      "kind": "context_input_token_accounting",
+      "estimator": {
+        "name": "utf8_bytes_ceiling_divided_by_four",
+        "version": 1
+      },
+      "outcome": "matches",
+      "maximum_context_tokens": 92,
+      "total_estimated_tokens": 93,
+      "budget_outcome": "exceeds_budget",
+      "remaining_tokens": null,
+      "excess_tokens": 1,
+      "estimated_inputs": [
+        {
+          "candidate_identity": {
+            "source": "repository_artifact",
+            "value": "artifact-component"
+          },
+          "provenance": {
+            "path": "src/app/customer/customer-table.component.ts",
+            "artifact_type": "angular_component",
+            "language": "typescript",
+            "symbols": [
+              "CustomerTableComponent"
+            ]
+          },
+          "lexical_rank": 1,
+          "inclusion_reason": "lexical_rank_preserved",
+          "content": "import { Component } from '@angular/core';\n\n@Component({\n  selector: 'app-customer-table',\n  standalone: true,\n  templateUrl: './customer-table.component.html',\n  styleUrl: './customer-table.component.scss'\n})\nexport class CustomerTableComponent {}\n\n",
+          "input_order": 1,
+          "estimated_tokens": 63
+        },
+        {
+          "candidate_identity": {
+            "source": "repository_artifact",
+            "value": "artifact-service"
+          },
+          "provenance": {
+            "path": "src/main/java/example/customer/CustomerService.java",
+            "artifact_type": "spring_service",
+            "language": "java",
+            "symbols": [
+              "CustomerService"
+            ]
+          },
+          "lexical_rank": 2,
+          "inclusion_reason": "lexical_rank_preserved",
+          "content": "package example.customer;\n\nimport org.springframework.stereotype.Service;\n\n@Service\npublic class CustomerService {}\n\n",
+          "input_order": 2,
+          "estimated_tokens": 30
+        }
+      ],
+      "excluded": [
+        {
+          "identity": "artifact-mock",
+          "path": "src/app/customer/mocks/customer.mock.ts",
+          "rank": null,
+          "rank_reason": "hard_filter_excluded",
+          "output": "excluded_candidate",
+          "reason": "hard_filter_exclusion_preserved"
+        }
+      ]
+    },
+    "empty_index": {
+      "kind": "context_input_token_accounting",
+      "estimator": {
+        "name": "utf8_bytes_ceiling_divided_by_four",
+        "version": 1
+      },
+      "outcome": "empty_index",
+      "maximum_context_tokens": 10,
+      "total_estimated_tokens": 0,
+      "budget_outcome": "within_budget",
+      "remaining_tokens": 10,
+      "excess_tokens": null,
+      "estimated_inputs": [],
+      "excluded": []
+    },
+    "no_match": {
+      "kind": "context_input_token_accounting",
+      "estimator": {
+        "name": "utf8_bytes_ceiling_divided_by_four",
+        "version": 1
+      },
+      "outcome": "no_match",
+      "maximum_context_tokens": 10,
+      "total_estimated_tokens": 0,
+      "budget_outcome": "within_budget",
+      "remaining_tokens": 10,
+      "excess_tokens": null,
+      "estimated_inputs": [],
+      "excluded": []
+    },
+    "missing_input": {
+      "kind": "content_loading_failure",
+      "candidate_identity": {
+        "source": "repository_artifact",
+        "value": "artifact-component"
+      },
+      "path": "src/app/customer/customer-table.component.ts",
+      "failure": "missing_input"
+    },
+    "estimation_failure": {
+      "kind": "token_estimation_failure",
+      "estimator": {
+        "name": "utf8_bytes_ceiling_divided_by_four",
+        "version": 1
+      },
+      "candidate_identity": {
+        "source": "repository_artifact",
+        "value": "artifact-component"
+      },
+      "path": "src/app/customer/customer-table.component.ts",
+      "input_order": 1,
+      "failure": "missing_estimate"
+    },
+    "retrieval_failure": {
+      "kind": "retrieval_failure",
+      "outcome": "failed",
+      "failure": "invalid_retrieval_input",
+      "stage": "task_classification",
+      "reason": "task_text_invalid",
+      "explanation": "task input did not satisfy the deterministic retrieval contract",
+      "evidence": null
+    }
+  }
+}

@@ -95,9 +95,9 @@ hard-filtering, lexical-scoring, lexical-ranking, retrieval-trace,
 retrieval-explanation output, retrieval-failure output, in-memory retrieval-flow
 coordinator, ranked-candidate selection, and metadata-only repository
 context-input planning, repository context-input content-loading, and repository
-context-input token-estimation slices are complete as deterministic domain and
-application contracts. Classification
-covers stack, intent, artifact target, feature module, and risk. Lexical
+context-input token-estimation, and repository context-input total-accounting
+slices are complete as deterministic domain and application contracts.
+Classification covers stack, intent, artifact target, feature module, and risk. Lexical
 generation consumes already indexed artifacts and emits adapter-independent
 identity, provenance, and exact token evidence. Hard filtering gives every
 generated candidate an explicit included or excluded decision before scoring,
@@ -116,7 +116,8 @@ from valid empty-index and no-match outcomes and exposes only closed diagnostics
 plus normalized project-relative evidence. Hybrid signals, diversity,
 reranking, trace and failure persistence, retrieval orchestration beyond the
 completed bounded lexical selection, and context construction beyond ordered
-full-content inputs with per-input estimates remain future work. Selection preserves an
+full-content inputs with immutable total and budget-fit evidence remain future
+work. Selection preserves an
 explicit maximum-length lexical-rank prefix, all hard-filter exclusions, valid
 empty outcomes, and existing failures without adding another retrieval signal.
 The context-input planner projects that selection to ordered existing identity,
@@ -132,6 +133,14 @@ candidate identity, path, order, content, and strict non-negative integer
 estimates, while preserving empty outcomes and passing upstream failures through
 unchanged. It does not allocate budgets, truncate or select content, or render
 context.
+
+The total-accounting service accepts one strict positive maximum, preserves the
+complete estimated result, sums only its existing non-negative estimates, and
+reports closed within-budget or exceeds-budget evidence with exact remaining or
+excess tokens. It preserves empty outcomes and passes all upstream failures
+through unchanged. It does not allocate section budgets, truncate or omit
+inputs, select excerpts or representations, or render context.
+
 `smc context` remains unregistered.
 
 Command:
@@ -151,6 +160,7 @@ Exit criteria:
 Deliverables:
 
 - token estimator (initial deterministic repository-input estimate contract complete)
+- total token accounting and budget fit (initial deterministic contract complete)
 - section budgets
 - file excerpting
 - context serializer

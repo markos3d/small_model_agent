@@ -214,6 +214,61 @@ class EstimatedRepositoryContextInputs(BaseModel):
         return self
 
 
+class RepositoryContextBudgetOutcomeCode(StrEnum):
+    """Closed budget-fit outcomes for total estimated repository input tokens."""
+
+    WITHIN_BUDGET = "within_budget"
+    EXCEEDS_BUDGET = "exceeds_budget"
+
+
+class RepositoryContextInputTokenAccounting(BaseModel):
+    """Total and budget fit for one unchanged successful estimated-input result."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_estimated_inputs: EstimatedRepositoryContextInputs
+    estimator_identity: RepositoryContextTokenEstimatorIdentity
+    outcome: RetrievalTraceOutcomeCode
+    estimated_inputs: tuple[EstimatedRepositoryContextInput, ...] = ()
+    excluded_candidates: tuple[RepositoryCandidateExplanationOutput, ...] = ()
+    maximum_context_tokens: int = Field(gt=0, strict=True)
+    total_estimated_tokens: int = Field(ge=0, strict=True)
+    budget_outcome: RepositoryContextBudgetOutcomeCode
+    remaining_tokens: int | None = Field(default=None, ge=0, strict=True)
+    excess_tokens: int | None = Field(default=None, gt=0, strict=True)
+
+    @model_validator(mode="after")
+    def validate_accounting(self) -> RepositoryContextInputTokenAccounting:
+        source = self.source_estimated_inputs
+        if self.estimator_identity != source.estimator_identity:
+            raise ValueError("token accounting must preserve the estimator identity")
+        if self.outcome is not source.outcome:
+            raise ValueError("token accounting must preserve the estimated-input outcome")
+        if self.estimated_inputs != source.estimated_inputs:
+            raise ValueError("token accounting must preserve estimated input order and evidence")
+        if self.excluded_candidates != source.excluded_candidates:
+            raise ValueError("token accounting must preserve every hard-filter exclusion unchanged")
+
+        expected_total = sum(item.estimated_tokens for item in source.estimated_inputs)
+        if self.total_estimated_tokens != expected_total:
+            raise ValueError("token accounting total must equal the exact sum of input estimates")
+
+        if expected_total <= self.maximum_context_tokens:
+            if (
+                self.budget_outcome is not RepositoryContextBudgetOutcomeCode.WITHIN_BUDGET
+                or self.remaining_tokens != self.maximum_context_tokens - expected_total
+                or self.excess_tokens is not None
+            ):
+                raise ValueError("within-budget evidence must match total and maximum")
+        elif (
+            self.budget_outcome is not RepositoryContextBudgetOutcomeCode.EXCEEDS_BUDGET
+            or self.remaining_tokens is not None
+            or self.excess_tokens != expected_total - self.maximum_context_tokens
+        ):
+            raise ValueError("exceeds-budget evidence must match total and maximum")
+        return self
+
+
 class RepositoryContextTokenEstimationFailure(BaseModel):
     """Deterministic closed failure for one loaded repository input."""
 

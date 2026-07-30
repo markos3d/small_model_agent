@@ -217,5 +217,15 @@ the first closed evidence failure. It does not allocate budgets, truncate or
 select content, render or persist context, mutate source, or register a CLI
 command.
 
+The adjacent deterministic repository context-input token accountant consumes
+that complete estimated result plus an explicit strict positive maximum. It
+preserves every input, estimate, estimator identity, source outcome, and
+hard-filter exclusion unchanged; computes only their exact sum; and reports a
+closed `within_budget` or `exceeds_budget` outcome with exact remaining or
+excess tokens. Empty outcomes are successful zero-total fits, while all
+upstream failures pass through as the same objects. It does not allocate
+section budgets, truncate or omit inputs, choose excerpts or representations,
+render or persist context, mutate source, or register a CLI command.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

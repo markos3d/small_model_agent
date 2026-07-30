@@ -419,6 +419,30 @@ render context, persist output, register `smc context`, diversify, rerank,
 mutate source, or introduce semantic similarity, graph proximity, recency, Git
 history, quality boosts, embeddings, a reranker, or an LLM.
 
+### 6.11 Deterministic repository context-input token accounting
+
+The accounting service consumes the estimator's existing
+estimated-input-or-failure result and an explicit strict positive
+maximum-context-token value. Existing retrieval, content-loading, and
+token-estimation failures are returned as the same objects. For a successful
+estimated result, the service returns an immutable projection preserving the
+complete source result, estimator identity, retrieval outcome, exact input
+order, content, identity, provenance, lexical rank, inclusion reason, every
+individual estimate, and every hard-filter exclusion unchanged.
+
+The total is the exact sum of the existing non-negative estimates. Totals less
+than or equal to the maximum produce `within_budget` plus exact remaining
+tokens; larger totals produce `exceeds_budget` plus exact excess tokens.
+Validation closes over the source evidence and rejects inconsistent totals,
+fit evidence, identities, ordering, exclusions, or disconnected results.
+`empty_index` and `no_match` produce zero-total within-budget results.
+
+Accounting is read-only and in-memory. It does not allocate section budgets,
+truncate content, omit inputs, select excerpts or representations, render
+context, persist output, register `smc context`, diversify, rerank, mutate
+source, or introduce semantic similarity, graph proximity, recency, Git
+history, quality boosts, embeddings, a reranker, or an LLM.
+
 ## 7. Diversity
 
 Do not return ten similar components.

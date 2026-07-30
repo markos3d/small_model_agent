@@ -103,3 +103,11 @@ explicit candidate and context maxima, unchanged lexical order and exclusions,
 complete successful source continuity, successful empty outcomes with the full
 maximum remaining, and unchanged retrieval, loading, and estimation failure
 boundaries.
+
+`phase3-repository-context-input-use-case-v1.json` records the deterministic
+end-to-end application boundary from explicit task text, indexed artifacts,
+known feature modules, candidate and context maxima, and the existing content
+and estimation ports through lexical retrieval and the completed context-input
+pipeline. It covers complete successful source continuity, unchanged lexical
+and exclusion order, full-budget empty outcomes, and unchanged retrieval,
+loading, and estimation failure boundaries.

@@ -160,6 +160,14 @@ retrieval, loading, and estimation failures pass through without
 reclassification. It does not introduce partial success, rendering,
 persistence, source mutation, or CLI registration.
 
+The end-to-end repository context-input application use case is also complete.
+It accepts explicit task text, indexed artifacts, known feature modules, both
+maxima, and the existing content and estimation ports. It delegates lexical
+retrieval and the completed pipeline to their existing coordinators and returns
+the final pipeline result unchanged, preserving the complete successful source
+chain, empty outcomes, exclusions, and failure identities. It adds no retrieval
+or context-building policy.
+
 `smc context` remains unregistered.
 
 Command:
@@ -182,6 +190,7 @@ Deliverables:
 - total token accounting and budget fit (initial deterministic contract complete)
 - whole-input repository budget selection (initial deterministic contract complete)
 - repository context-input application coordination (initial deterministic contract complete)
+- end-to-end repository context-input use case (initial deterministic contract complete)
 - section budgets
 - file excerpting
 - context serializer

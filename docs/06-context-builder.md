@@ -20,6 +20,12 @@ and estimation failures unchanged. These slices and their coordinator do not
 allocate the multi-section budgets, select representations or excerpts, or
 perform the rendering described in this document.
 
+The adjacent end-to-end application use case adds only the lexical retrieval
+coordinator in front of that pipeline. Its explicit task text, indexed
+artifacts, known modules, maxima, and ports flow through the existing services,
+and it returns the final pipeline result directly. It adds no context-builder
+policy and remains separate from `smc context`.
+
 ## 2. Context packet structure
 
 ```markdown

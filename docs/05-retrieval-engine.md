@@ -472,6 +472,31 @@ choose excerpts or representations, render or persist context, register
 similarity, graph proximity, recency, Git history, quality boosts, embeddings,
 a reranker, or an LLM.
 
+### 6.13 Deterministic repository context-input application use case
+
+The end-to-end application use case accepts explicit task text, already indexed
+repository artifacts, known feature modules, strict positive candidate and
+context maxima, and the existing content-reader and token-estimator ports. It
+first delegates the task, artifacts, and known modules unchanged to the lexical
+repository-candidate retrieval coordinator. It then delegates that exact result
+and both maxima to the completed repository context-input pipeline coordinator.
+The final pipeline result is returned directly.
+
+Successful results therefore preserve the complete task classification,
+candidate generation, hard filtering, lexical scoring and ranking, explanation,
+bounded candidate selection, planning, loading, estimation, accounting, and
+whole-input selection source chain. Hard-filter and budget exclusions remain
+complete and ordered. Existing retrieval, loading, and token-estimation
+failures are not reclassified or reconstructed. `empty_index` and `no_match`
+remain successful empty final selections with the complete context maximum
+remaining.
+
+The use case introduces no retrieval or budgeting policy, partial success,
+input reordering, content splitting or truncation, section budgets,
+representations, excerpts, rendering, persistence, source mutation,
+diversification, reranking, semantic similarity, graph proximity, recency, Git
+history, quality boosts, embeddings, a reranker, an LLM, or CLI registration.
+
 ## 7. Diversity
 
 Do not return ten similar components.

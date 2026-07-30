@@ -251,5 +251,17 @@ no-match outcomes are successful empty selections with the complete context
 maximum remaining. The coordinator adds no retrieval or budgeting decision,
 partial success, rendering, persistence, mutation, or CLI registration.
 
+The deterministic repository context-input application use case forms the
+smallest end-to-end boundary over indexed repository artifacts. It accepts
+explicit task text, known feature modules, candidate and context maxima, and
+the existing content-reader and token-estimator ports; delegates lexical
+retrieval and the complete context-input pipeline to their existing
+coordinators; and returns the pipeline result unchanged. Successful results
+retain the full classification-to-selection source chain and every exclusion.
+Retrieval, loading, and estimation failures retain their existing objects,
+while empty-index and no-match outcomes remain successful empty selections
+with the full context maximum. The use case adds no policy, reconstruction,
+rendering, persistence, source mutation, or CLI registration.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

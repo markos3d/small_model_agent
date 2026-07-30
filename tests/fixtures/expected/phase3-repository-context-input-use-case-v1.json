@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "candidate_fixture": "phase3-lexical-candidate-generation-v1.json",
+  "maximum_included_candidates": 5,
+  "estimator_contract": {
+    "name": "utf8_bytes_ceiling_divided_by_four",
+    "version": 1
+  },
+  "results": {
+    "prefix_fit": {
+      "kind": "context_input_budget_selection",
+      "outcome": "matches",
+      "stage_outcomes": [
+        "completed",
+        "matches",
+        "matches",
+        "matches",
+        "matches"
+      ],
+      "maximum_context_tokens": 92,
+      "total_estimated_tokens": 93,
+      "remaining_tokens": 29,
+      "estimated_identities": [
+        "artifact-component",
+        "artifact-service"
+      ],
+      "admitted_identities": [
+        "artifact-component"
+      ],
+      "budget_exclusion_identities": [
+        "artifact-service"
+      ],
+      "hard_filter_exclusion_identities": [
+        "artifact-mock"
+      ]
+    },
+    "empty_index": {
+      "kind": "context_input_budget_selection",
+      "outcome": "empty_index",
+      "stage_outcomes": [
+        "completed",
+        "empty_index",
+        "empty_index",
+        "empty_index",
+        "empty_index"
+      ],
+      "maximum_context_tokens": 10,
+      "total_estimated_tokens": 0,
+      "remaining_tokens": 10,
+      "estimated_identities": [],
+      "admitted_identities": [],
+      "budget_exclusion_identities": [],
+      "hard_filter_exclusion_identities": []
+    },
+    "no_match": {
+      "kind": "context_input_budget_selection",
+      "outcome": "no_match",
+      "stage_outcomes": [
+        "completed",
+        "no_match",
+        "no_match",
+        "no_match",
+        "no_match"
+      ],
+      "maximum_context_tokens": 10,
+      "total_estimated_tokens": 0,
+      "remaining_tokens": 10,
+      "estimated_identities": [],
+      "admitted_identities": [],
+      "budget_exclusion_identities": [],
+      "hard_filter_exclusion_identities": []
+    },
+    "missing_input": {
+      "kind": "content_loading_failure",
+      "retrieval_outcome": "matches",
+      "identity": "artifact-component",
+      "path": "src/app/customer/customer-table.component.ts",
+      "failure": "missing_input"
+    },
+    "estimation_failure": {
+      "kind": "token_estimation_failure",
+      "retrieval_outcome": "matches",
+      "identity": "artifact-component",
+      "path": "src/app/customer/customer-table.component.ts",
+      "input_order": 1,
+      "failure": "missing_estimate"
+    },
+    "retrieval_failure": {
+      "kind": "retrieval_failure",
+      "reason": "task_text_invalid"
+    }
+  }
+}

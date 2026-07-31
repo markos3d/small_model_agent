@@ -36,6 +36,10 @@ from smc.application.plan_repository_evidence_representations import (
     DeterministicRepositoryEvidenceRepresentationPlanner,
     PlanRepositoryEvidenceRepresentationsRequest,
 )
+from smc.application.plan_repository_warnings_section import (
+    DeterministicRepositoryWarningsSectionPlanner,
+    PlanRepositoryWarningsSectionRequest,
+)
 from smc.application.run_repository_candidate_retrieval import (
     DeterministicRepositoryCandidateRetrievalCoordinator,
     RunRepositoryCandidateRetrievalRequest,
@@ -59,8 +63,10 @@ from smc.domain.repository_evidence import (
     ADMITTED_FULL_FILE_LINE_EXCERPTER_V1,
     ADMITTED_FULL_FILE_REPRESENTATION_PLANNER_V1,
     CANONICAL_REPOSITORY_EVIDENCE_SECTION_SERIALIZER_V1,
+    HARD_FILTER_REPOSITORY_WARNINGS_PLANNER_V1,
     RepositoryEvidenceExcerptPlan,
     RepositoryEvidenceRepresentationPlan,
+    RepositoryWarningsSectionPlan,
     SerializedRepositoryEvidenceSection,
 )
 
@@ -72,6 +78,7 @@ REPRESENTATION_EXPECTED = (
 )
 EXCERPT_EXPECTED = EXPECTED_ROOT / "phase4-repository-evidence-file-excerpting-v1.json"
 SERIALIZATION_EXPECTED = EXPECTED_ROOT / "phase4-repository-evidence-section-serialization-v1.json"
+WARNINGS_EXPECTED = EXPECTED_ROOT / "phase4-repository-warnings-section-planning-v1.json"
 REPOSITORY = FIXTURE_ROOT / "angular_spring_repository"
 
 
@@ -80,13 +87,19 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     representation_expected = json.loads(REPRESENTATION_EXPECTED.read_text(encoding="utf-8"))
     excerpt_expected = json.loads(EXCERPT_EXPECTED.read_text(encoding="utf-8"))
     serialization_expected = json.loads(SERIALIZATION_EXPECTED.read_text(encoding="utf-8"))
+    warnings_expected = json.loads(WARNINGS_EXPECTED.read_text(encoding="utf-8"))
     assert expected["schema_version"] == 1
     assert representation_expected["schema_version"] == 1
     assert excerpt_expected["schema_version"] == 1
     assert serialization_expected["schema_version"] == 1
+    assert warnings_expected["schema_version"] == 1
     assert representation_expected["source_fixture"] == EXPECTED.name
     assert excerpt_expected["source_fixture"] == REPRESENTATION_EXPECTED.name
     assert serialization_expected["source_fixture"] == EXCERPT_EXPECTED.name
+    assert warnings_expected["source_fixture"] == SERIALIZATION_EXPECTED.name
+    assert warnings_expected["planner_contract"] == (
+        HARD_FILTER_REPOSITORY_WARNINGS_PLANNER_V1.model_dump(mode="json")
+    )
     assert serialization_expected["serializer_contract"] == (
         CANONICAL_REPOSITORY_EVIDENCE_SECTION_SERIALIZER_V1.model_dump(mode="json")
     )
@@ -285,3 +298,39 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
         ],
     }
     assert serialization_actual == serialization_expected["result"]
+
+    warnings_result = DeterministicRepositoryWarningsSectionPlanner().plan(
+        PlanRepositoryWarningsSectionRequest(
+            repository_evidence_result=serialized_result,
+        )
+    )
+    assert isinstance(warnings_result, RepositoryWarningsSectionPlan)
+    assert warnings_result.source_repository_evidence_section is serialized_result
+    source_exclusion = result.excluded_candidates[0]
+    assert warnings_result.warnings[0].source_exclusion is source_exclusion
+    warnings_actual = {
+        "planner_identity": warnings_result.planner_identity.model_dump(mode="json"),
+        "section": warnings_result.section.value,
+        "source_serializer_identity_preserved": (
+            warnings_result.source_repository_evidence_section.serializer_identity.model_dump(
+                mode="json"
+            )
+        ),
+        "warnings": [
+            {
+                "candidate_identity": item.candidate_identity.model_dump(mode="json"),
+                "path": item.path,
+                "provenance": item.provenance.model_dump(mode="json"),
+                "exclusion_reasons": [
+                    reason.model_dump(mode="json") for reason in item.exclusion_reasons
+                ],
+                "evidence_order": item.evidence_order,
+                "warning_order": item.warning_order,
+            }
+            for item in warnings_result.warnings
+        ],
+        "budget_exclusion_identities_preserved": [
+            item.candidate_identity.value for item in result.budget_exclusions
+        ],
+    }
+    assert warnings_actual == warnings_expected["result"]

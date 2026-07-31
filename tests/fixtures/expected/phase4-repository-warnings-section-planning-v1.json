@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "source_fixture": "phase4-repository-evidence-section-serialization-v1.json",
+  "planner_contract": {
+    "name": "hard_filter_repository_warnings",
+    "version": 1
+  },
+  "result": {
+    "planner_identity": {
+      "name": "hard_filter_repository_warnings",
+      "version": 1
+    },
+    "section": "warnings",
+    "source_serializer_identity_preserved": {
+      "name": "canonical_repository_evidence_section",
+      "version": 1
+    },
+    "warnings": [
+      {
+        "candidate_identity": {
+          "source": "repository_artifact",
+          "value": "artifact-mock"
+        },
+        "path": "src/app/customer/mocks/customer.mock.ts",
+        "provenance": {
+          "path": "src/app/customer/mocks/customer.mock.ts",
+          "artifact_type": "typescript_source",
+          "language": "typescript",
+          "symbols": []
+        },
+        "exclusion_reasons": [
+          {
+            "code": "quality_not_allowed",
+            "values": [
+              "forbidden"
+            ],
+            "detail": "artifact quality is not allowed by the pre-scoring safety policy"
+          },
+          {
+            "code": "role_not_allowed",
+            "values": [
+              "mock"
+            ],
+            "detail": "artifact role is not allowed by the current task-sensitive filter policy"
+          }
+        ],
+        "evidence_order": 1,
+        "warning_order": 1
+      }
+    ],
+    "budget_exclusion_identities_preserved": [
+      "artifact-service"
+    ]
+  }
+}

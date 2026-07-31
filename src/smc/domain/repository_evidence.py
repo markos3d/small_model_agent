@@ -21,9 +21,11 @@ from smc.domain.retrieval_candidate import (
     RetrievalCandidateIdentity,
 )
 from smc.domain.retrieval_explanation import (
+    RepositoryCandidateExplanationOutput,
     RepositoryCandidateRetrievalFailure,
     RetrievalExplanationReasonCode,
 )
+from smc.domain.retrieval_filter import CandidateFilterReason
 
 type RepositoryEvidenceContextInputResult = (
     RepositoryContextInputBudgetSelection
@@ -447,6 +449,76 @@ class SerializedRepositoryEvidenceSection(BaseModel):
         return self
 
 
+class RepositoryWarningsPlannerIdentity(BaseModel):
+    """Stable name and version of one repository-warning planning contract."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    name: str = Field(pattern=r"^[a-z][a-z0-9_]*$", strict=True)
+    version: int = Field(gt=0, strict=True)
+
+
+HARD_FILTER_REPOSITORY_WARNINGS_PLANNER_V1 = RepositoryWarningsPlannerIdentity(
+    name="hard_filter_repository_warnings",
+    version=1,
+)
+
+
+class PlannedRepositoryWarning(BaseModel):
+    """One unsafe or unsuitable example projected from an unchanged exclusion."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_exclusion: RepositoryCandidateExplanationOutput
+    candidate_identity: RetrievalCandidateIdentity
+    provenance: RepositoryArtifactProvenance
+    path: str = Field(min_length=1, strict=True)
+    exclusion_reasons: tuple[CandidateFilterReason, ...] = Field(min_length=1)
+    evidence_order: int = Field(gt=0, strict=True)
+    warning_order: int = Field(gt=0, strict=True)
+
+    @model_validator(mode="after")
+    def validate_warning(self) -> PlannedRepositoryWarning:
+        expected = planned_repository_warning(
+            self.source_exclusion,
+            self.evidence_order,
+        )
+        if self != expected or self.warning_order != self.evidence_order:
+            raise ValueError("repository warning must preserve its hard-filter exclusion unchanged")
+        return self
+
+
+class RepositoryWarningsSectionPlan(BaseModel):
+    """Canonical warnings-section plan over one complete serialized evidence section."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_repository_evidence_section: SerializedRepositoryEvidenceSection
+    planner_identity: RepositoryWarningsPlannerIdentity
+    section: ContextSectionIdentity
+    warnings: tuple[PlannedRepositoryWarning, ...] = ()
+
+    @model_validator(mode="after")
+    def validate_plan(self) -> RepositoryWarningsSectionPlan:
+        if self.planner_identity != HARD_FILTER_REPOSITORY_WARNINGS_PLANNER_V1:
+            raise ValueError("warnings plan requires the supported planner identity")
+        if self.section is not ContextSectionIdentity.WARNINGS:
+            raise ValueError("warnings plan must use the warnings section identity")
+
+        expected_warnings = tuple(
+            planned_repository_warning(exclusion, evidence_order)
+            for evidence_order, exclusion in enumerate(
+                repository_evidence_hard_filter_exclusions(self.source_repository_evidence_section),
+                start=1,
+            )
+        )
+        if self.warnings != expected_warnings:
+            raise ValueError(
+                "warnings must preserve every hard-filter exclusion in existing evidence order"
+            )
+        return self
+
+
 def repository_evidence_section_budget(
     allocation: ContextSectionBudgetAllocation,
 ) -> ContextSectionBudget:
@@ -538,4 +610,35 @@ def serialized_repository_evidence_item(
         content=excerpt.content,
         estimator_identity=excerpt.estimator_identity,
         estimated_tokens=excerpt.estimated_tokens,
+    )
+
+
+def repository_evidence_hard_filter_exclusions(
+    section: SerializedRepositoryEvidenceSection,
+) -> tuple[RepositoryCandidateExplanationOutput, ...]:
+    """Return unchanged hard-filter exclusions carried by the serialized section."""
+
+    handoff = section.source_excerpt_plan.source_representation_plan.source_handoff
+    result = handoff.repository_context_input_result
+    if not isinstance(result, RepositoryContextInputBudgetSelection):
+        raise ValueError("serialized repository evidence requires a successful budget selection")
+    return result.excluded_candidates
+
+
+def planned_repository_warning(
+    exclusion: RepositoryCandidateExplanationOutput,
+    evidence_order: int,
+) -> PlannedRepositoryWarning:
+    """Project one existing hard-filter exclusion into canonical warning metadata."""
+
+    filter_decision = exclusion.decision.score_decision.filter_decision
+    candidate = filter_decision.candidate
+    return PlannedRepositoryWarning.model_construct(
+        source_exclusion=exclusion,
+        candidate_identity=candidate.identity,
+        provenance=candidate.provenance,
+        path=candidate.provenance.path,
+        exclusion_reasons=filter_decision.reasons,
+        evidence_order=evidence_order,
+        warning_order=evidence_order,
     )

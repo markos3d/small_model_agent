@@ -36,6 +36,10 @@ from smc.application.plan_repository_evidence_representations import (
     DeterministicRepositoryEvidenceRepresentationPlanner,
     PlanRepositoryEvidenceRepresentationsRequest,
 )
+from smc.application.plan_repository_warnings_section import (
+    DeterministicRepositoryWarningsSectionPlanner,
+    PlanRepositoryWarningsSectionRequest,
+)
 from smc.application.ports.repository_context_content import RepositoryContextContent
 from smc.application.ports.repository_context_token_estimator import (
     RepositoryContextTokenEstimate,
@@ -64,19 +68,28 @@ from smc.domain.repository_evidence import (
     ADMITTED_FULL_FILE_LINE_EXCERPTER_V1,
     ADMITTED_FULL_FILE_REPRESENTATION_PLANNER_V1,
     CANONICAL_REPOSITORY_EVIDENCE_SECTION_SERIALIZER_V1,
+    HARD_FILTER_REPOSITORY_WARNINGS_PLANNER_V1,
+    PlannedRepositoryWarning,
     RepositoryEvidenceExcerptKind,
     RepositoryEvidenceExcerptPlan,
     RepositoryEvidenceLineRange,
     RepositoryEvidenceRepresentationKind,
     RepositoryEvidenceRepresentationPlan,
     RepositoryEvidenceSectionBudgetHandoff,
+    RepositoryWarningsSectionPlan,
     SerializedRepositoryEvidenceSection,
     repository_evidence_line_count,
 )
 from smc.domain.retrieval_explanation import RepositoryCandidateRetrievalFailure
 
 
-def _artifact(identity: str, path: str) -> RepositoryArtifact:
+def _artifact(
+    identity: str,
+    path: str,
+    *,
+    role: str = "production",
+    quality: str = "approved_candidate",
+) -> RepositoryArtifact:
     return RepositoryArtifact.model_validate(
         {
             "id": identity,
@@ -84,8 +97,8 @@ def _artifact(identity: str, path: str) -> RepositoryArtifact:
             "language": "typescript",
             "artifact_type": "angular_component",
             "classification": {
-                "role": "production",
-                "quality": "approved_candidate",
+                "role": role,
+                "quality": quality,
                 "confidence": 1.0,
                 "reasons": [{"code": "fixture", "path": path, "detail": "fixture"}],
             },
@@ -602,6 +615,64 @@ def _serialized_section(
     return result
 
 
+def _serialized_section_with_warning() -> SerializedRepositoryEvidenceSection:
+    artifacts = (
+        _artifact("artifact-a", "src/customer-a.component.ts"),
+        _artifact(
+            "artifact-demo",
+            "src/demo/customer-demo.component.ts",
+            role="demo",
+            quality="forbidden",
+        ),
+        _artifact(
+            "artifact-mock",
+            "src/mocks/customer.mock.ts",
+            role="mock",
+            quality="forbidden",
+        ),
+        _artifact("artifact-b", "src/customer-b.component.ts"),
+    )
+    retrieval = DeterministicRepositoryCandidateRetrievalCoordinator().retrieve(
+        RunRepositoryCandidateRetrievalRequest(
+            text="Modify customer component",
+            artifacts=artifacts,
+        )
+    )
+    selection = DeterministicRepositoryCandidateSelector().select(
+        SelectRepositoryCandidatesRequest(
+            retrieval=retrieval,
+            maximum_included_candidates=2,
+        )
+    )
+    plan = DeterministicRepositoryContextInputPlanner().plan(
+        PlanRepositoryContextInputsRequest(selection=selection)
+    )
+    loaded = DeterministicRepositoryContextInputLoader(_Reader()).load(
+        LoadRepositoryContextInputsRequest(plan=plan)
+    )
+    estimated = DeterministicRepositoryContextInputTokenEstimator(_Estimator((20, 19))).estimate(
+        EstimateRepositoryContextInputTokensRequest(loaded_inputs=loaded)
+    )
+    assert isinstance(estimated, EstimatedRepositoryContextInputs)
+    handoff = DeterministicRepositoryEvidenceSectionBudgetHandoff().handoff(
+        HandoffRepositoryEvidenceSectionBudgetRequest(
+            section_budget_allocation=_allocation(),
+            estimated_inputs=estimated,
+        )
+    )
+    representation = DeterministicRepositoryEvidenceRepresentationPlanner().plan(
+        PlanRepositoryEvidenceRepresentationsRequest(handoff=handoff)
+    )
+    excerpt = DeterministicRepositoryEvidenceFileExcerpter().excerpt(
+        ExcerptRepositoryEvidenceFilesRequest(representation_result=representation)
+    )
+    result = DeterministicRepositoryEvidenceSerializer().serialize(
+        SerializeRepositoryEvidenceRequest(excerpt_result=excerpt)
+    )
+    assert isinstance(result, SerializedRepositoryEvidenceSection)
+    return result
+
+
 def test_serializer_preserves_the_complete_excerpt_plan_and_section_evidence() -> None:
     section = _serialized_section()
     excerpt_plan = section.source_excerpt_plan
@@ -712,3 +783,117 @@ def test_serializer_models_reject_incomplete_reordered_and_rewritten_evidence() 
         section.serialized_tokens = 19
     with pytest.raises(ValidationError):
         request.excerpt_result = section.source_excerpt_plan
+
+
+def test_warnings_planner_projects_only_preserved_hard_filter_exclusions() -> None:
+    section = _serialized_section_with_warning()
+    handoff = section.source_excerpt_plan.source_representation_plan.source_handoff
+    source_selection = handoff.repository_context_input_result
+    assert isinstance(source_selection, RepositoryContextInputBudgetSelection)
+
+    result = DeterministicRepositoryWarningsSectionPlanner().plan(
+        PlanRepositoryWarningsSectionRequest(repository_evidence_result=section)
+    )
+
+    assert isinstance(result, RepositoryWarningsSectionPlan)
+    assert result.source_repository_evidence_section is section
+    assert result.planner_identity is HARD_FILTER_REPOSITORY_WARNINGS_PLANNER_V1
+    assert result.section is ContextSectionIdentity.WARNINGS
+    assert len(result.warnings) == 2
+    warning = result.warnings[0]
+    exclusion = source_selection.excluded_candidates[0]
+    candidate = exclusion.decision.score_decision.filter_decision.candidate
+    assert warning.source_exclusion is exclusion
+    assert warning.candidate_identity == candidate.identity
+    assert warning.provenance == candidate.provenance
+    assert warning.path == candidate.provenance.path
+    assert warning.exclusion_reasons == (exclusion.decision.score_decision.filter_decision.reasons)
+    assert warning.evidence_order == 1
+    assert warning.warning_order == 1
+    assert [item.warning_order for item in result.warnings] == [1, 2]
+    assert [item.candidate_identity for item in source_selection.budget_exclusions] == [
+        source_selection.estimated_inputs[1].candidate_identity
+    ]
+
+
+def test_warnings_planner_preserves_empty_plans_and_existing_failures() -> None:
+    empty = _serialized_section()
+    result = DeterministicRepositoryWarningsSectionPlanner().plan(
+        PlanRepositoryWarningsSectionRequest(repository_evidence_result=empty)
+    )
+    assert isinstance(result, RepositoryWarningsSectionPlan)
+    assert result.warnings == ()
+
+    failure = DeterministicRepositoryCandidateRetrievalCoordinator().retrieve(
+        RunRepositoryCandidateRetrievalRequest(
+            text=" Modify customer component",
+            artifacts=(),
+        )
+    )
+    assert isinstance(failure, RepositoryCandidateRetrievalFailure)
+    failure_result = DeterministicRepositoryWarningsSectionPlanner().plan(
+        PlanRepositoryWarningsSectionRequest(repository_evidence_result=failure)
+    )
+    assert failure_result is failure
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    (
+        (
+            {"planner_identity": {"name": "hard_filter_repository_warnings", "version": 2}},
+            "supported planner identity",
+        ),
+        ({"section": "repository_evidence"}, "warnings section identity"),
+        ({"warnings": ()}, "every hard-filter exclusion"),
+    ),
+)
+def test_warnings_plan_rejects_missing_or_inconsistent_evidence(
+    change: dict[str, object],
+    message: str,
+) -> None:
+    section = _serialized_section_with_warning()
+    result = DeterministicRepositoryWarningsSectionPlanner().plan(
+        PlanRepositoryWarningsSectionRequest(repository_evidence_result=section)
+    )
+    assert isinstance(result, RepositoryWarningsSectionPlan)
+
+    with pytest.raises(ValidationError, match=message):
+        RepositoryWarningsSectionPlan.model_validate({**result.model_dump(), **change})
+
+    if "warnings" not in change:
+        with pytest.raises(ValidationError, match="existing evidence order"):
+            RepositoryWarningsSectionPlan.model_validate(
+                {
+                    **result.model_dump(),
+                    "warnings": tuple(reversed(result.model_dump()["warnings"])),
+                }
+            )
+
+
+def test_warning_models_reject_rewritten_invented_and_mutable_evidence() -> None:
+    result = DeterministicRepositoryWarningsSectionPlanner().plan(
+        PlanRepositoryWarningsSectionRequest(
+            repository_evidence_result=_serialized_section_with_warning()
+        )
+    )
+    assert isinstance(result, RepositoryWarningsSectionPlan)
+    warning = result.warnings[0]
+    request = PlanRepositoryWarningsSectionRequest(
+        repository_evidence_result=result.source_repository_evidence_section
+    )
+
+    with pytest.raises(ValidationError, match="preserve its hard-filter exclusion unchanged"):
+        PlannedRepositoryWarning.model_validate({**warning.model_dump(), "path": "src/invented.ts"})
+    with pytest.raises(ValidationError, match="preserve its hard-filter exclusion unchanged"):
+        PlannedRepositoryWarning.model_validate({**warning.model_dump(), "warning_order": 2})
+    with pytest.raises(ValidationError):
+        PlannedRepositoryWarning.model_validate({**warning.model_dump(), "unknown": "rejected"})
+    with pytest.raises(ValidationError):
+        PlanRepositoryWarningsSectionRequest.model_validate(
+            {**request.model_dump(), "unknown": "rejected"}
+        )
+    with pytest.raises(ValidationError):
+        warning.path = "src/rewritten.ts"
+    with pytest.raises(ValidationError):
+        request.repository_evidence_result = result.source_repository_evidence_section

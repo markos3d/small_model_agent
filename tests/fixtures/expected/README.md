@@ -144,3 +144,10 @@ exact path, inclusion reason, inclusive line range, content, lexical and stage
 orders, estimator identity, and token estimate. The complete source plan,
 excluded suffix, all capacities and totals, remaining capacity, and upstream
 failure objects remain unchanged.
+
+`phase4-repository-warnings-section-planning-v1.json` records the initial
+versioned warnings-section planning contract over that complete serialized
+repository-evidence section. It projects only preserved hard-filter exclusions
+into canonical warning order with exact candidate identity, project-relative
+path and provenance, closed exclusion reasons, and source evidence order.
+Budget-only suffix exclusions remain separately visible and are not warnings.

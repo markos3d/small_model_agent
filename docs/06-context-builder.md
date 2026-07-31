@@ -188,6 +188,21 @@ evidence. Failures still pass through unchanged. This slice does not render a
 full packet, build other sections, persist output, mutate source, change
 retrieval or prefix policy, or add CLI behavior or nondeterministic policy.
 
+The first deterministic warnings-section planning contract is
+`hard_filter_repository_warnings` version 1. It reads no new source: it projects
+only the hard-filter exclusions already carried by the complete serialized
+repository-evidence section. Every planned warning preserves the exact source
+exclusion, candidate identity, project-relative provenance and path, closed
+filter reasons, and existing evidence order.
+
+Budget-only suffix exclusions remain repository-evidence budgeting outcomes and
+are never reinterpreted as unsafe-example warnings. The complete serialized
+section, all nested decisions and accounting, and upstream failure objects
+remain unchanged. Closed immutable validation rejects missing, reordered,
+rewritten, invented, or inconsistent warnings. Planning adds no warning-budget
+selection, rendering, packet construction, persistence, mutation, content
+loading, classification, retrieval changes, model invocation, or CLI behavior.
+
 ## 4. Priority order
 
 When budget is exceeded, preserve:

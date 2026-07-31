@@ -665,6 +665,30 @@ or excerpts, load other sections, persist output, mutate source, register a CLI
 command, or introduce semantic, graph, recency, history, quality, embedding,
 reranking, or model-based policy.
 
+### 1.21 Phase 4 repository warnings-section planning
+
+The initial warnings planner is `hard_filter_repository_warnings` version 1.
+It consumes the complete successful serialized repository-evidence section and
+projects each already-preserved hard-filter exclusion into one immutable
+`warnings` item. Each item retains its exact source exclusion, candidate
+identity, project-relative provenance and path, closed filter reasons, and
+one-based existing evidence order. The warning order must equal that preserved
+exclusion order.
+
+The plan keeps the complete serialized section as its source, so all excerpt,
+representation, section-budget, allocation, retrieval, context-input, ranking,
+prefix, content, line, estimator, estimate, total, remaining-capacity, and
+failure evidence remains unchanged. Whole-input budget suffix exclusions are
+not hard-filter decisions and cannot appear as dangerous-example warnings.
+Missing, reordered, rewritten, invented, unknown, or inconsistent warning
+evidence is rejected; existing upstream failures pass through unchanged.
+
+This contract does not classify new evidence, reconsider retrieval, rerank,
+diversify, read files, load knowledge or patterns, budget or render the warnings
+section, build another section or a complete packet, persist output, mutate
+source, register a CLI command, or invoke semantic, graph, history, embedding,
+reranking, or model-based policy.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

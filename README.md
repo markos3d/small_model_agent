@@ -313,5 +313,17 @@ incomplete, reordered, rewritten, or inconsistently accounted evidence. This
 bounded slice does not render the full context packet, build other sections,
 persist output, mutate source, change selection policy, or register a command.
 
+The `hard_filter_repository_warnings` version 1 planner now projects only the
+hard-filter exclusions already preserved by that serialized section into one
+immutable, canonically ordered `warnings` plan. Every warning retains the exact
+source exclusion, candidate identity, project-relative provenance and path,
+closed exclusion reasons, and existing exclusion order. The complete serialized
+repository-evidence section remains the unchanged source, while budget-only
+suffix exclusions remain separate and never become warnings. Closed validation
+rejects missing, reordered, rewritten, invented, or inconsistent warning
+evidence. Existing failures still pass through unchanged. This slice adds no
+classification, retrieval, budgeting, rendering, persistence, mutation, other
+context sections, model behavior, or CLI registration.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

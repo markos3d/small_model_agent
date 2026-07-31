@@ -42,6 +42,46 @@ evidence a caller supplies, the result of a missing lookup, whether the same
 payload may be stored more than once, and whether identity survives export,
 database rebuild, or session cleanup.
 
+## Ownership and cardinality prerequisite
+
+The accepted architecture does not yet select a canonical owner for a
+persisted stored-context packet:
+
+- the conceptual `ContextPacket.task_id` associates a different, earlier
+  domain sketch with a task; it does not assign ownership to the completed
+  `StoredContextPacket` payload
+- a `TaskSession` may retain a context packet id, but retaining a reference does
+  not establish session ownership, task ownership, or cleanup behavior
+- creating a task session before building a packet establishes runtime order,
+  not an aggregate boundary
+- assigning context packets to SQLite selects a storage technology, not an
+  owner or cardinality
+
+Choosing standalone, task-owned, session-owned, or another owner would
+therefore invent product semantics. The same is true of choosing between at
+most one current packet and multiple historical packets for that owner.
+
+The smallest product decision needed to unblock this prerequisite is an
+explicit accepted statement that completes both blanks:
+
+> A persisted stored-context packet is **[standalone | owned by a Task | owned
+> by a TaskSession | owned by another named, already accepted aggregate]**.
+> **[At most one packet exists for that owner and a later packet replaces it |
+> zero or more immutable historical packets may exist for that owner]**.
+
+For a standalone packet, the second statement must instead say whether each
+successful packet build creates a distinct stored record or whether only one
+current record exists in the applicable accepted scope. Naming that scope is
+part of the decision; it must not be inferred from a nested task,
+repository-artifact, candidate, provenance, or contract identity.
+
+Evidence sufficient to close this prerequisite is an accepted architecture or
+product decision that states those ownership and cardinality choices directly.
+Examples, runtime order, a session-held reference, and fields nested inside the
+canonical payload are not sufficient evidence. Packet identity, lookup,
+missing-result, duplicate-payload, export, rebuild, and cleanup semantics remain
+separate blocked decisions after this prerequisite is closed.
+
 ## Constraints
 
 - SQLite remains the accepted MVP persistence technology for context packets.
@@ -63,8 +103,8 @@ database rebuild, or session cleanup.
 
 Do not introduce a persistence port, adapter, migration, or CLI behavior. Keep
 the version 1 packet as the complete storable payload boundary and require a
-follow-up architecture decision to select packet identity and lookup semantics
-before implementation begins.
+follow-up product decision to state canonical ownership and cardinality before
+packet identity and lookup semantics are selected or implementation begins.
 
 ## Consequences
 

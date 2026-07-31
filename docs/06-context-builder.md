@@ -250,6 +250,18 @@ Serialization adds no Markdown rendering, token estimation or allocation,
 selection, retrieval change, content loading, unrelated section or packet
 construction, persistence, mutation, model behavior, or CLI registration.
 
+The first deterministic context serializer is `canonical_context` version 1.
+It creates only a closed immutable boundary around the completed
+`SerializedOutputContractSection`, preserving that exact object and its entire
+nested source chain unchanged. Existing retrieval, loading, and estimation
+failures still pass through by identity.
+
+Because the accepted architecture does not yet define a canonical human
+renderer, this contract emits no Markdown and does not claim to construct a
+complete multi-section packet. It adds no missing task, rules, architecture,
+or pattern content; token estimation, allocation, or selection; source
+loading; persistence; mutation; model behavior; or CLI registration.
+
 ## 4. Priority order
 
 When budget is exceeded, preserve:

@@ -57,6 +57,10 @@ from smc.application.select_repository_candidates import (
     DeterministicRepositoryCandidateSelector,
     SelectRepositoryCandidatesRequest,
 )
+from smc.application.serialize_context import (
+    DeterministicContextSerializer,
+    SerializeContextRequest,
+)
 from smc.application.serialize_output_contract import (
     DeterministicOutputContractSerializer,
     SerializeOutputContractRequest,
@@ -70,6 +74,7 @@ from smc.application.serialize_repository_warnings import (
     SerializeRepositoryWarningsRequest,
 )
 from smc.domain.artifact import RepositoryArtifact
+from smc.domain.context import CANONICAL_CONTEXT_SERIALIZER_V1, SerializedContext
 from smc.domain.context_budget import ContextSectionBudgetAllocation, ContextSectionIdentity
 from smc.domain.context_input import (
     EstimatedRepositoryContextInputs,
@@ -1313,3 +1318,60 @@ def test_serialized_output_contract_models_reject_rewritten_invented_and_mutable
         requirement.section_order = 2
     with pytest.raises(ValidationError):
         request.output_contract_result = section.source_output_contract_plan
+
+
+def test_context_serializer_preserves_the_complete_output_contract_section() -> None:
+    source = _serialized_output_contract()
+
+    result = DeterministicContextSerializer().serialize(
+        SerializeContextRequest(output_contract_result=source)
+    )
+
+    assert isinstance(result, SerializedContext)
+    assert result.serializer_identity is CANONICAL_CONTEXT_SERIALIZER_V1
+    assert result.output_contract_section is source
+    warnings = source.source_output_contract_plan.source_repository_warnings_section
+    evidence = warnings.source_warnings_plan.source_repository_evidence_section
+    handoff = evidence.source_excerpt_plan.source_representation_plan.source_handoff
+    selection = handoff.repository_context_input_result
+    assert isinstance(selection, RepositoryContextInputBudgetSelection)
+    assert [item.candidate_identity for item in selection.budget_exclusions] == [
+        selection.estimated_inputs[1].candidate_identity
+    ]
+
+
+def test_context_serializer_preserves_existing_failures() -> None:
+    failure = DeterministicRepositoryCandidateRetrievalCoordinator().retrieve(
+        RunRepositoryCandidateRetrievalRequest(text=" Modify customer component", artifacts=())
+    )
+    assert isinstance(failure, RepositoryCandidateRetrievalFailure)
+
+    result = DeterministicContextSerializer().serialize(
+        SerializeContextRequest(output_contract_result=failure)
+    )
+
+    assert result is failure
+
+
+def test_context_serialization_models_are_closed_versioned_and_immutable() -> None:
+    context = DeterministicContextSerializer().serialize(
+        SerializeContextRequest(output_contract_result=_serialized_output_contract())
+    )
+    assert isinstance(context, SerializedContext)
+    request = SerializeContextRequest(output_contract_result=context.output_contract_section)
+
+    with pytest.raises(ValidationError, match="supported serializer identity"):
+        SerializedContext.model_validate(
+            {
+                **context.model_dump(),
+                "serializer_identity": {"name": "canonical_context", "version": 2},
+            }
+        )
+    with pytest.raises(ValidationError):
+        SerializedContext.model_validate({**context.model_dump(), "unknown": "rejected"})
+    with pytest.raises(ValidationError):
+        SerializeContextRequest.model_validate({**request.model_dump(), "unknown": "rejected"})
+    with pytest.raises(ValidationError):
+        context.output_contract_section = _serialized_output_contract()
+    with pytest.raises(ValidationError):
+        request.output_contract_result = context.output_contract_section

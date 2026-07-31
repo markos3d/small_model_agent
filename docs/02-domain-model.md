@@ -771,6 +771,25 @@ render or persist a complete packet, register CLI commands, mutate source, or
 introduce semantic, graph, recency, Git-history, quality-boost, embedding,
 reranking, or model-based policy.
 
+### 1.25 Phase 4 canonical context serialization
+
+The initial context serializer is `canonical_context` version 1. It consumes
+only a complete successful `SerializedOutputContractSection` and places that
+exact immutable object in one closed, immutable `SerializedContext` boundary.
+The complete output-contract serialization and every nested directive,
+warnings and repository-evidence object, excerpt, representation,
+section-budget allocation, retrieval and context-input decision, ordering,
+exclusion, content value, line range, estimator, estimate, total, remaining
+capacity, and failure object remain unchanged. Existing upstream failures pass
+through by identity.
+
+This smallest canonical boundary does not invent a human Markdown format,
+construct missing task, mandatory-rules, architecture, or pattern sections,
+estimate or allocate tokens, select or reconsider content, load files,
+knowledge, or patterns, render or persist a packet, mutate source, register a
+CLI command, or introduce semantic, graph, recency, Git-history,
+quality-boost, embedding, reranking, or model-based policy.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

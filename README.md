@@ -364,5 +364,16 @@ rendering, output-contract token accounting, budgeting, selection, retrieval,
 source loading, packet construction, persistence, mutation, model behavior, or
 CLI registration.
 
+The `canonical_context` version 1 serializer now establishes the smallest
+closed, immutable structured context boundary over that completed output-
+contract serialization. It carries the exact `SerializedOutputContractSection`
+and therefore preserves every nested directive, warning, repository-evidence
+object, decision, order, exclusion, content value, line range, estimator,
+estimate, total, remaining-capacity, and failure value unchanged. Existing
+failures pass through by identity. This boundary invents no human Markdown,
+does not construct missing task, rules, architecture, or pattern sections or a
+complete packet, and adds no token policy, source loading, persistence,
+mutation, model behavior, or CLI registration.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

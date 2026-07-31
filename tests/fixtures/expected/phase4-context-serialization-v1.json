@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "source_fixture": "phase4-output-contract-section-serialization-v1.json",
+  "serializer_contract": {
+    "name": "canonical_context",
+    "version": 1
+  },
+  "result": {
+    "serializer_identity": {
+      "name": "canonical_context",
+      "version": 1
+    },
+    "complete_output_contract_section_preserved": true,
+    "source_output_contract_serializer_identity_preserved": {
+      "name": "canonical_output_contract_section",
+      "version": 1
+    },
+    "source_warnings_serializer_identity_preserved": {
+      "name": "canonical_repository_warnings_section",
+      "version": 1
+    },
+    "budget_exclusion_identities_preserved": [
+      "artifact-service"
+    ]
+  }
+}

@@ -172,3 +172,10 @@ plan. It maps every required response element and prohibition one-to-one into
 separate immutable item types in canonical order, preserving exact source
 directives, identities, directive and section order, the entire nested warnings
 and repository-evidence chain, budget-only suffix evidence, and failures.
+
+`phase4-context-serialization-v1.json` records the initial versioned canonical
+context boundary over that complete serialized output-contract section. It
+preserves the entire source object and therefore every nested structured
+directive, warning, repository-evidence item, decision, exclusion, content,
+line, estimator, estimate, total, remaining-capacity, and failure value without
+introducing a human rendering or constructing unrelated context sections.

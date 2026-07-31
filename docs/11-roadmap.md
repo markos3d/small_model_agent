@@ -198,7 +198,7 @@ Deliverables:
 - repository-evidence section serialization (initial deterministic contract complete)
 - context-only output-contract section planning (initial deterministic contract complete)
 - context-only output-contract section serialization (initial deterministic contract complete)
-- context serializer
+- context serializer (initial deterministic structured boundary complete)
 - warnings (initial hard-filter planning and structured serialization contracts complete)
 - context explanation
 - stored context packet
@@ -276,6 +276,13 @@ all nested warnings, evidence, decisions, orders, exclusions, content, line and
 accounting values, plus failures by identity. It performs no rendering, token
 estimation or allocation, selection, retrieval change, source loading, packet
 construction, persistence, mutation, model invocation, or CLI registration.
+
+The initial context serializer is also complete. `canonical_context` version 1
+wraps only the completed serialized output-contract section in a closed,
+immutable boundary and preserves that exact source and all nested values.
+Existing failures pass through unchanged. It does not invent Markdown, build
+missing sections or a complete packet, estimate or budget tokens, load sources,
+persist or mutate state, invoke a model, or register CLI behavior.
 
 ## Phase 5 — Benchmark
 

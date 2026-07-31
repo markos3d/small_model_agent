@@ -289,7 +289,8 @@ is the intended storage technology, but packet identifiers, lookup semantics,
 timestamps, lifecycle fields, and a database schema are not specified. The
 contract therefore creates a canonical storable payload only; it does not
 persist, render, load sources, mutate state, invoke a model, or register context
-CLI behavior. Actual persistence remains a separate architectural decision.
+CLI behavior. ADR-0004 makes the missing identity and lookup decision explicit
+and blocks actual persistence until those semantics are accepted.
 
 ## 4. Priority order
 

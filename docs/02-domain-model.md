@@ -830,8 +830,11 @@ not yet specify a persistence identifier, lookup key, timestamp, lifecycle
 state, or storage schema. This smallest contract therefore defines only the
 canonical storable payload and performs no database or filesystem write. A
 future persistence slice must first settle packet identity and lookup semantics;
-it must not infer them from this payload boundary. This contract also adds no
-rendering, source loading, state mutation, CLI behavior, or new retrieval,
+it must not infer them from this payload boundary. ADR-0004 records the
+unresolved storage-generated, content-derived, and task- or session-scoped
+identity alternatives and the lookup questions that must be answered before
+implementation. This contract also adds no rendering, source loading, state
+mutation, CLI behavior, or new retrieval,
 classification, ranking, budgeting, estimation, directive, serialization, or
 model policy.
 

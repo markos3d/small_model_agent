@@ -395,7 +395,10 @@ the architecture names SQLite for context packets but does not yet specify a
 packet identifier, lookup semantics, timestamp, lifecycle state, or storage
 schema. Consequently this slice performs no persistence and invents no storage
 metadata; rendering, source loading, mutation, model behavior, and context CLI
-registration also remain absent.
+registration also remain absent. The unresolved identity alternatives, lookup
+questions, and implementation constraints are recorded in
+[`ADR-0004`](docs/adr/ADR-0004-stored-context-packet-identity.md); persistence
+remains blocked until that decision is accepted.
 
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

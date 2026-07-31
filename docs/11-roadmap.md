@@ -303,7 +303,8 @@ identity. The accepted architecture names SQLite for context packets but does
 not specify a persistence identifier, lookup semantics, timestamps, lifecycle
 state, or schema, so this slice performs no write and invents none of those
 fields. Actual persistence remains an explicit future architecture decision;
-rendering and context CLI registration also remain future work.
+ADR-0004 records its unresolved identity alternatives and lookup constraints.
+Rendering and context CLI registration also remain future work.
 
 ## Phase 5 — Benchmark
 

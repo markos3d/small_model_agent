@@ -517,9 +517,9 @@ The initial section-budget contract is an immutable, versioned capacity
 allocation independent of repository retrieval and whole-input selection.
 `maximum_tokens` means the complete model window. A strict non-negative integer
 `model_output_reserve_tokens` smaller than that window is subtracted to derive
-the strict positive `maximum_context_tokens`. This derived value is the same
-semantic maximum accepted explicitly by the completed repository context-input
-accounting and selection contracts.
+the strict positive `maximum_context_tokens`. This derived value is the total
+capacity shared by all context sections; it is not the repository-input
+capacity.
 
 The `percentage_largest_remainder` version 1 policy defines seven canonical
 section identities in order:
@@ -548,8 +548,38 @@ reserve, or full-window totals.
 
 This contract does not select content, excerpts, or representations; split or
 truncate content; load knowledge or patterns; render or persist context; invoke
-a model; mutate source; or register a CLI command. It is deliberately not
-composed with the completed repository context-input pipeline in this slice.
+a model; mutate source; or register a CLI command.
+
+### 1.17 Phase 4 repository-evidence section-budget handoff
+
+The immutable handoff joins one complete
+`ContextSectionBudgetAllocation` to the existing repository context-input
+accounting and whole-input selection contracts. It extracts exactly the
+canonical `repository_evidence` entry and uses its `allocated_tokens` as the
+strict repository-evidence capacity. It does not pass the larger total context
+maximum to repository selection.
+
+The result preserves the complete source allocation, the exact canonical
+section-budget object, and the complete existing repository context-input
+result. It repeats three deliberately distinct values:
+
+- `maximum_tokens`: the complete model window
+- `maximum_context_tokens`: the derived capacity for all context sections
+- `repository_evidence_capacity_tokens`: only the canonical repository section
+
+For successful selections, the existing nested repository-input
+`maximum_context_tokens` field equals
+`repository_evidence_capacity_tokens`. That older nested field is the generic
+maximum consumed by the Phase 3 selector; the handoff's explicit field removes
+any ambiguity about which Phase 4 capacity was supplied. Existing retrieval,
+loading, and estimation failures remain the same objects inside the handoff
+result.
+
+The handoff delegates unchanged to exact token accounting and longest
+whole-input lexical-prefix selection. It does not change ranking or prefix
+policy, split or truncate content, choose excerpts or representations, load
+knowledge or patterns, render or persist context, register commands, or invoke
+an LLM.
 
 ## 2. RepositoryArtifact
 

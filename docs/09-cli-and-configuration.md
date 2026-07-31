@@ -214,11 +214,15 @@ observability:
 
 The context keys above describe intended future CLI configuration and are not
 yet part of the loaded configuration schema. `maximum_tokens` is the complete
-model window. The strict context-input maximum is derived by subtracting
+model window. The total context maximum is derived by subtracting
 `model_output_reserve_tokens`; with these values it is 7,000. The Phase 4
-section-budget contract uses the same derivation, while the existing repository
-context-input pipeline continues to accept the already-derived
-`maximum_context_tokens` explicitly.
+section-budget contract uses the same derivation for the capacity shared by all
+sections. The repository-evidence handoff then passes only the canonical
+`repository_evidence` allocation (2,590 with these values) to the existing
+repository whole-input accounting and prefix-selection policy. These future
+configuration values therefore describe a 10,000-token full model window, a
+7,000-token total context maximum, and a distinct 2,590-token repository
+section capacity.
 
 ## 3. Exit codes
 

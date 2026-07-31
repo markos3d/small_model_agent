@@ -11,14 +11,14 @@ pre-construction boundary. Planning projects successful ranked selections to
 ordered metadata, loading resolves complete UTF-8 contents, estimation adds
 versioned whole-input token estimates, accounting reports exact total fit, and
 whole-input selection admits the longest unchanged lexical-order prefix that
-fits one maximum. It preserves every omitted suffix input as explicit budget
-evidence. A narrow application coordinator composes those existing services
-from an existing retrieval result and explicit candidate and context maxima,
-using only the existing content-reader and token-estimator ports. It preserves
-the complete successful source chain and returns existing retrieval, loading,
-and estimation failures unchanged. These slices and their coordinator do not
-allocate the multi-section budgets, select representations or excerpts, or
-perform the rendering described in this document.
+fits one explicit input maximum. It preserves every omitted suffix input as
+explicit budget evidence. A narrow application coordinator composes those
+existing services from an existing retrieval result and explicit candidate and
+context maxima, using only the existing content-reader and token-estimator
+ports. It preserves the complete successful source chain and returns existing
+retrieval, loading, and estimation failures unchanged. These slices and their
+coordinator do not allocate the multi-section budgets, select representations
+or excerpts, or perform the rendering described in this document.
 
 The adjacent end-to-end application use case adds only the lexical retrieval
 coordinator in front of that pipeline. Its explicit task text, indexed
@@ -84,9 +84,9 @@ maximum_context_tokens = maximum_tokens - model_output_reserve_tokens
 For the default values, all context sections together receive exactly 7,000
 tokens and 3,000 tokens remain reserved for model output. The completed
 repository context-input accounting and whole-input selection contracts already
-accept `maximum_context_tokens`; callers that later compose the contracts must
-pass this derived value. The section allocator does not invoke or alter that
-repository-input selection policy.
+accept an explicit strict maximum. The repository-evidence handoff supplies the
+canonical section capacity as that maximum; it does not supply the larger
+derived total context maximum or alter repository-input selection policy.
 
 The initial immutable allocation policy is
 `percentage_largest_remainder` version 1. Its canonical section identities, in
@@ -108,6 +108,22 @@ This foundation allocates capacity only. It does not load knowledge or
 patterns, select content for any section, select repository excerpts or
 representations, split or truncate content, render or persist a packet, or
 register a CLI command.
+
+The deterministic repository-evidence handoff now connects that allocation to
+the completed repository token-accounting and whole-input selection stages.
+It preserves the full allocation and full repository result while extracting
+only the canonical `repository_evidence` allocation as
+`repository_evidence_capacity_tokens`. Consequently the default 10,000-token
+model window produces a 7,000-token total context maximum and a separate
+2,590-token repository-evidence capacity.
+
+The handoff exposes all three values under those distinct meanings. The
+existing nested Phase 3 selector retains its historical
+`maximum_context_tokens` field name, but in a handoff result that nested field
+must equal the repository-evidence capacity, not the total context maximum.
+No ranking or whole-input prefix rule changes, and the handoff introduces no
+excerpting, representation planning, content changes, rendering, persistence,
+or CLI behavior.
 
 ## 4. Priority order
 

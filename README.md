@@ -266,15 +266,22 @@ rendering, persistence, source mutation, or CLI registration.
 The initial Phase 4 section-budget foundation defines a separate immutable,
 versioned allocation contract. `maximum_tokens` is the complete model window;
 subtracting the strict integer `model_output_reserve_tokens` produces
-`maximum_context_tokens`, which reconciles the documented default 10,000-token
-window and 3,000-token output reserve with the existing repository
-context-input maximum of 7,000. The allocator applies the documented weights
+`maximum_context_tokens`, the capacity shared by all context sections. The
+allocator applies the documented weights
 to seven canonical section identities using exact percentage floors, largest
 fractional remainder, and canonical-order tie-breaking. It validates all
 repeated identity, weight, derived-maximum, remainder, section-total, and
-full-window accounting evidence. It allocates capacity only: repository
-selection remains unchanged, and no content, excerpt, representation,
-rendering, persistence, mutation, model, or CLI behavior is introduced.
+full-window accounting evidence.
+
+The deterministic repository-evidence handoff preserves that complete
+allocation and the complete existing repository context-input result while
+routing only the canonical `repository_evidence` allocation into unchanged
+token accounting and whole-input prefix selection. It explicitly distinguishes
+the complete model window, the derived total context maximum, and the smaller
+repository-evidence capacity (10,000, 7,000, and 2,590 tokens under the default
+values). Repository ranking and selection policy remain unchanged, and no
+content, excerpt, representation, rendering, persistence, mutation, model, or
+CLI behavior is introduced.
 
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

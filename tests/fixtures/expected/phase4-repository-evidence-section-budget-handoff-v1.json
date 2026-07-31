@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "candidate_fixture": "phase3-lexical-candidate-generation-v1.json",
+  "estimator_contract": {
+    "name": "utf8_bytes_ceiling_divided_by_four",
+    "version": 1
+  },
+  "case": {
+    "maximum_tokens": 300,
+    "model_output_reserve_tokens": 51
+  },
+  "result": {
+    "maximum_tokens": 300,
+    "maximum_context_tokens": 249,
+    "repository_evidence_budget": {
+      "section": "repository_evidence",
+      "weight_percent": 37,
+      "base_tokens": 92,
+      "remainder_tokens": 0,
+      "allocated_tokens": 92
+    },
+    "repository_evidence_capacity_tokens": 92,
+    "total_estimated_tokens": 93,
+    "admitted_estimated_tokens": 63,
+    "excluded_estimated_tokens": 30,
+    "remaining_tokens": 29,
+    "admitted_identities": [
+      "artifact-component"
+    ],
+    "budget_exclusion_identities": [
+      "artifact-service"
+    ],
+    "complete_contents_preserved": [
+      "import { Component } from '@angular/core';\n\n@Component({\n  selector: 'app-customer-table',\n  standalone: true,\n  templateUrl: './customer-table.component.html',\n  styleUrl: './customer-table.component.scss'\n})\nexport class CustomerTableComponent {}\n\n",
+      "package example.customer;\n\nimport org.springframework.stereotype.Service;\n\n@Service\npublic class CustomerService {}\n\n"
+    ]
+  }
+}

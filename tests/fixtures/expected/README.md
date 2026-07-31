@@ -117,3 +117,9 @@ versioned context-builder allocation contract: the complete model maximum,
 explicit model-output reserve, derived context maximum, canonical section
 identities and weights, exact percentage floors, deterministic
 largest-remainder evidence, and exact section and full-window accounting.
+
+`phase4-repository-evidence-section-budget-handoff-v1.json` records the
+deterministic handoff from that full allocation to existing repository-input
+accounting and whole-input prefix selection. It distinguishes the full model
+window, total context maximum, and canonical repository-evidence capacity while
+preserving complete source content and explicit non-admitted suffix evidence.

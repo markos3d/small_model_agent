@@ -716,6 +716,35 @@ packet, render, persist, mutate source, register a CLI command, or introduce
 semantic, graph, recency, Git-history, quality-boost, embedding, reranking, or
 model-based policy.
 
+### 1.23 Phase 4 context-only output-contract section planning
+
+The initial output-contract planner is `context_only_output_contract` version
+1. It consumes only the complete successful
+`SerializedRepositoryWarningsSection` and creates one immutable
+`output_contract` section plan. Required response elements and prohibitions are
+different directive types with separate one-based order. Their closed
+identities exactly encode the documented context-only requirements: concise
+task interpretation, files that should change, implementation plan, and risks
+and unknowns are required; writing code and calling tools not listed by the
+runtime are prohibited.
+
+The plan keeps the complete serialized warnings section as its source. Its
+warnings plan, serialized repository-evidence source, every nested excerpt and
+representation, section-budget allocation, retrieval and context-input
+decision, lexical and pipeline order, ranking and prefix decision, hard-filter
+exclusion, budget-only suffix exclusion, content, line range, estimator
+identity, estimate, total, remaining capacity, and failure object remain
+unchanged. Missing, reordered, rewritten, invented, unknown, duplicated, or
+inconsistent directives are rejected; existing upstream failures pass through
+by identity.
+
+This contract does not render Markdown, estimate output-contract tokens,
+allocate or select within its budget, reconsider retrieval, classify or rerank
+inputs, read files, load knowledge or patterns, build unrelated sections or a
+complete packet, persist output, mutate source, register a CLI command, or use
+semantic, graph, recency, Git-history, quality-boost, embedding, reranking, or
+model-based policy.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

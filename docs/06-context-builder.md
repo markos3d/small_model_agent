@@ -219,6 +219,22 @@ warning prose, token estimation, budget selection, retrieval change, content
 loading, unrelated section, packet rendering, persistence, mutation, model
 behavior, or CLI registration.
 
+The first deterministic context-only output-contract planner is
+`context_only_output_contract` version 1. It preserves that complete serialized
+warnings section as its source and projects only the documented output
+requirements below into closed, immutable directives. The four required
+response elements retain their documented order and remain structurally
+distinct from the two ordered prohibitions.
+
+Every nested warnings, repository-evidence, excerpt, representation, budget,
+retrieval, context-input, ordering, exclusion, content, line, estimator,
+estimate, total, remaining-capacity, and failure value remains unchanged.
+Closed validation rejects missing, reordered, rewritten, invented, duplicated,
+unknown, or inconsistent directives. Planning adds no prose rendering, token
+estimation or allocation, selection, retrieval policy, content loading,
+unrelated section or packet construction, persistence, mutation, model
+behavior, or CLI registration.
+
 ## 4. Priority order
 
 When budget is exceeded, preserve:

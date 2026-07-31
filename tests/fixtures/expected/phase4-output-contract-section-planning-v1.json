@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "source_fixture": "phase4-repository-warnings-section-serialization-v1.json",
+  "planner_contract": {
+    "name": "context_only_output_contract",
+    "version": 1
+  },
+  "result": {
+    "planner_identity": {
+      "name": "context_only_output_contract",
+      "version": 1
+    },
+    "section": "output_contract",
+    "source_warnings_serializer_identity_preserved": {
+      "name": "canonical_repository_warnings_section",
+      "version": 1
+    },
+    "required_response_elements": [
+      {
+        "identity": "concise_task_interpretation",
+        "directive_order": 1
+      },
+      {
+        "identity": "files_that_should_change",
+        "directive_order": 2
+      },
+      {
+        "identity": "implementation_plan",
+        "directive_order": 3
+      },
+      {
+        "identity": "risks_and_unknowns",
+        "directive_order": 4
+      }
+    ],
+    "prohibitions": [
+      {
+        "identity": "write_code",
+        "directive_order": 1
+      },
+      {
+        "identity": "call_tools_not_listed_by_runtime",
+        "directive_order": 2
+      }
+    ],
+    "budget_exclusion_identities_preserved": [
+      "artifact-service"
+    ]
+  }
+}

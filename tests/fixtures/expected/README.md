@@ -159,3 +159,9 @@ immutable canonical section item, preserving exact source warning evidence,
 identity, project-relative path and provenance, closed reasons, evidence,
 warning, and section order. The complete nested repository-evidence source and
 budget-only suffix exclusions remain unchanged.
+
+`phase4-output-contract-section-planning-v1.json` records the initial versioned
+context-only output-contract planning boundary over that complete serialized
+warnings section. It keeps required response elements distinct from
+prohibitions, represents both as closed identities in documented order, and
+preserves the entire nested source and budget-only suffix evidence unchanged.

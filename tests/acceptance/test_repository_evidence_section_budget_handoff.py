@@ -28,6 +28,10 @@ from smc.application.load_repository_context_inputs import (
     DeterministicRepositoryContextInputLoader,
     LoadRepositoryContextInputsRequest,
 )
+from smc.application.plan_output_contract_section import (
+    DeterministicOutputContractSectionPlanner,
+    PlanOutputContractSectionRequest,
+)
 from smc.application.plan_repository_context_inputs import (
     DeterministicRepositoryContextInputPlanner,
     PlanRepositoryContextInputsRequest,
@@ -63,6 +67,7 @@ from smc.domain.context_input import (
     RepositoryContextInputBudgetSelection,
     RepositoryContextInputPlan,
 )
+from smc.domain.output_contract import OutputContractSectionPlan
 from smc.domain.repository_evidence import (
     ADMITTED_FULL_FILE_LINE_EXCERPTER_V1,
     ADMITTED_FULL_FILE_REPRESENTATION_PLANNER_V1,
@@ -88,6 +93,7 @@ WARNINGS_EXPECTED = EXPECTED_ROOT / "phase4-repository-warnings-section-planning
 WARNINGS_SERIALIZATION_EXPECTED = (
     EXPECTED_ROOT / "phase4-repository-warnings-section-serialization-v1.json"
 )
+OUTPUT_CONTRACT_EXPECTED = EXPECTED_ROOT / "phase4-output-contract-section-planning-v1.json"
 REPOSITORY = FIXTURE_ROOT / "angular_spring_repository"
 
 
@@ -100,12 +106,14 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     warnings_serialization_expected = json.loads(
         WARNINGS_SERIALIZATION_EXPECTED.read_text(encoding="utf-8")
     )
+    output_contract_expected = json.loads(OUTPUT_CONTRACT_EXPECTED.read_text(encoding="utf-8"))
     assert expected["schema_version"] == 1
     assert representation_expected["schema_version"] == 1
     assert excerpt_expected["schema_version"] == 1
     assert serialization_expected["schema_version"] == 1
     assert warnings_expected["schema_version"] == 1
     assert warnings_serialization_expected["schema_version"] == 1
+    assert output_contract_expected["schema_version"] == 1
     assert representation_expected["source_fixture"] == EXPECTED.name
     assert excerpt_expected["source_fixture"] == REPRESENTATION_EXPECTED.name
     assert serialization_expected["source_fixture"] == EXCERPT_EXPECTED.name
@@ -388,3 +396,26 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
         ],
     }
     assert serialized_warnings_actual == warnings_serialization_expected["result"]
+
+    output_contract = DeterministicOutputContractSectionPlanner().plan(
+        PlanOutputContractSectionRequest(repository_warnings_result=serialized_warnings)
+    )
+    assert isinstance(output_contract, OutputContractSectionPlan)
+    assert output_contract.source_repository_warnings_section is serialized_warnings
+    output_contract_actual = {
+        "planner_identity": output_contract.planner_identity.model_dump(mode="json"),
+        "section": output_contract.section.value,
+        "source_warnings_serializer_identity_preserved": (
+            output_contract.source_repository_warnings_section.serializer_identity.model_dump(
+                mode="json"
+            )
+        ),
+        "required_response_elements": [
+            item.model_dump(mode="json") for item in output_contract.required_response_elements
+        ],
+        "prohibitions": [item.model_dump(mode="json") for item in output_contract.prohibitions],
+        "budget_exclusion_identities_preserved": [
+            item.candidate_identity.value for item in result.budget_exclusions
+        ],
+    }
+    assert output_contract_actual == output_contract_expected["result"]

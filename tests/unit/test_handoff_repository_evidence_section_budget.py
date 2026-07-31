@@ -28,6 +28,10 @@ from smc.application.load_repository_context_inputs import (
     DeterministicRepositoryContextInputLoader,
     LoadRepositoryContextInputsRequest,
 )
+from smc.application.plan_output_contract_section import (
+    DeterministicOutputContractSectionPlanner,
+    PlanOutputContractSectionRequest,
+)
 from smc.application.plan_repository_context_inputs import (
     DeterministicRepositoryContextInputPlanner,
     PlanRepositoryContextInputsRequest,
@@ -67,6 +71,14 @@ from smc.domain.context_input import (
     EstimatedRepositoryContextInputs,
     RepositoryContextInputBudgetSelection,
     RepositoryContextTokenEstimatorIdentity,
+)
+from smc.domain.output_contract import (
+    CONTEXT_ONLY_OUTPUT_CONTRACT_PLANNER_V1,
+    OutputContractSectionPlan,
+    OutputProhibitionDirective,
+    OutputProhibitionIdentity,
+    RequiredResponseElementDirective,
+    RequiredResponseElementIdentity,
 )
 from smc.domain.repository_evidence import (
     ADMITTED_FULL_FILE_LINE_EXCERPTER_V1,
@@ -1027,3 +1039,129 @@ def test_warnings_serializer_models_reject_rewritten_invented_and_mutable_eviden
         item.path = "src/rewritten.ts"
     with pytest.raises(ValidationError):
         request.warnings_result = section.source_warnings_plan
+
+
+def _output_contract_plan() -> OutputContractSectionPlan:
+    result = DeterministicOutputContractSectionPlanner().plan(
+        PlanOutputContractSectionRequest(repository_warnings_result=_serialized_warnings_section())
+    )
+    assert isinstance(result, OutputContractSectionPlan)
+    return result
+
+
+def test_output_contract_planner_preserves_source_and_separates_canonical_directives() -> None:
+    source = _serialized_warnings_section()
+    result = DeterministicOutputContractSectionPlanner().plan(
+        PlanOutputContractSectionRequest(repository_warnings_result=source)
+    )
+
+    assert isinstance(result, OutputContractSectionPlan)
+    assert result.source_repository_warnings_section is source
+    assert result.planner_identity is CONTEXT_ONLY_OUTPUT_CONTRACT_PLANNER_V1
+    assert result.section is ContextSectionIdentity.OUTPUT_CONTRACT
+    assert [item.identity for item in result.required_response_elements] == [
+        RequiredResponseElementIdentity.CONCISE_TASK_INTERPRETATION,
+        RequiredResponseElementIdentity.FILES_THAT_SHOULD_CHANGE,
+        RequiredResponseElementIdentity.IMPLEMENTATION_PLAN,
+        RequiredResponseElementIdentity.RISKS_AND_UNKNOWNS,
+    ]
+    assert [item.directive_order for item in result.required_response_elements] == [1, 2, 3, 4]
+    assert [item.identity for item in result.prohibitions] == [
+        OutputProhibitionIdentity.WRITE_CODE,
+        OutputProhibitionIdentity.CALL_TOOLS_NOT_LISTED_BY_RUNTIME,
+    ]
+    assert [item.directive_order for item in result.prohibitions] == [1, 2]
+    evidence_section = source.source_warnings_plan.source_repository_evidence_section
+    representation_plan = evidence_section.source_excerpt_plan.source_representation_plan
+    selection = representation_plan.source_handoff.repository_context_input_result
+    assert isinstance(selection, RepositoryContextInputBudgetSelection)
+    assert [item.candidate_identity for item in selection.budget_exclusions] == [
+        selection.estimated_inputs[1].candidate_identity
+    ]
+
+
+def test_output_contract_planner_preserves_existing_failures() -> None:
+    failure = DeterministicRepositoryCandidateRetrievalCoordinator().retrieve(
+        RunRepositoryCandidateRetrievalRequest(text=" Modify customer component", artifacts=())
+    )
+    assert isinstance(failure, RepositoryCandidateRetrievalFailure)
+
+    result = DeterministicOutputContractSectionPlanner().plan(
+        PlanOutputContractSectionRequest(repository_warnings_result=failure)
+    )
+
+    assert result is failure
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    (
+        (
+            {"planner_identity": {"name": "context_only_output_contract", "version": 2}},
+            "supported planner identity",
+        ),
+        ({"section": "warnings"}, "output-contract section identity"),
+        ({"required_response_elements": ()}, "every required response element"),
+        ({"prohibitions": ()}, "every prohibition"),
+    ),
+)
+def test_output_contract_plan_rejects_missing_or_inconsistent_directives(
+    change: dict[str, object],
+    message: str,
+) -> None:
+    plan = _output_contract_plan()
+
+    with pytest.raises(ValidationError, match=message):
+        OutputContractSectionPlan.model_validate({**plan.model_dump(), **change})
+
+
+def test_output_contract_models_reject_reordered_rewritten_invented_and_mutable_data() -> None:
+    plan = _output_contract_plan()
+    requirement = plan.required_response_elements[0]
+    prohibition = plan.prohibitions[0]
+    request = PlanOutputContractSectionRequest(
+        repository_warnings_result=plan.source_repository_warnings_section
+    )
+
+    with pytest.raises(ValidationError, match="canonical directive order"):
+        RequiredResponseElementDirective.model_validate(
+            {**requirement.model_dump(), "directive_order": 2}
+        )
+    with pytest.raises(ValidationError, match="canonical directive order"):
+        OutputProhibitionDirective.model_validate(
+            {**prohibition.model_dump(), "directive_order": 2}
+        )
+    with pytest.raises(ValidationError):
+        RequiredResponseElementDirective.model_validate(
+            {**requirement.model_dump(), "identity": "invented_requirement"}
+        )
+    with pytest.raises(ValidationError):
+        OutputProhibitionDirective.model_validate(
+            {**prohibition.model_dump(), "identity": "invented_prohibition"}
+        )
+    with pytest.raises(ValidationError, match="canonical order"):
+        OutputContractSectionPlan.model_validate(
+            {
+                **plan.model_dump(),
+                "required_response_elements": tuple(
+                    reversed(plan.model_dump()["required_response_elements"])
+                ),
+            }
+        )
+    with pytest.raises(ValidationError, match="canonical order"):
+        OutputContractSectionPlan.model_validate(
+            {
+                **plan.model_dump(),
+                "prohibitions": (plan.model_dump()["prohibitions"][0],) * 2,
+            }
+        )
+    with pytest.raises(ValidationError):
+        OutputContractSectionPlan.model_validate({**plan.model_dump(), "unknown": "rejected"})
+    with pytest.raises(ValidationError):
+        PlanOutputContractSectionRequest.model_validate(
+            {**request.model_dump(), "unknown": "rejected"}
+        )
+    with pytest.raises(ValidationError):
+        requirement.directive_order = 2
+    with pytest.raises(ValidationError):
+        request.repository_warnings_result = plan.source_repository_warnings_section

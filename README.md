@@ -337,5 +337,19 @@ inconsistent evidence. This slice creates no warning prose or token estimates,
 performs no budgeting or selection, and adds no rendering, persistence,
 retrieval, file loading, packet construction, model behavior, or CLI command.
 
+The `context_only_output_contract` version 1 planner now adds the smallest
+structured output-contract section over that complete warnings serialization.
+It represents the four documented required response elements separately from
+the two documented prohibitions, using closed identities and exact canonical
+order. The complete serialized warnings section remains the unchanged source,
+including its warnings plan, serialized repository evidence, every nested
+decision and order, content and line evidence, estimator and accounting value,
+hard-filter exclusion, budget-only suffix exclusion, and failure boundary.
+Closed validation rejects missing, reordered, rewritten, invented, duplicated,
+unknown, or inconsistent directives. This slice does not render Markdown,
+estimate or allocate output-contract tokens, select content, revisit retrieval,
+load sources, build other sections or a packet, persist or mutate state, invoke
+a model, or register context CLI behavior.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

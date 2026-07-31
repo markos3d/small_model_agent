@@ -196,6 +196,7 @@ Deliverables:
 - repository-evidence representation planning (initial full-file contract complete)
 - file excerpting (initial deterministic full-file line-range contract complete)
 - repository-evidence section serialization (initial deterministic contract complete)
+- context-only output-contract section planning (initial deterministic contract complete)
 - context serializer
 - warnings (initial hard-filter planning and structured serialization contracts complete)
 - context explanation
@@ -256,6 +257,15 @@ the complete source plan. Budget-only suffix exclusions remain distinct. None
 of these stages creates warning prose or estimates warning tokens, renders a
 packet, changes retrieval or budgeting, persists output, or registers context
 CLI behavior.
+
+The initial context-only output-contract planner is also complete.
+`context_only_output_contract` version 1 preserves the complete structured
+warnings section and projects only the four documented required response
+elements and two documented prohibitions into separate closed directive types
+in canonical order. It performs no rendering, token estimation, budget
+allocation or selection, retrieval change, source loading, unrelated section
+or packet construction, persistence, mutation, model invocation, or CLI
+registration.
 
 ## Phase 5 — Benchmark
 

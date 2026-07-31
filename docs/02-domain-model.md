@@ -639,6 +639,32 @@ or rewrite files, render or persist output, mutate source, load knowledge or
 patterns, register commands, or use semantic, graph, recency, history, quality,
 embedding, reranking, or model-based policy.
 
+### 1.20 Phase 4 repository-evidence section serialization
+
+The initial repository-evidence serializer is
+`canonical_repository_evidence_section` version 1. It consumes only a complete
+successful `RepositoryEvidenceExcerptPlan` and creates one immutable
+`repository_evidence` section. Every source excerpt maps one-to-one to a
+canonical section item containing its exact candidate identity, project-relative
+path, inclusion reason, inclusive line range, unchanged content, lexical rank,
+input, representation, excerpt, and section orders, estimator identity, and
+token estimate. Existing upstream failures pass through as the same objects.
+
+The serialized section preserves the complete excerpt plan, including the
+representation plan, section-budget handoff, allocation, source retrieval and
+input decisions, exclusions, contents, accounting, and failure evidence.
+`serialized_tokens` is the exact sum of section-item estimates and must equal
+`excerpt_tokens`; remaining capacity must equal both section capacity minus that
+sum and the source excerpt plan's remaining capacity. Missing, reordered,
+rewritten, unknown, or inconsistently accounted serialization evidence is
+rejected by closed immutable validation.
+
+This is only the canonical repository-evidence section representation. It does
+not build or render a complete multi-section context packet, reconsider inputs
+or excerpts, load other sections, persist output, mutate source, register a CLI
+command, or introduce semantic, graph, recency, history, quality, embedding,
+reranking, or model-based policy.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

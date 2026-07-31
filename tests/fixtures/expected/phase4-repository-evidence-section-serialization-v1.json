@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "source_fixture": "phase4-repository-evidence-file-excerpting-v1.json",
+  "serializer_contract": {
+    "name": "canonical_repository_evidence_section",
+    "version": 1
+  },
+  "result": {
+    "serializer_identity": {
+      "name": "canonical_repository_evidence_section",
+      "version": 1
+    },
+    "section": "repository_evidence",
+    "estimator_identity": {
+      "name": "utf8_bytes_ceiling_divided_by_four",
+      "version": 1
+    },
+    "maximum_tokens": 300,
+    "maximum_context_tokens": 249,
+    "repository_evidence_capacity_tokens": 92,
+    "planned_representation_tokens": 63,
+    "excerpt_tokens": 63,
+    "serialized_tokens": 63,
+    "remaining_repository_evidence_tokens": 29,
+    "items": [
+      {
+        "candidate_identity": "artifact-component",
+        "path": "src/app/customer/customer-table.component.ts",
+        "inclusion_reason": "lexical_rank_preserved",
+        "lexical_rank": 1,
+        "input_order": 1,
+        "representation_order": 1,
+        "excerpt_order": 1,
+        "section_order": 1,
+        "line_range": {
+          "source_line_count": 10,
+          "start_line": 1,
+          "end_line": 10,
+          "excerpt_line_count": 10
+        },
+        "estimator_identity": {
+          "name": "utf8_bytes_ceiling_divided_by_four",
+          "version": 1
+        },
+        "estimated_tokens": 63,
+        "content": "import { Component } from '@angular/core';\n\n@Component({\n  selector: 'app-customer-table',\n  standalone: true,\n  templateUrl: './customer-table.component.html',\n  styleUrl: './customer-table.component.scss'\n})\nexport class CustomerTableComponent {}\n\n"
+      }
+    ],
+    "budget_exclusion_identities_preserved": [
+      "artifact-service"
+    ]
+  }
+}

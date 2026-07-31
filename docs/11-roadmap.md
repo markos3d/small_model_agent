@@ -195,6 +195,7 @@ Deliverables:
 - repository-evidence section-budget handoff (initial deterministic contract complete)
 - repository-evidence representation planning (initial full-file contract complete)
 - file excerpting (initial deterministic full-file line-range contract complete)
+- repository-evidence section serialization (initial deterministic contract complete)
 - context serializer
 - warnings
 - context explanation

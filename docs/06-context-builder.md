@@ -172,6 +172,22 @@ selection, new ranking, rendering, persistence, mutation, knowledge or pattern
 loading, CLI behavior, semantic retrieval, graph policy, recency, history,
 quality boosts, embeddings, reranking, or model invocation.
 
+The first deterministic repository-evidence serialization contract is
+`canonical_repository_evidence_section` version 1. It maps each excerpt,
+one-to-one and in canonical order, into an immutable `repository_evidence`
+section item. Each item exposes the exact project-relative path, inclusion
+reason, one-based inclusive line range, unchanged content, lexical and pipeline
+orders, estimator identity, and estimate required to audit the section.
+
+The serialized section retains the complete excerpt plan and repeats the
+distinct model-window, total-context, section-capacity, representation,
+excerpt, serialized, and remaining totals at its boundary. Serialized tokens
+must equal both the exact item estimate sum and the excerpt total. Closed
+validation rejects incomplete, reordered, rewritten, unknown, or inconsistent
+evidence. Failures still pass through unchanged. This slice does not render a
+full packet, build other sections, persist output, mutate source, change
+retrieval or prefix policy, or add CLI behavior or nondeterministic policy.
+
 ## 4. Priority order
 
 When budget is exceeded, preserve:

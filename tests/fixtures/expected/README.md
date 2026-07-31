@@ -136,3 +136,11 @@ maps every planned full file to one immutable one-based line range, preserves
 content, metadata, order, estimator and token evidence, retains excluded suffix
 evidence, and distinguishes planned, excerpt, remaining, section, context, and
 model-window accounting.
+
+`phase4-repository-evidence-section-serialization-v1.json` records the initial
+versioned serialization contract over that complete excerpt plan. It projects
+each excerpt into one canonical immutable repository-evidence section item with
+exact path, inclusion reason, inclusive line range, content, lexical and stage
+orders, estimator identity, and token estimate. The complete source plan,
+excluded suffix, all capacities and totals, remaining capacity, and upstream
+failure objects remain unchanged.

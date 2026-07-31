@@ -49,6 +49,10 @@ from smc.application.select_repository_candidates import (
     DeterministicRepositoryCandidateSelector,
     SelectRepositoryCandidatesRequest,
 )
+from smc.application.serialize_repository_evidence import (
+    DeterministicRepositoryEvidenceSerializer,
+    SerializeRepositoryEvidenceRequest,
+)
 from smc.domain.artifact import RepositoryArtifact
 from smc.domain.context_budget import ContextSectionBudgetAllocation, ContextSectionIdentity
 from smc.domain.context_input import (
@@ -59,12 +63,14 @@ from smc.domain.context_input import (
 from smc.domain.repository_evidence import (
     ADMITTED_FULL_FILE_LINE_EXCERPTER_V1,
     ADMITTED_FULL_FILE_REPRESENTATION_PLANNER_V1,
+    CANONICAL_REPOSITORY_EVIDENCE_SECTION_SERIALIZER_V1,
     RepositoryEvidenceExcerptKind,
     RepositoryEvidenceExcerptPlan,
     RepositoryEvidenceLineRange,
     RepositoryEvidenceRepresentationKind,
     RepositoryEvidenceRepresentationPlan,
     RepositoryEvidenceSectionBudgetHandoff,
+    SerializedRepositoryEvidenceSection,
     repository_evidence_line_count,
 )
 from smc.domain.retrieval_explanation import RepositoryCandidateRetrievalFailure
@@ -582,3 +588,127 @@ def test_excerpt_models_are_closed_frozen_and_reject_incomplete_line_evidence() 
         plan.excerpt_tokens = 19
     with pytest.raises(ValidationError):
         request.representation_result = plan.source_representation_plan
+
+
+def _serialized_section(
+    estimates: tuple[int, ...] = (20, 19),
+    content: str | None = None,
+) -> SerializedRepositoryEvidenceSection:
+    excerpt_plan = _excerpt_plan(estimates, content)
+    result = DeterministicRepositoryEvidenceSerializer().serialize(
+        SerializeRepositoryEvidenceRequest(excerpt_result=excerpt_plan)
+    )
+    assert isinstance(result, SerializedRepositoryEvidenceSection)
+    return result
+
+
+def test_serializer_preserves_the_complete_excerpt_plan_and_section_evidence() -> None:
+    section = _serialized_section()
+    excerpt_plan = section.source_excerpt_plan
+    excerpt = excerpt_plan.excerpts[0]
+
+    assert section.serializer_identity is CANONICAL_REPOSITORY_EVIDENCE_SECTION_SERIALIZER_V1
+    assert section.section is ContextSectionIdentity.REPOSITORY_EVIDENCE
+    assert section.estimator_identity == excerpt_plan.estimator_identity
+    assert section.maximum_tokens == 113
+    assert section.maximum_context_tokens == 101
+    assert section.repository_evidence_capacity_tokens == 38
+    assert section.planned_representation_tokens == 20
+    assert section.excerpt_tokens == 20
+    assert section.serialized_tokens == 20
+    assert section.remaining_repository_evidence_tokens == 18
+    assert len(section.items) == 1
+    item = section.items[0]
+    assert item.source_excerpt is excerpt
+    assert item.candidate_identity == excerpt.candidate_identity
+    assert item.path == excerpt.provenance.path
+    assert item.inclusion_reason is excerpt.inclusion_reason
+    assert item.lexical_rank == excerpt.lexical_rank
+    assert item.input_order == excerpt.input_order
+    assert item.representation_order == excerpt.representation_order
+    assert item.excerpt_order == excerpt.excerpt_order
+    assert item.section_order == 1
+    assert item.line_range is excerpt.line_range
+    assert item.content == excerpt.content
+    assert item.estimator_identity == excerpt.estimator_identity
+    assert item.estimated_tokens == excerpt.estimated_tokens
+
+
+def test_serializer_preserves_empty_sections_and_existing_failures() -> None:
+    empty_section = _serialized_section((39, 1))
+    assert empty_section.items == ()
+    assert empty_section.serialized_tokens == 0
+    assert empty_section.remaining_repository_evidence_tokens == 38
+
+    failure = DeterministicRepositoryCandidateRetrievalCoordinator().retrieve(
+        RunRepositoryCandidateRetrievalRequest(
+            text=" Modify customer component",
+            artifacts=(),
+        )
+    )
+    assert isinstance(failure, RepositoryCandidateRetrievalFailure)
+    result = DeterministicRepositoryEvidenceSerializer().serialize(
+        SerializeRepositoryEvidenceRequest(excerpt_result=failure)
+    )
+    assert result is failure
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    (
+        (
+            {
+                "serializer_identity": {
+                    "name": "canonical_repository_evidence_section",
+                    "version": 2,
+                }
+            },
+            "supported serializer identity",
+        ),
+        ({"section": "task"}, "repository-evidence identity"),
+        ({"maximum_tokens": 114}, "full model window"),
+        ({"maximum_context_tokens": 100}, "total context maximum"),
+        ({"repository_evidence_capacity_tokens": 37}, "repository-evidence capacity"),
+        ({"planned_representation_tokens": 19}, "planned representation total"),
+        ({"excerpt_tokens": 19}, "excerpt total"),
+        ({"serialized_tokens": 19}, "exact section item estimate sum"),
+        ({"remaining_repository_evidence_tokens": 17}, "capacity minus serialized tokens"),
+    ),
+)
+def test_serializer_rejects_inconsistent_section_evidence(
+    change: dict[str, object],
+    message: str,
+) -> None:
+    section = _serialized_section()
+
+    with pytest.raises(ValidationError, match=message):
+        SerializedRepositoryEvidenceSection.model_validate({**section.model_dump(), **change})
+
+
+def test_serializer_models_reject_incomplete_reordered_and_rewritten_evidence() -> None:
+    section = _serialized_section((20, 18))
+    item = section.items[0]
+    request = SerializeRepositoryEvidenceRequest(excerpt_result=section.source_excerpt_plan)
+
+    with pytest.raises(ValidationError, match="every excerpt in canonical order"):
+        SerializedRepositoryEvidenceSection.model_validate(
+            {**section.model_dump(), "items": section.model_dump()["items"][:1]}
+        )
+    with pytest.raises(ValidationError, match="every excerpt in canonical order"):
+        SerializedRepositoryEvidenceSection.model_validate(
+            {**section.model_dump(), "items": tuple(reversed(section.model_dump()["items"]))}
+        )
+    with pytest.raises(ValidationError, match="preserve its excerpt unchanged"):
+        type(item).model_validate({**item.model_dump(), "content": "rewritten"})
+    with pytest.raises(ValidationError):
+        SerializedRepositoryEvidenceSection.model_validate(
+            {**section.model_dump(), "unknown": "rejected"}
+        )
+    with pytest.raises(ValidationError):
+        SerializeRepositoryEvidenceRequest.model_validate(
+            {**request.model_dump(), "unknown": "rejected"}
+        )
+    with pytest.raises(ValidationError):
+        section.serialized_tokens = 19
+    with pytest.raises(ValidationError):
+        request.excerpt_result = section.source_excerpt_plan

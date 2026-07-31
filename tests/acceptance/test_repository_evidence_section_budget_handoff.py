@@ -44,6 +44,10 @@ from smc.application.select_repository_candidates import (
     DeterministicRepositoryCandidateSelector,
     SelectRepositoryCandidatesRequest,
 )
+from smc.application.serialize_repository_evidence import (
+    DeterministicRepositoryEvidenceSerializer,
+    SerializeRepositoryEvidenceRequest,
+)
 from smc.domain.artifact import RepositoryArtifact
 from smc.domain.context_input import (
     EstimatedRepositoryContextInputs,
@@ -54,8 +58,10 @@ from smc.domain.context_input import (
 from smc.domain.repository_evidence import (
     ADMITTED_FULL_FILE_LINE_EXCERPTER_V1,
     ADMITTED_FULL_FILE_REPRESENTATION_PLANNER_V1,
+    CANONICAL_REPOSITORY_EVIDENCE_SECTION_SERIALIZER_V1,
     RepositoryEvidenceExcerptPlan,
     RepositoryEvidenceRepresentationPlan,
+    SerializedRepositoryEvidenceSection,
 )
 
 FIXTURE_ROOT = Path(__file__).parents[1] / "fixtures"
@@ -65,6 +71,7 @@ REPRESENTATION_EXPECTED = (
     EXPECTED_ROOT / "phase4-repository-evidence-representation-planning-v1.json"
 )
 EXCERPT_EXPECTED = EXPECTED_ROOT / "phase4-repository-evidence-file-excerpting-v1.json"
+SERIALIZATION_EXPECTED = EXPECTED_ROOT / "phase4-repository-evidence-section-serialization-v1.json"
 REPOSITORY = FIXTURE_ROOT / "angular_spring_repository"
 
 
@@ -72,11 +79,17 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
     representation_expected = json.loads(REPRESENTATION_EXPECTED.read_text(encoding="utf-8"))
     excerpt_expected = json.loads(EXCERPT_EXPECTED.read_text(encoding="utf-8"))
+    serialization_expected = json.loads(SERIALIZATION_EXPECTED.read_text(encoding="utf-8"))
     assert expected["schema_version"] == 1
     assert representation_expected["schema_version"] == 1
     assert excerpt_expected["schema_version"] == 1
+    assert serialization_expected["schema_version"] == 1
     assert representation_expected["source_fixture"] == EXPECTED.name
     assert excerpt_expected["source_fixture"] == REPRESENTATION_EXPECTED.name
+    assert serialization_expected["source_fixture"] == EXCERPT_EXPECTED.name
+    assert serialization_expected["serializer_contract"] == (
+        CANONICAL_REPOSITORY_EVIDENCE_SECTION_SERIALIZER_V1.model_dump(mode="json")
+    )
     assert excerpt_expected["excerpting_contract"] == (
         ADMITTED_FULL_FILE_LINE_EXCERPTER_V1.model_dump(mode="json")
     )
@@ -227,3 +240,48 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
         ],
     }
     assert excerpt_actual == excerpt_expected["result"]
+
+    serialized_result = DeterministicRepositoryEvidenceSerializer().serialize(
+        SerializeRepositoryEvidenceRequest(excerpt_result=excerpt_result)
+    )
+    assert isinstance(serialized_result, SerializedRepositoryEvidenceSection)
+    assert serialized_result.source_excerpt_plan is excerpt_result
+    source_excerpt = excerpt_result.excerpts[0]
+    assert serialized_result.items[0].source_excerpt is source_excerpt
+    serialization_actual = {
+        "serializer_identity": serialized_result.serializer_identity.model_dump(mode="json"),
+        "section": serialized_result.section.value,
+        "estimator_identity": serialized_result.estimator_identity.model_dump(mode="json"),
+        "maximum_tokens": serialized_result.maximum_tokens,
+        "maximum_context_tokens": serialized_result.maximum_context_tokens,
+        "repository_evidence_capacity_tokens": (
+            serialized_result.repository_evidence_capacity_tokens
+        ),
+        "planned_representation_tokens": serialized_result.planned_representation_tokens,
+        "excerpt_tokens": serialized_result.excerpt_tokens,
+        "serialized_tokens": serialized_result.serialized_tokens,
+        "remaining_repository_evidence_tokens": (
+            serialized_result.remaining_repository_evidence_tokens
+        ),
+        "items": [
+            {
+                "candidate_identity": item.candidate_identity.value,
+                "path": item.path,
+                "inclusion_reason": item.inclusion_reason.value,
+                "lexical_rank": item.lexical_rank,
+                "input_order": item.input_order,
+                "representation_order": item.representation_order,
+                "excerpt_order": item.excerpt_order,
+                "section_order": item.section_order,
+                "line_range": item.line_range.model_dump(mode="json"),
+                "estimator_identity": item.estimator_identity.model_dump(mode="json"),
+                "estimated_tokens": item.estimated_tokens,
+                "content": item.content,
+            }
+            for item in serialized_result.items
+        ],
+        "budget_exclusion_identities_preserved": [
+            item.candidate_identity.value for item in result.budget_exclusions
+        ],
+    }
+    assert serialization_actual == serialization_expected["result"]

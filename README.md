@@ -302,5 +302,16 @@ repository capacity are independently named and exactly validated. This slice
 does not reconsider inputs, select partial ranges, rerank, render, persist,
 mutate source, load other content, invoke a model, or register a CLI command.
 
+The `canonical_repository_evidence_section` version 1 serializer now projects
+that completed excerpt plan into one immutable, ordered repository-evidence
+section. Every item carries its exact path, inclusion reason, inclusive line
+range, unchanged content, lexical and pipeline orders, estimator identity, and
+token estimate. The complete nested plan, exclusions, source decisions,
+capacities, representation and excerpt totals, serialized total, remaining
+capacity, and upstream failures remain unchanged. Closed validation rejects
+incomplete, reordered, rewritten, or inconsistently accounted evidence. This
+bounded slice does not render the full context packet, build other sections,
+persist output, mutate source, change selection policy, or register a command.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

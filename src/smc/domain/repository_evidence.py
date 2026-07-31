@@ -337,6 +337,116 @@ class RepositoryEvidenceExcerptPlan(BaseModel):
         return self
 
 
+class RepositoryEvidenceSerializerIdentity(BaseModel):
+    """Stable name and version of one repository-evidence serialization contract."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    name: str = Field(pattern=r"^[a-z][a-z0-9_]*$", strict=True)
+    version: int = Field(gt=0, strict=True)
+
+
+CANONICAL_REPOSITORY_EVIDENCE_SECTION_SERIALIZER_V1 = RepositoryEvidenceSerializerIdentity(
+    name="canonical_repository_evidence_section",
+    version=1,
+)
+
+
+class SerializedRepositoryEvidenceItem(BaseModel):
+    """Canonical section evidence for one unchanged repository excerpt."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_excerpt: RepositoryEvidenceExcerpt
+    candidate_identity: RetrievalCandidateIdentity
+    path: str = Field(min_length=1, strict=True)
+    inclusion_reason: RetrievalExplanationReasonCode
+    lexical_rank: int = Field(gt=0, strict=True)
+    input_order: int = Field(gt=0, strict=True)
+    representation_order: int = Field(gt=0, strict=True)
+    excerpt_order: int = Field(gt=0, strict=True)
+    section_order: int = Field(gt=0, strict=True)
+    line_range: RepositoryEvidenceLineRange
+    content: str
+    estimator_identity: RepositoryContextTokenEstimatorIdentity
+    estimated_tokens: int = Field(ge=0, strict=True)
+
+    @model_validator(mode="after")
+    def validate_item(self) -> SerializedRepositoryEvidenceItem:
+        expected = serialized_repository_evidence_item(
+            self.source_excerpt,
+            self.section_order,
+        )
+        if self != expected:
+            raise ValueError("serialized repository evidence must preserve its excerpt unchanged")
+        return self
+
+
+class SerializedRepositoryEvidenceSection(BaseModel):
+    """Canonical ordered repository-evidence section over one complete excerpt plan."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_excerpt_plan: RepositoryEvidenceExcerptPlan
+    serializer_identity: RepositoryEvidenceSerializerIdentity
+    section: ContextSectionIdentity
+    estimator_identity: RepositoryContextTokenEstimatorIdentity
+    maximum_tokens: int = Field(gt=0, strict=True)
+    maximum_context_tokens: int = Field(gt=0, strict=True)
+    repository_evidence_capacity_tokens: int = Field(gt=0, strict=True)
+    planned_representation_tokens: int = Field(ge=0, strict=True)
+    excerpt_tokens: int = Field(ge=0, strict=True)
+    items: tuple[SerializedRepositoryEvidenceItem, ...] = ()
+    serialized_tokens: int = Field(ge=0, strict=True)
+    remaining_repository_evidence_tokens: int = Field(ge=0, strict=True)
+
+    @model_validator(mode="after")
+    def validate_section(self) -> SerializedRepositoryEvidenceSection:
+        if self.serializer_identity != CANONICAL_REPOSITORY_EVIDENCE_SECTION_SERIALIZER_V1:
+            raise ValueError(
+                "repository-evidence section requires the supported serializer identity"
+            )
+        if self.section is not ContextSectionIdentity.REPOSITORY_EVIDENCE:
+            raise ValueError("serialized section must use the repository-evidence identity")
+
+        source = self.source_excerpt_plan
+        if self.estimator_identity != source.estimator_identity:
+            raise ValueError("serialized section must preserve the estimator identity")
+        if self.maximum_tokens != source.maximum_tokens:
+            raise ValueError("serialized section must preserve the full model window")
+        if self.maximum_context_tokens != source.maximum_context_tokens:
+            raise ValueError("serialized section must preserve the total context maximum")
+        if self.repository_evidence_capacity_tokens != source.repository_evidence_capacity_tokens:
+            raise ValueError("serialized section must preserve repository-evidence capacity")
+        if self.planned_representation_tokens != source.planned_representation_tokens:
+            raise ValueError("serialized section must preserve the planned representation total")
+        if self.excerpt_tokens != source.excerpt_tokens:
+            raise ValueError("serialized section must preserve the excerpt total")
+
+        expected_items = tuple(
+            serialized_repository_evidence_item(excerpt, section_order)
+            for section_order, excerpt in enumerate(source.excerpts, start=1)
+        )
+        if self.items != expected_items:
+            raise ValueError("serialized items must preserve every excerpt in canonical order")
+
+        expected_total = sum(item.estimated_tokens for item in expected_items)
+        if self.serialized_tokens != expected_total:
+            raise ValueError("serialized tokens must equal the exact section item estimate sum")
+        if expected_total != source.excerpt_tokens:
+            raise ValueError("serialized tokens must account for every excerpt token")
+        if (
+            self.remaining_repository_evidence_tokens
+            != self.repository_evidence_capacity_tokens - expected_total
+        ):
+            raise ValueError(
+                "remaining repository-evidence tokens must equal capacity minus serialized tokens"
+            )
+        if self.remaining_repository_evidence_tokens != source.remaining_repository_evidence_tokens:
+            raise ValueError("serialized section must preserve remaining excerpt capacity")
+        return self
+
+
 def repository_evidence_section_budget(
     allocation: ContextSectionBudgetAllocation,
 ) -> ContextSectionBudget:
@@ -405,4 +515,27 @@ def repository_evidence_full_file_excerpt(
         line_range=line_range,
         estimator_identity=estimator_identity,
         estimated_tokens=representation.estimated_tokens,
+    )
+
+
+def serialized_repository_evidence_item(
+    excerpt: RepositoryEvidenceExcerpt,
+    section_order: int,
+) -> SerializedRepositoryEvidenceItem:
+    """Project one excerpt into its canonical unchanged section representation."""
+
+    return SerializedRepositoryEvidenceItem.model_construct(
+        source_excerpt=excerpt,
+        candidate_identity=excerpt.candidate_identity,
+        path=excerpt.provenance.path,
+        inclusion_reason=excerpt.inclusion_reason,
+        lexical_rank=excerpt.lexical_rank,
+        input_order=excerpt.input_order,
+        representation_order=excerpt.representation_order,
+        excerpt_order=excerpt.excerpt_order,
+        section_order=section_order,
+        line_range=excerpt.line_range,
+        content=excerpt.content,
+        estimator_identity=excerpt.estimator_identity,
+        estimated_tokens=excerpt.estimated_tokens,
     )

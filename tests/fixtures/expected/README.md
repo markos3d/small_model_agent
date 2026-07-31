@@ -179,3 +179,14 @@ preserves the entire source object and therefore every nested structured
 directive, warning, repository-evidence item, decision, exclusion, content,
 line, estimator, estimate, total, remaining-capacity, and failure value without
 introducing a human rendering or constructing unrelated context sections.
+
+`phase4-context-explanation-v1.json` records the initial versioned canonical
+explanation boundary over that exact serialized context. It preserves the
+complete source object and its nested decisions, evidence, directives,
+exclusions, and accounting without inventing explanation prose or a duplicate
+projection.
+
+`phase4-stored-context-packet-v1.json` records the initial versioned canonical
+storable payload boundary over that exact context explanation. It preserves the
+complete explanation and nested chain without adding persistence identifiers,
+timestamps, lifecycle state, storage fields, rendering, or database behavior.

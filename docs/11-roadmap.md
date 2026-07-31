@@ -201,7 +201,8 @@ Deliverables:
 - context serializer (initial deterministic structured boundary complete)
 - warnings (initial hard-filter planning and structured serialization contracts complete)
 - context explanation (initial deterministic structured boundary complete)
-- stored context packet
+- stored context packet (initial deterministic payload boundary complete;
+  persistence identity and schema remain open)
 
 Commands:
 
@@ -293,6 +294,16 @@ hard-filter and budget exclusions. Existing failures pass through by identity.
 It adds no prose or duplicate projection, changes no existing decision, and
 does not load sources, render or persist a packet, invoke a model, or register
 CLI behavior.
+
+The initial stored-context packet payload boundary is also complete.
+`canonical_stored_context_packet` version 1 wraps that exact
+`ContextExplanation` in a closed, immutable `StoredContextPacket`. It preserves
+the complete nested model chain and passes existing failures through by
+identity. The accepted architecture names SQLite for context packets but does
+not specify a persistence identifier, lookup semantics, timestamps, lifecycle
+state, or schema, so this slice performs no write and invents none of those
+fields. Actual persistence remains an explicit future architecture decision;
+rendering and context CLI registration also remain future work.
 
 ## Phase 5 — Benchmark
 

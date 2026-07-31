@@ -12,6 +12,10 @@ from smc.application.allocate_context_section_budgets import (
     AllocateContextSectionBudgetsRequest,
     DeterministicContextSectionBudgetAllocator,
 )
+from smc.application.build_stored_context_packet import (
+    BuildStoredContextPacketRequest,
+    DeterministicStoredContextPacketBuilder,
+)
 from smc.application.estimate_repository_context_input_tokens import (
     DeterministicRepositoryContextInputTokenEstimator,
     EstimateRepositoryContextInputTokensRequest,
@@ -121,6 +125,10 @@ from smc.domain.repository_evidence import (
     repository_evidence_line_count,
 )
 from smc.domain.retrieval_explanation import RepositoryCandidateRetrievalFailure
+from smc.domain.stored_context_packet import (
+    CANONICAL_STORED_CONTEXT_PACKET_V1,
+    StoredContextPacket,
+)
 
 
 def _artifact(
@@ -1447,3 +1455,81 @@ def test_context_explanation_models_are_closed_versioned_and_immutable() -> None
         explanation.source_context = context
     with pytest.raises(ValidationError):
         request.context_result = context
+
+
+def test_stored_context_packet_builder_preserves_complete_context_explanation() -> None:
+    context = DeterministicContextSerializer().serialize(
+        SerializeContextRequest(output_contract_result=_serialized_output_contract())
+    )
+    assert isinstance(context, SerializedContext)
+    explanation = DeterministicContextExplainer().explain(
+        ExplainContextRequest(context_result=context)
+    )
+    assert isinstance(explanation, ContextExplanation)
+
+    result = DeterministicStoredContextPacketBuilder().build(
+        BuildStoredContextPacketRequest(explanation_result=explanation)
+    )
+
+    assert isinstance(result, StoredContextPacket)
+    assert result.contract_identity is CANONICAL_STORED_CONTEXT_PACKET_V1
+    assert result.source_explanation is explanation
+    output_contract_plan = context.output_contract_section.source_output_contract_plan
+    warnings = output_contract_plan.source_repository_warnings_section
+    evidence = warnings.source_warnings_plan.source_repository_evidence_section
+    handoff = evidence.source_excerpt_plan.source_representation_plan.source_handoff
+    selection = handoff.repository_context_input_result
+    assert isinstance(selection, RepositoryContextInputBudgetSelection)
+    assert [item.candidate_identity for item in selection.budget_exclusions] == [
+        selection.estimated_inputs[1].candidate_identity
+    ]
+
+
+def test_stored_context_packet_builder_preserves_existing_failures() -> None:
+    failure = DeterministicRepositoryCandidateRetrievalCoordinator().retrieve(
+        RunRepositoryCandidateRetrievalRequest(text=" Modify customer component", artifacts=())
+    )
+    assert isinstance(failure, RepositoryCandidateRetrievalFailure)
+
+    result = DeterministicStoredContextPacketBuilder().build(
+        BuildStoredContextPacketRequest(explanation_result=failure)
+    )
+
+    assert result is failure
+
+
+def test_stored_context_packet_models_are_closed_versioned_and_immutable() -> None:
+    context = DeterministicContextSerializer().serialize(
+        SerializeContextRequest(output_contract_result=_serialized_output_contract())
+    )
+    assert isinstance(context, SerializedContext)
+    explanation = DeterministicContextExplainer().explain(
+        ExplainContextRequest(context_result=context)
+    )
+    assert isinstance(explanation, ContextExplanation)
+    packet = DeterministicStoredContextPacketBuilder().build(
+        BuildStoredContextPacketRequest(explanation_result=explanation)
+    )
+    assert isinstance(packet, StoredContextPacket)
+    request = BuildStoredContextPacketRequest(explanation_result=explanation)
+
+    with pytest.raises(ValidationError, match="supported contract identity"):
+        StoredContextPacket.model_validate(
+            {
+                **packet.model_dump(),
+                "contract_identity": {
+                    "name": "canonical_stored_context_packet",
+                    "version": 2,
+                },
+            }
+        )
+    with pytest.raises(ValidationError):
+        StoredContextPacket.model_validate({**packet.model_dump(), "unknown": "rejected"})
+    with pytest.raises(ValidationError):
+        BuildStoredContextPacketRequest.model_validate(
+            {**request.model_dump(), "unknown": "rejected"}
+        )
+    with pytest.raises(ValidationError):
+        packet.source_explanation = explanation
+    with pytest.raises(ValidationError):
+        request.explanation_result = explanation

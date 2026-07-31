@@ -386,5 +386,16 @@ identity. It adds no explanation prose or duplicate projection, changes no
 retrieval or context decision, loads no source, and adds no rendering,
 persistence, mutation, model behavior, or CLI registration.
 
+The `canonical_stored_context_packet` version 1 contract now establishes the
+narrowest documented stored-context boundary over that exact
+`ContextExplanation`. Its closed immutable `StoredContextPacket` preserves the
+complete explanation and every nested source object unchanged, while existing
+failures pass through by identity. It defines only a canonical storable payload:
+the architecture names SQLite for context packets but does not yet specify a
+packet identifier, lookup semantics, timestamp, lifecycle state, or storage
+schema. Consequently this slice performs no persistence and invents no storage
+metadata; rendering, source loading, mutation, model behavior, and context CLI
+registration also remain absent.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

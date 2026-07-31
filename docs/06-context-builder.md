@@ -278,6 +278,19 @@ ranking, prefix selection, budgeting, token estimation, directive planning, or
 serialization; load any source; render or persist a packet; mutate state;
 invoke a model; or register `smc explain-context`.
 
+The initial stored-context packet payload contract is
+`canonical_stored_context_packet` version 1. It wraps the exact completed
+`ContextExplanation` in one closed immutable `StoredContextPacket`, preserving
+the explanation and its complete nested canonical chain unchanged. Existing
+retrieval, loading, and estimation failures still pass through by identity.
+
+This is the narrowest boundary supported by the accepted architecture. SQLite
+is the intended storage technology, but packet identifiers, lookup semantics,
+timestamps, lifecycle fields, and a database schema are not specified. The
+contract therefore creates a canonical storable payload only; it does not
+persist, render, load sources, mutate state, invoke a model, or register context
+CLI behavior. Actual persistence remains a separate architectural decision.
+
 ## 4. Priority order
 
 When budget is exceeded, preserve:

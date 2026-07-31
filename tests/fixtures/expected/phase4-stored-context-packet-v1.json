@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "source_fixture": "phase4-context-explanation-v1.json",
+  "stored_context_packet_contract": {
+    "name": "canonical_stored_context_packet",
+    "version": 1
+  },
+  "result": {
+    "contract_identity": {
+      "name": "canonical_stored_context_packet",
+      "version": 1
+    },
+    "complete_context_explanation_preserved": true,
+    "source_explainer_identity_preserved": {
+      "name": "canonical_context_explanation",
+      "version": 1
+    },
+    "source_context_serializer_identity_preserved": {
+      "name": "canonical_context",
+      "version": 1
+    },
+    "budget_exclusion_identities_preserved": [
+      "artifact-service"
+    ]
+  }
+}

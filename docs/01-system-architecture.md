@@ -199,6 +199,13 @@ Use filesystem for:
 - approved pattern source files
 - exported JSON manifests
 
+The initial `canonical_stored_context_packet` version 1 contract defines the
+closed immutable payload intended for eventual context-packet storage. Packet
+identifiers, lookup semantics, timestamps, lifecycle state, and a SQLite schema
+are not yet specified, so the contract performs no persistence and invents no
+storage metadata. Those details require a separate architecture decision before
+a persistence port or adapter is introduced.
+
 Do not require Redis in MVP.
 
 Introduce Redis only when one of these becomes real:

@@ -813,6 +813,28 @@ persist a packet; mutate source; register CLI behavior; or introduce semantic,
 graph, recency, Git-history, quality-boost, embedding, reranking, or
 model-based policy.
 
+### 1.27 Phase 4 stored-context packet payload
+
+The initial stored-context packet contract is
+`canonical_stored_context_packet` version 1. It accepts only the completed
+`canonical_context_explanation` version 1 result and places that exact immutable
+`ContextExplanation` in one closed, immutable `StoredContextPacket` payload.
+The complete explanation, serialized context, and every nested output-contract,
+warning, repository-evidence, excerpt, representation, section-budget,
+retrieval, context-input, ordering, exclusion, content, line-range, estimator,
+estimate, total, remaining-capacity, directive, and failure object remain
+unchanged. Existing upstream failures pass through by identity.
+
+The accepted architecture states that context packets belong in SQLite but does
+not yet specify a persistence identifier, lookup key, timestamp, lifecycle
+state, or storage schema. This smallest contract therefore defines only the
+canonical storable payload and performs no database or filesystem write. A
+future persistence slice must first settle packet identity and lookup semantics;
+it must not infer them from this payload boundary. This contract also adds no
+rendering, source loading, state mutation, CLI behavior, or new retrieval,
+classification, ranking, budgeting, estimation, directive, serialization, or
+model policy.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

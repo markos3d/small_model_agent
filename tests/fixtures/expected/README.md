@@ -151,3 +151,11 @@ repository-evidence section. It projects only preserved hard-filter exclusions
 into canonical warning order with exact candidate identity, project-relative
 path and provenance, closed exclusion reasons, and source evidence order.
 Budget-only suffix exclusions remain separately visible and are not warnings.
+
+`phase4-repository-warnings-section-serialization-v1.json` records the initial
+versioned structured warnings serialization contract over that complete plan.
+It projects every planned warning one-to-one in existing warning order into an
+immutable canonical section item, preserving exact source warning evidence,
+identity, project-relative path and provenance, closed reasons, evidence,
+warning, and section order. The complete nested repository-evidence source and
+budget-only suffix exclusions remain unchanged.

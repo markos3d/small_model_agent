@@ -57,6 +57,10 @@ from smc.application.serialize_repository_evidence import (
     DeterministicRepositoryEvidenceSerializer,
     SerializeRepositoryEvidenceRequest,
 )
+from smc.application.serialize_repository_warnings import (
+    DeterministicRepositoryWarningsSerializer,
+    SerializeRepositoryWarningsRequest,
+)
 from smc.domain.artifact import RepositoryArtifact
 from smc.domain.context_budget import ContextSectionBudgetAllocation, ContextSectionIdentity
 from smc.domain.context_input import (
@@ -68,6 +72,7 @@ from smc.domain.repository_evidence import (
     ADMITTED_FULL_FILE_LINE_EXCERPTER_V1,
     ADMITTED_FULL_FILE_REPRESENTATION_PLANNER_V1,
     CANONICAL_REPOSITORY_EVIDENCE_SECTION_SERIALIZER_V1,
+    CANONICAL_REPOSITORY_WARNINGS_SECTION_SERIALIZER_V1,
     HARD_FILTER_REPOSITORY_WARNINGS_PLANNER_V1,
     PlannedRepositoryWarning,
     RepositoryEvidenceExcerptKind,
@@ -78,6 +83,8 @@ from smc.domain.repository_evidence import (
     RepositoryEvidenceSectionBudgetHandoff,
     RepositoryWarningsSectionPlan,
     SerializedRepositoryEvidenceSection,
+    SerializedRepositoryWarningItem,
+    SerializedRepositoryWarningsSection,
     repository_evidence_line_count,
 )
 from smc.domain.retrieval_explanation import RepositoryCandidateRetrievalFailure
@@ -897,3 +904,126 @@ def test_warning_models_reject_rewritten_invented_and_mutable_evidence() -> None
         warning.path = "src/rewritten.ts"
     with pytest.raises(ValidationError):
         request.repository_evidence_result = result.source_repository_evidence_section
+
+
+def _serialized_warnings_section() -> SerializedRepositoryWarningsSection:
+    plan = DeterministicRepositoryWarningsSectionPlanner().plan(
+        PlanRepositoryWarningsSectionRequest(
+            repository_evidence_result=_serialized_section_with_warning()
+        )
+    )
+    result = DeterministicRepositoryWarningsSerializer().serialize(
+        SerializeRepositoryWarningsRequest(warnings_result=plan)
+    )
+    assert isinstance(result, SerializedRepositoryWarningsSection)
+    return result
+
+
+def test_warnings_serializer_preserves_the_complete_plan_and_warning_evidence() -> None:
+    section = _serialized_warnings_section()
+    plan = section.source_warnings_plan
+    warning = plan.warnings[0]
+
+    assert section.serializer_identity is CANONICAL_REPOSITORY_WARNINGS_SECTION_SERIALIZER_V1
+    assert section.section is ContextSectionIdentity.WARNINGS
+    assert len(section.items) == 2
+    item = section.items[0]
+    assert item.source_warning is warning
+    assert item.candidate_identity == warning.candidate_identity
+    assert item.provenance == warning.provenance
+    assert item.path == warning.path
+    assert item.exclusion_reasons == warning.exclusion_reasons
+    assert item.evidence_order == warning.evidence_order
+    assert item.warning_order == warning.warning_order
+    assert item.section_order == 1
+    assert [candidate.candidate_identity for candidate in section.items] == [
+        candidate.candidate_identity for candidate in plan.warnings
+    ]
+    excerpt_plan = plan.source_repository_evidence_section.source_excerpt_plan
+    handoff = excerpt_plan.source_representation_plan.source_handoff
+    selection = handoff.repository_context_input_result
+    assert isinstance(selection, RepositoryContextInputBudgetSelection)
+    assert [item.candidate_identity for item in selection.budget_exclusions] == [
+        selection.estimated_inputs[1].candidate_identity
+    ]
+
+
+def test_warnings_serializer_preserves_empty_sections_and_existing_failures() -> None:
+    empty_plan = DeterministicRepositoryWarningsSectionPlanner().plan(
+        PlanRepositoryWarningsSectionRequest(repository_evidence_result=_serialized_section())
+    )
+    result = DeterministicRepositoryWarningsSerializer().serialize(
+        SerializeRepositoryWarningsRequest(warnings_result=empty_plan)
+    )
+    assert isinstance(result, SerializedRepositoryWarningsSection)
+    assert result.items == ()
+
+    failure = DeterministicRepositoryCandidateRetrievalCoordinator().retrieve(
+        RunRepositoryCandidateRetrievalRequest(
+            text=" Modify customer component",
+            artifacts=(),
+        )
+    )
+    assert isinstance(failure, RepositoryCandidateRetrievalFailure)
+    failure_result = DeterministicRepositoryWarningsSerializer().serialize(
+        SerializeRepositoryWarningsRequest(warnings_result=failure)
+    )
+    assert failure_result is failure
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    (
+        (
+            {
+                "serializer_identity": {
+                    "name": "canonical_repository_warnings_section",
+                    "version": 2,
+                }
+            },
+            "supported serializer identity",
+        ),
+        ({"section": "repository_evidence"}, "warnings identity"),
+        ({"items": ()}, "every planned warning"),
+    ),
+)
+def test_warnings_serializer_rejects_missing_or_inconsistent_evidence(
+    change: dict[str, object],
+    message: str,
+) -> None:
+    section = _serialized_warnings_section()
+
+    with pytest.raises(ValidationError, match=message):
+        SerializedRepositoryWarningsSection.model_validate({**section.model_dump(), **change})
+
+    if "items" not in change:
+        with pytest.raises(ValidationError, match="warning order"):
+            SerializedRepositoryWarningsSection.model_validate(
+                {
+                    **section.model_dump(),
+                    "items": tuple(reversed(section.model_dump()["items"])),
+                }
+            )
+
+
+def test_warnings_serializer_models_reject_rewritten_invented_and_mutable_evidence() -> None:
+    section = _serialized_warnings_section()
+    item = section.items[0]
+    request = SerializeRepositoryWarningsRequest(warnings_result=section.source_warnings_plan)
+
+    with pytest.raises(ValidationError, match="preserve its planned warning unchanged"):
+        SerializedRepositoryWarningItem.model_validate(
+            {**item.model_dump(), "path": "src/invented.ts"}
+        )
+    with pytest.raises(ValidationError, match="preserve its planned warning unchanged"):
+        SerializedRepositoryWarningItem.model_validate({**item.model_dump(), "section_order": 2})
+    with pytest.raises(ValidationError):
+        SerializedRepositoryWarningItem.model_validate({**item.model_dump(), "unknown": "rejected"})
+    with pytest.raises(ValidationError):
+        SerializeRepositoryWarningsRequest.model_validate(
+            {**request.model_dump(), "unknown": "rejected"}
+        )
+    with pytest.raises(ValidationError):
+        item.path = "src/rewritten.ts"
+    with pytest.raises(ValidationError):
+        request.warnings_result = section.source_warnings_plan

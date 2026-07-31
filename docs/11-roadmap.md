@@ -197,7 +197,7 @@ Deliverables:
 - file excerpting (initial deterministic full-file line-range contract complete)
 - repository-evidence section serialization (initial deterministic contract complete)
 - context serializer
-- warnings (initial hard-filter exclusion planning contract complete)
+- warnings (initial hard-filter planning and structured serialization contracts complete)
 - context explanation
 - stored context packet
 
@@ -245,14 +245,17 @@ validates complete LF-delimited line evidence and exact accounting. Partial
 range selection, rendering, persistence, new ranking policy, and CLI
 registration remain future work.
 
-The initial repository-evidence serializer and warnings planner are also
-complete as bounded contracts. The serializer preserves every excerpt and all
-nested evidence in one canonical `repository_evidence` section. The
-`hard_filter_repository_warnings` version 1 planner then projects only existing
-hard-filter exclusions, in their existing order, into immutable warning
-metadata with exact identity, path, provenance, and closed reasons. Budget-only
-suffix exclusions remain distinct. Neither stage renders a packet, changes
-retrieval or budgeting, persists output, or registers context CLI behavior.
+The initial repository-evidence serializer, warnings planner, and structured
+warnings serializer are also complete as bounded contracts. Repository
+evidence preserves every excerpt and all nested evidence. The
+`hard_filter_repository_warnings` version 1 planner projects only existing
+hard-filter exclusions in their existing order. The
+`canonical_repository_warnings_section` version 1 serializer then maps those
+planned warnings one-to-one into immutable structured items while preserving
+the complete source plan. Budget-only suffix exclusions remain distinct. None
+of these stages creates warning prose or estimates warning tokens, renders a
+packet, changes retrieval or budgeting, persists output, or registers context
+CLI behavior.
 
 ## Phase 5 — Benchmark
 

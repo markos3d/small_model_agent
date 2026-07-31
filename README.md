@@ -325,5 +325,17 @@ evidence. Existing failures still pass through unchanged. This slice adds no
 classification, retrieval, budgeting, rendering, persistence, mutation, other
 context sections, model behavior, or CLI registration.
 
+The `canonical_repository_warnings_section` version 1 serializer now maps every
+planned warning one-to-one, in existing warning order, into a closed immutable
+structured section item. Each item preserves its exact source warning,
+candidate identity, project-relative provenance and path, closed exclusion
+reasons, evidence order, warning order, and canonical section order. The
+complete warnings plan and nested serialized repository-evidence source remain
+unchanged, including budget-only suffix exclusions and upstream failures.
+Closed validation rejects missing, reordered, rewritten, invented, unknown, or
+inconsistent evidence. This slice creates no warning prose or token estimates,
+performs no budgeting or selection, and adds no rendering, persistence,
+retrieval, file loading, packet construction, model behavior, or CLI command.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

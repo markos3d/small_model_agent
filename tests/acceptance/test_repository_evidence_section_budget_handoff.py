@@ -52,6 +52,10 @@ from smc.application.serialize_repository_evidence import (
     DeterministicRepositoryEvidenceSerializer,
     SerializeRepositoryEvidenceRequest,
 )
+from smc.application.serialize_repository_warnings import (
+    DeterministicRepositoryWarningsSerializer,
+    SerializeRepositoryWarningsRequest,
+)
 from smc.domain.artifact import RepositoryArtifact
 from smc.domain.context_input import (
     EstimatedRepositoryContextInputs,
@@ -63,11 +67,13 @@ from smc.domain.repository_evidence import (
     ADMITTED_FULL_FILE_LINE_EXCERPTER_V1,
     ADMITTED_FULL_FILE_REPRESENTATION_PLANNER_V1,
     CANONICAL_REPOSITORY_EVIDENCE_SECTION_SERIALIZER_V1,
+    CANONICAL_REPOSITORY_WARNINGS_SECTION_SERIALIZER_V1,
     HARD_FILTER_REPOSITORY_WARNINGS_PLANNER_V1,
     RepositoryEvidenceExcerptPlan,
     RepositoryEvidenceRepresentationPlan,
     RepositoryWarningsSectionPlan,
     SerializedRepositoryEvidenceSection,
+    SerializedRepositoryWarningsSection,
 )
 
 FIXTURE_ROOT = Path(__file__).parents[1] / "fixtures"
@@ -79,6 +85,9 @@ REPRESENTATION_EXPECTED = (
 EXCERPT_EXPECTED = EXPECTED_ROOT / "phase4-repository-evidence-file-excerpting-v1.json"
 SERIALIZATION_EXPECTED = EXPECTED_ROOT / "phase4-repository-evidence-section-serialization-v1.json"
 WARNINGS_EXPECTED = EXPECTED_ROOT / "phase4-repository-warnings-section-planning-v1.json"
+WARNINGS_SERIALIZATION_EXPECTED = (
+    EXPECTED_ROOT / "phase4-repository-warnings-section-serialization-v1.json"
+)
 REPOSITORY = FIXTURE_ROOT / "angular_spring_repository"
 
 
@@ -88,15 +97,23 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     excerpt_expected = json.loads(EXCERPT_EXPECTED.read_text(encoding="utf-8"))
     serialization_expected = json.loads(SERIALIZATION_EXPECTED.read_text(encoding="utf-8"))
     warnings_expected = json.loads(WARNINGS_EXPECTED.read_text(encoding="utf-8"))
+    warnings_serialization_expected = json.loads(
+        WARNINGS_SERIALIZATION_EXPECTED.read_text(encoding="utf-8")
+    )
     assert expected["schema_version"] == 1
     assert representation_expected["schema_version"] == 1
     assert excerpt_expected["schema_version"] == 1
     assert serialization_expected["schema_version"] == 1
     assert warnings_expected["schema_version"] == 1
+    assert warnings_serialization_expected["schema_version"] == 1
     assert representation_expected["source_fixture"] == EXPECTED.name
     assert excerpt_expected["source_fixture"] == REPRESENTATION_EXPECTED.name
     assert serialization_expected["source_fixture"] == EXCERPT_EXPECTED.name
     assert warnings_expected["source_fixture"] == SERIALIZATION_EXPECTED.name
+    assert warnings_serialization_expected["source_fixture"] == WARNINGS_EXPECTED.name
+    assert warnings_serialization_expected["serializer_contract"] == (
+        CANONICAL_REPOSITORY_WARNINGS_SECTION_SERIALIZER_V1.model_dump(mode="json")
+    )
     assert warnings_expected["planner_contract"] == (
         HARD_FILTER_REPOSITORY_WARNINGS_PLANNER_V1.model_dump(mode="json")
     )
@@ -334,3 +351,40 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
         ],
     }
     assert warnings_actual == warnings_expected["result"]
+
+    serialized_warnings = DeterministicRepositoryWarningsSerializer().serialize(
+        SerializeRepositoryWarningsRequest(warnings_result=warnings_result)
+    )
+    assert isinstance(serialized_warnings, SerializedRepositoryWarningsSection)
+    assert serialized_warnings.source_warnings_plan is warnings_result
+    assert serialized_warnings.items[0].source_warning is warnings_result.warnings[0]
+    serialized_warnings_actual = {
+        "serializer_identity": serialized_warnings.serializer_identity.model_dump(mode="json"),
+        "section": serialized_warnings.section.value,
+        "source_planner_identity_preserved": (
+            serialized_warnings.source_warnings_plan.planner_identity.model_dump(mode="json")
+        ),
+        "source_repository_evidence_serializer_identity_preserved": (
+            serialized_warnings.source_warnings_plan.source_repository_evidence_section.serializer_identity.model_dump(
+                mode="json"
+            )
+        ),
+        "items": [
+            {
+                "candidate_identity": item.candidate_identity.model_dump(mode="json"),
+                "path": item.path,
+                "provenance": item.provenance.model_dump(mode="json"),
+                "exclusion_reasons": [
+                    reason.model_dump(mode="json") for reason in item.exclusion_reasons
+                ],
+                "evidence_order": item.evidence_order,
+                "warning_order": item.warning_order,
+                "section_order": item.section_order,
+            }
+            for item in serialized_warnings.items
+        ],
+        "budget_exclusion_identities_preserved": [
+            item.candidate_identity.value for item in result.budget_exclusions
+        ],
+    }
+    assert serialized_warnings_actual == warnings_serialization_expected["result"]

@@ -689,6 +689,33 @@ section, build another section or a complete packet, persist output, mutate
 source, register a CLI command, or invoke semantic, graph, history, embedding,
 reranking, or model-based policy.
 
+### 1.22 Phase 4 repository warnings-section serialization
+
+The initial structured warnings serializer is
+`canonical_repository_warnings_section` version 1. It consumes the complete
+successful warnings plan and projects each planned warning one-to-one, in
+existing warning order, into one immutable section item. Each item keeps its
+exact source warning, candidate identity, project-relative provenance and path,
+closed exclusion reasons, evidence order, warning order, and matching one-based
+section order.
+
+The serialized section keeps the complete warnings plan as its source. This
+preserves the nested serialized repository-evidence section and every excerpt,
+representation, section-budget allocation, retrieval and context-input
+decision, lexical and pipeline order, ranking and prefix decision, hard-filter
+exclusion, budget-only suffix exclusion, content, line range, estimator,
+estimate, total, remaining capacity, and failure object unchanged. Budget-only
+suffix exclusions remain distinct and cannot become warning items. Closed
+validation rejects missing, reordered, rewritten, invented, unknown, or
+inconsistent evidence; existing upstream failures pass through by identity.
+
+This contract does not create human warning prose, estimate warning tokens,
+budget or select warnings, reconsider retrieval, classify or rerank inputs,
+read files, load knowledge or patterns, build unrelated sections or a complete
+packet, render, persist, mutate source, register a CLI command, or introduce
+semantic, graph, recency, Git-history, quality-boost, embedding, reranking, or
+model-based policy.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

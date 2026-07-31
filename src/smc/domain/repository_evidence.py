@@ -519,6 +519,79 @@ class RepositoryWarningsSectionPlan(BaseModel):
         return self
 
 
+class RepositoryWarningsSerializerIdentity(BaseModel):
+    """Stable name and version of one repository-warnings serialization contract."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    name: str = Field(pattern=r"^[a-z][a-z0-9_]*$", strict=True)
+    version: int = Field(gt=0, strict=True)
+
+
+CANONICAL_REPOSITORY_WARNINGS_SECTION_SERIALIZER_V1 = RepositoryWarningsSerializerIdentity(
+    name="canonical_repository_warnings_section",
+    version=1,
+)
+
+
+class SerializedRepositoryWarningItem(BaseModel):
+    """Canonical warnings-section evidence for one unchanged planned warning."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_warning: PlannedRepositoryWarning
+    candidate_identity: RetrievalCandidateIdentity
+    provenance: RepositoryArtifactProvenance
+    path: str = Field(min_length=1, strict=True)
+    exclusion_reasons: tuple[CandidateFilterReason, ...] = Field(min_length=1)
+    evidence_order: int = Field(gt=0, strict=True)
+    warning_order: int = Field(gt=0, strict=True)
+    section_order: int = Field(gt=0, strict=True)
+
+    @model_validator(mode="after")
+    def validate_item(self) -> SerializedRepositoryWarningItem:
+        expected = serialized_repository_warning_item(
+            self.source_warning,
+            self.section_order,
+        )
+        if self != expected or self.section_order != self.source_warning.warning_order:
+            raise ValueError(
+                "serialized repository warning must preserve its planned warning unchanged"
+            )
+        return self
+
+
+class SerializedRepositoryWarningsSection(BaseModel):
+    """Canonical structured warnings section over one complete warnings plan."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_warnings_plan: RepositoryWarningsSectionPlan
+    serializer_identity: RepositoryWarningsSerializerIdentity
+    section: ContextSectionIdentity
+    items: tuple[SerializedRepositoryWarningItem, ...] = ()
+
+    @model_validator(mode="after")
+    def validate_section(self) -> SerializedRepositoryWarningsSection:
+        if self.serializer_identity != CANONICAL_REPOSITORY_WARNINGS_SECTION_SERIALIZER_V1:
+            raise ValueError("warnings section requires the supported serializer identity")
+        if self.section is not ContextSectionIdentity.WARNINGS:
+            raise ValueError("serialized warnings section must use the warnings identity")
+
+        expected_items = tuple(
+            serialized_repository_warning_item(warning, section_order)
+            for section_order, warning in enumerate(
+                self.source_warnings_plan.warnings,
+                start=1,
+            )
+        )
+        if self.items != expected_items:
+            raise ValueError(
+                "serialized warning items must preserve every planned warning in warning order"
+            )
+        return self
+
+
 def repository_evidence_section_budget(
     allocation: ContextSectionBudgetAllocation,
 ) -> ContextSectionBudget:
@@ -641,4 +714,22 @@ def planned_repository_warning(
         exclusion_reasons=filter_decision.reasons,
         evidence_order=evidence_order,
         warning_order=evidence_order,
+    )
+
+
+def serialized_repository_warning_item(
+    warning: PlannedRepositoryWarning,
+    section_order: int,
+) -> SerializedRepositoryWarningItem:
+    """Project one planned warning into canonical unchanged section evidence."""
+
+    return SerializedRepositoryWarningItem.model_construct(
+        source_warning=warning,
+        candidate_identity=warning.candidate_identity,
+        provenance=warning.provenance,
+        path=warning.path,
+        exclusion_reasons=warning.exclusion_reasons,
+        evidence_order=warning.evidence_order,
+        warning_order=warning.warning_order,
+        section_order=section_order,
     )

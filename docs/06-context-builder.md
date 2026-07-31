@@ -203,6 +203,22 @@ rewritten, invented, or inconsistent warnings. Planning adds no warning-budget
 selection, rendering, packet construction, persistence, mutation, content
 loading, classification, retrieval changes, model invocation, or CLI behavior.
 
+The first deterministic structured warnings serializer is
+`canonical_repository_warnings_section` version 1. It maps every planned
+warning one-to-one and in existing warning order into an immutable section
+item, retaining the exact source warning, identity, project-relative path and
+provenance, closed exclusion reasons, evidence order, warning order, and
+canonical section order.
+
+The complete warnings plan and serialized repository-evidence source remain
+unchanged, including every nested decision, excerpt, content value, line range,
+estimator, estimate, capacity, total, hard-filter exclusion, budget-only suffix
+exclusion, and failure object. Closed validation rejects missing, reordered,
+rewritten, invented, unknown, or inconsistent evidence. Serialization adds no
+warning prose, token estimation, budget selection, retrieval change, content
+loading, unrelated section, packet rendering, persistence, mutation, model
+behavior, or CLI registration.
+
 ## 4. Priority order
 
 When budget is exceeded, preserve:

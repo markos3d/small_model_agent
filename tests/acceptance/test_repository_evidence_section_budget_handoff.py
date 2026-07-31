@@ -28,6 +28,10 @@ from smc.application.plan_repository_context_inputs import (
     DeterministicRepositoryContextInputPlanner,
     PlanRepositoryContextInputsRequest,
 )
+from smc.application.plan_repository_evidence_representations import (
+    DeterministicRepositoryEvidenceRepresentationPlanner,
+    PlanRepositoryEvidenceRepresentationsRequest,
+)
 from smc.application.run_repository_candidate_retrieval import (
     DeterministicRepositoryCandidateRetrievalCoordinator,
     RunRepositoryCandidateRetrievalRequest,
@@ -43,16 +47,29 @@ from smc.domain.context_input import (
     RepositoryContextInputBudgetSelection,
     RepositoryContextInputPlan,
 )
+from smc.domain.repository_evidence import (
+    ADMITTED_FULL_FILE_REPRESENTATION_PLANNER_V1,
+    RepositoryEvidenceRepresentationPlan,
+)
 
 FIXTURE_ROOT = Path(__file__).parents[1] / "fixtures"
 EXPECTED_ROOT = FIXTURE_ROOT / "expected"
 EXPECTED = EXPECTED_ROOT / "phase4-repository-evidence-section-budget-handoff-v1.json"
+REPRESENTATION_EXPECTED = (
+    EXPECTED_ROOT / "phase4-repository-evidence-representation-planning-v1.json"
+)
 REPOSITORY = FIXTURE_ROOT / "angular_spring_repository"
 
 
 def test_versioned_repository_evidence_section_budget_handoff_contract() -> None:
     expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    representation_expected = json.loads(REPRESENTATION_EXPECTED.read_text(encoding="utf-8"))
     assert expected["schema_version"] == 1
+    assert representation_expected["schema_version"] == 1
+    assert representation_expected["source_fixture"] == EXPECTED.name
+    assert representation_expected["planner_contract"] == (
+        ADMITTED_FULL_FILE_REPRESENTATION_PLANNER_V1.model_dump(mode="json")
+    )
     assert expected["estimator_contract"] == (
         UTF8_BYTES_CEILING_DIVIDED_BY_FOUR_V1.model_dump(mode="json")
     )
@@ -124,3 +141,35 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
         ],
     }
     assert actual == expected["result"]
+
+    plan_result = DeterministicRepositoryEvidenceRepresentationPlanner().plan(
+        PlanRepositoryEvidenceRepresentationsRequest(handoff=handoff)
+    )
+    assert isinstance(plan_result, RepositoryEvidenceRepresentationPlan)
+    assert plan_result.source_handoff is handoff
+    assert plan_result.planned_representations[0].source_admitted_input is result.admitted_inputs[0]
+    representation_actual = {
+        "planner_identity": plan_result.planner_identity.model_dump(mode="json"),
+        "maximum_tokens": plan_result.maximum_tokens,
+        "maximum_context_tokens": plan_result.maximum_context_tokens,
+        "repository_evidence_capacity_tokens": (plan_result.repository_evidence_capacity_tokens),
+        "planned_representation_tokens": plan_result.planned_representation_tokens,
+        "remaining_repository_evidence_tokens": (plan_result.remaining_repository_evidence_tokens),
+        "representations": [
+            {
+                "representation_kind": item.representation_kind.value,
+                "candidate_identity": item.candidate_identity.value,
+                "path": item.provenance.path,
+                "lexical_rank": item.lexical_rank,
+                "input_order": item.input_order,
+                "representation_order": item.representation_order,
+                "estimated_tokens": item.estimated_tokens,
+                "content": item.content,
+            }
+            for item in plan_result.planned_representations
+        ],
+        "budget_exclusion_identities_preserved": [
+            item.candidate_identity.value for item in result.budget_exclusions
+        ],
+    }
+    assert representation_actual == representation_expected["result"]

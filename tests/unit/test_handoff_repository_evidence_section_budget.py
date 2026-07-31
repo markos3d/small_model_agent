@@ -28,6 +28,10 @@ from smc.application.plan_repository_context_inputs import (
     DeterministicRepositoryContextInputPlanner,
     PlanRepositoryContextInputsRequest,
 )
+from smc.application.plan_repository_evidence_representations import (
+    DeterministicRepositoryEvidenceRepresentationPlanner,
+    PlanRepositoryEvidenceRepresentationsRequest,
+)
 from smc.application.ports.repository_context_content import RepositoryContextContent
 from smc.application.ports.repository_context_token_estimator import (
     RepositoryContextTokenEstimate,
@@ -48,7 +52,12 @@ from smc.domain.context_input import (
     RepositoryContextInputBudgetSelection,
     RepositoryContextTokenEstimatorIdentity,
 )
-from smc.domain.repository_evidence import RepositoryEvidenceSectionBudgetHandoff
+from smc.domain.repository_evidence import (
+    ADMITTED_FULL_FILE_REPRESENTATION_PLANNER_V1,
+    RepositoryEvidenceRepresentationKind,
+    RepositoryEvidenceRepresentationPlan,
+    RepositoryEvidenceSectionBudgetHandoff,
+)
 from smc.domain.retrieval_explanation import RepositoryCandidateRetrievalFailure
 
 
@@ -263,3 +272,121 @@ def test_handoff_request_is_closed_frozen_and_preserves_strict_contracts() -> No
         )
     with pytest.raises(ValidationError):
         request.estimated_inputs = _estimated_inputs((1, 1))
+
+
+def _representation_plan(
+    estimates: tuple[int, ...] = (20, 19),
+) -> RepositoryEvidenceRepresentationPlan:
+    handoff = DeterministicRepositoryEvidenceSectionBudgetHandoff().handoff(
+        HandoffRepositoryEvidenceSectionBudgetRequest(
+            section_budget_allocation=_allocation(),
+            estimated_inputs=_estimated_inputs(estimates),
+        )
+    )
+    result = DeterministicRepositoryEvidenceRepresentationPlanner().plan(
+        PlanRepositoryEvidenceRepresentationsRequest(handoff=handoff)
+    )
+    assert isinstance(result, RepositoryEvidenceRepresentationPlan)
+    return result
+
+
+def test_representation_plan_preserves_handoff_and_only_projects_admitted_inputs() -> None:
+    plan = _representation_plan()
+    selection = plan.source_handoff.repository_context_input_result
+    assert isinstance(selection, RepositoryContextInputBudgetSelection)
+
+    assert plan.planner_identity is ADMITTED_FULL_FILE_REPRESENTATION_PLANNER_V1
+    assert plan.maximum_tokens == 113
+    assert plan.maximum_context_tokens == 101
+    assert plan.repository_evidence_capacity_tokens == 38
+    assert plan.planned_representation_tokens == 20
+    assert plan.remaining_repository_evidence_tokens == 18
+    assert len(plan.planned_representations) == 1
+    representation = plan.planned_representations[0]
+    assert representation.source_admitted_input is selection.admitted_inputs[0]
+    assert representation.representation_kind is RepositoryEvidenceRepresentationKind.FULL_FILE
+    assert representation.candidate_identity.value == "artifact-a"
+    assert representation.content == "complete:src/customer-a.component.ts"
+    assert representation.input_order == 1
+    assert representation.representation_order == 1
+    assert representation.estimated_tokens == 20
+    assert [item.candidate_identity.value for item in selection.budget_exclusions] == ["artifact-b"]
+    assert selection.budget_exclusions[0].content == "complete:src/customer-b.component.ts"
+
+
+def test_representation_plan_does_not_reconsider_a_fully_excluded_suffix() -> None:
+    plan = _representation_plan((39, 1))
+    selection = plan.source_handoff.repository_context_input_result
+    assert isinstance(selection, RepositoryContextInputBudgetSelection)
+
+    assert plan.planned_representations == ()
+    assert plan.planned_representation_tokens == 0
+    assert plan.remaining_repository_evidence_tokens == 38
+    assert [item.estimated_tokens for item in selection.budget_exclusions] == [39, 1]
+
+
+def test_representation_planner_passes_existing_failures_through_by_identity() -> None:
+    failure = DeterministicRepositoryCandidateRetrievalCoordinator().retrieve(
+        RunRepositoryCandidateRetrievalRequest(
+            text=" Modify customer component",
+            artifacts=(),
+        )
+    )
+    assert isinstance(failure, RepositoryCandidateRetrievalFailure)
+    handoff = DeterministicRepositoryEvidenceSectionBudgetHandoff().handoff(
+        HandoffRepositoryEvidenceSectionBudgetRequest(
+            section_budget_allocation=_allocation(),
+            estimated_inputs=failure,
+        )
+    )
+
+    result = DeterministicRepositoryEvidenceRepresentationPlanner().plan(
+        PlanRepositoryEvidenceRepresentationsRequest(handoff=handoff)
+    )
+
+    assert result is failure
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    (
+        (
+            {"planner_identity": {"name": "admitted_full_file", "version": 2}},
+            "supported planner identity",
+        ),
+        ({"maximum_tokens": 114}, "full model window"),
+        ({"maximum_context_tokens": 100}, "total context maximum"),
+        ({"repository_evidence_capacity_tokens": 37}, "repository-evidence capacity"),
+        ({"planned_representation_tokens": 19}, "exact representation estimate sum"),
+        ({"remaining_repository_evidence_tokens": 17}, "capacity minus planned tokens"),
+    ),
+)
+def test_representation_plan_rejects_inconsistent_accounting_evidence(
+    change: dict[str, object],
+    message: str,
+) -> None:
+    plan = _representation_plan()
+
+    with pytest.raises(ValidationError, match=message):
+        RepositoryEvidenceRepresentationPlan.model_validate({**plan.model_dump(), **change})
+
+
+def test_representation_plan_is_closed_frozen_and_rejects_changed_content() -> None:
+    plan = _representation_plan()
+    representation = plan.planned_representations[0]
+    request = PlanRepositoryEvidenceRepresentationsRequest(handoff=plan.source_handoff)
+
+    with pytest.raises(ValidationError):
+        RepositoryEvidenceRepresentationPlan.model_validate(
+            {**plan.model_dump(), "unknown": "rejected"}
+        )
+    with pytest.raises(ValidationError):
+        PlanRepositoryEvidenceRepresentationsRequest.model_validate(
+            {**request.model_dump(), "unknown": "rejected"}
+        )
+    with pytest.raises(ValidationError, match="preserve its admitted input unchanged"):
+        type(representation).model_validate({**representation.model_dump(), "content": "rewritten"})
+    with pytest.raises(ValidationError):
+        plan.planned_representation_tokens = 19
+    with pytest.raises(ValidationError):
+        request.handoff = plan.source_handoff

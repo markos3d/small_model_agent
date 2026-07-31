@@ -581,6 +581,31 @@ policy, split or truncate content, choose excerpts or representations, load
 knowledge or patterns, render or persist context, register commands, or invoke
 an LLM.
 
+### 1.18 Phase 4 repository-evidence representation planning
+
+The first representation planner is the immutable
+`admitted_full_file` version 1 contract. It accepts one complete
+`RepositoryEvidenceSectionBudgetHandoff`. Successful whole-input selections
+produce exactly one `full_file` representation for each already-admitted input
+in lexical order. Each representation retains the source admitted input and
+repeats its identity, provenance, rank, inclusion reason, complete content,
+input order, and token estimate unchanged. A separate contiguous
+`representation_order` records planning order.
+
+The plan retains the complete handoff and repeats the full model window, total
+context maximum, and repository-evidence capacity under their distinct
+meanings. `planned_representation_tokens` is the exact sum of the unchanged
+admitted estimates.
+`remaining_repository_evidence_tokens` is repository-evidence capacity minus
+that planned sum; both values must also agree with the source whole-input
+selection accounting. Existing retrieval, loading, and estimation failures
+pass through as the same objects instead of becoming plans.
+
+Planning does not reconsider the excluded suffix, rerank inputs, estimate
+tokens again, read or rewrite files, split or truncate content, select excerpts,
+render representations, load knowledge or patterns, persist output, mutate
+source, register commands, or invoke a model.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

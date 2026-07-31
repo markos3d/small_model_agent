@@ -123,3 +123,9 @@ deterministic handoff from that full allocation to existing repository-input
 accounting and whole-input prefix selection. It distinguishes the full model
 window, total context maximum, and canonical repository-evidence capacity while
 preserving complete source content and explicit non-admitted suffix evidence.
+
+`phase4-repository-evidence-representation-planning-v1.json` records the first
+versioned representation-planning contract over that handoff. It projects only
+already-admitted inputs into immutable `full_file` metadata, preserves exact
+content and estimates, and distinguishes planned representation totals and
+remaining repository capacity from the full model and total context maxima.

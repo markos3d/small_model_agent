@@ -125,6 +125,27 @@ No ranking or whole-input prefix rule changes, and the handoff introduces no
 excerpting, representation planning, content changes, rendering, persistence,
 or CLI behavior.
 
+The initial representation-planning contract builds only on a successful
+handoff. `admitted_full_file` version 1 maps every already-admitted input,
+unchanged and in lexical order, to one immutable `full_file` representation.
+The plan preserves the complete handoff, all source metadata and content, exact
+input estimates, exclusions, and selection decisions. Existing failure objects
+pass through unchanged.
+
+Representation accounting remains separate from broader capacities:
+
+- `maximum_tokens` remains the complete model window
+- `maximum_context_tokens` remains the capacity shared by all context sections
+- `repository_evidence_capacity_tokens` remains this section's capacity
+- `planned_representation_tokens` is only the exact admitted representation sum
+- `remaining_repository_evidence_tokens` is section capacity minus that sum
+
+This stage plans metadata only. It does not reconsider exclusions, excerpt,
+split, truncate, render, reload, or rewrite content; rerank or diversify;
+persist output; mutate source; load knowledge or patterns; register a command;
+or use semantic similarity, graph proximity, recency, Git history, quality
+boosts, embeddings, a reranker, or an LLM.
+
 ## 4. Priority order
 
 When budget is exceeded, preserve:

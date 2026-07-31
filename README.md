@@ -283,5 +283,16 @@ values). Repository ranking and selection policy remain unchanged, and no
 content, excerpt, representation, rendering, persistence, mutation, model, or
 CLI behavior is introduced.
 
+The next bounded Phase 4 contract adds deterministic repository-evidence
+representation planning. `admitted_full_file` version 1 preserves the complete
+handoff and creates immutable `full_file` metadata only for inputs already
+admitted by the whole-input prefix policy. Identities, provenance, lexical
+order, source content, token estimates, exclusions, and failure objects remain
+unchanged. Exact planned and remaining repository-evidence token totals stay
+distinct from the full model window, total context maximum, and section
+capacity. The planner does not excerpt, rewrite, split, truncate, render,
+persist, rerank, load knowledge or patterns, mutate source, invoke a model, or
+register a CLI command.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

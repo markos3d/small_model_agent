@@ -193,6 +193,7 @@ Deliverables:
 - end-to-end repository context-input use case (initial deterministic contract complete)
 - section budgets (initial deterministic allocation contract complete)
 - repository-evidence section-budget handoff (initial deterministic contract complete)
+- repository-evidence representation planning (initial full-file contract complete)
 - file excerpting
 - context serializer
 - warnings
@@ -225,6 +226,15 @@ result, routes only the canonical `repository_evidence` capacity into the
 unchanged whole-input prefix policy, and explicitly distinguishes the full
 window, total context maximum, and repository-section capacity. It selects or
 renders no content.
+
+The first versioned representation-planning contract is also complete. It
+preserves that handoff and maps only already-admitted lexical-prefix inputs to
+one immutable `full_file` representation each. Complete source metadata,
+content, estimates, exclusions, and accounting survive unchanged; existing
+failures pass through by identity. Planned representation totals and remaining
+repository capacity are exact and remain semantically separate from the full
+window and total context maximum. Excerpting, rendering, persistence, new
+ranking policy, and CLI registration remain future work.
 
 ## Phase 5 — Benchmark
 

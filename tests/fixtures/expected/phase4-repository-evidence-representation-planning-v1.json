@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "source_fixture": "phase4-repository-evidence-section-budget-handoff-v1.json",
+  "planner_contract": {
+    "name": "admitted_full_file",
+    "version": 1
+  },
+  "result": {
+    "planner_identity": {
+      "name": "admitted_full_file",
+      "version": 1
+    },
+    "maximum_tokens": 300,
+    "maximum_context_tokens": 249,
+    "repository_evidence_capacity_tokens": 92,
+    "planned_representation_tokens": 63,
+    "remaining_repository_evidence_tokens": 29,
+    "representations": [
+      {
+        "representation_kind": "full_file",
+        "candidate_identity": "artifact-component",
+        "path": "src/app/customer/customer-table.component.ts",
+        "lexical_rank": 1,
+        "input_order": 1,
+        "representation_order": 1,
+        "estimated_tokens": 63,
+        "content": "import { Component } from '@angular/core';\n\n@Component({\n  selector: 'app-customer-table',\n  standalone: true,\n  templateUrl: './customer-table.component.html',\n  styleUrl: './customer-table.component.scss'\n})\nexport class CustomerTableComponent {}\n\n"
+      }
+    ],
+    "budget_exclusion_identities_preserved": [
+      "artifact-service"
+    ]
+  }
+}

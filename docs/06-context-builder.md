@@ -235,6 +235,21 @@ estimation or allocation, selection, retrieval policy, content loading,
 unrelated section or packet construction, persistence, mutation, model
 behavior, or CLI registration.
 
+The first deterministic output-contract serializer is
+`canonical_output_contract_section` version 1. It serializes every required
+response element and prohibition one-to-one into separate immutable item types
+in existing canonical order, retaining each exact source directive, identity,
+directive order, and section order.
+
+The complete output-contract plan, warnings serialization and plan, repository
+evidence, every upstream decision and order, exclusions, content and line
+evidence, estimator, estimate, total, remaining capacity, and failure object
+remain unchanged. Closed validation rejects missing, reordered, rewritten,
+invented, duplicated, unknown, or inconsistent serialized directives.
+Serialization adds no Markdown rendering, token estimation or allocation,
+selection, retrieval change, content loading, unrelated section or packet
+construction, persistence, mutation, model behavior, or CLI registration.
+
 ## 4. Priority order
 
 When budget is exceeded, preserve:

@@ -118,6 +118,110 @@ class OutputContractSectionPlan(BaseModel):
         return self
 
 
+class OutputContractSerializerIdentity(BaseModel):
+    """Stable name and version of one output-contract serialization contract."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    name: str = Field(pattern=r"^[a-z][a-z0-9_]*$", strict=True)
+    version: int = Field(gt=0, strict=True)
+
+
+CANONICAL_OUTPUT_CONTRACT_SECTION_SERIALIZER_V1 = OutputContractSerializerIdentity(
+    name="canonical_output_contract_section",
+    version=1,
+)
+
+
+class SerializedRequiredResponseElementDirective(BaseModel):
+    """One required response element serialized without changing its directive."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_directive: RequiredResponseElementDirective
+    identity: RequiredResponseElementIdentity
+    directive_order: int = Field(gt=0, strict=True)
+    section_order: int = Field(gt=0, strict=True)
+
+    @model_validator(mode="after")
+    def validate_item(self) -> SerializedRequiredResponseElementDirective:
+        expected = serialized_required_response_element_directive(
+            self.source_directive,
+            self.section_order,
+        )
+        if self != expected or self.section_order != self.source_directive.directive_order:
+            raise ValueError(
+                "serialized required response element must preserve its directive unchanged"
+            )
+        return self
+
+
+class SerializedOutputProhibitionDirective(BaseModel):
+    """One output prohibition serialized without changing its directive."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_directive: OutputProhibitionDirective
+    identity: OutputProhibitionIdentity
+    directive_order: int = Field(gt=0, strict=True)
+    section_order: int = Field(gt=0, strict=True)
+
+    @model_validator(mode="after")
+    def validate_item(self) -> SerializedOutputProhibitionDirective:
+        expected = serialized_output_prohibition_directive(
+            self.source_directive,
+            self.section_order,
+        )
+        if self != expected or self.section_order != self.source_directive.directive_order:
+            raise ValueError("serialized output prohibition must preserve its directive unchanged")
+        return self
+
+
+class SerializedOutputContractSection(BaseModel):
+    """Canonical structured output contract over one complete directive plan."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_output_contract_plan: OutputContractSectionPlan
+    serializer_identity: OutputContractSerializerIdentity
+    section: ContextSectionIdentity
+    required_response_elements: tuple[SerializedRequiredResponseElementDirective, ...]
+    prohibitions: tuple[SerializedOutputProhibitionDirective, ...]
+
+    @model_validator(mode="after")
+    def validate_section(self) -> SerializedOutputContractSection:
+        if self.serializer_identity != CANONICAL_OUTPUT_CONTRACT_SECTION_SERIALIZER_V1:
+            raise ValueError("output-contract section requires the supported serializer identity")
+        if self.section is not ContextSectionIdentity.OUTPUT_CONTRACT:
+            raise ValueError("serialized output contract must use the output-contract identity")
+
+        expected_requirements = tuple(
+            serialized_required_response_element_directive(directive, section_order)
+            for section_order, directive in enumerate(
+                self.source_output_contract_plan.required_response_elements,
+                start=1,
+            )
+        )
+        if self.required_response_elements != expected_requirements:
+            raise ValueError(
+                "serialized required response elements must preserve every directive "
+                "in canonical order"
+            )
+
+        expected_prohibitions = tuple(
+            serialized_output_prohibition_directive(directive, section_order)
+            for section_order, directive in enumerate(
+                self.source_output_contract_plan.prohibitions,
+                start=1,
+            )
+        )
+        if self.prohibitions != expected_prohibitions:
+            raise ValueError(
+                "serialized output prohibitions must preserve every directive in canonical order"
+            )
+        return self
+
+
 def canonical_required_response_element_directives() -> tuple[
     RequiredResponseElementDirective, ...
 ]:
@@ -141,4 +245,32 @@ def canonical_output_prohibition_directives() -> tuple[OutputProhibitionDirectiv
             directive_order=order,
         )
         for order, identity in enumerate(CANONICAL_OUTPUT_PROHIBITIONS, start=1)
+    )
+
+
+def serialized_required_response_element_directive(
+    directive: RequiredResponseElementDirective,
+    section_order: int,
+) -> SerializedRequiredResponseElementDirective:
+    """Project one required response element into its unchanged serialized form."""
+
+    return SerializedRequiredResponseElementDirective.model_construct(
+        source_directive=directive,
+        identity=directive.identity,
+        directive_order=directive.directive_order,
+        section_order=section_order,
+    )
+
+
+def serialized_output_prohibition_directive(
+    directive: OutputProhibitionDirective,
+    section_order: int,
+) -> SerializedOutputProhibitionDirective:
+    """Project one output prohibition into its unchanged serialized form."""
+
+    return SerializedOutputProhibitionDirective.model_construct(
+        source_directive=directive,
+        identity=directive.identity,
+        directive_order=directive.directive_order,
+        section_order=section_order,
     )

@@ -165,3 +165,10 @@ context-only output-contract planning boundary over that complete serialized
 warnings section. It keeps required response elements distinct from
 prohibitions, represents both as closed identities in documented order, and
 preserves the entire nested source and budget-only suffix evidence unchanged.
+
+`phase4-output-contract-section-serialization-v1.json` records the initial
+versioned structured output-contract serialization boundary over that complete
+plan. It maps every required response element and prohibition one-to-one into
+separate immutable item types in canonical order, preserving exact source
+directives, identities, directive and section order, the entire nested warnings
+and repository-evidence chain, budget-only suffix evidence, and failures.

@@ -351,5 +351,18 @@ estimate or allocate output-contract tokens, select content, revisit retrieval,
 load sources, build other sections or a packet, persist or mutate state, invoke
 a model, or register context CLI behavior.
 
+The `canonical_output_contract_section` version 1 serializer now maps every
+required response element and prohibition one-to-one into separate immutable
+item types in their existing canonical order. Each item retains its exact
+source directive, identity, directive order, and section order. The complete
+output-contract plan and its nested warnings and repository-evidence chain
+remain unchanged, including every decision, exclusion, content value, line
+range, estimator, estimate, total, remaining capacity, and failure boundary.
+Closed validation rejects missing, reordered, rewritten, invented, duplicated,
+unknown, or inconsistent serialized directives. Serialization adds no Markdown
+rendering, output-contract token accounting, budgeting, selection, retrieval,
+source loading, packet construction, persistence, mutation, model behavior, or
+CLI registration.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

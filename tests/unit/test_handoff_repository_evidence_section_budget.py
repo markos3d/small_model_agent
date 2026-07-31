@@ -57,6 +57,10 @@ from smc.application.select_repository_candidates import (
     DeterministicRepositoryCandidateSelector,
     SelectRepositoryCandidatesRequest,
 )
+from smc.application.serialize_output_contract import (
+    DeterministicOutputContractSerializer,
+    SerializeOutputContractRequest,
+)
 from smc.application.serialize_repository_evidence import (
     DeterministicRepositoryEvidenceSerializer,
     SerializeRepositoryEvidenceRequest,
@@ -73,12 +77,16 @@ from smc.domain.context_input import (
     RepositoryContextTokenEstimatorIdentity,
 )
 from smc.domain.output_contract import (
+    CANONICAL_OUTPUT_CONTRACT_SECTION_SERIALIZER_V1,
     CONTEXT_ONLY_OUTPUT_CONTRACT_PLANNER_V1,
     OutputContractSectionPlan,
     OutputProhibitionDirective,
     OutputProhibitionIdentity,
     RequiredResponseElementDirective,
     RequiredResponseElementIdentity,
+    SerializedOutputContractSection,
+    SerializedOutputProhibitionDirective,
+    SerializedRequiredResponseElementDirective,
 )
 from smc.domain.repository_evidence import (
     ADMITTED_FULL_FILE_LINE_EXCERPTER_V1,
@@ -1165,3 +1173,143 @@ def test_output_contract_models_reject_reordered_rewritten_invented_and_mutable_
         requirement.directive_order = 2
     with pytest.raises(ValidationError):
         request.repository_warnings_result = plan.source_repository_warnings_section
+
+
+def _serialized_output_contract() -> SerializedOutputContractSection:
+    result = DeterministicOutputContractSerializer().serialize(
+        SerializeOutputContractRequest(output_contract_result=_output_contract_plan())
+    )
+    assert isinstance(result, SerializedOutputContractSection)
+    return result
+
+
+def test_output_contract_serializer_preserves_complete_plan_and_distinct_directives() -> None:
+    plan = _output_contract_plan()
+    result = DeterministicOutputContractSerializer().serialize(
+        SerializeOutputContractRequest(output_contract_result=plan)
+    )
+
+    assert isinstance(result, SerializedOutputContractSection)
+    assert result.source_output_contract_plan is plan
+    assert result.serializer_identity is CANONICAL_OUTPUT_CONTRACT_SECTION_SERIALIZER_V1
+    assert result.section is ContextSectionIdentity.OUTPUT_CONTRACT
+    assert tuple(item.source_directive for item in result.required_response_elements) == (
+        plan.required_response_elements
+    )
+    assert tuple(item.source_directive for item in result.prohibitions) == plan.prohibitions
+    assert [item.identity for item in result.required_response_elements] == [
+        RequiredResponseElementIdentity.CONCISE_TASK_INTERPRETATION,
+        RequiredResponseElementIdentity.FILES_THAT_SHOULD_CHANGE,
+        RequiredResponseElementIdentity.IMPLEMENTATION_PLAN,
+        RequiredResponseElementIdentity.RISKS_AND_UNKNOWNS,
+    ]
+    assert [item.section_order for item in result.required_response_elements] == [1, 2, 3, 4]
+    assert [item.identity for item in result.prohibitions] == [
+        OutputProhibitionIdentity.WRITE_CODE,
+        OutputProhibitionIdentity.CALL_TOOLS_NOT_LISTED_BY_RUNTIME,
+    ]
+    assert [item.section_order for item in result.prohibitions] == [1, 2]
+
+    warnings = plan.source_repository_warnings_section
+    evidence = warnings.source_warnings_plan.source_repository_evidence_section
+    handoff = evidence.source_excerpt_plan.source_representation_plan.source_handoff
+    selection = handoff.repository_context_input_result
+    assert isinstance(selection, RepositoryContextInputBudgetSelection)
+    assert result.source_output_contract_plan.source_repository_warnings_section is warnings
+    assert [item.candidate_identity for item in selection.budget_exclusions] == [
+        selection.estimated_inputs[1].candidate_identity
+    ]
+
+
+def test_output_contract_serializer_preserves_existing_failures() -> None:
+    failure = DeterministicRepositoryCandidateRetrievalCoordinator().retrieve(
+        RunRepositoryCandidateRetrievalRequest(text=" Modify customer component", artifacts=())
+    )
+    assert isinstance(failure, RepositoryCandidateRetrievalFailure)
+
+    result = DeterministicOutputContractSerializer().serialize(
+        SerializeOutputContractRequest(output_contract_result=failure)
+    )
+
+    assert result is failure
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    (
+        (
+            {
+                "serializer_identity": {
+                    "name": "canonical_output_contract_section",
+                    "version": 2,
+                }
+            },
+            "supported serializer identity",
+        ),
+        ({"section": "warnings"}, "output-contract identity"),
+        ({"required_response_elements": ()}, "every directive"),
+        ({"prohibitions": ()}, "every directive"),
+    ),
+)
+def test_output_contract_serializer_rejects_missing_or_inconsistent_directives(
+    change: dict[str, object],
+    message: str,
+) -> None:
+    section = _serialized_output_contract()
+
+    with pytest.raises(ValidationError, match=message):
+        SerializedOutputContractSection.model_validate({**section.model_dump(), **change})
+
+
+def test_serialized_output_contract_models_reject_rewritten_invented_and_mutable_data() -> None:
+    section = _serialized_output_contract()
+    requirement = section.required_response_elements[0]
+    prohibition = section.prohibitions[0]
+    request = SerializeOutputContractRequest(
+        output_contract_result=section.source_output_contract_plan
+    )
+
+    with pytest.raises(ValidationError, match="preserve its directive unchanged"):
+        SerializedRequiredResponseElementDirective.model_validate(
+            {**requirement.model_dump(), "section_order": 2}
+        )
+    with pytest.raises(ValidationError, match="preserve its directive unchanged"):
+        SerializedOutputProhibitionDirective.model_validate(
+            {**prohibition.model_dump(), "directive_order": 2}
+        )
+    with pytest.raises(ValidationError):
+        SerializedRequiredResponseElementDirective.model_validate(
+            {**requirement.model_dump(), "identity": "invented_requirement"}
+        )
+    with pytest.raises(ValidationError):
+        SerializedOutputProhibitionDirective.model_validate(
+            {**prohibition.model_dump(), "identity": "invented_prohibition"}
+        )
+    with pytest.raises(ValidationError, match="canonical order"):
+        SerializedOutputContractSection.model_validate(
+            {
+                **section.model_dump(),
+                "required_response_elements": tuple(
+                    reversed(section.model_dump()["required_response_elements"])
+                ),
+            }
+        )
+    with pytest.raises(ValidationError, match="canonical order"):
+        SerializedOutputContractSection.model_validate(
+            {
+                **section.model_dump(),
+                "prohibitions": (section.model_dump()["prohibitions"][0],) * 2,
+            }
+        )
+    with pytest.raises(ValidationError):
+        SerializedOutputContractSection.model_validate(
+            {**section.model_dump(), "unknown": "rejected"}
+        )
+    with pytest.raises(ValidationError):
+        SerializeOutputContractRequest.model_validate(
+            {**request.model_dump(), "unknown": "rejected"}
+        )
+    with pytest.raises(ValidationError):
+        requirement.section_order = 2
+    with pytest.raises(ValidationError):
+        request.output_contract_result = section.source_output_contract_plan

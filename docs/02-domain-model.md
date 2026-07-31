@@ -745,6 +745,32 @@ complete packet, persist output, mutate source, register a CLI command, or use
 semantic, graph, recency, Git-history, quality-boost, embedding, reranking, or
 model-based policy.
 
+### 1.24 Phase 4 context-only output-contract section serialization
+
+The initial serializer is `canonical_output_contract_section` version 1. It
+consumes only a complete successful `OutputContractSectionPlan` and maps every
+required response element and prohibition one-to-one into separate closed,
+immutable serialized directive types. Each serialized item preserves the exact
+source directive, identity, canonical directive order, and one-based section
+order. The two directive categories remain structurally distinct.
+
+The serialized section keeps the complete output-contract plan as its source.
+This transitively preserves the serialized warnings section, warnings plan,
+serialized repository-evidence source, every nested excerpt, representation,
+section-budget allocation, retrieval and context-input decision, lexical and
+pipeline order, ranking and prefix decision, hard-filter exclusion, budget-only
+suffix exclusion, content, line range, estimator identity, estimate, total,
+remaining capacity, and failure object unchanged. Missing, reordered,
+rewritten, invented, unknown, duplicated, or inconsistent serialized
+directives are rejected; existing failures pass through by identity.
+
+This contract does not render human Markdown, estimate output-contract tokens,
+allocate or select within its budget, reconsider retrieval, classify or rerank
+inputs, load files, knowledge, or patterns, build unrelated context sections,
+render or persist a complete packet, register CLI commands, mutate source, or
+introduce semantic, graph, recency, Git-history, quality-boost, embedding,
+reranking, or model-based policy.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

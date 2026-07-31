@@ -197,6 +197,7 @@ Deliverables:
 - file excerpting (initial deterministic full-file line-range contract complete)
 - repository-evidence section serialization (initial deterministic contract complete)
 - context-only output-contract section planning (initial deterministic contract complete)
+- context-only output-contract section serialization (initial deterministic contract complete)
 - context serializer
 - warnings (initial hard-filter planning and structured serialization contracts complete)
 - context explanation
@@ -266,6 +267,15 @@ in canonical order. It performs no rendering, token estimation, budget
 allocation or selection, retrieval change, source loading, unrelated section
 or packet construction, persistence, mutation, model invocation, or CLI
 registration.
+
+The initial output-contract serializer is also complete.
+`canonical_output_contract_section` version 1 maps every required response
+element and prohibition one-to-one into distinct immutable serialized item
+types in canonical order. It preserves the complete output-contract plan and
+all nested warnings, evidence, decisions, orders, exclusions, content, line and
+accounting values, plus failures by identity. It performs no rendering, token
+estimation or allocation, selection, retrieval change, source loading, packet
+construction, persistence, mutation, model invocation, or CLI registration.
 
 ## Phase 5 — Benchmark
 

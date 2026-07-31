@@ -194,7 +194,7 @@ Deliverables:
 - section budgets (initial deterministic allocation contract complete)
 - repository-evidence section-budget handoff (initial deterministic contract complete)
 - repository-evidence representation planning (initial full-file contract complete)
-- file excerpting
+- file excerpting (initial deterministic full-file line-range contract complete)
 - context serializer
 - warnings
 - context explanation
@@ -233,8 +233,16 @@ one immutable `full_file` representation each. Complete source metadata,
 content, estimates, exclusions, and accounting survive unchanged; existing
 failures pass through by identity. Planned representation totals and remaining
 repository capacity are exact and remain semantically separate from the full
-window and total context maximum. Excerpting, rendering, persistence, new
-ranking policy, and CLI registration remain future work.
+window and total context maximum.
+
+The initial versioned file-excerpting contract is also complete.
+`admitted_full_file_lines` version 1 maps each planned full-file representation
+to one exact one-based line-range excerpt without changing content, metadata,
+order, estimates, exclusions, or failure objects. It distinguishes planned
+representation tokens, excerpt tokens, and remaining repository capacity and
+validates complete LF-delimited line evidence and exact accounting. Partial
+range selection, rendering, persistence, new ranking policy, and CLI
+registration remain future work.
 
 ## Phase 5 — Benchmark
 

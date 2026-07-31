@@ -146,6 +146,32 @@ persist output; mutate source; load knowledge or patterns; register a command;
 or use semantic similarity, graph proximity, recency, Git history, quality
 boosts, embeddings, a reranker, or an LLM.
 
+The first deterministic file-excerpting contract is
+`admitted_full_file_lines` version 1. It consumes only a successful complete
+representation plan and maps every `full_file` representation to one
+`full_file_line_range` excerpt. Content and all source decisions remain
+unchanged. One-based inclusive line evidence covers every LF-delimited physical
+line; empty content has zero lines and absent boundaries. Existing upstream
+failures pass through unchanged.
+
+Excerpt accounting keeps all capacities and totals explicit:
+
+- `maximum_tokens` is still the complete model window
+- `maximum_context_tokens` is still the capacity shared by all sections
+- `repository_evidence_capacity_tokens` is still this section's capacity
+- `planned_representation_tokens` is preserved from representation planning
+- `excerpt_tokens` is the exact sum of excerpt estimates
+- `remaining_repository_evidence_tokens` is section capacity minus excerpt tokens
+
+Because this initial excerpt contract preserves complete full-file content,
+the excerpt total equals the planned representation total and the remaining
+capacity equals the source plan's remaining capacity. Closed immutable
+validation rejects missing excerpts, altered order, content, line evidence,
+estimator identity, estimates, totals, or capacities. It adds no partial-range
+selection, new ranking, rendering, persistence, mutation, knowledge or pattern
+loading, CLI behavior, semantic retrieval, graph policy, recency, history,
+quality boosts, embeddings, reranking, or model invocation.
+
 ## 4. Priority order
 
 When budget is exceeded, preserve:

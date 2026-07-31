@@ -16,6 +16,10 @@ from smc.application.estimate_repository_context_input_tokens import (
     DeterministicRepositoryContextInputTokenEstimator,
     EstimateRepositoryContextInputTokensRequest,
 )
+from smc.application.excerpt_repository_evidence_files import (
+    DeterministicRepositoryEvidenceFileExcerpter,
+    ExcerptRepositoryEvidenceFilesRequest,
+)
 from smc.application.handoff_repository_evidence_section_budget import (
     DeterministicRepositoryEvidenceSectionBudgetHandoff,
     HandoffRepositoryEvidenceSectionBudgetRequest,
@@ -53,10 +57,15 @@ from smc.domain.context_input import (
     RepositoryContextTokenEstimatorIdentity,
 )
 from smc.domain.repository_evidence import (
+    ADMITTED_FULL_FILE_LINE_EXCERPTER_V1,
     ADMITTED_FULL_FILE_REPRESENTATION_PLANNER_V1,
+    RepositoryEvidenceExcerptKind,
+    RepositoryEvidenceExcerptPlan,
+    RepositoryEvidenceLineRange,
     RepositoryEvidenceRepresentationKind,
     RepositoryEvidenceRepresentationPlan,
     RepositoryEvidenceSectionBudgetHandoff,
+    repository_evidence_line_count,
 )
 from smc.domain.retrieval_explanation import RepositoryCandidateRetrievalFailure
 
@@ -80,10 +89,12 @@ def _artifact(identity: str, path: str) -> RepositoryArtifact:
 
 @dataclass(frozen=True)
 class _Reader:
+    content: str | None = None
+
     def read(self, relative_path: str) -> RepositoryContextContent:
         return RepositoryContextContent(
             relative_path=relative_path,
-            text=f"complete:{relative_path}",
+            text=(f"complete:{relative_path}" if self.content is None else self.content),
         )
 
 
@@ -111,6 +122,7 @@ class _Estimator:
 
 def _estimated_inputs(
     estimates: tuple[int, ...] = (20, 19),
+    content: str | None = None,
 ) -> EstimatedRepositoryContextInputs:
     artifacts = (
         _artifact("artifact-a", "src/customer-a.component.ts"),
@@ -131,7 +143,7 @@ def _estimated_inputs(
     plan = DeterministicRepositoryContextInputPlanner().plan(
         PlanRepositoryContextInputsRequest(selection=selection)
     )
-    loaded = DeterministicRepositoryContextInputLoader(_Reader()).load(
+    loaded = DeterministicRepositoryContextInputLoader(_Reader(content)).load(
         LoadRepositoryContextInputsRequest(plan=plan)
     )
     estimated = DeterministicRepositoryContextInputTokenEstimator(_Estimator(estimates)).estimate(
@@ -276,11 +288,12 @@ def test_handoff_request_is_closed_frozen_and_preserves_strict_contracts() -> No
 
 def _representation_plan(
     estimates: tuple[int, ...] = (20, 19),
+    content: str | None = None,
 ) -> RepositoryEvidenceRepresentationPlan:
     handoff = DeterministicRepositoryEvidenceSectionBudgetHandoff().handoff(
         HandoffRepositoryEvidenceSectionBudgetRequest(
             section_budget_allocation=_allocation(),
-            estimated_inputs=_estimated_inputs(estimates),
+            estimated_inputs=_estimated_inputs(estimates, content),
         )
     )
     result = DeterministicRepositoryEvidenceRepresentationPlanner().plan(
@@ -390,3 +403,182 @@ def test_representation_plan_is_closed_frozen_and_rejects_changed_content() -> N
         plan.planned_representation_tokens = 19
     with pytest.raises(ValidationError):
         request.handoff = plan.source_handoff
+
+
+def _excerpt_plan(
+    estimates: tuple[int, ...] = (20, 19),
+    content: str | None = None,
+) -> RepositoryEvidenceExcerptPlan:
+    representation_plan = _representation_plan(estimates, content)
+    result = DeterministicRepositoryEvidenceFileExcerpter().excerpt(
+        ExcerptRepositoryEvidenceFilesRequest(
+            representation_result=representation_plan,
+        )
+    )
+    assert isinstance(result, RepositoryEvidenceExcerptPlan)
+    return result
+
+
+def test_excerpt_plan_preserves_the_complete_representation_plan_and_accounting() -> None:
+    plan = _excerpt_plan()
+    representation_plan = plan.source_representation_plan
+    selection = representation_plan.source_handoff.repository_context_input_result
+    assert isinstance(selection, RepositoryContextInputBudgetSelection)
+
+    assert plan.excerpting_identity is ADMITTED_FULL_FILE_LINE_EXCERPTER_V1
+    assert plan.estimator_identity == selection.estimator_identity
+    assert plan.maximum_tokens == 113
+    assert plan.maximum_context_tokens == 101
+    assert plan.repository_evidence_capacity_tokens == 38
+    assert plan.planned_representation_tokens == 20
+    assert plan.excerpt_tokens == 20
+    assert plan.remaining_repository_evidence_tokens == 18
+    assert len(plan.excerpts) == 1
+    excerpt = plan.excerpts[0]
+    representation = representation_plan.planned_representations[0]
+    assert excerpt.source_representation is representation
+    assert excerpt.excerpt_kind is RepositoryEvidenceExcerptKind.FULL_FILE_LINE_RANGE
+    assert excerpt.candidate_identity == representation.candidate_identity
+    assert excerpt.provenance == representation.provenance
+    assert excerpt.lexical_rank == representation.lexical_rank
+    assert excerpt.inclusion_reason is representation.inclusion_reason
+    assert excerpt.content == representation.content
+    assert excerpt.input_order == representation.input_order
+    assert excerpt.representation_order == representation.representation_order
+    assert excerpt.excerpt_order == 1
+    assert excerpt.line_range == RepositoryEvidenceLineRange(
+        source_line_count=1,
+        start_line=1,
+        end_line=1,
+        excerpt_line_count=1,
+    )
+    assert excerpt.estimator_identity == selection.estimator_identity
+    assert excerpt.estimated_tokens == representation.estimated_tokens
+    assert [item.estimated_tokens for item in selection.budget_exclusions] == [19]
+
+
+def test_excerpt_plan_preserves_empty_admitted_prefix_and_existing_failures() -> None:
+    empty_plan = _excerpt_plan((39, 1))
+    assert empty_plan.excerpts == ()
+    assert empty_plan.planned_representation_tokens == 0
+    assert empty_plan.excerpt_tokens == 0
+    assert empty_plan.remaining_repository_evidence_tokens == 38
+
+    failure = DeterministicRepositoryCandidateRetrievalCoordinator().retrieve(
+        RunRepositoryCandidateRetrievalRequest(
+            text=" Modify customer component",
+            artifacts=(),
+        )
+    )
+    assert isinstance(failure, RepositoryCandidateRetrievalFailure)
+    handoff = DeterministicRepositoryEvidenceSectionBudgetHandoff().handoff(
+        HandoffRepositoryEvidenceSectionBudgetRequest(
+            section_budget_allocation=_allocation(),
+            estimated_inputs=failure,
+        )
+    )
+    representation_result = DeterministicRepositoryEvidenceRepresentationPlanner().plan(
+        PlanRepositoryEvidenceRepresentationsRequest(handoff=handoff)
+    )
+
+    result = DeterministicRepositoryEvidenceFileExcerpter().excerpt(
+        ExcerptRepositoryEvidenceFilesRequest(
+            representation_result=representation_result,
+        )
+    )
+
+    assert result is failure
+
+
+def test_excerpt_plan_records_complete_zero_line_evidence_for_an_empty_file() -> None:
+    plan = _excerpt_plan((0, 39), "")
+
+    assert len(plan.excerpts) == 1
+    excerpt = plan.excerpts[0]
+    assert excerpt.content == ""
+    assert excerpt.line_range == RepositoryEvidenceLineRange(
+        source_line_count=0,
+        start_line=None,
+        end_line=None,
+        excerpt_line_count=0,
+    )
+    assert excerpt.estimated_tokens == 0
+    assert plan.planned_representation_tokens == 0
+    assert plan.excerpt_tokens == 0
+    assert plan.remaining_repository_evidence_tokens == 38
+
+
+@pytest.mark.parametrize(
+    ("content", "expected"),
+    (
+        ("", 0),
+        ("one", 1),
+        ("one\n", 1),
+        ("one\ntwo", 2),
+        ("one\ntwo\n", 2),
+        ("\n", 1),
+    ),
+)
+def test_excerpt_line_count_is_exact_for_lf_delimited_physical_lines(
+    content: str,
+    expected: int,
+) -> None:
+    assert repository_evidence_line_count(content) == expected
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    (
+        (
+            {"excerpting_identity": {"name": "admitted_full_file_lines", "version": 2}},
+            "supported excerpting identity",
+        ),
+        ({"maximum_tokens": 114}, "full model window"),
+        ({"maximum_context_tokens": 100}, "total context maximum"),
+        ({"repository_evidence_capacity_tokens": 37}, "repository-evidence capacity"),
+        ({"planned_representation_tokens": 19}, "planned representation total"),
+        ({"excerpt_tokens": 19}, "exact excerpt estimate sum"),
+        ({"remaining_repository_evidence_tokens": 17}, "capacity minus excerpt tokens"),
+    ),
+)
+def test_excerpt_plan_rejects_inconsistent_accounting_evidence(
+    change: dict[str, object],
+    message: str,
+) -> None:
+    plan = _excerpt_plan()
+
+    with pytest.raises(ValidationError, match=message):
+        RepositoryEvidenceExcerptPlan.model_validate({**plan.model_dump(), **change})
+
+
+def test_excerpt_models_are_closed_frozen_and_reject_incomplete_line_evidence() -> None:
+    plan = _excerpt_plan()
+    excerpt = plan.excerpts[0]
+    request = ExcerptRepositoryEvidenceFilesRequest(
+        representation_result=plan.source_representation_plan
+    )
+
+    with pytest.raises(ValidationError):
+        RepositoryEvidenceExcerptPlan.model_validate({**plan.model_dump(), "unknown": "rejected"})
+    with pytest.raises(ValidationError):
+        ExcerptRepositoryEvidenceFilesRequest.model_validate(
+            {**request.model_dump(), "unknown": "rejected"}
+        )
+    with pytest.raises(ValidationError, match="include every source line exactly once"):
+        type(excerpt).model_validate(
+            {
+                **excerpt.model_dump(),
+                "line_range": {
+                    "source_line_count": 1,
+                    "start_line": 1,
+                    "end_line": None,
+                    "excerpt_line_count": 1,
+                },
+            }
+        )
+    with pytest.raises(ValidationError, match="preserve its representation and evidence"):
+        type(excerpt).model_validate({**excerpt.model_dump(), "content": "rewritten"})
+    with pytest.raises(ValidationError):
+        plan.excerpt_tokens = 19
+    with pytest.raises(ValidationError):
+        request.representation_result = plan.source_representation_plan

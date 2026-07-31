@@ -129,3 +129,10 @@ versioned representation-planning contract over that handoff. It projects only
 already-admitted inputs into immutable `full_file` metadata, preserves exact
 content and estimates, and distinguishes planned representation totals and
 remaining repository capacity from the full model and total context maxima.
+
+`phase4-repository-evidence-file-excerpting-v1.json` records the initial
+versioned file-excerpting contract over that complete representation plan. It
+maps every planned full file to one immutable one-based line range, preserves
+content, metadata, order, estimator and token evidence, retains excluded suffix
+evidence, and distinguishes planned, excerpt, remaining, section, context, and
+model-window accounting.

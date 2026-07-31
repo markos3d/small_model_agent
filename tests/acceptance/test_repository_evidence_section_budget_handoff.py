@@ -16,6 +16,10 @@ from smc.application.estimate_repository_context_input_tokens import (
     DeterministicRepositoryContextInputTokenEstimator,
     EstimateRepositoryContextInputTokensRequest,
 )
+from smc.application.excerpt_repository_evidence_files import (
+    DeterministicRepositoryEvidenceFileExcerpter,
+    ExcerptRepositoryEvidenceFilesRequest,
+)
 from smc.application.handoff_repository_evidence_section_budget import (
     DeterministicRepositoryEvidenceSectionBudgetHandoff,
     HandoffRepositoryEvidenceSectionBudgetRequest,
@@ -48,7 +52,9 @@ from smc.domain.context_input import (
     RepositoryContextInputPlan,
 )
 from smc.domain.repository_evidence import (
+    ADMITTED_FULL_FILE_LINE_EXCERPTER_V1,
     ADMITTED_FULL_FILE_REPRESENTATION_PLANNER_V1,
+    RepositoryEvidenceExcerptPlan,
     RepositoryEvidenceRepresentationPlan,
 )
 
@@ -58,15 +64,22 @@ EXPECTED = EXPECTED_ROOT / "phase4-repository-evidence-section-budget-handoff-v1
 REPRESENTATION_EXPECTED = (
     EXPECTED_ROOT / "phase4-repository-evidence-representation-planning-v1.json"
 )
+EXCERPT_EXPECTED = EXPECTED_ROOT / "phase4-repository-evidence-file-excerpting-v1.json"
 REPOSITORY = FIXTURE_ROOT / "angular_spring_repository"
 
 
 def test_versioned_repository_evidence_section_budget_handoff_contract() -> None:
     expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
     representation_expected = json.loads(REPRESENTATION_EXPECTED.read_text(encoding="utf-8"))
+    excerpt_expected = json.loads(EXCERPT_EXPECTED.read_text(encoding="utf-8"))
     assert expected["schema_version"] == 1
     assert representation_expected["schema_version"] == 1
+    assert excerpt_expected["schema_version"] == 1
     assert representation_expected["source_fixture"] == EXPECTED.name
+    assert excerpt_expected["source_fixture"] == REPRESENTATION_EXPECTED.name
+    assert excerpt_expected["excerpting_contract"] == (
+        ADMITTED_FULL_FILE_LINE_EXCERPTER_V1.model_dump(mode="json")
+    )
     assert representation_expected["planner_contract"] == (
         ADMITTED_FULL_FILE_REPRESENTATION_PLANNER_V1.model_dump(mode="json")
     )
@@ -173,3 +186,44 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
         ],
     }
     assert representation_actual == representation_expected["result"]
+
+    excerpt_result = DeterministicRepositoryEvidenceFileExcerpter().excerpt(
+        ExcerptRepositoryEvidenceFilesRequest(
+            representation_result=plan_result,
+        )
+    )
+    assert isinstance(excerpt_result, RepositoryEvidenceExcerptPlan)
+    assert excerpt_result.source_representation_plan is plan_result
+    source_representation = plan_result.planned_representations[0]
+    assert excerpt_result.excerpts[0].source_representation is source_representation
+    excerpt_actual = {
+        "excerpting_identity": excerpt_result.excerpting_identity.model_dump(mode="json"),
+        "estimator_identity": excerpt_result.estimator_identity.model_dump(mode="json"),
+        "maximum_tokens": excerpt_result.maximum_tokens,
+        "maximum_context_tokens": excerpt_result.maximum_context_tokens,
+        "repository_evidence_capacity_tokens": (excerpt_result.repository_evidence_capacity_tokens),
+        "planned_representation_tokens": excerpt_result.planned_representation_tokens,
+        "excerpt_tokens": excerpt_result.excerpt_tokens,
+        "remaining_repository_evidence_tokens": (
+            excerpt_result.remaining_repository_evidence_tokens
+        ),
+        "excerpts": [
+            {
+                "excerpt_kind": item.excerpt_kind.value,
+                "candidate_identity": item.candidate_identity.value,
+                "path": item.provenance.path,
+                "lexical_rank": item.lexical_rank,
+                "input_order": item.input_order,
+                "representation_order": item.representation_order,
+                "excerpt_order": item.excerpt_order,
+                "line_range": item.line_range.model_dump(mode="json"),
+                "estimated_tokens": item.estimated_tokens,
+                "content": item.content,
+            }
+            for item in excerpt_result.excerpts
+        ],
+        "budget_exclusion_identities_preserved": [
+            item.candidate_identity.value for item in result.budget_exclusions
+        ],
+    }
+    assert excerpt_actual == excerpt_expected["result"]

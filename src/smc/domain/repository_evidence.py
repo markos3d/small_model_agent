@@ -14,6 +14,7 @@ from smc.domain.context_input import (
     RepositoryContextInputBudgetSelection,
     RepositoryContextInputLoadingFailure,
     RepositoryContextTokenEstimationFailure,
+    RepositoryContextTokenEstimatorIdentity,
 )
 from smc.domain.retrieval_candidate import (
     RepositoryArtifactProvenance,
@@ -186,6 +187,156 @@ class RepositoryEvidenceRepresentationPlan(BaseModel):
         return self
 
 
+class RepositoryEvidenceExcerptKind(StrEnum):
+    """Closed excerpt kinds supported by deterministic excerpting."""
+
+    FULL_FILE_LINE_RANGE = "full_file_line_range"
+
+
+class RepositoryEvidenceExcerptingIdentity(BaseModel):
+    """Stable name and version of one repository-evidence excerpting contract."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    name: str = Field(pattern=r"^[a-z][a-z0-9_]*$", strict=True)
+    version: int = Field(gt=0, strict=True)
+
+
+ADMITTED_FULL_FILE_LINE_EXCERPTER_V1 = RepositoryEvidenceExcerptingIdentity(
+    name="admitted_full_file_lines",
+    version=1,
+)
+
+
+class RepositoryEvidenceLineRange(BaseModel):
+    """Exact one-based line evidence for one unchanged full-file excerpt."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_line_count: int = Field(ge=0, strict=True)
+    start_line: int | None = Field(default=None, gt=0, strict=True)
+    end_line: int | None = Field(default=None, gt=0, strict=True)
+    excerpt_line_count: int = Field(ge=0, strict=True)
+
+    @model_validator(mode="after")
+    def validate_line_range(self) -> RepositoryEvidenceLineRange:
+        if self.source_line_count == 0:
+            if (
+                self.start_line is not None
+                or self.end_line is not None
+                or self.excerpt_line_count != 0
+            ):
+                raise ValueError("empty source line evidence requires no line boundaries")
+            return self
+        if (
+            self.start_line != 1
+            or self.end_line != self.source_line_count
+            or self.excerpt_line_count != self.source_line_count
+        ):
+            raise ValueError("full-file line evidence must include every source line exactly once")
+        return self
+
+
+class RepositoryEvidenceExcerpt(BaseModel):
+    """One exact full-file line excerpt projected from a planned representation."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_representation: PlannedRepositoryEvidenceRepresentation
+    excerpt_kind: RepositoryEvidenceExcerptKind
+    candidate_identity: RetrievalCandidateIdentity
+    provenance: RepositoryArtifactProvenance
+    lexical_rank: int = Field(gt=0, strict=True)
+    inclusion_reason: RetrievalExplanationReasonCode
+    content: str
+    input_order: int = Field(gt=0, strict=True)
+    representation_order: int = Field(gt=0, strict=True)
+    excerpt_order: int = Field(gt=0, strict=True)
+    line_range: RepositoryEvidenceLineRange
+    estimator_identity: RepositoryContextTokenEstimatorIdentity
+    estimated_tokens: int = Field(ge=0, strict=True)
+
+    @model_validator(mode="after")
+    def validate_excerpt(self) -> RepositoryEvidenceExcerpt:
+        expected = repository_evidence_full_file_excerpt(
+            self.source_representation,
+            self.estimator_identity,
+            self.excerpt_order,
+        )
+        if self != expected:
+            raise ValueError(
+                "repository-evidence excerpt must preserve its representation and evidence"
+            )
+        return self
+
+
+class RepositoryEvidenceExcerptPlan(BaseModel):
+    """Exact line excerpts and accounting over one complete representation plan."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_representation_plan: RepositoryEvidenceRepresentationPlan
+    excerpting_identity: RepositoryEvidenceExcerptingIdentity
+    estimator_identity: RepositoryContextTokenEstimatorIdentity
+    maximum_tokens: int = Field(gt=0, strict=True)
+    maximum_context_tokens: int = Field(gt=0, strict=True)
+    repository_evidence_capacity_tokens: int = Field(gt=0, strict=True)
+    planned_representation_tokens: int = Field(ge=0, strict=True)
+    excerpts: tuple[RepositoryEvidenceExcerpt, ...] = ()
+    excerpt_tokens: int = Field(ge=0, strict=True)
+    remaining_repository_evidence_tokens: int = Field(ge=0, strict=True)
+
+    @model_validator(mode="after")
+    def validate_excerpt_plan(self) -> RepositoryEvidenceExcerptPlan:
+        if self.excerpting_identity != ADMITTED_FULL_FILE_LINE_EXCERPTER_V1:
+            raise ValueError("excerpt plan requires the supported excerpting identity")
+
+        source = self.source_representation_plan
+        selection = source.source_handoff.repository_context_input_result
+        if not isinstance(selection, RepositoryContextInputBudgetSelection):
+            raise ValueError("excerpting requires a successful representation plan")
+        if self.estimator_identity != selection.estimator_identity:
+            raise ValueError("excerpt plan must preserve the source estimator identity")
+        if self.maximum_tokens != source.maximum_tokens:
+            raise ValueError("excerpt plan must preserve the full model window")
+        if self.maximum_context_tokens != source.maximum_context_tokens:
+            raise ValueError("excerpt plan must preserve the total context maximum")
+        if self.repository_evidence_capacity_tokens != source.repository_evidence_capacity_tokens:
+            raise ValueError("excerpt plan must preserve repository-evidence capacity")
+        if self.planned_representation_tokens != source.planned_representation_tokens:
+            raise ValueError("excerpt plan must preserve the planned representation total")
+
+        expected_excerpts = tuple(
+            repository_evidence_full_file_excerpt(
+                representation,
+                selection.estimator_identity,
+                excerpt_order,
+            )
+            for excerpt_order, representation in enumerate(
+                source.planned_representations,
+                start=1,
+            )
+        )
+        if self.excerpts != expected_excerpts:
+            raise ValueError("excerpts must preserve every planned representation in lexical order")
+
+        expected_excerpt_total = sum(item.estimated_tokens for item in expected_excerpts)
+        if self.excerpt_tokens != expected_excerpt_total:
+            raise ValueError("excerpt tokens must equal the exact excerpt estimate sum")
+        if expected_excerpt_total != source.planned_representation_tokens:
+            raise ValueError("excerpt tokens must account for every planned representation token")
+        if (
+            self.remaining_repository_evidence_tokens
+            != self.repository_evidence_capacity_tokens - expected_excerpt_total
+        ):
+            raise ValueError(
+                "remaining repository-evidence tokens must equal capacity minus excerpt tokens"
+            )
+        if self.remaining_repository_evidence_tokens != source.remaining_repository_evidence_tokens:
+            raise ValueError("excerpt plan must preserve remaining representation capacity")
+        return self
+
+
 def repository_evidence_section_budget(
     allocation: ContextSectionBudgetAllocation,
 ) -> ContextSectionBudget:
@@ -215,4 +366,43 @@ def planned_full_file_repository_evidence_representation(
         input_order=admitted_input.input_order,
         representation_order=representation_order,
         estimated_tokens=admitted_input.estimated_tokens,
+    )
+
+
+def repository_evidence_line_count(content: str) -> int:
+    """Count LF-delimited physical lines without inventing a trailing empty line."""
+
+    if not content:
+        return 0
+    return content.count("\n") + (0 if content.endswith("\n") else 1)
+
+
+def repository_evidence_full_file_excerpt(
+    representation: PlannedRepositoryEvidenceRepresentation,
+    estimator_identity: RepositoryContextTokenEstimatorIdentity,
+    excerpt_order: int,
+) -> RepositoryEvidenceExcerpt:
+    """Project one full-file representation into exact unchanged line evidence."""
+
+    line_count = repository_evidence_line_count(representation.content)
+    line_range = RepositoryEvidenceLineRange.model_construct(
+        source_line_count=line_count,
+        start_line=1 if line_count else None,
+        end_line=line_count or None,
+        excerpt_line_count=line_count,
+    )
+    return RepositoryEvidenceExcerpt.model_construct(
+        source_representation=representation,
+        excerpt_kind=RepositoryEvidenceExcerptKind.FULL_FILE_LINE_RANGE,
+        candidate_identity=representation.candidate_identity,
+        provenance=representation.provenance,
+        lexical_rank=representation.lexical_rank,
+        inclusion_reason=representation.inclusion_reason,
+        content=representation.content,
+        input_order=representation.input_order,
+        representation_order=representation.representation_order,
+        excerpt_order=excerpt_order,
+        line_range=line_range,
+        estimator_identity=estimator_identity,
+        estimated_tokens=representation.estimated_tokens,
     )

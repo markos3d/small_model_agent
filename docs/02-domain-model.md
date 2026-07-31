@@ -606,6 +606,39 @@ tokens again, read or rewrite files, split or truncate content, select excerpts,
 render representations, load knowledge or patterns, persist output, mutate
 source, register commands, or invoke a model.
 
+### 1.19 Phase 4 repository-evidence file excerpting
+
+The initial file-excerpting contract is the immutable
+`admitted_full_file_lines` version 1 policy over a complete successful
+`RepositoryEvidenceRepresentationPlan`. It creates exactly one
+`full_file_line_range` excerpt for every planned representation in unchanged
+lexical and representation order. The excerpt preserves its complete source
+representation, candidate identity, provenance, rank, inclusion reason,
+content, input and representation orders, estimator identity, and estimate.
+Existing upstream failures pass through as the same objects.
+
+Line accounting uses one-based, inclusive boundaries over LF-delimited
+physical lines. Non-empty full-file content starts at line 1 and ends at its
+exact source line count; a final LF terminates the preceding line and does not
+create a synthetic empty line. Empty content records zero source and excerpt
+lines with absent start and end boundaries. The complete line range is closed
+evidence: missing, partial, non-one-based, or inconsistent boundaries are
+rejected.
+
+The excerpt plan preserves the full model window, derived total context
+maximum, repository-evidence capacity, and planned representation total as
+distinct values. `excerpt_tokens` is the exact sum of the unchanged excerpt
+estimates. `remaining_repository_evidence_tokens` is repository capacity minus
+that excerpt total and must equal the source representation plan's remaining
+capacity. A complete one-to-one excerpt mapping is required, so incomplete,
+reordered, rewritten, or inconsistently accounted evidence is rejected.
+
+This contract does not reconsider the excluded suffix, change ranking or
+whole-input prefix selection, select partial ranges, re-estimate tokens, load
+or rewrite files, render or persist output, mutate source, load knowledge or
+patterns, register commands, or use semantic, graph, recency, history, quality,
+embedding, reranking, or model-based policy.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

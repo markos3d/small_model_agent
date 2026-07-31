@@ -290,9 +290,17 @@ admitted by the whole-input prefix policy. Identities, provenance, lexical
 order, source content, token estimates, exclusions, and failure objects remain
 unchanged. Exact planned and remaining repository-evidence token totals stay
 distinct from the full model window, total context maximum, and section
-capacity. The planner does not excerpt, rewrite, split, truncate, render,
-persist, rerank, load knowledge or patterns, mutate source, invoke a model, or
-register a CLI command.
+capacity.
+
+The deterministic `admitted_full_file_lines` version 1 excerpting contract now
+maps each planned representation to one immutable, one-based full-file line
+range. It preserves the complete plan, content, metadata, order, estimator
+identity, estimates, exclusions, and failures. Empty content has zero lines and
+no boundaries; non-empty content uses exact LF-delimited physical-line
+evidence. Planned representation tokens, excerpt tokens, and remaining
+repository capacity are independently named and exactly validated. This slice
+does not reconsider inputs, select partial ranges, rerank, render, persist,
+mutate source, load other content, invoke a model, or register a CLI command.
 
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

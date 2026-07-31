@@ -200,7 +200,7 @@ Deliverables:
 - context-only output-contract section serialization (initial deterministic contract complete)
 - context serializer (initial deterministic structured boundary complete)
 - warnings (initial hard-filter planning and structured serialization contracts complete)
-- context explanation
+- context explanation (initial deterministic structured boundary complete)
 - stored context packet
 
 Commands:
@@ -283,6 +283,16 @@ immutable boundary and preserves that exact source and all nested values.
 Existing failures pass through unchanged. It does not invent Markdown, build
 missing sections or a complete packet, estimate or budget tokens, load sources,
 persist or mutate state, invoke a model, or register CLI behavior.
+
+The initial context explainer is also complete.
+`canonical_context_explanation` version 1 wraps that exact
+`SerializedContext` in a closed, immutable evidence boundary. Its preserved
+source chain already exposes the documented included items, provenance,
+lexical scores and reasons, token estimates, hard-filter policy effects, and
+hard-filter and budget exclusions. Existing failures pass through by identity.
+It adds no prose or duplicate projection, changes no existing decision, and
+does not load sources, render or persist a packet, invoke a model, or register
+CLI behavior.
 
 ## Phase 5 — Benchmark
 

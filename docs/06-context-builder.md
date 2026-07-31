@@ -262,6 +262,22 @@ complete multi-section packet. It adds no missing task, rules, architecture,
 or pattern content; token estimation, allocation, or selection; source
 loading; persistence; mutation; model behavior; or CLI registration.
 
+The first deterministic context explainer is
+`canonical_context_explanation` version 1. It creates only a closed immutable
+evidence boundary around the exact completed `SerializedContext`. That source
+context already carries the documented included repository items,
+source/provenance, lexical scores and reasons, token estimates, hard-filter
+policy effects, and hard-filter and budget exclusions through its nested
+canonical chain. The explainer preserves the complete context and every nested
+object unchanged; existing retrieval, loading, and estimation failures pass
+through by identity.
+
+Because no canonical explanation prose or separate projection is specified,
+this contract invents neither. It does not change retrieval, classification,
+ranking, prefix selection, budgeting, token estimation, directive planning, or
+serialization; load any source; render or persist a packet; mutate state;
+invoke a model; or register `smc explain-context`.
+
 ## 4. Priority order
 
 When budget is exceeded, preserve:
@@ -366,6 +382,10 @@ Output:
 - token cost
 - policy effects
 - alternatives excluded
+
+The initial structured boundary exposes this evidence through the preserved
+canonical context chain. Human-readable rendering, persistence and the command
+remain future work.
 
 ## 11. Acceptance criteria
 

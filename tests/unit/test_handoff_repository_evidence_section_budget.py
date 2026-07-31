@@ -20,6 +20,10 @@ from smc.application.excerpt_repository_evidence_files import (
     DeterministicRepositoryEvidenceFileExcerpter,
     ExcerptRepositoryEvidenceFilesRequest,
 )
+from smc.application.explain_context import (
+    DeterministicContextExplainer,
+    ExplainContextRequest,
+)
 from smc.application.handoff_repository_evidence_section_budget import (
     DeterministicRepositoryEvidenceSectionBudgetHandoff,
     HandoffRepositoryEvidenceSectionBudgetRequest,
@@ -76,6 +80,10 @@ from smc.application.serialize_repository_warnings import (
 from smc.domain.artifact import RepositoryArtifact
 from smc.domain.context import CANONICAL_CONTEXT_SERIALIZER_V1, SerializedContext
 from smc.domain.context_budget import ContextSectionBudgetAllocation, ContextSectionIdentity
+from smc.domain.context_explanation import (
+    CANONICAL_CONTEXT_EXPLAINER_V1,
+    ContextExplanation,
+)
 from smc.domain.context_input import (
     EstimatedRepositoryContextInputs,
     RepositoryContextInputBudgetSelection,
@@ -1375,3 +1383,67 @@ def test_context_serialization_models_are_closed_versioned_and_immutable() -> No
         context.output_contract_section = _serialized_output_contract()
     with pytest.raises(ValidationError):
         request.output_contract_result = context.output_contract_section
+
+
+def test_context_explainer_preserves_the_complete_serialized_context() -> None:
+    context = DeterministicContextSerializer().serialize(
+        SerializeContextRequest(output_contract_result=_serialized_output_contract())
+    )
+    assert isinstance(context, SerializedContext)
+
+    result = DeterministicContextExplainer().explain(ExplainContextRequest(context_result=context))
+
+    assert isinstance(result, ContextExplanation)
+    assert result.explainer_identity is CANONICAL_CONTEXT_EXPLAINER_V1
+    assert result.source_context is context
+    output_contract_plan = context.output_contract_section.source_output_contract_plan
+    warnings = output_contract_plan.source_repository_warnings_section
+    evidence = warnings.source_warnings_plan.source_repository_evidence_section
+    representation_plan = evidence.source_excerpt_plan.source_representation_plan
+    selection = representation_plan.source_handoff.repository_context_input_result
+    assert isinstance(selection, RepositoryContextInputBudgetSelection)
+    assert [item.candidate_identity for item in selection.budget_exclusions] == [
+        selection.estimated_inputs[1].candidate_identity
+    ]
+
+
+def test_context_explainer_preserves_existing_failures() -> None:
+    failure = DeterministicRepositoryCandidateRetrievalCoordinator().retrieve(
+        RunRepositoryCandidateRetrievalRequest(text=" Modify customer component", artifacts=())
+    )
+    assert isinstance(failure, RepositoryCandidateRetrievalFailure)
+
+    result = DeterministicContextExplainer().explain(ExplainContextRequest(context_result=failure))
+
+    assert result is failure
+
+
+def test_context_explanation_models_are_closed_versioned_and_immutable() -> None:
+    context = DeterministicContextSerializer().serialize(
+        SerializeContextRequest(output_contract_result=_serialized_output_contract())
+    )
+    assert isinstance(context, SerializedContext)
+    explanation = DeterministicContextExplainer().explain(
+        ExplainContextRequest(context_result=context)
+    )
+    assert isinstance(explanation, ContextExplanation)
+    request = ExplainContextRequest(context_result=context)
+
+    with pytest.raises(ValidationError, match="supported explainer identity"):
+        ContextExplanation.model_validate(
+            {
+                **explanation.model_dump(),
+                "explainer_identity": {
+                    "name": "canonical_context_explanation",
+                    "version": 2,
+                },
+            }
+        )
+    with pytest.raises(ValidationError):
+        ContextExplanation.model_validate({**explanation.model_dump(), "unknown": "rejected"})
+    with pytest.raises(ValidationError):
+        ExplainContextRequest.model_validate({**request.model_dump(), "unknown": "rejected"})
+    with pytest.raises(ValidationError):
+        explanation.source_context = context
+    with pytest.raises(ValidationError):
+        request.context_result = context

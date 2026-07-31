@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "source_fixture": "phase4-context-serialization-v1.json",
+  "explainer_contract": {
+    "name": "canonical_context_explanation",
+    "version": 1
+  },
+  "result": {
+    "explainer_identity": {
+      "name": "canonical_context_explanation",
+      "version": 1
+    },
+    "complete_serialized_context_preserved": true,
+    "source_context_serializer_identity_preserved": {
+      "name": "canonical_context",
+      "version": 1
+    },
+    "source_output_contract_serializer_identity_preserved": {
+      "name": "canonical_output_contract_section",
+      "version": 1
+    },
+    "source_warnings_serializer_identity_preserved": {
+      "name": "canonical_repository_warnings_section",
+      "version": 1
+    },
+    "budget_exclusion_identities_preserved": [
+      "artifact-service"
+    ]
+  }
+}

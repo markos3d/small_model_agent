@@ -790,6 +790,29 @@ knowledge, or patterns, render or persist a packet, mutate source, register a
 CLI command, or introduce semantic, graph, recency, Git-history,
 quality-boost, embedding, reranking, or model-based policy.
 
+### 1.26 Phase 4 canonical context explanation
+
+The initial context explainer is `canonical_context_explanation` version 1. It
+accepts only the completed `canonical_context` version 1 result and places that
+exact immutable `SerializedContext` in one closed, immutable
+`ContextExplanation` evidence boundary. The source context already retains the
+documented included repository items, source provenance, lexical scores and
+reasons, token estimates, hard-filter policy effects, and hard-filter and
+budget exclusions through its complete nested model chain. The explainer
+preserves that context and every output-contract, warning,
+repository-evidence, excerpt, representation, section-budget, retrieval,
+context-input, ordering, exclusion, content, line-range, estimator, estimate,
+total, remaining-capacity, directive, and failure object unchanged. Existing
+upstream failures pass through by identity.
+
+This smallest explanation boundary adds no explanation prose or duplicate
+evidence projection, does not reconsider retrieval, classification, ranking,
+prefix selection, budgeting, token estimation, directive planning, or
+serialization, and does not load files, knowledge, or patterns; render or
+persist a packet; mutate source; register CLI behavior; or introduce semantic,
+graph, recency, Git-history, quality-boost, embedding, reranking, or
+model-based policy.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.

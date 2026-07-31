@@ -375,5 +375,16 @@ does not construct missing task, rules, architecture, or pattern sections or a
 complete packet, and adds no token policy, source loading, persistence,
 mutation, model behavior, or CLI registration.
 
+The `canonical_context_explanation` version 1 explainer now establishes the
+smallest closed, immutable structured explanation boundary over that exact
+`SerializedContext`. The context's complete nested chain already carries the
+documented included items, source provenance, lexical scores and reasons,
+token estimates, hard-filter policy effects, alternatives excluded by hard
+filters or budget, directives, and all upstream evidence. The explainer
+preserves the source context unchanged and passes existing failures through by
+identity. It adds no explanation prose or duplicate projection, changes no
+retrieval or context decision, loads no source, and adds no rendering,
+persistence, mutation, model behavior, or CLI registration.
+
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

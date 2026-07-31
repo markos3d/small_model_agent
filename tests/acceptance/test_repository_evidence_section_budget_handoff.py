@@ -20,6 +20,10 @@ from smc.application.excerpt_repository_evidence_files import (
     DeterministicRepositoryEvidenceFileExcerpter,
     ExcerptRepositoryEvidenceFilesRequest,
 )
+from smc.application.explain_context import (
+    DeterministicContextExplainer,
+    ExplainContextRequest,
+)
 from smc.application.handoff_repository_evidence_section_budget import (
     DeterministicRepositoryEvidenceSectionBudgetHandoff,
     HandoffRepositoryEvidenceSectionBudgetRequest,
@@ -70,6 +74,10 @@ from smc.application.serialize_repository_warnings import (
 )
 from smc.domain.artifact import RepositoryArtifact
 from smc.domain.context import CANONICAL_CONTEXT_SERIALIZER_V1, SerializedContext
+from smc.domain.context_explanation import (
+    CANONICAL_CONTEXT_EXPLAINER_V1,
+    ContextExplanation,
+)
 from smc.domain.context_input import (
     EstimatedRepositoryContextInputs,
     LoadedRepositoryContextInputs,
@@ -111,6 +119,7 @@ OUTPUT_CONTRACT_SERIALIZATION_EXPECTED = (
     EXPECTED_ROOT / "phase4-output-contract-section-serialization-v1.json"
 )
 CONTEXT_SERIALIZATION_EXPECTED = EXPECTED_ROOT / "phase4-context-serialization-v1.json"
+CONTEXT_EXPLANATION_EXPECTED = EXPECTED_ROOT / "phase4-context-explanation-v1.json"
 REPOSITORY = FIXTURE_ROOT / "angular_spring_repository"
 
 
@@ -130,6 +139,9 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     context_serialization_expected = json.loads(
         CONTEXT_SERIALIZATION_EXPECTED.read_text(encoding="utf-8")
     )
+    context_explanation_expected = json.loads(
+        CONTEXT_EXPLANATION_EXPECTED.read_text(encoding="utf-8")
+    )
     assert expected["schema_version"] == 1
     assert representation_expected["schema_version"] == 1
     assert excerpt_expected["schema_version"] == 1
@@ -139,6 +151,7 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     assert output_contract_expected["schema_version"] == 1
     assert output_contract_serialization_expected["schema_version"] == 1
     assert context_serialization_expected["schema_version"] == 1
+    assert context_explanation_expected["schema_version"] == 1
     assert representation_expected["source_fixture"] == EXPECTED.name
     assert excerpt_expected["source_fixture"] == REPRESENTATION_EXPECTED.name
     assert serialization_expected["source_fixture"] == EXCERPT_EXPECTED.name
@@ -148,6 +161,10 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     assert output_contract_serialization_expected["source_fixture"] == OUTPUT_CONTRACT_EXPECTED.name
     assert context_serialization_expected["source_fixture"] == (
         OUTPUT_CONTRACT_SERIALIZATION_EXPECTED.name
+    )
+    assert context_explanation_expected["source_fixture"] == CONTEXT_SERIALIZATION_EXPECTED.name
+    assert context_explanation_expected["explainer_contract"] == (
+        CANONICAL_CONTEXT_EXPLAINER_V1.model_dump(mode="json")
     )
     assert context_serialization_expected["serializer_contract"] == (
         CANONICAL_CONTEXT_SERIALIZER_V1.model_dump(mode="json")
@@ -530,3 +547,33 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
         ],
     }
     assert context_serialization_actual == context_serialization_expected["result"]
+
+    context_explanation = DeterministicContextExplainer().explain(
+        ExplainContextRequest(context_result=serialized_context)
+    )
+    assert isinstance(context_explanation, ContextExplanation)
+    assert context_explanation.source_context is serialized_context
+    explanation_actual = {
+        "explainer_identity": context_explanation.explainer_identity.model_dump(mode="json"),
+        "complete_serialized_context_preserved": (
+            context_explanation.source_context.model_dump(mode="json")
+            == serialized_context.model_dump(mode="json")
+        ),
+        "source_context_serializer_identity_preserved": (
+            context_explanation.source_context.serializer_identity.model_dump(mode="json")
+        ),
+        "source_output_contract_serializer_identity_preserved": (
+            context_explanation.source_context.output_contract_section.serializer_identity.model_dump(
+                mode="json"
+            )
+        ),
+        "source_warnings_serializer_identity_preserved": (
+            context_explanation.source_context.output_contract_section.source_output_contract_plan.source_repository_warnings_section.serializer_identity.model_dump(
+                mode="json"
+            )
+        ),
+        "budget_exclusion_identities_preserved": [
+            item.candidate_identity.value for item in result.budget_exclusions
+        ],
+    }
+    assert explanation_actual == context_explanation_expected["result"]

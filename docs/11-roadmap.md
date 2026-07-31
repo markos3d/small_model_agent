@@ -202,7 +202,7 @@ Deliverables:
 - warnings (initial hard-filter planning and structured serialization contracts complete)
 - context explanation (initial deterministic structured boundary complete)
 - stored context packet (initial deterministic payload boundary complete;
-  persistence identity and schema remain open)
+  session-owned identity accepted; remaining persistence semantics open)
 
 Commands:
 
@@ -299,12 +299,15 @@ The initial stored-context packet payload boundary is also complete.
 `canonical_stored_context_packet` version 1 wraps that exact
 `ContextExplanation` in a closed, immutable `StoredContextPacket`. It preserves
 the complete nested model chain and passes existing failures through by
-identity. The accepted architecture names SQLite for context packets but does
-not specify a persistence identifier, lookup semantics, timestamps, lifecycle
-state, or schema, so this slice performs no write and invents none of those
-fields. Actual persistence remains an explicit future architecture decision;
-ADR-0004 records its unresolved identity alternatives and lookup constraints.
-Rendering and context CLI registration also remain future work.
+identity. The accepted architecture names SQLite for context packets and now
+assigns a persisted packet to one `TaskSession`, with at most one replaceable
+packet per session. The owning `TaskSession.id` is both packet identity and
+lookup evidence; no field is added to the canonical payload. Missing-result,
+duplicate-payload, timestamps, lifecycle, retention, cleanup, schema,
+migration, adapter, and CLI behavior remain unresolved. Actual persistence
+remains an explicit future architecture decision; ADR-0004 records the accepted
+identity boundary and remaining constraints. Rendering and context CLI
+registration also remain future work.
 
 ## Phase 5 — Benchmark
 

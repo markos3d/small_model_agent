@@ -825,16 +825,17 @@ retrieval, context-input, ordering, exclusion, content, line-range, estimator,
 estimate, total, remaining-capacity, directive, and failure object remain
 unchanged. Existing upstream failures pass through by identity.
 
-The accepted architecture states that context packets belong in SQLite but does
-not yet specify a persistence identifier, lookup key, timestamp, lifecycle
-state, or storage schema. This smallest contract therefore defines only the
-canonical storable payload and performs no database or filesystem write. A
-future persistence slice must first settle packet identity and lookup semantics;
-it must not infer them from this payload boundary. ADR-0004 records the
-unresolved storage-generated, content-derived, and task- or session-scoped
-identity alternatives and the lookup questions that must be answered before
-implementation. This contract also adds no rendering, source loading, state
-mutation, CLI behavior, or new retrieval,
+The accepted architecture states that context packets belong in SQLite. A
+persisted packet is owned by one `TaskSession`, at most one exists per session,
+and a later successful build replaces it. The owning `TaskSession.id` is both
+the packet identity and the evidence supplied for lookup; the canonical packet
+payload gains no identifier or owner field. Missing-result behavior,
+duplicate-payload behavior, timestamps, lifecycle, retention, cleanup, and the
+storage schema remain unresolved. This smallest contract therefore defines
+only the canonical storable payload and performs no database or filesystem
+write. ADR-0004 records the accepted boundary and the remaining questions that
+must be answered before implementation. This contract also adds no rendering,
+source loading, state mutation, CLI behavior, or new retrieval,
 classification, ranking, budgeting, estimation, directive, serialization, or
 model policy.
 
@@ -1073,6 +1074,11 @@ expires_at: 2026-07-25T20:00:00Z
 ```
 
 Session state must not automatically become permanent knowledge.
+
+A persisted `StoredContextPacket` is owned and identified by `TaskSession.id`.
+At most one packet exists per session, and a later successful packet build
+replaces it. This identity is persistence metadata and is not added to the
+canonical `StoredContextPacket` payload.
 
 ## 9. ToolPolicy
 

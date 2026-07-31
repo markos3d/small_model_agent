@@ -201,12 +201,14 @@ Use filesystem for:
 
 The initial `canonical_stored_context_packet` version 1 contract defines the
 closed immutable payload intended for eventual context-packet storage. Packet
-identifiers, lookup semantics, timestamps, lifecycle state, and a SQLite schema
-are not yet specified, so the contract performs no persistence and invents no
-storage metadata. Those details require a separate architecture decision before
-a persistence port or adapter is introduced. ADR-0004 records the unresolved
-identity alternatives, lookup questions, and constraints and keeps persistence
-blocked until they are accepted.
+ownership, one-per-session cardinality, identity, and lookup evidence are now
+settled: the owning `TaskSession.id` identifies the packet and is supplied to
+look it up. Missing-result behavior, duplicate-payload behavior, timestamps,
+lifecycle, retention, cleanup, and a SQLite schema are not yet specified, so
+the contract performs no persistence and invents no storage metadata. Those
+details require a separate architecture decision before a persistence port or
+adapter is introduced. ADR-0004 records the accepted boundary and remaining
+constraints and keeps persistence blocked until they are accepted.
 
 Do not require Redis in MVP.
 

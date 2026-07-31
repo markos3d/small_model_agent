@@ -30,7 +30,7 @@ Allowed:
 - selected artifact ids
 - selected knowledge ids
 - retrieval decisions
-- context packet id
+- reference to the stored context packet through the session id
 - tool call summaries
 - model outputs
 - validation results

@@ -285,12 +285,15 @@ the explanation and its complete nested canonical chain unchanged. Existing
 retrieval, loading, and estimation failures still pass through by identity.
 
 This is the narrowest boundary supported by the accepted architecture. SQLite
-is the intended storage technology, but packet identifiers, lookup semantics,
-timestamps, lifecycle fields, and a database schema are not specified. The
+is the intended storage technology. A persisted packet is owned by one
+`TaskSession`, at most one exists per session, and the owning `TaskSession.id`
+is both its identity and lookup evidence. The canonical payload remains
+unchanged. Missing-result behavior, duplicate-payload behavior, timestamps,
+lifecycle, retention, cleanup, and a database schema are not specified. The
 contract therefore creates a canonical storable payload only; it does not
 persist, render, load sources, mutate state, invoke a model, or register context
-CLI behavior. ADR-0004 makes the missing identity and lookup decision explicit
-and blocks actual persistence until those semantics are accepted.
+CLI behavior. ADR-0004 records the accepted identity boundary and blocks actual
+persistence until the remaining semantics are accepted.
 
 ## 4. Priority order
 

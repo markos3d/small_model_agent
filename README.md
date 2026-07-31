@@ -390,15 +390,18 @@ The `canonical_stored_context_packet` version 1 contract now establishes the
 narrowest documented stored-context boundary over that exact
 `ContextExplanation`. Its closed immutable `StoredContextPacket` preserves the
 complete explanation and every nested source object unchanged, while existing
-failures pass through by identity. It defines only a canonical storable payload:
-the architecture names SQLite for context packets but does not yet specify a
-packet identifier, lookup semantics, timestamp, lifecycle state, or storage
-schema. Consequently this slice performs no persistence and invents no storage
-metadata; rendering, source loading, mutation, model behavior, and context CLI
-registration also remain absent. The unresolved identity alternatives, lookup
-questions, and implementation constraints are recorded in
+failures pass through by identity. It defines only a canonical storable payload.
+ADR-0004 assigns each persisted packet to one `TaskSession`, limits a session
+to one replaceable packet, and uses the owning `TaskSession.id` as both packet
+identity and lookup evidence. The architecture names SQLite for context packets
+but does not yet specify missing-result behavior, duplicate-payload behavior,
+timestamps, lifecycle, retention, cleanup, schema, migration, adapter, or CLI
+behavior. Consequently this slice performs no persistence and invents no
+storage metadata; rendering, source loading, mutation, model behavior, and
+context CLI registration also remain absent. The accepted identity boundary
+and remaining constraints are recorded in
 [`ADR-0004`](docs/adr/ADR-0004-stored-context-packet-identity.md); persistence
-remains blocked until that decision is accepted.
+remains blocked until its remaining semantics are accepted.
 
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

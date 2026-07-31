@@ -2,8 +2,8 @@
 
 ## Status
 
-Accepted for stored-context-packet ownership and cardinality only. Packet
-identity, lookup, and persistence design remain unresolved.
+Accepted for stored-context-packet ownership, cardinality, identity, and lookup
+evidence only. Missing-result behavior and persistence design remain unresolved.
 
 ## Context
 
@@ -18,39 +18,33 @@ packet id, but it does not define that id. Existing task, session, repository,
 artifact, and contract identities therefore cannot be adopted as a packet
 identity merely from that earlier architecture.
 
-An accepted product decision now selects `TaskSession` ownership and
-one-replaceable-packet cardinality. Packet identity, lookup, and the remaining
-persistence semantics are still intentionally unresolved.
+Accepted product decisions select `TaskSession` ownership,
+one-replaceable-packet cardinality, and the owning `TaskSession.id` as both the
+packet identity and the evidence supplied for lookup. The remaining persistence
+semantics are still intentionally unresolved.
 
-## Unresolved alternatives
+## Rejected identity alternatives
 
-The identity and lookup contract must explicitly select among, or define the
-relationship between, these alternatives:
+The accepted identity and lookup decision rejects these alternatives:
 
-1. A storage-generated opaque packet identity, looked up directly. This still
-   requires rules for uniqueness, repeated writes, and association with a task
-   or session.
-2. A deterministic identity derived from packet content. This still requires a
-   canonical byte representation, digest and version rules, collision handling,
-   and a decision about whether identical payloads are one stored record.
-3. A `TaskSession`-scoped identity, looked up through its accepted owner. The
-   identity and lookup evidence still require a separate decision.
+1. A storage-generated opaque packet identity separate from the owning session.
+2. A deterministic identity derived from packet content.
 
-Before persistence is designed, the decision must also define what lookup
-evidence a caller supplies, the result of a missing lookup, whether the same
-payload may be stored more than once, and whether identity survives export,
-database rebuild, or session cleanup.
+The result of a missing lookup, whether the same payload may be stored more than
+once, and behavior across export, database rebuild, or session cleanup remain
+unresolved.
 
-## Ownership and cardinality decision
+## Ownership, cardinality, identity, and lookup-evidence decision
 
 A persisted stored-context packet is owned by a `TaskSession`. At most one
 packet exists for a `TaskSession`; a later successful packet build replaces
-that session's packet.
+that session's packet. The packet has no separate packet identifier:
+`TaskSession.id` identifies it, and a caller supplies that session id to look it
+up.
 
-This decision establishes only the packet's owner and one-per-owner
-cardinality. It does not select packet identity, lookup evidence, missing-result
-behavior, duplicate-payload behavior, export behavior, database-rebuild
-behavior, cleanup behavior, or any persistence mechanism.
+This decision does not select missing-result behavior, duplicate-payload
+behavior, export behavior, database-rebuild behavior, cleanup behavior, or any
+persistence mechanism.
 
 ## Constraints
 
@@ -61,21 +55,21 @@ behavior, cleanup behavior, or any persistence mechanism.
 - The contract identity `canonical_stored_context_packet` version 1 identifies
   the payload format, not an individual stored packet.
 - Nested task, repository-artifact, provenance, and candidate identities do not
-  establish packet ownership or packet identity.
+  establish packet ownership or packet identity. Only the owning
+  `TaskSession.id` does.
 - Domain and application boundaries must remain independent of SQLite-specific
   objects; an eventual adapter may implement an explicitly accepted port.
 - Persistence must preserve deterministic operation with the LLM disabled and
   must not add retrieval, ranking, budgeting, rendering, or model policy.
-- Timestamps, lifecycle states, retention, schema shape, and CLI behavior remain
-  deferred until identity and lookup semantics are accepted.
+- Missing-result behavior, timestamps, lifecycle states, retention, schema
+  shape, and CLI behavior remain deferred.
 
 ## Decision for the current slice
 
 Do not introduce a persistence port, adapter, migration, or CLI behavior. Keep
-the version 1 packet as the complete storable payload boundary. Record
-`TaskSession` ownership and one replaceable packet per session without selecting
-packet identity or lookup semantics and without beginning persistence
-implementation.
+the version 1 packet as the complete storable payload boundary. Record the
+owning `TaskSession.id` as the packet identity and lookup evidence without
+beginning persistence implementation.
 
 ## Consequences
 
@@ -84,6 +78,8 @@ Positive:
 - packet persistence has an explicit `TaskSession` aggregate boundary
 - one replaceable packet per session gives future persistence design an explicit
   cardinality
+- packet identity and lookup evidence require no identifier separate from the
+  owning session id
 - no accidental task, content-addressing, or deduplication policy is embedded
   in a database schema
 - the complete accepted packet contract remains unchanged
@@ -93,5 +89,5 @@ Positive:
 Negative:
 
 - context packets cannot yet be persisted or retrieved
-- packet identity, lookup, timestamps, lifecycle behavior, schema design, and
-  context CLI integration remain unresolved
+- missing-result, duplicate-payload, timestamps, lifecycle behavior, schema
+  design, and context CLI integration remain unresolved

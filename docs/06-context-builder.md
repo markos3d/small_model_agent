@@ -60,7 +60,7 @@ Default MVP budget:
 
 ```yaml
 maximum_tokens: 10000
-reserve_for_model_output: 3000
+model_output_reserve_tokens: 3000
 sections:
   task: 3%
   mandatory_rules: 15%
@@ -72,6 +72,42 @@ sections:
 ```
 
 These are starting values, not permanent constants.
+
+`maximum_tokens` is the complete model window. The model-output reserve is not
+available to context construction. Their difference is the strict positive
+`maximum_context_tokens` value:
+
+```text
+maximum_context_tokens = maximum_tokens - model_output_reserve_tokens
+```
+
+For the default values, all context sections together receive exactly 7,000
+tokens and 3,000 tokens remain reserved for model output. The completed
+repository context-input accounting and whole-input selection contracts already
+accept `maximum_context_tokens`; callers that later compose the contracts must
+pass this derived value. The section allocator does not invoke or alter that
+repository-input selection policy.
+
+The initial immutable allocation policy is
+`percentage_largest_remainder` version 1. Its canonical section identities, in
+order, are `task`, `mandatory_rules`, `architecture`, `patterns`,
+`repository_evidence`, `warnings`, and `output_contract`. Task classification
+is part of the `task` allocation, and excluded or dangerous examples are part
+of `warnings`; they are packet headings, not additional budget identities.
+
+Each section first receives the integer floor of its percentage of
+`maximum_context_tokens`. Remaining tokens are assigned by descending
+fractional remainder, with canonical section order as the stable tie-breaker.
+The result records each weight, floor, remainder token, and exact allocation.
+The section sum must equal `maximum_context_tokens`, and that sum plus the model
+output reserve must equal `maximum_tokens`. Non-integer values, a reserve that
+consumes the complete window, unknown fields, noncanonical section evidence,
+and inconsistent derived totals are rejected.
+
+This foundation allocates capacity only. It does not load knowledge or
+patterns, select content for any section, select repository excerpts or
+representations, split or truncate content, render or persist a packet, or
+register a CLI command.
 
 ## 4. Priority order
 

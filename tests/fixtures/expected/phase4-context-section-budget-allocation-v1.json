@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "policy_identity": {
+    "name": "percentage_largest_remainder",
+    "version": 1
+  },
+  "cases": [
+    {
+      "name": "default_budget",
+      "maximum_tokens": 10000,
+      "model_output_reserve_tokens": 3000
+    },
+    {
+      "name": "fractional_remainder",
+      "maximum_tokens": 113,
+      "model_output_reserve_tokens": 12
+    }
+  ],
+  "results": {
+    "default_budget": {
+      "policy_identity": {
+        "name": "percentage_largest_remainder",
+        "version": 1
+      },
+      "maximum_tokens": 10000,
+      "model_output_reserve_tokens": 3000,
+      "maximum_context_tokens": 7000,
+      "section_budgets": [
+        {
+          "section": "task",
+          "weight_percent": 3,
+          "base_tokens": 210,
+          "remainder_tokens": 0,
+          "allocated_tokens": 210
+        },
+        {
+          "section": "mandatory_rules",
+          "weight_percent": 15,
+          "base_tokens": 1050,
+          "remainder_tokens": 0,
+          "allocated_tokens": 1050
+        },
+        {
+          "section": "architecture",
+          "weight_percent": 10,
+          "base_tokens": 700,
+          "remainder_tokens": 0,
+          "allocated_tokens": 700
+        },
+        {
+          "section": "patterns",
+          "weight_percent": 25,
+          "base_tokens": 1750,
+          "remainder_tokens": 0,
+          "allocated_tokens": 1750
+        },
+        {
+          "section": "repository_evidence",
+          "weight_percent": 37,
+          "base_tokens": 2590,
+          "remainder_tokens": 0,
+          "allocated_tokens": 2590
+        },
+        {
+          "section": "warnings",
+          "weight_percent": 5,
+          "base_tokens": 350,
+          "remainder_tokens": 0,
+          "allocated_tokens": 350
+        },
+        {
+          "section": "output_contract",
+          "weight_percent": 5,
+          "base_tokens": 350,
+          "remainder_tokens": 0,
+          "allocated_tokens": 350
+        }
+      ],
+      "total_allocated_tokens": 7000,
+      "total_accounted_tokens": 10000
+    },
+    "fractional_remainder": {
+      "policy_identity": {
+        "name": "percentage_largest_remainder",
+        "version": 1
+      },
+      "maximum_tokens": 113,
+      "model_output_reserve_tokens": 12,
+      "maximum_context_tokens": 101,
+      "section_budgets": [
+        {
+          "section": "task",
+          "weight_percent": 3,
+          "base_tokens": 3,
+          "remainder_tokens": 0,
+          "allocated_tokens": 3
+        },
+        {
+          "section": "mandatory_rules",
+          "weight_percent": 15,
+          "base_tokens": 15,
+          "remainder_tokens": 0,
+          "allocated_tokens": 15
+        },
+        {
+          "section": "architecture",
+          "weight_percent": 10,
+          "base_tokens": 10,
+          "remainder_tokens": 0,
+          "allocated_tokens": 10
+        },
+        {
+          "section": "patterns",
+          "weight_percent": 25,
+          "base_tokens": 25,
+          "remainder_tokens": 0,
+          "allocated_tokens": 25
+        },
+        {
+          "section": "repository_evidence",
+          "weight_percent": 37,
+          "base_tokens": 37,
+          "remainder_tokens": 1,
+          "allocated_tokens": 38
+        },
+        {
+          "section": "warnings",
+          "weight_percent": 5,
+          "base_tokens": 5,
+          "remainder_tokens": 0,
+          "allocated_tokens": 5
+        },
+        {
+          "section": "output_contract",
+          "weight_percent": 5,
+          "base_tokens": 5,
+          "remainder_tokens": 0,
+          "allocated_tokens": 5
+        }
+      ],
+      "total_allocated_tokens": 101,
+      "total_accounted_tokens": 113
+    }
+  }
+}

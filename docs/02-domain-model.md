@@ -511,6 +511,46 @@ command, diversify, rerank, mutate source, or introduce semantic similarity,
 graph proximity, recency, Git history, quality boosts, embeddings, a reranker,
 or an LLM.
 
+### 1.16 Phase 4 context section-budget allocation
+
+The initial section-budget contract is an immutable, versioned capacity
+allocation independent of repository retrieval and whole-input selection.
+`maximum_tokens` means the complete model window. A strict non-negative integer
+`model_output_reserve_tokens` smaller than that window is subtracted to derive
+the strict positive `maximum_context_tokens`. This derived value is the same
+semantic maximum accepted explicitly by the completed repository context-input
+accounting and selection contracts.
+
+The `percentage_largest_remainder` version 1 policy defines seven canonical
+section identities in order:
+
+1. `task`
+2. `mandatory_rules`
+3. `architecture`
+4. `patterns`
+5. `repository_evidence`
+6. `warnings`
+7. `output_contract`
+
+Their weights are 3, 15, 10, 25, 37, 5, and 5 percent. Task classification is
+accounted within `task`, while excluded or dangerous examples are accounted
+within `warnings`. Each allocation records the exact percentage floor and
+whether the section received one remainder token. Remainders go to descending
+fractional parts, with canonical identity order resolving ties. The allocation
+sum must equal the derived context maximum, and allocation plus output reserve
+must equal the complete maximum.
+
+All models are frozen and forbid unknown fields. Inputs require strict integers.
+Closed validation rejects unsupported policy identities, noncanonical or
+duplicate sections, changed weights, inconsistent floors or remainder
+assignment, and disagreement among the derived maximum and section, context,
+reserve, or full-window totals.
+
+This contract does not select content, excerpts, or representations; split or
+truncate content; load knowledge or patterns; render or persist context; invoke
+a model; mutate source; or register a CLI command. It is deliberately not
+composed with the completed repository context-input pipeline in this slice.
+
 ## 2. RepositoryArtifact
 
 Represents a file, symbol, migration, template, style, or configuration unit.
@@ -703,15 +743,18 @@ id: context_123
 task_id: task_123
 budget:
   maximum_tokens: 10000
-  used_tokens: 8420
+  model_output_reserve_tokens: 3000
+  maximum_context_tokens: 7000
+  allocated_context_tokens: 7000
+  total_accounted_tokens: 10000
 sections:
-  task: 120
-  rules: 1100
-  architecture: 900
-  patterns: 2100
-  repository_files: 3600
-  warnings: 300
-  output_contract: 300
+  task: 210
+  mandatory_rules: 1050
+  architecture: 700
+  patterns: 1750
+  repository_evidence: 2590
+  warnings: 350
+  output_contract: 350
 excluded_candidates:
   - artifact_customer_mock
 ```

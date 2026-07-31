@@ -191,7 +191,7 @@ Deliverables:
 - whole-input repository budget selection (initial deterministic contract complete)
 - repository context-input application coordination (initial deterministic contract complete)
 - end-to-end repository context-input use case (initial deterministic contract complete)
-- section budgets
+- section budgets (initial deterministic allocation contract complete)
 - file excerpting
 - context serializer
 - warnings
@@ -210,6 +210,17 @@ Exit criteria:
 - packets remain below budget
 - required rules are preserved
 - outputs are useful without model invocation
+
+The initial section-budget foundation is complete as a separate immutable,
+versioned contract. It treats the documented maximum as the complete model
+window, subtracts the explicit model-output reserve to derive the same
+maximum-context-token concept used by repository input accounting, and
+allocates that derived maximum across seven canonical sections. Percentage
+floors plus largest fractional remainder and canonical-order tie-breaking give
+exact deterministic totals. Strict integer input and closed evidence validation
+reject inconsistent identities, weights, section order, derived maxima,
+remainders, and totals. It does not compose with or change repository
+whole-input selection, and it selects or renders no content.
 
 ## Phase 5 — Benchmark
 

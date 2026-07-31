@@ -111,3 +111,9 @@ and estimation ports through lexical retrieval and the completed context-input
 pipeline. It covers complete successful source continuity, unchanged lexical
 and exclusion order, full-budget empty outcomes, and unchanged retrieval,
 loading, and estimation failure boundaries.
+
+`phase4-context-section-budget-allocation-v1.json` records the initial
+versioned context-builder allocation contract: the complete model maximum,
+explicit model-output reserve, derived context maximum, canonical section
+identities and weights, exact percentage floors, deterministic
+largest-remainder evidence, and exact section and full-window accounting.

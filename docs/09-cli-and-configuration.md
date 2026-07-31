@@ -190,8 +190,8 @@ knowledge:
 patterns: patterns
 
 context:
-  max_tokens: 10000
-  output_reserve_tokens: 3000
+  maximum_tokens: 10000
+  model_output_reserve_tokens: 3000
 
 retrieval:
   max_candidates: 100
@@ -211,6 +211,14 @@ observability:
   trace_enabled: true
   redact_secrets: true
 ```
+
+The context keys above describe intended future CLI configuration and are not
+yet part of the loaded configuration schema. `maximum_tokens` is the complete
+model window. The strict context-input maximum is derived by subtracting
+`model_output_reserve_tokens`; with these values it is 7,000. The Phase 4
+section-budget contract uses the same derivation, while the existing repository
+context-input pipeline continues to accept the already-derived
+`maximum_context_tokens` explicitly.
 
 ## 3. Exit codes
 

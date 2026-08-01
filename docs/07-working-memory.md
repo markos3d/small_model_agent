@@ -21,6 +21,18 @@ class SessionStore:
     def expire(self): ...
 ```
 
+Stored context packet writes use a separate narrow application boundary:
+
+```python
+class StoredContextPacketPersistencePort:
+    def replace(self, session_id, packet): ...
+```
+
+The owning task-session id is the packet identity. Only successful packet
+builds reach this port, and a later successful call for the same session
+replaces the prior packet. Reads, production storage, lifecycle, retention,
+cleanup, and persistence-failure behavior are outside this boundary.
+
 ## 3. Session contents
 
 Allowed:

@@ -396,12 +396,14 @@ to one replaceable packet, and uses the owning `TaskSession.id` as both packet
 identity and lookup evidence. The architecture names SQLite for context packets
 but does not yet specify missing-result behavior, duplicate-payload behavior,
 timestamps, lifecycle, retention, cleanup, schema, migration, adapter, or CLI
-behavior. Consequently this slice performs no persistence and invents no
-storage metadata; rendering, source loading, mutation, model behavior, and
-context CLI registration also remain absent. The accepted identity boundary
-and remaining constraints are recorded in
-[`ADR-0004`](docs/adr/ADR-0004-stored-context-packet-identity.md); persistence
-remains blocked until its remaining semantics are accepted.
+behavior. The write-only application port and coordinator now replace a
+successfully built packet under the supplied session id and return that exact
+packet unchanged; upstream packet-build failures pass through by identity
+without a port call. This slice adds no read operation, production adapter,
+schema, migration, persistence metadata, or persistence-failure policy;
+rendering, source loading, model behavior, and context CLI registration also
+remain absent. The accepted boundary and remaining constraints are recorded in
+[`ADR-0004`](docs/adr/ADR-0004-stored-context-packet-identity.md).
 
 The accepted Phase 0/1 architecture and issue plan is recorded in
 [`docs/13-phase-0-1-plan.md`](docs/13-phase-0-1-plan.md).

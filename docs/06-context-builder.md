@@ -290,10 +290,13 @@ is the intended storage technology. A persisted packet is owned by one
 is both its identity and lookup evidence. The canonical payload remains
 unchanged. Missing-result behavior, duplicate-payload behavior, timestamps,
 lifecycle, retention, cleanup, and a database schema are not specified. The
-contract therefore creates a canonical storable payload only; it does not
-persist, render, load sources, mutate state, invoke a model, or register context
-CLI behavior. ADR-0004 records the accepted identity boundary and blocks actual
-persistence until the remaining semantics are accepted.
+write-only application port exposes `replace(session_id, packet)`. Its narrow
+coordinator sends only successfully built packets, returns the exact packet
+after a successful call, and passes upstream build failures through unchanged
+without calling the port. No read operation, production adapter, schema,
+migration, persistence-failure policy, rendering, model invocation, or context
+CLI behavior is added. ADR-0004 records the accepted boundary and deferred
+semantics.
 
 ## 4. Priority order
 

@@ -204,11 +204,12 @@ closed immutable payload intended for eventual context-packet storage. Packet
 ownership, one-per-session cardinality, identity, and lookup evidence are now
 settled: the owning `TaskSession.id` identifies the packet and is supplied to
 look it up. Missing-result behavior, duplicate-payload behavior, timestamps,
-lifecycle, retention, cleanup, and a SQLite schema are not yet specified, so
-the contract performs no persistence and invents no storage metadata. Those
-details require a separate architecture decision before a persistence port or
-adapter is introduced. ADR-0004 records the accepted boundary and remaining
-constraints and keeps persistence blocked until they are accepted.
+lifecycle, retention, cleanup, and a SQLite schema are not yet specified. A
+write-only application port now accepts `replace(session_id, packet)` and its
+coordinator forwards only successfully built packets, returns the same packet,
+and passes upstream build failures through without writing. No read operation,
+production adapter, schema, migration, or persistence metadata is introduced.
+ADR-0004 records this boundary and the remaining constraints.
 
 Do not require Redis in MVP.
 

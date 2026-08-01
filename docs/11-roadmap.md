@@ -202,7 +202,8 @@ Deliverables:
 - warnings (initial hard-filter planning and structured serialization contracts complete)
 - context explanation (initial deterministic structured boundary complete)
 - stored context packet (initial deterministic payload boundary complete;
-  session-owned identity accepted; remaining persistence semantics open)
+  session-owned write port and coordinator complete; read and production
+  persistence semantics open)
 
 Commands:
 
@@ -305,9 +306,13 @@ packet per session. The owning `TaskSession.id` is both packet identity and
 lookup evidence; no field is added to the canonical payload. Missing-result,
 duplicate-payload, timestamps, lifecycle, retention, cleanup, schema,
 migration, adapter, and CLI behavior remain unresolved. Actual persistence
-remains an explicit future architecture decision; ADR-0004 records the accepted
-identity boundary and remaining constraints. Rendering and context CLI
-registration also remain future work.
+through a production mechanism remains a future architecture decision. The
+write-only application port and coordinator now replace by supplied session id
+only after a successful packet build, return the exact packet unchanged after a
+successful call, and pass upstream failures through by identity without a port
+call. They add no read, adapter, schema, migration, metadata, or persistence
+failure policy. ADR-0004 records the accepted boundary and remaining
+constraints. Rendering and context CLI registration also remain future work.
 
 ## Phase 5 — Benchmark
 

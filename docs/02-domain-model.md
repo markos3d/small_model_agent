@@ -831,13 +831,15 @@ and a later successful build replaces it. The owning `TaskSession.id` is both
 the packet identity and the evidence supplied for lookup; the canonical packet
 payload gains no identifier or owner field. Missing-result behavior,
 duplicate-payload behavior, timestamps, lifecycle, retention, cleanup, and the
-storage schema remain unresolved. This smallest contract therefore defines
-only the canonical storable payload and performs no database or filesystem
-write. ADR-0004 records the accepted boundary and the remaining questions that
-must be answered before implementation. This contract also adds no rendering,
-source loading, state mutation, CLI behavior, or new retrieval,
-classification, ranking, budgeting, estimation, directive, serialization, or
-model policy.
+storage schema remain unresolved. The write-only application persistence port
+replaces the packet for a supplied `TaskSession.id`; its coordinator calls the
+port only for a successfully built packet, returns that exact packet object,
+and passes an upstream build failure through by identity without a write. No
+read operation or production storage mechanism is defined. ADR-0004 records
+the accepted boundary and remaining questions. This application slice also
+adds no rendering, source loading, packet metadata, CLI behavior, or new
+retrieval, classification, ranking, budgeting, estimation, directive,
+serialization, or model policy.
 
 ## 2. RepositoryArtifact
 

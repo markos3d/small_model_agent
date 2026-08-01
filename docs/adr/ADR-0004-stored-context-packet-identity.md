@@ -2,8 +2,9 @@
 
 ## Status
 
-Accepted for stored-context-packet ownership, cardinality, identity, and lookup
-evidence only. Missing-result behavior and persistence design remain unresolved.
+Accepted for stored-context-packet ownership, cardinality, identity, lookup
+evidence, and the write-only application persistence boundary. Missing-result
+behavior and production persistence design remain unresolved.
 
 ## Context
 
@@ -64,12 +65,18 @@ persistence mechanism.
 - Missing-result behavior, timestamps, lifecycle states, retention, schema
   shape, and CLI behavior remain deferred.
 
-## Decision for the current slice
+## Write-only application persistence decision
 
-Do not introduce a persistence port, adapter, migration, or CLI behavior. Keep
-the version 1 packet as the complete storable payload boundary. Record the
-owning `TaskSession.id` as the packet identity and lookup evidence without
-beginning persistence implementation.
+Define a write-only application port with `replace(session_id, packet) -> None`
+and a narrow coordinator around it. The coordinator calls the port only for a
+successfully built `StoredContextPacket`, using the owning `TaskSession.id` as
+the session id. A successful call returns the exact same packet object. An
+existing upstream packet-build failure passes through by identity without a
+port call.
+
+A later successful call for the same session replaces the prior packet. This
+slice defines no read operation, production adapter, schema, migration,
+persistence-failure translation, recovery policy, or CLI behavior.
 
 ## Consequences
 
@@ -83,11 +90,12 @@ Positive:
 - no accidental task, content-addressing, or deduplication policy is embedded
   in a database schema
 - the complete accepted packet contract remains unchanged
-- a future persistence design can be tested against explicit ownership and
-  cardinality
+- production adapters can implement a narrow write contract without coupling
+  application code to a storage mechanism
 
 Negative:
 
-- context packets cannot yet be persisted or retrieved
+- context packets cannot yet be persisted by a production adapter or retrieved
 - missing-result, duplicate-payload, timestamps, lifecycle behavior, schema
-  design, and context CLI integration remain unresolved
+  design, persistence failure handling, and context CLI integration remain
+  unresolved

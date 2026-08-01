@@ -270,6 +270,17 @@ summary contains only `id`, `kind`, `priority`, `status`, and `source`. No
 filters, aliases, as-of-date behavior, or selection semantics are defined for
 this command.
 
+### 8.1 Phase 4 mandatory-rule task-scope selection
+
+The separate `classified_task_mandatory_rules` version 1 context-builder
+planner consumes this loader's complete validated inventory. It selects only
+active mandatory items, applies conservative conjunctive matching against the
+existing task classification, and orders the result with the Phase 2
+precedence policy. Unresolved classification dimensions do not exclude
+potentially applicable mandatory items. The complete inventory remains
+unchanged as source evidence. This does not alter the inventory command and
+does not evaluate validity dates or resolve semantic conflicts.
+
 ## 9. Pattern inventory
 
 `smc patterns list [PATH]` is a read-only inventory command. It loads and

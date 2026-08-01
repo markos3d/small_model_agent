@@ -277,6 +277,24 @@ task, estimates or selects tokens, renders Markdown or JSON, adds missing
 rules, architecture, or patterns, changes the existing context or stored
 packet, persists state, invokes a model, or registers CLI behavior.
 
+The first deterministic mandatory-rules planner is
+`classified_task_mandatory_rules` version 1. It consumes the completed
+serialized task section and a complete already-validated knowledge inventory.
+Only active mandatory items are eligible. Populated scope dimensions are
+conjunctive: resolved stack and module values match exactly, and a resolved
+artifact target matches either its exact value or a stack-qualified suffix such
+as `angular_component`. Mixed or unknown stack, absent module, and unknown
+artifact target are unresolved and therefore do not silently exclude a
+potentially applicable mandatory item. The selected items use the existing
+knowledge-precedence order.
+
+The immutable plan preserves the complete task section and inventory, including
+every deprecated, non-mandatory, and out-of-scope item. Existing upstream
+failures pass through by identity. With no explicit as-of value, version 1 does
+not interpret validity dates. It also performs no semantic conflict resolution,
+token estimation, budget preservation, serialization, assembly, loading,
+persistence, rendering, model invocation, or CLI registration.
+
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable
 evidence boundary around the exact completed `SerializedContext`. That source

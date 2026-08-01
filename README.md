@@ -386,6 +386,20 @@ by identity. These contracts add no interpretation, reclassification, token
 estimation or selection, rendering, other section content, packet mutation,
 persistence, model behavior, or CLI registration.
 
+The `classified_task_mandatory_rules` version 1 planner now adds the first
+deterministic mandatory-rules selection contract after that serialized task
+section. It accepts the complete already-validated knowledge inventory,
+preserves it and the task section unchanged, and selects only active mandatory
+items. Populated stack, module, and artifact-type scopes are conjunctive;
+resolved classification values must match, while `mixed`, `unknown`, or absent
+classification values conservatively retain potentially applicable mandatory
+items. Artifact targets match their exact symbolic value or an existing
+stack-qualified suffix such as `angular_component`. Selected items use the
+existing knowledge-precedence order. Deprecated and non-mandatory items remain
+visible only in the preserved inventory. The planner performs no date
+filtering, semantic conflict resolution, token estimation or budgeting,
+serialization, packet assembly, persistence, rendering, or CLI registration.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

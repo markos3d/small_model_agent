@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "source_fixture": "phase4-context-task-section-serialization-v1.json",
+  "planner_contract": {
+    "name": "classified_task_mandatory_rules",
+    "version": 1
+  },
+  "knowledge_inventory": [
+    {
+      "id": "recommended-angular",
+      "kind": "guideline",
+      "priority": "recommended",
+      "status": "active",
+      "origin": "stack",
+      "scope": {"stack": ["angular"]},
+      "content": "Prefer signals for local reactive state.\n",
+      "source": "knowledge/stack/angular.md"
+    },
+    {
+      "id": "project-customer-architecture",
+      "kind": "constraint",
+      "priority": "mandatory",
+      "status": "active",
+      "origin": "project",
+      "scope": {
+        "modules": ["customer"],
+        "artifact_types": ["angular_component"]
+      },
+      "content": "Customer components must use the customer facade.\n",
+      "source": "knowledge/project/customer-architecture.md"
+    },
+    {
+      "id": "company-security",
+      "kind": "rule",
+      "priority": "mandatory",
+      "status": "active",
+      "origin": "company",
+      "scope": {"stack": ["angular"]},
+      "content": "Never expose secrets in client-side code.\n",
+      "source": "knowledge/company/security.md"
+    },
+    {
+      "id": "stack-postgresql",
+      "kind": "rule",
+      "priority": "mandatory",
+      "status": "active",
+      "origin": "stack",
+      "scope": {"stack": ["postgresql"]},
+      "content": "Database changes require additive migrations.\n",
+      "source": "knowledge/stack/postgresql.md"
+    },
+    {
+      "id": "orders-boundary",
+      "kind": "constraint",
+      "priority": "mandatory",
+      "status": "active",
+      "origin": "project",
+      "scope": {"modules": ["orders"]},
+      "content": "Orders writes must pass through the order boundary.\n",
+      "source": "knowledge/project/orders.md"
+    },
+    {
+      "id": "deprecated-client-rule",
+      "kind": "rule",
+      "priority": "mandatory",
+      "status": "deprecated",
+      "origin": "company",
+      "scope": {"stack": ["angular"]},
+      "content": "Use the legacy client wrapper.\n",
+      "source": "knowledge/company/deprecated-client.md"
+    }
+  ],
+  "result": {
+    "planner_identity": {
+      "name": "classified_task_mandatory_rules",
+      "version": 1
+    },
+    "section": "mandatory_rules",
+    "selected_rules": [
+      {
+        "id": "company-security",
+        "origin": "company",
+        "source": "knowledge/company/security.md",
+        "content": "Never expose secrets in client-side code.\n"
+      },
+      {
+        "id": "project-customer-architecture",
+        "origin": "project",
+        "source": "knowledge/project/customer-architecture.md",
+        "content": "Customer components must use the customer facade.\n"
+      },
+      {
+        "id": "stack-postgresql",
+        "origin": "stack",
+        "source": "knowledge/stack/postgresql.md",
+        "content": "Database changes require additive migrations.\n"
+      }
+    ],
+    "complete_knowledge_inventory_preserved": true,
+    "complete_source_task_section_preserved": true,
+    "source_task_serializer_identity_preserved": {
+      "name": "canonical_context_task_section",
+      "version": 1
+    }
+  }
+}

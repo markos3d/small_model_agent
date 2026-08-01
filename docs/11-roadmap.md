@@ -200,6 +200,7 @@ Deliverables:
 - context-only output-contract section serialization (initial deterministic contract complete)
 - context serializer (initial deterministic structured boundary complete)
 - task section (initial deterministic planning and structured serialization contracts complete)
+- mandatory rules (initial deterministic classified-task planning contract complete)
 - warnings (initial hard-filter planning and structured serialization contracts complete)
 - context explanation (initial deterministic structured boundary complete)
 - stored context packet (initial deterministic payload boundary complete;
@@ -297,6 +298,18 @@ failures pass through by identity. These contracts remain separate from the
 existing context, explanation, and stored-packet payloads and add no
 interpretation, reclassification, token policy, rendering, other section
 content, persistence, model invocation, or CLI behavior.
+
+The initial mandatory-rules planner is also complete.
+`classified_task_mandatory_rules` version 1 preserves a complete serialized
+task section and complete validated knowledge inventory, selects only active
+mandatory items under conservative conjunctive task-scope matching, and orders
+them by the existing knowledge-precedence contract. Resolved dimensions must
+match; mixed, unknown, or absent task dimensions widen matching so potentially
+applicable mandatory items are not silently dropped. Deprecated,
+non-mandatory, and out-of-scope items remain in the unchanged source inventory.
+Existing upstream failures pass through by identity. The contract adds no date
+evaluation, semantic conflict resolution, token policy, serialization,
+assembly, persistence, rendering, model invocation, or CLI behavior.
 
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact

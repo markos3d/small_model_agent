@@ -813,7 +813,33 @@ interpretation, token estimation, budget selection, Markdown or JSON
 rendering, mandatory rules, architecture, patterns, source loading,
 persistence, model invocation, or CLI behavior.
 
-### 1.27 Phase 4 canonical context explanation
+### 1.27 Phase 4 mandatory-rules section planning
+
+The `classified_task_mandatory_rules` version 1 planner consumes one complete
+successful `SerializedContextTaskSection` and the complete already-validated
+knowledge inventory. Its closed immutable `MandatoryRulesSectionPlan`
+preserves both sources, uses the canonical `mandatory_rules` identity, and
+contains the exact selected `KnowledgeItem` objects without rewriting content,
+scope, provenance, status, dates, or metadata. Existing retrieval, loading,
+and estimation failures pass through by identity.
+
+Selection includes only `active` items with `mandatory` priority. Every
+populated scope dimension is conjunctive. A resolved stack or module must match
+exactly; a resolved artifact target matches either its exact symbolic value or
+a stack-qualified artifact type ending in that target, such as
+`angular_component`. `mixed` or `unknown` stack, an absent feature module, and
+an `unknown` artifact target are treated conservatively as unresolved and do
+not exclude a mandatory item on that dimension. Selected items use the
+existing `(precedence, id, source)` ordering. The complete input inventory,
+including deprecated, recommended, informational, and out-of-scope items,
+remains unchanged as audit evidence.
+
+Version 1 intentionally performs no validity-date evaluation because it has no
+explicit as-of input. It also adds no semantic conflict resolution, content
+rewriting, token estimation, budget selection, serializer, packet assembly,
+source loading, persistence, rendering, model invocation, or CLI behavior.
+
+### 1.28 Phase 4 canonical context explanation
 
 The initial context explainer is `canonical_context_explanation` version 1. It
 accepts only the completed `canonical_context` version 1 result and places that
@@ -836,7 +862,7 @@ persist a packet; mutate source; register CLI behavior; or introduce semantic,
 graph, recency, Git-history, quality-boost, embedding, reranking, or
 model-based policy.
 
-### 1.28 Phase 4 stored-context packet payload
+### 1.29 Phase 4 stored-context packet payload
 
 The initial stored-context packet contract is
 `canonical_stored_context_packet` version 1. It accepts only the completed

@@ -191,6 +191,14 @@ canonical structured task-section serialization. It preserves the complete
 plan, task text, classification, source context, and contract identities
 without rendering, token policy, packet mutation, persistence, or CLI behavior.
 
+`phase4-context-mandatory-rules-section-planning-v1.json` records the initial
+versioned mandatory-rules planning contract over that serialized task section
+and a complete validated knowledge inventory. It selects active mandatory
+items using conservative conjunctive classified-task scope matching and the
+existing precedence order, while preserving the complete inventory and task
+section without date evaluation, conflict resolution, token policy,
+serialization, assembly, persistence, rendering, or CLI behavior.
+
 `phase4-context-explanation-v1.json` records the initial versioned canonical
 explanation boundary over that exact serialized context. It preserves the
 complete source object and its nested decisions, evidence, directives,

@@ -36,6 +36,10 @@ from smc.application.load_repository_context_inputs import (
     DeterministicRepositoryContextInputLoader,
     LoadRepositoryContextInputsRequest,
 )
+from smc.application.plan_context_task_section import (
+    DeterministicContextTaskSectionPlanner,
+    PlanContextTaskSectionRequest,
+)
 from smc.application.plan_output_contract_section import (
     DeterministicOutputContractSectionPlanner,
     PlanOutputContractSectionRequest,
@@ -69,6 +73,10 @@ from smc.application.serialize_context import (
     DeterministicContextSerializer,
     SerializeContextRequest,
 )
+from smc.application.serialize_context_task_section import (
+    DeterministicContextTaskSectionSerializer,
+    SerializeContextTaskSectionRequest,
+)
 from smc.application.serialize_output_contract import (
     DeterministicOutputContractSerializer,
     SerializeOutputContractRequest,
@@ -92,6 +100,13 @@ from smc.domain.context_input import (
     EstimatedRepositoryContextInputs,
     RepositoryContextInputBudgetSelection,
     RepositoryContextTokenEstimatorIdentity,
+)
+from smc.domain.context_task import (
+    CANONICAL_CONTEXT_TASK_SECTION_SERIALIZER_V1,
+    CONTEXT_TASK_SECTION_PLANNER_V1,
+    ContextTaskSectionPlan,
+    SerializedContextTaskSection,
+    serialized_context_task_classification,
 )
 from smc.domain.output_contract import (
     CANONICAL_OUTPUT_CONTRACT_SECTION_SERIALIZER_V1,
@@ -1391,6 +1406,158 @@ def test_context_serialization_models_are_closed_versioned_and_immutable() -> No
         context.output_contract_section = _serialized_output_contract()
     with pytest.raises(ValidationError):
         request.output_contract_result = context.output_contract_section
+
+
+def _context_task_section_plan() -> ContextTaskSectionPlan:
+    context = DeterministicContextSerializer().serialize(
+        SerializeContextRequest(output_contract_result=_serialized_output_contract())
+    )
+    assert isinstance(context, SerializedContext)
+    result = DeterministicContextTaskSectionPlanner().plan(
+        PlanContextTaskSectionRequest(
+            context_result=context,
+            task_text="Modify customer component",
+        )
+    )
+    assert isinstance(result, ContextTaskSectionPlan)
+    return result
+
+
+def test_context_task_section_planner_preserves_context_text_and_classification() -> None:
+    context = DeterministicContextSerializer().serialize(
+        SerializeContextRequest(output_contract_result=_serialized_output_contract())
+    )
+    assert isinstance(context, SerializedContext)
+    classification = serialized_context_task_classification(context)
+
+    result = DeterministicContextTaskSectionPlanner().plan(
+        PlanContextTaskSectionRequest(
+            context_result=context,
+            task_text="Modify customer component",
+        )
+    )
+
+    assert isinstance(result, ContextTaskSectionPlan)
+    assert result.source_context is context
+    assert result.planner_identity is CONTEXT_TASK_SECTION_PLANNER_V1
+    assert result.section is ContextSectionIdentity.TASK
+    assert result.task_text == "Modify customer component"
+    assert result.classification is classification
+
+
+def test_context_task_section_planner_preserves_existing_failures() -> None:
+    failure = DeterministicRepositoryCandidateRetrievalCoordinator().retrieve(
+        RunRepositoryCandidateRetrievalRequest(text=" Modify customer component", artifacts=())
+    )
+    assert isinstance(failure, RepositoryCandidateRetrievalFailure)
+
+    result = DeterministicContextTaskSectionPlanner().plan(
+        PlanContextTaskSectionRequest(context_result=failure, task_text=" invalid")
+    )
+
+    assert result is failure
+
+
+def test_context_task_section_plan_is_closed_versioned_and_immutable() -> None:
+    plan = _context_task_section_plan()
+    request = PlanContextTaskSectionRequest(
+        context_result=plan.source_context,
+        task_text=plan.task_text,
+    )
+
+    with pytest.raises(ValidationError, match="supported planner identity"):
+        ContextTaskSectionPlan.model_validate(
+            {
+                **plan.model_dump(),
+                "planner_identity": {"name": "context_task_section", "version": 2},
+            }
+        )
+    with pytest.raises(ValidationError, match="task section identity"):
+        ContextTaskSectionPlan.model_validate({**plan.model_dump(), "section": "patterns"})
+    with pytest.raises(ValidationError, match="preserve the existing classification"):
+        ContextTaskSectionPlan.model_validate(
+            {
+                **plan.model_dump(),
+                "classification": {**plan.classification.model_dump(), "stack": "spring"},
+            }
+        )
+    with pytest.raises(ValidationError, match="surrounding whitespace"):
+        ContextTaskSectionPlan.model_validate({**plan.model_dump(), "task_text": " invalid"})
+    with pytest.raises(ValidationError):
+        ContextTaskSectionPlan.model_validate({**plan.model_dump(), "unknown": "rejected"})
+    with pytest.raises(ValidationError):
+        PlanContextTaskSectionRequest.model_validate(
+            {**request.model_dump(), "unknown": "rejected"}
+        )
+    with pytest.raises(ValidationError):
+        plan.task_text = "Rewrite customer component"
+    with pytest.raises(ValidationError):
+        request.task_text = "Rewrite customer component"
+
+
+def test_context_task_section_serializer_preserves_the_complete_plan() -> None:
+    plan = _context_task_section_plan()
+
+    result = DeterministicContextTaskSectionSerializer().serialize(
+        SerializeContextTaskSectionRequest(task_section_result=plan)
+    )
+
+    assert isinstance(result, SerializedContextTaskSection)
+    assert result.source_task_section_plan is plan
+    assert result.serializer_identity is CANONICAL_CONTEXT_TASK_SECTION_SERIALIZER_V1
+    assert result.section is ContextSectionIdentity.TASK
+    assert result.task_text == plan.task_text
+    assert result.classification is plan.classification
+    assert result.source_task_section_plan.source_context is plan.source_context
+
+
+def test_context_task_section_serializer_preserves_existing_failures() -> None:
+    failure = DeterministicRepositoryCandidateRetrievalCoordinator().retrieve(
+        RunRepositoryCandidateRetrievalRequest(text=" Modify customer component", artifacts=())
+    )
+    assert isinstance(failure, RepositoryCandidateRetrievalFailure)
+
+    result = DeterministicContextTaskSectionSerializer().serialize(
+        SerializeContextTaskSectionRequest(task_section_result=failure)
+    )
+
+    assert result is failure
+
+
+def test_serialized_context_task_section_is_closed_versioned_and_immutable() -> None:
+    plan = _context_task_section_plan()
+    section = DeterministicContextTaskSectionSerializer().serialize(
+        SerializeContextTaskSectionRequest(task_section_result=plan)
+    )
+    assert isinstance(section, SerializedContextTaskSection)
+    request = SerializeContextTaskSectionRequest(task_section_result=plan)
+
+    with pytest.raises(ValidationError, match="supported serializer identity"):
+        SerializedContextTaskSection.model_validate(
+            {
+                **section.model_dump(),
+                "serializer_identity": {
+                    "name": "canonical_context_task_section",
+                    "version": 2,
+                },
+            }
+        )
+    with pytest.raises(ValidationError, match="task section identity"):
+        SerializedContextTaskSection.model_validate({**section.model_dump(), "section": "patterns"})
+    with pytest.raises(ValidationError, match="preserve its plan unchanged"):
+        SerializedContextTaskSection.model_validate(
+            {**section.model_dump(), "task_text": "Rewrite customer component"}
+        )
+    with pytest.raises(ValidationError):
+        SerializedContextTaskSection.model_validate({**section.model_dump(), "unknown": "rejected"})
+    with pytest.raises(ValidationError):
+        SerializeContextTaskSectionRequest.model_validate(
+            {**request.model_dump(), "unknown": "rejected"}
+        )
+    with pytest.raises(ValidationError):
+        section.task_text = "Rewrite customer component"
+    with pytest.raises(ValidationError):
+        request.task_section_result = plan
 
 
 def test_context_explainer_preserves_the_complete_serialized_context() -> None:

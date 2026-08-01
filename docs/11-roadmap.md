@@ -199,6 +199,7 @@ Deliverables:
 - context-only output-contract section planning (initial deterministic contract complete)
 - context-only output-contract section serialization (initial deterministic contract complete)
 - context serializer (initial deterministic structured boundary complete)
+- task section (initial deterministic planning and structured serialization contracts complete)
 - warnings (initial hard-filter planning and structured serialization contracts complete)
 - context explanation (initial deterministic structured boundary complete)
 - stored context packet (initial deterministic payload boundary complete;
@@ -285,6 +286,17 @@ immutable boundary and preserves that exact source and all nested values.
 Existing failures pass through unchanged. It does not invent Markdown, build
 missing sections or a complete packet, estimate or budget tokens, load sources,
 persist or mutate state, invoke a model, or register CLI behavior.
+
+The initial task-section plan and serializer are also complete.
+`context_task_section` version 1 accepts explicit validated task text and
+extracts the exact existing `TaskClassification` from one complete successful
+`SerializedContext`. It preserves both with that source under the canonical
+`task` identity. `canonical_context_task_section` version 1 serializes the
+complete plan without rewriting the text, classification, or context. Existing
+failures pass through by identity. These contracts remain separate from the
+existing context, explanation, and stored-packet payloads and add no
+interpretation, reclassification, token policy, rendering, other section
+content, persistence, model invocation, or CLI behavior.
 
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact

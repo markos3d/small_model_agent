@@ -180,6 +180,17 @@ directive, warning, repository-evidence item, decision, exclusion, content,
 line, estimator, estimate, total, remaining-capacity, and failure value without
 introducing a human rendering or constructing unrelated context sections.
 
+`phase4-context-task-section-planning-v1.json` records the initial versioned
+task-section plan over that canonical structured context. It preserves the
+explicit task text, exact existing task classification, complete source
+context, and canonical task-section identity without interpretation or
+reclassification.
+
+`phase4-context-task-section-serialization-v1.json` records the adjacent
+canonical structured task-section serialization. It preserves the complete
+plan, task text, classification, source context, and contract identities
+without rendering, token policy, packet mutation, persistence, or CLI behavior.
+
 `phase4-context-explanation-v1.json` records the initial versioned canonical
 explanation boundary over that exact serialized context. It preserves the
 complete source object and its nested decisions, evidence, directives,

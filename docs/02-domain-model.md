@@ -790,7 +790,30 @@ knowledge, or patterns, render or persist a packet, mutate source, register a
 CLI command, or introduce semantic, graph, recency, Git-history,
 quality-boost, embedding, reranking, or model-based policy.
 
-### 1.26 Phase 4 canonical context explanation
+### 1.26 Phase 4 context task-section planning and serialization
+
+The `context_task_section` version 1 planner consumes explicit validated task
+text and one complete successful `SerializedContext`. It extracts the exact
+existing `TaskClassification` from the nested retrieval trace and places the
+text, classification, source context, canonical `task` identity, and planner
+identity in one closed immutable `ContextTaskSectionPlan`. It neither
+reclassifies the task nor rewrites or duplicates classification evidence.
+Existing retrieval, loading, and estimation failures pass through by identity.
+
+The `canonical_context_task_section` version 1 serializer places that exact
+text and classification in a closed immutable `SerializedContextTaskSection`
+while retaining the complete plan and source context unchanged. Validation
+rejects unsupported identities, another section identity, blank or
+whitespace-padded task text, altered classification evidence, rewritten plan
+values, unknown fields, and mutation.
+
+These contracts are separate from the existing `SerializedContext`,
+`ContextExplanation`, and `StoredContextPacket` payloads. They add no task
+interpretation, token estimation, budget selection, Markdown or JSON
+rendering, mandatory rules, architecture, patterns, source loading,
+persistence, model invocation, or CLI behavior.
+
+### 1.27 Phase 4 canonical context explanation
 
 The initial context explainer is `canonical_context_explanation` version 1. It
 accepts only the completed `canonical_context` version 1 result and places that
@@ -813,7 +836,7 @@ persist a packet; mutate source; register CLI behavior; or introduce semantic,
 graph, recency, Git-history, quality-boost, embedding, reranking, or
 model-based policy.
 
-### 1.27 Phase 4 stored-context packet payload
+### 1.28 Phase 4 stored-context packet payload
 
 The initial stored-context packet contract is
 `canonical_stored_context_packet` version 1. It accepts only the completed

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "source_fixture": "phase4-context-serialization-v1.json",
+  "planner_contract": {
+    "name": "context_task_section",
+    "version": 1
+  },
+  "result": {
+    "planner_identity": {
+      "name": "context_task_section",
+      "version": 1
+    },
+    "section": "task",
+    "task_text": "Add server-side filtering to the customer table.",
+    "classification": {
+      "stack": "mixed",
+      "intent": "modify",
+      "artifact_target": "component",
+      "feature_module": "customer",
+      "risk": "medium"
+    },
+    "complete_source_context_preserved": true,
+    "source_context_serializer_identity_preserved": {
+      "name": "canonical_context",
+      "version": 1
+    }
+  }
+}

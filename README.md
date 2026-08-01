@@ -375,6 +375,17 @@ does not construct missing task, rules, architecture, or pattern sections or a
 complete packet, and adds no token policy, source loading, persistence,
 mutation, model behavior, or CLI registration.
 
+The adjacent `context_task_section` version 1 planner creates the first missing
+structured context section without changing that boundary. It accepts explicit
+validated task text, extracts the exact existing `TaskClassification` from the
+complete `SerializedContext` source chain, and preserves both with that source
+in an immutable `task` plan. The
+`canonical_context_task_section` version 1 serializer then projects the plan
+unchanged into a canonical structured section. Existing failures pass through
+by identity. These contracts add no interpretation, reclassification, token
+estimation or selection, rendering, other section content, packet mutation,
+persistence, model behavior, or CLI registration.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

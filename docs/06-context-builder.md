@@ -262,6 +262,21 @@ complete multi-section packet. It adds no missing task, rules, architecture,
 or pattern content; token estimation, allocation, or selection; source
 loading; persistence; mutation; model behavior; or CLI registration.
 
+The first deterministic task-section planner is `context_task_section` version
+1. It accepts explicit validated task text alongside one successful
+`SerializedContext`, extracts the exact existing `TaskClassification` from the
+nested retrieval trace, and retains the text, classification, source context,
+canonical `task` section identity, and planner identity unchanged in one
+immutable plan. Existing retrieval, loading, and estimation failures pass
+through by identity.
+
+The adjacent `canonical_context_task_section` version 1 serializer preserves
+that complete plan, task text, classification, and source context in one closed
+immutable structured section. Neither contract interprets or reclassifies the
+task, estimates or selects tokens, renders Markdown or JSON, adds missing
+rules, architecture, or patterns, changes the existing context or stored
+packet, persists state, invokes a model, or registers CLI behavior.
+
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable
 evidence boundary around the exact completed `SerializedContext`. That source

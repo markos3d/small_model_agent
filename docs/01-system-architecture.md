@@ -183,6 +183,14 @@ sequenceDiagram
 - tool governor does not retrieve knowledge.
 - working memory does not become persistent knowledge automatically.
 
+The Context Builder now has a separate task-section seam after canonical
+structured context serialization. Its planner accepts explicit task text and
+preserves the exact `TaskClassification` already retained by the serialized
+context; its serializer preserves that complete plan unchanged. This keeps the
+existing `SerializedContext`, explanation, and stored-packet payload stable
+while later context assembly remains unresolved. The seam performs no
+rendering, token policy, persistence, model invocation, or CLI registration.
+
 ## 6. MVP storage decision
 
 Use SQLite for:

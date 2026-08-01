@@ -36,6 +36,10 @@ from smc.application.load_repository_context_inputs import (
     DeterministicRepositoryContextInputLoader,
     LoadRepositoryContextInputsRequest,
 )
+from smc.application.plan_context_task_section import (
+    DeterministicContextTaskSectionPlanner,
+    PlanContextTaskSectionRequest,
+)
 from smc.application.plan_output_contract_section import (
     DeterministicOutputContractSectionPlanner,
     PlanOutputContractSectionRequest,
@@ -64,6 +68,10 @@ from smc.application.serialize_context import (
     DeterministicContextSerializer,
     SerializeContextRequest,
 )
+from smc.application.serialize_context_task_section import (
+    DeterministicContextTaskSectionSerializer,
+    SerializeContextTaskSectionRequest,
+)
 from smc.application.serialize_output_contract import (
     DeterministicOutputContractSerializer,
     SerializeOutputContractRequest,
@@ -87,6 +95,13 @@ from smc.domain.context_input import (
     LoadedRepositoryContextInputs,
     RepositoryContextInputBudgetSelection,
     RepositoryContextInputPlan,
+)
+from smc.domain.context_task import (
+    CANONICAL_CONTEXT_TASK_SECTION_SERIALIZER_V1,
+    CONTEXT_TASK_SECTION_PLANNER_V1,
+    ContextTaskSectionPlan,
+    SerializedContextTaskSection,
+    serialized_context_task_classification,
 )
 from smc.domain.output_contract import (
     CANONICAL_OUTPUT_CONTRACT_SECTION_SERIALIZER_V1,
@@ -127,6 +142,10 @@ OUTPUT_CONTRACT_SERIALIZATION_EXPECTED = (
     EXPECTED_ROOT / "phase4-output-contract-section-serialization-v1.json"
 )
 CONTEXT_SERIALIZATION_EXPECTED = EXPECTED_ROOT / "phase4-context-serialization-v1.json"
+TASK_SECTION_EXPECTED = EXPECTED_ROOT / "phase4-context-task-section-planning-v1.json"
+TASK_SECTION_SERIALIZATION_EXPECTED = (
+    EXPECTED_ROOT / "phase4-context-task-section-serialization-v1.json"
+)
 CONTEXT_EXPLANATION_EXPECTED = EXPECTED_ROOT / "phase4-context-explanation-v1.json"
 STORED_CONTEXT_PACKET_EXPECTED = EXPECTED_ROOT / "phase4-stored-context-packet-v1.json"
 REPOSITORY = FIXTURE_ROOT / "angular_spring_repository"
@@ -148,6 +167,10 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     context_serialization_expected = json.loads(
         CONTEXT_SERIALIZATION_EXPECTED.read_text(encoding="utf-8")
     )
+    task_section_expected = json.loads(TASK_SECTION_EXPECTED.read_text(encoding="utf-8"))
+    task_section_serialization_expected = json.loads(
+        TASK_SECTION_SERIALIZATION_EXPECTED.read_text(encoding="utf-8")
+    )
     context_explanation_expected = json.loads(
         CONTEXT_EXPLANATION_EXPECTED.read_text(encoding="utf-8")
     )
@@ -163,6 +186,8 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     assert output_contract_expected["schema_version"] == 1
     assert output_contract_serialization_expected["schema_version"] == 1
     assert context_serialization_expected["schema_version"] == 1
+    assert task_section_expected["schema_version"] == 1
+    assert task_section_serialization_expected["schema_version"] == 1
     assert context_explanation_expected["schema_version"] == 1
     assert stored_context_packet_expected["schema_version"] == 1
     assert representation_expected["source_fixture"] == EXPECTED.name
@@ -175,6 +200,8 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     assert context_serialization_expected["source_fixture"] == (
         OUTPUT_CONTRACT_SERIALIZATION_EXPECTED.name
     )
+    assert task_section_expected["source_fixture"] == CONTEXT_SERIALIZATION_EXPECTED.name
+    assert task_section_serialization_expected["source_fixture"] == TASK_SECTION_EXPECTED.name
     assert context_explanation_expected["source_fixture"] == CONTEXT_SERIALIZATION_EXPECTED.name
     assert stored_context_packet_expected["source_fixture"] == CONTEXT_EXPLANATION_EXPECTED.name
     assert stored_context_packet_expected["stored_context_packet_contract"] == (
@@ -185,6 +212,12 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     )
     assert context_serialization_expected["serializer_contract"] == (
         CANONICAL_CONTEXT_SERIALIZER_V1.model_dump(mode="json")
+    )
+    assert task_section_expected["planner_contract"] == (
+        CONTEXT_TASK_SECTION_PLANNER_V1.model_dump(mode="json")
+    )
+    assert task_section_serialization_expected["serializer_contract"] == (
+        CANONICAL_CONTEXT_TASK_SECTION_SERIALIZER_V1.model_dump(mode="json")
     )
     assert output_contract_serialization_expected["serializer_contract"] == (
         CANONICAL_OUTPUT_CONTRACT_SECTION_SERIALIZER_V1.model_dump(mode="json")
@@ -564,6 +597,70 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
         ],
     }
     assert context_serialization_actual == context_serialization_expected["result"]
+
+    task_section = DeterministicContextTaskSectionPlanner().plan(
+        PlanContextTaskSectionRequest(
+            context_result=serialized_context,
+            task_text=candidate_fixture["task"],
+        )
+    )
+    assert isinstance(task_section, ContextTaskSectionPlan)
+    classification = serialized_context_task_classification(serialized_context)
+    assert task_section.source_context is serialized_context
+    assert task_section.classification is classification
+    task_section_actual = {
+        "planner_identity": task_section.planner_identity.model_dump(mode="json"),
+        "section": task_section.section.value,
+        "task_text": task_section.task_text,
+        "classification": {
+            "stack": task_section.classification.stack.value,
+            "intent": task_section.classification.intent.value,
+            "artifact_target": task_section.classification.artifact_target.value,
+            "feature_module": task_section.classification.feature_module,
+            "risk": task_section.classification.risk.value,
+        },
+        "complete_source_context_preserved": (
+            task_section.source_context.model_dump(mode="json")
+            == serialized_context.model_dump(mode="json")
+        ),
+        "source_context_serializer_identity_preserved": (
+            task_section.source_context.serializer_identity.model_dump(mode="json")
+        ),
+    }
+    assert task_section_actual == task_section_expected["result"]
+
+    serialized_task_section = DeterministicContextTaskSectionSerializer().serialize(
+        SerializeContextTaskSectionRequest(task_section_result=task_section)
+    )
+    assert isinstance(serialized_task_section, SerializedContextTaskSection)
+    assert serialized_task_section.source_task_section_plan is task_section
+    assert serialized_task_section.classification is task_section.classification
+    task_section_serialization_actual = {
+        "serializer_identity": serialized_task_section.serializer_identity.model_dump(mode="json"),
+        "section": serialized_task_section.section.value,
+        "task_text": serialized_task_section.task_text,
+        "classification": {
+            "stack": serialized_task_section.classification.stack.value,
+            "intent": serialized_task_section.classification.intent.value,
+            "artifact_target": serialized_task_section.classification.artifact_target.value,
+            "feature_module": serialized_task_section.classification.feature_module,
+            "risk": serialized_task_section.classification.risk.value,
+        },
+        "complete_plan_preserved": (
+            serialized_task_section.source_task_section_plan.model_dump(mode="json")
+            == task_section.model_dump(mode="json")
+        ),
+        "complete_source_context_preserved": (
+            serialized_task_section.source_task_section_plan.source_context.model_dump(mode="json")
+            == serialized_context.model_dump(mode="json")
+        ),
+        "source_planner_identity_preserved": (
+            serialized_task_section.source_task_section_plan.planner_identity.model_dump(
+                mode="json"
+            )
+        ),
+    }
+    assert task_section_serialization_actual == task_section_serialization_expected["result"]
 
     context_explanation = DeterministicContextExplainer().explain(
         ExplainContextRequest(context_result=serialized_context)

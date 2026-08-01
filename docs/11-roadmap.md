@@ -202,8 +202,8 @@ Deliverables:
 - warnings (initial hard-filter planning and structured serialization contracts complete)
 - context explanation (initial deterministic structured boundary complete)
 - stored context packet (initial deterministic payload boundary complete;
-  session-owned write port and coordinator complete; read and production
-  persistence semantics open)
+  session-owned write port, coordinator, and build-and-persist use case
+  complete; read and production persistence semantics open)
 
 Commands:
 
@@ -310,7 +310,9 @@ through a production mechanism remains a future architecture decision. The
 write-only application port and coordinator now replace by supplied session id
 only after a successful packet build, return the exact packet unchanged after a
 successful call, and pass upstream failures through by identity without a port
-call. They add no read, adapter, schema, migration, metadata, or persistence
+call. A narrow application use case composes that coordinator with the existing
+deterministic packet builder from the explanation result and supplied session
+id. They add no read, adapter, schema, migration, metadata, or persistence
 failure policy. ADR-0004 records the accepted boundary and remaining
 constraints. Rendering and context CLI registration also remain future work.
 

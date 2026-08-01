@@ -74,6 +74,10 @@ the session id. A successful call returns the exact same packet object. An
 existing upstream packet-build failure passes through by identity without a
 port call.
 
+A narrow application use case accepts the owning session id and existing
+explanation result, delegates packet construction to the accepted deterministic
+builder, and passes that result to the coordinator unchanged.
+
 A later successful call for the same session replaces the prior packet. This
 slice defines no read operation, production adapter, schema, migration,
 persistence-failure translation, recovery policy, or CLI behavior.

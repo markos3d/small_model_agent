@@ -207,9 +207,10 @@ look it up. Missing-result behavior, duplicate-payload behavior, timestamps,
 lifecycle, retention, cleanup, and a SQLite schema are not yet specified. A
 write-only application port now accepts `replace(session_id, packet)` and its
 coordinator forwards only successfully built packets, returns the same packet,
-and passes upstream build failures through without writing. No read operation,
-production adapter, schema, migration, or persistence metadata is introduced.
-ADR-0004 records this boundary and the remaining constraints.
+and passes upstream build failures through without writing. A narrow use case
+composes the existing deterministic packet builder with that coordinator. No
+read operation, production adapter, schema, migration, or persistence metadata
+is introduced. ADR-0004 records this boundary and the remaining constraints.
 
 Do not require Redis in MVP.
 

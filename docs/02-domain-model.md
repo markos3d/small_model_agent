@@ -834,10 +834,12 @@ duplicate-payload behavior, timestamps, lifecycle, retention, cleanup, and the
 storage schema remain unresolved. The write-only application persistence port
 replaces the packet for a supplied `TaskSession.id`; its coordinator calls the
 port only for a successfully built packet, returns that exact packet object,
-and passes an upstream build failure through by identity without a write. No
-read operation or production storage mechanism is defined. ADR-0004 records
-the accepted boundary and remaining questions. This application slice also
-adds no rendering, source loading, packet metadata, CLI behavior, or new
+and passes an upstream build failure through by identity without a write. A
+narrow application use case composes the existing builder and coordinator from
+the explanation result and supplied session id. No read operation or production
+storage mechanism is defined. ADR-0004 records the accepted boundary and
+remaining questions. This application slice also adds no rendering, source
+loading, packet metadata, CLI behavior, or new
 retrieval, classification, ranking, budgeting, estimation, directive,
 serialization, or model policy.
 

@@ -399,10 +399,12 @@ timestamps, lifecycle, retention, cleanup, schema, migration, adapter, or CLI
 behavior. The write-only application port and coordinator now replace a
 successfully built packet under the supplied session id and return that exact
 packet unchanged; upstream packet-build failures pass through by identity
-without a port call. This slice adds no read operation, production adapter,
-schema, migration, persistence metadata, or persistence-failure policy;
-rendering, source loading, model behavior, and context CLI registration also
-remain absent. The accepted boundary and remaining constraints are recorded in
+without a port call. A narrow application use case composes the existing
+builder and coordinator from an explanation result and session id without
+adding policy. This slice adds no read operation, production adapter, schema,
+migration, persistence metadata, or persistence-failure policy; rendering,
+source loading, model behavior, and context CLI registration also remain
+absent. The accepted boundary and remaining constraints are recorded in
 [`ADR-0004`](docs/adr/ADR-0004-stored-context-packet-identity.md).
 
 The accepted Phase 0/1 architecture and issue plan is recorded in

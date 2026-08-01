@@ -30,8 +30,10 @@ class StoredContextPacketPersistencePort:
 
 The owning task-session id is the packet identity. Only successful packet
 builds reach this port, and a later successful call for the same session
-replaces the prior packet. Reads, production storage, lifecycle, retention,
-cleanup, and persistence-failure behavior are outside this boundary.
+replaces the prior packet. The application use case composes the existing
+packet builder and write coordinator from an explanation result and session id.
+Reads, production storage, lifecycle, retention, cleanup, and
+persistence-failure behavior are outside this boundary.
 
 ## 3. Session contents
 

@@ -288,16 +288,19 @@ This is the narrowest boundary supported by the accepted architecture. SQLite
 is the intended storage technology. A persisted packet is owned by one
 `TaskSession`, at most one exists per session, and the owning `TaskSession.id`
 is both its identity and lookup evidence. The canonical payload remains
-unchanged. Missing-result behavior, duplicate-payload behavior, timestamps,
-lifecycle, retention, cleanup, and a database schema are not specified. The
+unchanged. A read-only application port loads by session id and returns a packet
+or `None`. Its lookup module returns the exact packet when present or maps
+`None` to an explicit typed `not_found` result carrying the same session id.
+Duplicate-payload behavior, timestamps, lifecycle, retention, cleanup, and a
+database schema are not specified. The
 write-only application port exposes `replace(session_id, packet)`. Its narrow
 coordinator sends only successfully built packets, returns the exact packet
 after a successful call, and passes upstream build failures through unchanged
 without calling the port. A narrow use case composes the existing builder and
-coordinator from the explanation result and supplied session id. No read
-operation, production adapter, schema, migration, persistence-failure policy,
-rendering, model invocation, or context CLI behavior is added. ADR-0004 records
-the accepted boundary and deferred semantics.
+coordinator from the explanation result and supplied session id. No production
+adapter, schema, migration, persistence-failure policy, rendering, model
+invocation, or context CLI behavior is added. ADR-0004 records the accepted
+interfaces and deferred semantics.
 
 ## 4. Priority order
 

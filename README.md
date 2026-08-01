@@ -394,17 +394,20 @@ failures pass through by identity. It defines only a canonical storable payload.
 ADR-0004 assigns each persisted packet to one `TaskSession`, limits a session
 to one replaceable packet, and uses the owning `TaskSession.id` as both packet
 identity and lookup evidence. The architecture names SQLite for context packets
-but does not yet specify missing-result behavior, duplicate-payload behavior,
-timestamps, lifecycle, retention, cleanup, schema, migration, adapter, or CLI
-behavior. The write-only application port and coordinator now replace a
+and the read-only application seam accepts that session id. It returns either
+the exact stored packet object or an explicit typed `not_found` result carrying
+the same session id; adapter-facing `None` is not exposed to callers. The
+architecture does not yet specify duplicate-payload behavior, timestamps,
+lifecycle, retention, cleanup, schema, migration, adapter, or CLI behavior. The
+write-only application port and coordinator replace a
 successfully built packet under the supplied session id and return that exact
 packet unchanged; upstream packet-build failures pass through by identity
 without a port call. A narrow application use case composes the existing
 builder and coordinator from an explanation result and session id without
-adding policy. This slice adds no read operation, production adapter, schema,
-migration, persistence metadata, or persistence-failure policy; rendering,
-source loading, model behavior, and context CLI registration also remain
-absent. The accepted boundary and remaining constraints are recorded in
+adding policy. These slices add no production adapter, schema, migration,
+persistence metadata, or persistence-failure policy; rendering, source loading,
+model behavior, and context CLI registration also remain absent. The accepted
+interfaces and remaining constraints are recorded in
 [`ADR-0004`](docs/adr/ADR-0004-stored-context-packet-identity.md).
 
 The accepted Phase 0/1 architecture and issue plan is recorded in

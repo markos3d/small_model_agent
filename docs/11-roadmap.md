@@ -202,8 +202,8 @@ Deliverables:
 - warnings (initial hard-filter planning and structured serialization contracts complete)
 - context explanation (initial deterministic structured boundary complete)
 - stored context packet (initial deterministic payload boundary complete;
-  session-owned write port, coordinator, and build-and-persist use case
-  complete; read and production persistence semantics open)
+  session-owned write port, coordinator, build-and-persist use case, and typed
+  read lookup complete; production persistence semantics open)
 
 Commands:
 
@@ -303,17 +303,20 @@ the complete nested model chain and passes existing failures through by
 identity. The accepted architecture names SQLite for context packets and now
 assigns a persisted packet to one `TaskSession`, with at most one replaceable
 packet per session. The owning `TaskSession.id` is both packet identity and
-lookup evidence; no field is added to the canonical payload. Missing-result,
-duplicate-payload, timestamps, lifecycle, retention, cleanup, schema,
-migration, adapter, and CLI behavior remain unresolved. Actual persistence
-through a production mechanism remains a future architecture decision. The
+lookup evidence; no field is added to the canonical payload. The read-only port
+returns a packet or `None`, and its application lookup returns an existing
+packet unchanged or an explicit typed `not_found` result with the supplied
+session id. Duplicate-payload, timestamps, lifecycle, retention, cleanup,
+schema, migration, adapter, and CLI behavior remain unresolved. Actual
+persistence through a production mechanism remains a future architecture
+decision. The
 write-only application port and coordinator now replace by supplied session id
 only after a successful packet build, return the exact packet unchanged after a
 successful call, and pass upstream failures through by identity without a port
 call. A narrow application use case composes that coordinator with the existing
 deterministic packet builder from the explanation result and supplied session
-id. They add no read, adapter, schema, migration, metadata, or persistence
-failure policy. ADR-0004 records the accepted boundary and remaining
+id. These modules add no adapter, schema, migration, metadata, or persistence
+failure policy. ADR-0004 records the accepted interfaces and remaining
 constraints. Rendering and context CLI registration also remain future work.
 
 ## Phase 5 — Benchmark

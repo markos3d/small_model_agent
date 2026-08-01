@@ -203,14 +203,17 @@ The initial `canonical_stored_context_packet` version 1 contract defines the
 closed immutable payload intended for eventual context-packet storage. Packet
 ownership, one-per-session cardinality, identity, and lookup evidence are now
 settled: the owning `TaskSession.id` identifies the packet and is supplied to
-look it up. Missing-result behavior, duplicate-payload behavior, timestamps,
-lifecycle, retention, cleanup, and a SQLite schema are not yet specified. A
+look it up. A separate read-only application port returns a stored packet or
+`None`; its lookup module preserves an existing packet by identity and converts
+`None` into an explicit typed `not_found` result containing the supplied session
+id. Duplicate-payload behavior, timestamps, lifecycle, retention, cleanup, and
+a SQLite schema are not yet specified. A
 write-only application port now accepts `replace(session_id, packet)` and its
 coordinator forwards only successfully built packets, returns the same packet,
 and passes upstream build failures through without writing. A narrow use case
 composes the existing deterministic packet builder with that coordinator. No
-read operation, production adapter, schema, migration, or persistence metadata
-is introduced. ADR-0004 records this boundary and the remaining constraints.
+production adapter, schema, migration, or persistence metadata is introduced.
+ADR-0004 records these interfaces and the remaining constraints.
 
 Do not require Redis in MVP.
 

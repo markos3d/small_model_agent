@@ -26,14 +26,20 @@ Stored context packet writes use a separate narrow application boundary:
 ```python
 class StoredContextPacketPersistencePort:
     def replace(self, session_id, packet): ...
+
+
+class StoredContextPacketReadPort:
+    def get(self, session_id): ...  # StoredContextPacket | None
 ```
 
 The owning task-session id is the packet identity. Only successful packet
 builds reach this port, and a later successful call for the same session
 replaces the prior packet. The application use case composes the existing
 packet builder and write coordinator from an explanation result and session id.
-Reads, production storage, lifecycle, retention, cleanup, and
-persistence-failure behavior are outside this boundary.
+The separate lookup module returns an existing packet unchanged and translates
+an adapter-facing `None` into an explicit typed `not_found` result carrying the
+supplied session id. Production storage, lifecycle, retention, cleanup, and
+persistence-failure behavior remain outside these interfaces.
 
 ## 3. Session contents
 

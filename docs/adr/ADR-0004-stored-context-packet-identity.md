@@ -3,8 +3,8 @@
 ## Status
 
 Accepted for stored-context-packet ownership, cardinality, identity, lookup
-evidence, and the write-only application persistence boundary. Missing-result
-behavior and production persistence design remain unresolved.
+evidence, the write-only application persistence interface, and explicit typed
+missing-lookup behavior. Production persistence design remains unresolved.
 
 ## Context
 
@@ -21,8 +21,9 @@ identity merely from that earlier architecture.
 
 Accepted product decisions select `TaskSession` ownership,
 one-replaceable-packet cardinality, and the owning `TaskSession.id` as both the
-packet identity and the evidence supplied for lookup. The remaining persistence
-semantics are still intentionally unresolved.
+packet identity and the evidence supplied for lookup. A later decision selects
+an explicit typed `not_found` application result for a missing lookup. The
+remaining persistence semantics are still intentionally unresolved.
 
 ## Rejected identity alternatives
 
@@ -31,9 +32,10 @@ The accepted identity and lookup decision rejects these alternatives:
 1. A storage-generated opaque packet identity separate from the owning session.
 2. A deterministic identity derived from packet content.
 
-The result of a missing lookup, whether the same payload may be stored more than
-once, and behavior across export, database rebuild, or session cleanup remain
-unresolved.
+Returning adapter-facing `None` directly to application callers is rejected in
+favor of an explicit typed `not_found` result. Whether the same payload may be
+stored more than once, and behavior across export, database rebuild, or session
+cleanup remain unresolved.
 
 ## Ownership, cardinality, identity, and lookup-evidence decision
 
@@ -43,9 +45,8 @@ that session's packet. The packet has no separate packet identifier:
 `TaskSession.id` identifies it, and a caller supplies that session id to look it
 up.
 
-This decision does not select missing-result behavior, duplicate-payload
-behavior, export behavior, database-rebuild behavior, cleanup behavior, or any
-persistence mechanism.
+This decision does not select duplicate-payload behavior, export behavior,
+database-rebuild behavior, cleanup behavior, or any persistence mechanism.
 
 ## Constraints
 
@@ -62,8 +63,8 @@ persistence mechanism.
   objects; an eventual adapter may implement an explicitly accepted port.
 - Persistence must preserve deterministic operation with the LLM disabled and
   must not add retrieval, ranking, budgeting, rendering, or model policy.
-- Missing-result behavior, timestamps, lifecycle states, retention, schema
-  shape, and CLI behavior remain deferred.
+- Timestamps, lifecycle states, retention, schema shape, and CLI behavior remain
+  deferred.
 
 ## Write-only application persistence decision
 
@@ -79,8 +80,22 @@ explanation result, delegates packet construction to the accepted deterministic
 builder, and passes that result to the coordinator unchanged.
 
 A later successful call for the same session replaces the prior packet. This
-slice defines no read operation, production adapter, schema, migration,
-persistence-failure translation, recovery policy, or CLI behavior.
+slice defines no production adapter, schema, migration, persistence-failure
+translation, recovery policy, or CLI behavior.
+
+## Read-only application lookup decision
+
+Define a separate read-only application port with
+`get(session_id) -> StoredContextPacket | None`. `None` is adapter-facing
+absence evidence only. A narrow lookup module returns an existing packet as the
+exact same object or converts `None` into an immutable
+`StoredContextPacketNotFound` containing the closed `not_found` outcome and the
+supplied `TaskSession.id`.
+
+The typed result makes absence explicit to application callers without adding
+state to `StoredContextPacket` or selecting a persistence adapter. This slice
+defines no exception translation, production adapter, schema, migration,
+rendering, or CLI behavior.
 
 ## Consequences
 
@@ -96,10 +111,11 @@ Positive:
 - the complete accepted packet contract remains unchanged
 - production adapters can implement a narrow write contract without coupling
   application code to a storage mechanism
+- application callers receive a closed typed absence result rather than `None`
+- read adapters retain a minimal packet-or-absence interface
 
 Negative:
 
-- context packets cannot yet be persisted by a production adapter or retrieved
-- missing-result, duplicate-payload, timestamps, lifecycle behavior, schema
-  design, persistence failure handling, and context CLI integration remain
-  unresolved
+- context packets cannot yet be persisted or retrieved by a production adapter
+- duplicate-payload, timestamps, lifecycle behavior, schema design, persistence
+  failure handling, and context CLI integration remain unresolved

@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from smc.domain.context_architecture import SerializedArchitectureConstraintsSection
 from smc.domain.context_budget import ContextSectionIdentity
-from smc.domain.pattern import Pattern, PatternStatus
+from smc.domain.pattern import Pattern, PatternProvenance, PatternQuality, PatternStatus
 
 _IDENTIFIER_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]*$"
 _VERSION_PATTERN = re.compile(r"^[0-9]+(?:\.[0-9]+)*$")
@@ -192,6 +193,88 @@ class ApprovedPatternsSectionPlan(BaseModel):
         return self
 
 
+class ApprovedPatternsSectionSerializerIdentity(BaseModel):
+    """Stable name and version of one approved-pattern serializer."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    name: str = Field(pattern=r"^[a-z][a-z0-9_]*$", strict=True)
+    version: int = Field(gt=0, strict=True)
+
+
+CANONICAL_APPROVED_PATTERNS_SECTION_SERIALIZER_V1 = ApprovedPatternsSectionSerializerIdentity(
+    name="canonical_approved_patterns_section",
+    version=1,
+)
+
+
+class SerializedApprovedPatternItem(BaseModel):
+    """Canonical section item for one unchanged selected approved pattern."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_pattern: Pattern
+    source_decision: PatternSelectionDecision
+    id: str = Field(min_length=1, pattern=_IDENTIFIER_PATTERN)
+    name: str = Field(min_length=1)
+    status: PatternStatus
+    quality: PatternQuality
+    intents: tuple[str, ...] = Field(min_length=1)
+    stack: dict[str, str] = Field(min_length=1)
+    source: PatternProvenance
+    allowed_copy: tuple[str, ...] = Field(min_length=1)
+    prohibited_copy: tuple[str, ...] = Field(min_length=1)
+    constraints: tuple[str, ...] = Field(min_length=1)
+    valid_from: date | None = None
+    valid_until: date | None = None
+    replacement_id: str | None = Field(default=None, min_length=1, pattern=_IDENTIFIER_PATTERN)
+    metadata_path: str = Field(min_length=1)
+    source_paths: tuple[str, ...] = ()
+    section_order: int = Field(gt=0, strict=True)
+
+    @model_validator(mode="after")
+    def validate_item(self) -> SerializedApprovedPatternItem:
+        expected = serialized_approved_pattern_item(self.source_decision, self.section_order)
+        if self != expected or self.source_pattern != self.source_decision.pattern:
+            raise ValueError(
+                "serialized approved pattern must preserve its source pattern and "
+                "decision unchanged"
+            )
+        return self
+
+
+class SerializedApprovedPatternsSection(BaseModel):
+    """Canonical approved-pattern section preserving its complete selection plan."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_approved_patterns_plan: ApprovedPatternsSectionPlan
+    serializer_identity: ApprovedPatternsSectionSerializerIdentity
+    section: ContextSectionIdentity
+    items: tuple[SerializedApprovedPatternItem, ...] = ()
+
+    @model_validator(mode="after")
+    def validate_section(self) -> SerializedApprovedPatternsSection:
+        if self.serializer_identity != CANONICAL_APPROVED_PATTERNS_SECTION_SERIALIZER_V1:
+            raise ValueError("approved-pattern section requires the supported serializer identity")
+        if self.section is not ContextSectionIdentity.PATTERNS:
+            raise ValueError("serialized approved patterns must use the patterns identity")
+
+        expected_items = tuple(
+            serialized_approved_pattern_item(decision, section_order)
+            for section_order, decision in enumerate(
+                selected_pattern_decisions(self.source_approved_patterns_plan),
+                start=1,
+            )
+        )
+        if self.items != expected_items:
+            raise ValueError(
+                "serialized approved-pattern items must preserve every selected pattern "
+                "and decision in plan order"
+            )
+        return self
+
+
 def normalize_task_intents(values: tuple[str, ...]) -> tuple[str, ...]:
     """Validate and canonically order explicit symbolic task intents."""
 
@@ -225,6 +308,47 @@ def plan_pattern_selection(
     return tuple(
         pattern_selection_decision(pattern, task_intents, project_stack_versions)
         for pattern in sorted(inventory, key=lambda item: (item.id, item.metadata_path))
+    )
+
+
+def selected_pattern_decisions(
+    plan: ApprovedPatternsSectionPlan,
+) -> tuple[PatternSelectionDecision, ...]:
+    """Return the selected decisions in their existing canonical plan order."""
+
+    return tuple(
+        decision
+        for decision in plan.decisions
+        if decision.outcome is PatternSelectionOutcome.SELECTED
+    )
+
+
+def serialized_approved_pattern_item(
+    decision: PatternSelectionDecision,
+    section_order: int,
+) -> SerializedApprovedPatternItem:
+    """Project one selected pattern and its decision without inventing evidence."""
+
+    pattern = decision.pattern
+    return SerializedApprovedPatternItem.model_construct(
+        source_pattern=pattern,
+        source_decision=decision,
+        id=pattern.id,
+        name=pattern.name,
+        status=pattern.status,
+        quality=pattern.quality,
+        intents=pattern.intents,
+        stack=pattern.stack,
+        source=pattern.source,
+        allowed_copy=pattern.allowed_copy,
+        prohibited_copy=pattern.prohibited_copy,
+        constraints=pattern.constraints,
+        valid_from=pattern.valid_from,
+        valid_until=pattern.valid_until,
+        replacement_id=pattern.replacement_id,
+        metadata_path=pattern.metadata_path,
+        source_paths=pattern.source_paths,
+        section_order=section_order,
     )
 
 

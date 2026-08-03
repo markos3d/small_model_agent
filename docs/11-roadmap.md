@@ -204,7 +204,8 @@ Deliverables:
   serialization contracts complete)
 - architecture constraints (initial deterministic classified-task planning and
   structured serialization contracts complete)
-- approved patterns (initial explicit-intent and stack-version planning contract complete)
+- approved patterns (initial explicit-intent and stack-version planning and structured
+  serialization contracts complete)
 - warnings (initial hard-filter planning and structured serialization contracts complete)
 - context explanation (initial deterministic structured boundary complete)
 - stored context packet (initial deterministic payload boundary complete;
@@ -346,9 +347,18 @@ evaluated conjunctively. Every pattern receives a canonical decision in
 and all applicable closed exclusion reasons. Missing stack evidence,
 incompatible versions, and unsupported constraints never match by fallback.
 Existing upstream failures pass through by identity. This slice does not
-evaluate validity dates, load pattern source files, serialize pattern summaries,
-estimate or allocate tokens, assemble a packet, render, persist, invoke a model,
-or register CLI behavior.
+evaluate validity dates, load pattern source files, estimate or allocate tokens,
+assemble a packet, render, persist, invoke a model, or register CLI behavior.
+
+The adjacent `canonical_approved_patterns_section` version 1 serializer maps
+each selected pattern one-to-one and in plan order into an immutable structured
+item. It preserves the exact source `Pattern`, selection decision, every
+existing pattern field, and one-based section order. Exact `approved` status is
+the only approval evidence; no rationale or source-file content is invented.
+The complete plan, inventory, serialized architecture section, and nested source
+chain remain unchanged, and existing failures pass through by identity. It adds
+no validity-date evaluation, source loading, token behavior, assembly,
+rendering, persistence, model invocation, or CLI behavior.
 
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact

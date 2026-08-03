@@ -230,6 +230,16 @@ selection or exclusion evidence without loading pattern source files,
 serializing a pattern section, estimating tokens, assembling a packet,
 rendering, persisting, invoking a model, or registering CLI behavior.
 
+`phase4-context-approved-patterns-section-serialization-v1.json` records the
+adjacent canonical structured approved-pattern serialization. It maps each
+selected pattern one-to-one and in plan order, preserves the exact source
+pattern and selection decision, exposes every existing pattern field unchanged
+plus one-based section order, and treats exact approved status as the only
+approval evidence. The complete plan, inventory, architecture section, and
+nested source chain remain unchanged without loading source-file content or
+adding rationale, date, token, assembly, rendering, persistence, model, or CLI
+semantics.
+
 `phase4-context-explanation-v1.json` records the initial versioned canonical
 explanation boundary over that exact serialized context. It preserves the
 complete source object and its nested decisions, evidence, directives,

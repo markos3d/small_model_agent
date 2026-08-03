@@ -430,8 +430,15 @@ and all applicable closed exclusion reasons. Missing stacks, incompatible
 versions, and unsupported constraints never match by fallback. The complete
 inventory and source chain remain unchanged, and existing upstream failures
 pass through by identity. This slice does not evaluate validity dates, load
-pattern source files, serialize summaries, estimate or budget tokens, assemble
-a packet, render, persist, invoke a model, or register CLI behavior.
+pattern source files, estimate or budget tokens, assemble a packet, render,
+persist, invoke a model, or register CLI behavior. The adjacent
+`canonical_approved_patterns_section` version 1 serializer maps every selected
+pattern one-to-one and in plan order into a closed immutable item. It preserves
+the exact source `Pattern`, selection decision, every pattern field, one-based
+section order, complete plan, inventory, and architecture source chain. Exact
+`approved` status is the only approval evidence. It invents no rationale,
+loads no source content, and adds no date, token, assembly, rendering,
+persistence, model, or CLI semantics.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

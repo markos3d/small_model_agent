@@ -357,15 +357,20 @@ and every applicable closed exclusion reason. Selected patterns use the same
 canonical order. The complete inventory and serialized architecture source
 chain remain unchanged; existing upstream failures pass through by identity.
 
-The adjacent structured summary projection is fully constrained for a later
-serializer: it must map selected patterns one-to-one and in plan order, retain
-the exact source `Pattern` and selection decision, expose every existing
-pattern field unchanged plus one-based section order, and treat exact
-`approved` status as the available approval evidence. It must not invent an
-approval rationale or load source-file content. This planning slice performs
-no validity-date evaluation, source loading, token estimation or budgeting,
-serialization, packet assembly, rendering, persistence, model invocation, or
-CLI registration.
+The adjacent `canonical_approved_patterns_section` version 1 serializer maps
+selected patterns one-to-one and in plan order. Every immutable structured item
+retains the exact source `Pattern` and selection decision, exposes every
+existing pattern field unchanged plus one-based section order, and uses exact
+`approved` status as the only available approval evidence. It invents no
+approval rationale and loads no source-file content. The complete plan,
+inventory, serialized architecture section, and nested source chain remain
+unchanged; existing failures pass through by identity. Closed validation
+rejects missing, reordered, rewritten, invented, unknown, or inconsistent
+evidence.
+
+These contracts perform no validity-date evaluation, source loading, token
+estimation or budgeting, packet assembly, rendering, persistence, model
+invocation, or CLI registration.
 
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable

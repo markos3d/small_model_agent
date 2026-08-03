@@ -218,17 +218,20 @@ serializer preserves every selected decision and the complete source chain.
 Date evaluation, conflict resolution, token policy, assembly, persistence,
 rendering, model invocation, and CLI behavior remain outside this seam.
 
-The following Context Builder seam is the
-`explicit_intent_stack_approved_patterns` version 1 planner. It accepts the
-complete serialized architecture section and validated pattern inventory plus
-explicit task intents and detected numeric project-stack versions. Exact
-approved status, exact intent overlap, and conjunctive compatibility with all
-declared pattern stack constraints are required. Every pattern receives an
-ordered decision with explicit match or exclusion evidence; missing or
-unsupported version evidence never becomes a match. Pattern source loading,
-validity-date evaluation, summary serialization, token policy, assembly,
-rendering, persistence, model invocation, and CLI behavior remain outside this
-seam.
+The following Context Builder seam comprises the
+`explicit_intent_stack_approved_patterns` version 1 planner and adjacent
+`canonical_approved_patterns_section` version 1 structured serializer. The
+planner accepts the complete serialized architecture section and validated
+pattern inventory plus explicit task intents and detected numeric project-stack
+versions. Exact approved status, exact intent overlap, and conjunctive
+compatibility with all declared pattern stack constraints are required. Every
+pattern receives an ordered decision with explicit match or exclusion evidence;
+missing or unsupported version evidence never becomes a match. The serializer
+maps selected patterns one-to-one in plan order, preserving the exact source
+pattern, decision, every pattern field, and one-based section order. Exact
+approved status remains the only approval evidence. Pattern source loading,
+validity-date evaluation, token policy, assembly, rendering, persistence, model
+invocation, and CLI behavior remain outside this seam.
 
 ## 6. MVP storage decision
 

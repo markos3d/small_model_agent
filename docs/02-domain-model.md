@@ -891,13 +891,15 @@ one decision ordered by `(id, metadata_path)` with its exact source object,
 matched intents, and per-stack evidence. Selected patterns retain that order.
 Existing failures pass through by identity.
 
-The later structured serializer must project selected patterns one-to-one and
-in plan order, preserving the exact source pattern and decision and exposing
-all existing `Pattern` fields unchanged plus one-based section order. Exact
-`approved` status is the only available approval evidence; no human rationale
-or source-file content may be invented. This planning contract adds no
-validity-date evaluation, source loading, token behavior, serialization,
-assembly, rendering, persistence, model invocation, or CLI behavior.
+The adjacent `canonical_approved_patterns_section` version 1 serializer
+projects selected patterns one-to-one and in plan order, preserving the exact
+source pattern and decision and exposing all existing `Pattern` fields
+unchanged plus one-based section order. Exact `approved` status is the only
+available approval evidence; no human rationale or source-file content is
+invented. The complete plan and source chain remain unchanged, and existing
+failures pass through by identity. These contracts add no validity-date
+evaluation, source loading, token behavior, assembly, rendering, persistence,
+model invocation, or CLI behavior.
 
 ### 1.30 Phase 4 canonical context explanation
 

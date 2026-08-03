@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "source_fixture": "phase4-context-approved-patterns-section-planning-v1.json",
+  "serializer_contract": {
+    "name": "canonical_approved_patterns_section",
+    "version": 1
+  },
+  "result": {
+    "serializer_identity": {
+      "name": "canonical_approved_patterns_section",
+      "version": 1
+    },
+    "section": "patterns",
+    "items": [
+      {
+        "id": "angular-table-filtering-v1",
+        "name": "Angular table filtering",
+        "status": "approved",
+        "quality": "production",
+        "intents": [
+          "add_filtering",
+          "create_table"
+        ],
+        "stack": {
+          "angular": ">=17"
+        },
+        "source": {
+          "repository": "customer-portal",
+          "commit": "abc123"
+        },
+        "allowed_copy": [
+          "control_flow",
+          "naming",
+          "structure"
+        ],
+        "prohibited_copy": [
+          "business_constants",
+          "identifiers",
+          "mock_data"
+        ],
+        "constraints": [
+          "component_uses_facade",
+          "no_direct_http"
+        ],
+        "valid_from": null,
+        "valid_until": null,
+        "replacement_id": null,
+        "metadata_path": "patterns/angular/table-filtering/pattern.yaml",
+        "source_paths": [
+          "patterns/angular/table-filtering/component.html",
+          "patterns/angular/table-filtering/component.ts",
+          "patterns/angular/table-filtering/facade.ts"
+        ],
+        "source_decision": {
+          "outcome": "selected",
+          "matched_intents": [
+            "add_filtering"
+          ],
+          "stack_checks": [
+            {
+              "stack": "angular",
+              "required_constraint": ">=17",
+              "actual_version": "21",
+              "outcome": "compatible"
+            }
+          ],
+          "exclusion_reasons": []
+        },
+        "section_order": 1
+      }
+    ],
+    "complete_plan_preserved": true,
+    "complete_pattern_inventory_preserved": true,
+    "complete_source_architecture_section_preserved": true,
+    "source_planner_identity_preserved": {
+      "name": "explicit_intent_stack_approved_patterns",
+      "version": 1
+    }
+  }
+}

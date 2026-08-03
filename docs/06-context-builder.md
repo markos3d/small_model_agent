@@ -414,6 +414,19 @@ behavior remain unresolved. No renderer is introduced. JSON remains a separate
 future renderer and cannot reuse future Markdown accounting as evidence of its
 own cost or fit.
 
+ADR-0008 now accepts that exact interface. `canonical_context_markdown` version
+1 maps one complete successful `AggregatedContextSections` directly to an
+immutable Unicode `text/markdown` result that retains the exact aggregate. It
+passes retrieval, loading, and estimation failures through by identity. The
+accepted projection fixes the eight exact packet headings emitted from the
+seven canonical sections, item labels and ordering, dynamic backtick literal
+blocks for arbitrary source text, LF-only renderer whitespace, separators, one
+final LF, and `_None._` for empty item sections. It emits no bytes and renders
+no allocation, estimate, or remaining-capacity values. Implementation remains
+the next slice; full Markdown accounting remains blocked on its completion.
+JSON stays separate, and persistence, over-budget policy, explanation, model,
+and CLI integration remain unresolved.
+
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable
 evidence boundary around the exact completed `SerializedContext`. That source

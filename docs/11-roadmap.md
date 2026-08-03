@@ -399,6 +399,18 @@ future renderer with separate accounting evidence. Existing aggregate,
 stored-packet, token-evidence, persistence, explanation, model, and CLI
 constraints remain unchanged.
 
+The exact Markdown renderer interface is now accepted in ADR-0008.
+`canonical_context_markdown` version 1 consumes one complete
+`ContextSectionsAggregationResult` directly. Success produces immutable
+Unicode `text/markdown` with the exact aggregate retained as source evidence;
+existing upstream failures pass through by identity. The decision fixes all
+headings, projections, dynamic literal fencing, LF whitespace and separators,
+the final newline, and empty-section behavior. It deliberately emits no bytes
+and no existing token value is promoted to full-packet evidence. Implementation
+is now the smallest unblocked Phase 4 slice. Markdown accounting remains
+blocked until that implementation is complete; JSON, over-budget behavior,
+persistence, ownership, explanation, model, and CLI integration remain open.
+
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact
 `SerializedContext` in a closed, immutable evidence boundary. Its preserved

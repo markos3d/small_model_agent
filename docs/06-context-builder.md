@@ -323,10 +323,19 @@ decision. The complete serialized mandatory-rules section, inventory, task
 section, context, and nested source chain remain unchanged; existing failures
 pass through by identity.
 
-This initial slice plans only. It performs no validity-date evaluation,
-semantic conflict resolution, token estimation or budgeting, architecture
-serialization, approved-pattern selection, packet assembly, source loading,
-persistence, Markdown or JSON rendering, model invocation, or CLI registration.
+The adjacent `canonical_architecture_constraints_section` version 1 serializer
+maps every selected decision one-to-one and in plan order into an immutable
+structured item. It retains the exact source decision, metadata, scope,
+validity dates, content, provenance, and one-based section order. The complete
+plan, mandatory-rule exclusion IDs, serialized mandatory-rules section,
+inventory, task section, context, and nested source chain remain unchanged;
+existing failures pass through by identity. Closed validation rejects missing,
+reordered, rewritten, invented, unknown, or inconsistent evidence.
+
+These contracts perform no validity-date evaluation, semantic conflict
+resolution, token estimation or budgeting, approved-pattern selection, packet
+assembly, source loading, persistence, Markdown or JSON rendering, model
+invocation, or CLI registration.
 
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable

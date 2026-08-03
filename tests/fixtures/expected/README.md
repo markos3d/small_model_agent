@@ -214,6 +214,13 @@ section already owns them, and preserves the complete inventory and source
 chain without fallback selection, date evaluation, conflict resolution, token
 policy, serialization, assembly, rendering, persistence, or CLI behavior.
 
+`phase4-context-architecture-constraints-section-serialization-v1.json`
+records the adjacent canonical structured architecture-constraints
+serialization. It maps each selected decision one-to-one and in plan order,
+preserves the exact mandatory-rule exclusion IDs and complete source chain, and
+adds no selection, content, date, conflict, token, approved-pattern, assembly,
+rendering, persistence, model, or CLI semantics.
+
 `phase4-context-explanation-v1.json` records the initial versioned canonical
 explanation boundary over that exact serialized context. It preserves the
 complete source object and its nested decisions, evidence, directives,

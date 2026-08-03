@@ -405,17 +405,20 @@ failures pass through by identity. These contracts perform no date filtering,
 semantic conflict resolution, token estimation or budgeting, packet assembly,
 persistence, Markdown or JSON rendering, or CLI registration.
 
-The next bounded Phase 4 slice adds
-`classified_task_architecture_constraints` version 1. It selects only active
+The `classified_task_architecture_constraints` version 1 planner selects only active
 `architecture_decision` items from the preserved validated inventory, using the
 same conservative classified-task scope matching and existing precedence order.
 Decisions already emitted as mandatory rules are not duplicated, and their IDs
 are exposed explicitly as `excluded_as_mandatory_rule_ids`. There is no fallback
 to another kind, status, or source. The complete mandatory-rules section and
-nested source chain remain unchanged. Architecture serialization, validity-date
-evaluation, conflict resolution, token behavior, approved-pattern selection,
-assembly, rendering, persistence, model invocation, and CLI behavior remain
-outside this planner.
+nested source chain remain unchanged. The adjacent
+`canonical_architecture_constraints_section` version 1 serializer maps every
+selected decision one-to-one and in plan order into a closed immutable item,
+while preserving the exact mandatory-rule exclusion IDs and complete plan and
+source chain. Existing failures pass through by identity. These contracts add
+no validity-date evaluation, conflict resolution, token behavior,
+approved-pattern selection, assembly, rendering, persistence, model invocation,
+or CLI behavior.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

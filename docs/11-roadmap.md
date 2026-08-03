@@ -202,8 +202,8 @@ Deliverables:
 - task section (initial deterministic planning and structured serialization contracts complete)
 - mandatory rules (initial deterministic classified-task planning and structured
   serialization contracts complete)
-- architecture constraints (initial deterministic classified-task planning
-  contract complete; structured serialization open)
+- architecture constraints (initial deterministic classified-task planning and
+  structured serialization contracts complete)
 - warnings (initial hard-filter planning and structured serialization contracts complete)
 - context explanation (initial deterministic structured boundary complete)
 - stored context packet (initial deterministic payload boundary complete;

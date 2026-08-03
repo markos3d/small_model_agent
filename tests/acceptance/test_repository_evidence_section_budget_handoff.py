@@ -76,6 +76,10 @@ from smc.application.serialize_context import (
     DeterministicContextSerializer,
     SerializeContextRequest,
 )
+from smc.application.serialize_context_architecture_constraints_section import (
+    DeterministicContextArchitectureConstraintsSectionSerializer,
+    SerializeContextArchitectureConstraintsSectionRequest,
+)
 from smc.application.serialize_context_mandatory_rules_section import (
     DeterministicContextMandatoryRulesSectionSerializer,
     SerializeContextMandatoryRulesSectionRequest,
@@ -100,7 +104,9 @@ from smc.domain.artifact import RepositoryArtifact
 from smc.domain.context import CANONICAL_CONTEXT_SERIALIZER_V1, SerializedContext
 from smc.domain.context_architecture import (
     ARCHITECTURE_CONSTRAINTS_SECTION_PLANNER_V1,
+    CANONICAL_ARCHITECTURE_CONSTRAINTS_SECTION_SERIALIZER_V1,
     ArchitectureConstraintsSectionPlan,
+    SerializedArchitectureConstraintsSection,
 )
 from smc.domain.context_explanation import (
     CANONICAL_CONTEXT_EXPLAINER_V1,
@@ -176,6 +182,9 @@ MANDATORY_RULES_SERIALIZATION_EXPECTED = (
 ARCHITECTURE_CONSTRAINTS_EXPECTED = (
     EXPECTED_ROOT / "phase4-context-architecture-constraints-section-planning-v1.json"
 )
+ARCHITECTURE_CONSTRAINTS_SERIALIZATION_EXPECTED = (
+    EXPECTED_ROOT / "phase4-context-architecture-constraints-section-serialization-v1.json"
+)
 CONTEXT_EXPLANATION_EXPECTED = EXPECTED_ROOT / "phase4-context-explanation-v1.json"
 STORED_CONTEXT_PACKET_EXPECTED = EXPECTED_ROOT / "phase4-stored-context-packet-v1.json"
 REPOSITORY = FIXTURE_ROOT / "angular_spring_repository"
@@ -208,6 +217,9 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     architecture_constraints_expected = json.loads(
         ARCHITECTURE_CONSTRAINTS_EXPECTED.read_text(encoding="utf-8")
     )
+    architecture_constraints_serialization_expected = json.loads(
+        ARCHITECTURE_CONSTRAINTS_SERIALIZATION_EXPECTED.read_text(encoding="utf-8")
+    )
     context_explanation_expected = json.loads(
         CONTEXT_EXPLANATION_EXPECTED.read_text(encoding="utf-8")
     )
@@ -228,6 +240,7 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     assert mandatory_rules_expected["schema_version"] == 1
     assert mandatory_rules_serialization_expected["schema_version"] == 1
     assert architecture_constraints_expected["schema_version"] == 1
+    assert architecture_constraints_serialization_expected["schema_version"] == 1
     assert context_explanation_expected["schema_version"] == 1
     assert stored_context_packet_expected["schema_version"] == 1
     assert representation_expected["source_fixture"] == EXPECTED.name
@@ -246,6 +259,9 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     assert mandatory_rules_serialization_expected["source_fixture"] == MANDATORY_RULES_EXPECTED.name
     assert architecture_constraints_expected["source_fixture"] == (
         MANDATORY_RULES_SERIALIZATION_EXPECTED.name
+    )
+    assert architecture_constraints_serialization_expected["source_fixture"] == (
+        ARCHITECTURE_CONSTRAINTS_EXPECTED.name
     )
     assert context_explanation_expected["source_fixture"] == CONTEXT_SERIALIZATION_EXPECTED.name
     assert stored_context_packet_expected["source_fixture"] == CONTEXT_EXPLANATION_EXPECTED.name
@@ -269,6 +285,9 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     )
     assert architecture_constraints_expected["planner_contract"] == (
         ARCHITECTURE_CONSTRAINTS_SECTION_PLANNER_V1.model_dump(mode="json")
+    )
+    assert architecture_constraints_serialization_expected["serializer_contract"] == (
+        CANONICAL_ARCHITECTURE_CONSTRAINTS_SECTION_SERIALIZER_V1.model_dump(mode="json")
     )
     assert mandatory_rules_serialization_expected["serializer_contract"] == (
         CANONICAL_MANDATORY_RULES_SECTION_SERIALIZER_V1.model_dump(mode="json")
@@ -840,6 +859,66 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
         ),
     }
     assert architecture_constraints_actual == architecture_constraints_expected["result"]
+
+    serialized_architecture_constraints = (
+        DeterministicContextArchitectureConstraintsSectionSerializer().serialize(
+            SerializeContextArchitectureConstraintsSectionRequest(
+                architecture_constraints_result=architecture_constraints
+            )
+        )
+    )
+    assert isinstance(
+        serialized_architecture_constraints,
+        SerializedArchitectureConstraintsSection,
+    )
+    assert (
+        serialized_architecture_constraints.source_architecture_constraints_plan
+        is architecture_constraints
+    )
+    architecture_constraints_serialization_actual = {
+        "serializer_identity": (
+            serialized_architecture_constraints.serializer_identity.model_dump(mode="json")
+        ),
+        "section": serialized_architecture_constraints.section.value,
+        "items": [
+            {
+                "id": item.id,
+                "origin": item.origin.value,
+                "source": item.source,
+                "content": item.content,
+                "section_order": item.section_order,
+            }
+            for item in serialized_architecture_constraints.items
+        ],
+        "excluded_as_mandatory_rule_ids": list(
+            serialized_architecture_constraints.excluded_as_mandatory_rule_ids
+        ),
+        "complete_plan_preserved": (
+            serialized_architecture_constraints.source_architecture_constraints_plan.model_dump(
+                mode="json"
+            )
+            == architecture_constraints.model_dump(mode="json")
+        ),
+        "complete_source_mandatory_rules_section_preserved": (
+            serialized_architecture_constraints.source_architecture_constraints_plan.source_mandatory_rules_section.model_dump(
+                mode="json"
+            )
+            == serialized_mandatory_rules.model_dump(mode="json")
+        ),
+        "complete_knowledge_inventory_preserved": (
+            serialized_architecture_constraints.source_architecture_constraints_plan.source_mandatory_rules_section.source_mandatory_rules_plan.knowledge_inventory
+            == knowledge_inventory
+        ),
+        "source_planner_identity_preserved": (
+            serialized_architecture_constraints.source_architecture_constraints_plan.planner_identity.model_dump(
+                mode="json"
+            )
+        ),
+    }
+    assert (
+        architecture_constraints_serialization_actual
+        == architecture_constraints_serialization_expected["result"]
+    )
 
     context_explanation = DeterministicContextExplainer().explain(
         ExplainContextRequest(context_result=serialized_context)

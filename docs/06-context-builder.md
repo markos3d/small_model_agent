@@ -449,6 +449,21 @@ the exact rendered object and its own complete identity. Over-budget behavior
 remains evidence without mutation policy, and JSON remains an independent
 future renderer with separate accounting.
 
+ADR-0011 accepts `qwen35_27b_context_markdown_tokenizer` version 1 as that
+production adapter contract. The adapter eagerly reads one explicitly
+configured absolute local path, verifies the fixed `Qwen/Qwen3.5-27B`
+`tokenizer.json` digest, and retains one tokenizer created with exactly
+`tokenizers==0.23.1`. It encodes the complete exact Unicode Markdown once with
+no added special tokens, truncation, padding, adapter-owned preprocessing,
+fallback, or network access, then preserves the same rendered object in its
+port response.
+Its adapter-owned initialization and execution exceptions remain outside the
+accounting result union. ADR-0009's upstream bypass, validation order, maximum
+traversal, budget outcomes, and no-mutation semantics are unchanged. No
+encoding or packet bytes are introduced; JSON accounting and the existing
+stored-packet lineage remain independent. The adapter is specified but not yet
+implemented or wired.
+
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable
 evidence boundary around the exact completed `SerializedContext`. That source

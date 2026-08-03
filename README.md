@@ -506,6 +506,18 @@ port, accounting outcomes, and upstream failure pass-through remain unchanged;
 `exceeds_budget` still authorizes no mutation, and JSON still requires its own
 direct aggregate projection and accounting evidence.
 
+ADR-0011 now accepts the production adapter contract
+`qwen35_27b_context_markdown_tokenizer` version 1. One eager, per-instance
+Hugging Face tokenizer loaded from the exact local `Qwen/Qwen3.5-27B`
+`tokenizer.json` artifact estimates the complete unchanged Unicode Markdown in
+one encode call without added special tokens, truncation, or padding. The
+artifact digest and `tokenizers==0.23.1` dependency are fixed; construction and
+estimation are offline, fail explicitly, and perform no download or fallback.
+The adapter preserves the exact rendered object and changes no ADR-0009
+accounting outcome or failure ordering. It introduces no encoding or packet
+bytes, mutation authority, JSON evidence, runtime wiring, or connection to the
+separate version 1 stored-packet lineage. Implementation remains a later slice.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

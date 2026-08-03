@@ -432,6 +432,18 @@ Markdown rendering and accounting contracts remain unchanged,
 `exceeds_budget` still grants no mutation authority, and future JSON rendering
 and accounting remain separate.
 
+ADR-0011 now accepts the complete adapter contract and leaves implementation as
+the next unblocked slice. `qwen35_27b_context_markdown_tokenizer` version 1 uses
+exactly `tokenizers==0.23.1` and the digest-pinned local
+`Qwen/Qwen3.5-27B` tokenizer artifact. Eager construction verifies and retains
+one per-adapter tokenizer; estimation passes the complete unchanged Unicode
+Markdown through one encode call with no added special tokens, truncation,
+padding, network, retry, or fallback. The response preserves the same rendered
+object, while adapter exceptions remain outside the unchanged ADR-0009 result
+union. Implementation, artifact provisioning, configuration-schema and CLI
+wiring, over-budget policy, and JSON rendering remain future work. No
+stored-packet lineage or `TaskSession` constraint changes.
+
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact
 `SerializedContext` in a closed, immutable evidence boundary. Its preserved

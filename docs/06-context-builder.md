@@ -479,8 +479,9 @@ produces one terminal `ContextMarkdownBudgetExceededFailure` retaining that
 exact accounting object. The later failure does not change the nested
 accounting success or duplicate its evidence. The response owns no collaborator,
 recovery, mutation, re-rendering, re-estimation, retry, persistence, model, JSON,
-runtime, CLI, configuration, or stored-packet authority. Implementation remains
-unresolved.
+runtime, CLI, configuration, or stored-packet authority. The exact contract is
+now implemented and tested directly at the application seam without runtime
+integration.
 
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable

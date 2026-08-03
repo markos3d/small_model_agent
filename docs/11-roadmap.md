@@ -463,8 +463,9 @@ accounting produces a terminal typed failure that preserves the exact accounting
 object and all nested evidence without changing its successful ADR-0009 meaning.
 The contract grants no truncation, omission, reallocation, re-rendering,
 re-estimation, retry, mutation, persistence, model, JSON, configuration, CLI, or
-runtime authority. Its implementation is the smallest next unblocked slice;
-artifact provisioning and the stored-packet lineage remain unchanged.
+runtime authority. The contract is now implemented and tested directly at the
+application seam; runtime integration, artifact provisioning, and the
+stored-packet lineage remain unchanged.
 
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact

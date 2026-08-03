@@ -532,9 +532,10 @@ upstream or Markdown estimation failure pass through unchanged by identity. A
 successful over-budget accounting result produces one terminal typed failure
 that retains that exact accounting object and all nested Markdown and aggregate
 evidence. The responder performs one ordered dispatch with no collaborators,
-retry, recovery, or content-changing authority. Implementation, runtime wiring,
-artifact provisioning, configuration and CLI behavior, JSON, persistence,
-model invocation, and the separate stored-packet lineage remain unchanged.
+retry, recovery, or content-changing authority. It is now implemented and
+tested directly at the application seam. Runtime wiring, artifact provisioning,
+configuration and CLI behavior, JSON, persistence, model invocation, and the
+separate stored-packet lineage remain unchanged.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

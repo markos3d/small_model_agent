@@ -420,7 +420,8 @@ Existing upstream failures pass through by identity without estimator access.
 The interface adds no algorithm or production estimator adapter, encoding,
 bytes, JSON sharing, over-budget mutation, persistence, ownership, explanation,
 model invocation, CLI behavior, or change to the version 1 stored-packet
-lineage. Direct interface implementation is the next unblocked Phase 4 slice.
+lineage. The deterministic interface is now implemented and tested through an
+injected application-seam estimator; a production estimator remains deferred.
 
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact

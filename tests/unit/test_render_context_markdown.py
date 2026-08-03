@@ -19,7 +19,7 @@ from smc.domain.context_architecture import (
     SerializedArchitectureConstraintItem,
     SerializedArchitectureConstraintsSection,
 )
-from smc.domain.context_budget import ContextSectionIdentity
+from smc.domain.context_budget import ContextSectionBudgetAllocation, ContextSectionIdentity
 from smc.domain.context_input import (
     LoadedRepositoryContextInput,
     LoadedRepositoryContextInputs,
@@ -67,7 +67,10 @@ from smc.domain.output_contract import (
 )
 from smc.domain.pattern import PatternProvenance, PatternQuality, PatternStatus
 from smc.domain.repository_evidence import (
+    RepositoryEvidenceExcerptPlan,
     RepositoryEvidenceLineRange,
+    RepositoryEvidenceRepresentationPlan,
+    RepositoryEvidenceSectionBudgetHandoff,
     RepositoryWarningsSectionPlan,
     SerializedRepositoryEvidenceItem,
     SerializedRepositoryEvidenceSection,
@@ -101,6 +104,7 @@ def _aggregate(
     evidence_content: str = "",
     evidence_lines: tuple[int | None, int | None] = (None, None),
     pattern_source_paths: tuple[str, ...] = (),
+    maximum_context_tokens: int = 100,
 ) -> AggregatedContextSections:
     candidate_identity = RetrievalCandidateIdentity(
         source=RetrievalCandidateSource.REPOSITORY_ARTIFACT,
@@ -126,7 +130,20 @@ def _aggregate(
                 content=evidence_content,
             ),
         )
+    allocation = ContextSectionBudgetAllocation.model_construct(
+        maximum_context_tokens=maximum_context_tokens
+    )
+    handoff = RepositoryEvidenceSectionBudgetHandoff.model_construct(
+        source_section_budget_allocation=allocation
+    )
+    representation_plan = RepositoryEvidenceRepresentationPlan.model_construct(
+        source_handoff=handoff
+    )
+    excerpt_plan = RepositoryEvidenceExcerptPlan.model_construct(
+        source_representation_plan=representation_plan
+    )
     evidence = SerializedRepositoryEvidenceSection.model_construct(
+        source_excerpt_plan=excerpt_plan,
         section=ContextSectionIdentity.REPOSITORY_EVIDENCE,
         items=evidence_items,
     )

@@ -437,7 +437,8 @@ Markdown-specific estimation failure. Existing upstream failures bypass the
 estimator and pass through by identity. The seam consumes Unicode text and
 selects no encoding, packet bytes, estimator adapter, JSON behavior,
 over-budget mutation policy, persistence, explanation, model invocation, or
-CLI integration. Interface implementation is the next unblocked slice.
+CLI integration. The deterministic interface is now implemented and tested
+with an injected test estimator; no production estimator adapter is selected.
 
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable

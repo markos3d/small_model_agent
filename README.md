@@ -492,8 +492,9 @@ within-budget or exceeds-budget evidence; invalid estimator responses produce a
 closed Markdown estimation failure, while existing upstream failures still pass
 through by identity without estimator interaction. The interface uses Unicode
 text and introduces no encoder, bytes, JSON behavior, mutation policy,
-persistence, model invocation, or CLI behavior. Implementation is the next
-unblocked slice; a production Markdown estimator adapter remains separate.
+persistence, model invocation, or CLI behavior. The deterministic interface is
+now implemented and tested at the application seam; a production Markdown
+estimator adapter remains separate.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

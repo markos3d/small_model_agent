@@ -455,6 +455,17 @@ unchanged; runtime wiring, configuration, CLI behavior, JSON rendering and
 accounting, persistence, model invocation, and the stored-packet lineage remain
 unresolved.
 
+ADR-0013 now accepts `fail_closed_context_markdown_budget_response` version 1.
+The response performs one ordered dispatch over the completed accounting-result
+union. Existing upstream and Markdown estimation failures and successful
+within-budget accounting pass through by identity. Successful over-budget
+accounting produces a terminal typed failure that preserves the exact accounting
+object and all nested evidence without changing its successful ADR-0009 meaning.
+The contract grants no truncation, omission, reallocation, re-rendering,
+re-estimation, retry, mutation, persistence, model, JSON, configuration, CLI, or
+runtime authority. Its implementation is the smallest next unblocked slice;
+artifact provisioning and the stored-packet lineage remain unchanged.
+
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact
 `SerializedContext` in a closed, immutable evidence boundary. Its preserved

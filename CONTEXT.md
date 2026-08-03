@@ -1,0 +1,16 @@
+# Small Model Context Runtime
+
+This context describes the evidence and decisions used to build bounded,
+repository-informed context for smaller coding models.
+
+## Language
+
+**Markdown budget response**:
+The post-accounting determination that preserves an already within-budget result
+or rejects an exceeds-budget result while retaining its exact evidence.
+_Avoid_: Over-budget recovery, Markdown accounting
+
+**Markdown budget exceeded failure**:
+The terminal fail-closed response that retains one exact successful
+exceeds-budget Markdown accounting result.
+_Avoid_: Estimation failure, retry request, mutated accounting

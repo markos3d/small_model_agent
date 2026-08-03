@@ -471,6 +471,17 @@ estimator call, validation order, and immutable successful over-budget evidence
 remain unchanged. No mutation, retry, runtime wiring, configuration, CLI, JSON,
 persistence, model, or stored-packet lineage behavior is introduced.
 
+ADR-0013 accepts the fail-closed response contract. One completed Markdown
+accounting-result union is dispatched exactly once: existing upstream and
+Markdown estimation failures and a successful `within_budget` accounting object
+pass through by identity, while a successful `exceeds_budget` accounting object
+produces one terminal `ContextMarkdownBudgetExceededFailure` retaining that
+exact accounting object. The later failure does not change the nested
+accounting success or duplicate its evidence. The response owns no collaborator,
+recovery, mutation, re-rendering, re-estimation, retry, persistence, model, JSON,
+runtime, CLI, configuration, or stored-packet authority. Implementation remains
+unresolved.
+
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable
 evidence boundary around the exact completed `SerializedContext`. That source

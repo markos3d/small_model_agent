@@ -461,8 +461,15 @@ Its adapter-owned initialization and execution exceptions remain outside the
 accounting result union. ADR-0009's upstream bypass, validation order, maximum
 traversal, budget outcomes, and no-mutation semantics are unchanged. No
 encoding or packet bytes are introduced; JSON accounting and the existing
-stored-packet lineage remain independent. The adapter is specified but not yet
-implemented or wired.
+stored-packet lineage remain independent. The adapter is now implemented and
+tested directly at the existing application seam, but it is not wired.
+
+ADR-0012 selects the response to successful Markdown `exceeds_budget` evidence
+as the next Phase 4 interface to specify. It accepts no response policy or
+implementation: ADR-0009's upstream bypass, exact source continuity, one
+estimator call, validation order, and immutable successful over-budget evidence
+remain unchanged. No mutation, retry, runtime wiring, configuration, CLI, JSON,
+persistence, model, or stored-packet lineage behavior is introduced.
 
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable

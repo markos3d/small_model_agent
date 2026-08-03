@@ -516,7 +516,15 @@ estimation are offline, fail explicitly, and perform no download or fallback.
 The adapter preserves the exact rendered object and changes no ADR-0009
 accounting outcome or failure ordering. It introduces no encoding or packet
 bytes, mutation authority, JSON evidence, runtime wiring, or connection to the
-separate version 1 stored-packet lineage. Implementation remains a later slice.
+separate version 1 stored-packet lineage. The adapter is now implemented and
+tested directly through the existing Markdown estimator port and accountant.
+
+ADR-0012 selects the response to a successful Markdown `exceeds_budget` result
+as the next Phase 4 interface to specify. This is work order only: the existing
+accounting evidence remains immutable and successful, and no truncation,
+omission, reallocation, re-rendering, retry, mutation, persistence, runtime
+wiring, JSON behavior, model invocation, or stored-packet lineage change is
+authorized.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

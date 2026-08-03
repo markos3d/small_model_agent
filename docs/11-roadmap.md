@@ -440,9 +440,20 @@ one per-adapter tokenizer; estimation passes the complete unchanged Unicode
 Markdown through one encode call with no added special tokens, truncation,
 padding, network, retry, or fallback. The response preserves the same rendered
 object, while adapter exceptions remain outside the unchanged ADR-0009 result
-union. Implementation, artifact provisioning, configuration-schema and CLI
-wiring, over-budget policy, and JSON rendering remain future work. No
-stored-packet lineage or `TaskSession` constraint changes.
+union. The production adapter is now implemented and tested directly through
+the existing estimator port and Markdown accountant. Artifact provisioning,
+configuration-schema and CLI wiring, over-budget policy, and JSON rendering
+remain future work. No stored-packet lineage or `TaskSession` constraint
+changes.
+
+ADR-0012 selects the response to a successful Markdown `exceeds_budget` result
+as the next Phase 4 interface to specify before opening JSON or runtime
+composition. The decision adds no response implementation or mutation
+authority. ADR-0009's upstream bypass, exact rendered evidence, one estimator
+call, validation order, and immutable successful accounting outcomes remain
+unchanged; runtime wiring, configuration, CLI behavior, JSON rendering and
+accounting, persistence, model invocation, and the stored-packet lineage remain
+unresolved.
 
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact

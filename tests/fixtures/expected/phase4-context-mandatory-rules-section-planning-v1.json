@@ -18,7 +18,7 @@
     },
     {
       "id": "project-customer-architecture",
-      "kind": "constraint",
+      "kind": "architecture_decision",
       "priority": "mandatory",
       "status": "active",
       "origin": "project",
@@ -28,6 +28,19 @@
       },
       "content": "Customer components must use the customer facade.\n",
       "source": "knowledge/project/customer-architecture.md"
+    },
+    {
+      "id": "project-customer-component-boundary",
+      "kind": "architecture_decision",
+      "priority": "recommended",
+      "status": "active",
+      "origin": "project",
+      "scope": {
+        "modules": ["customer"],
+        "artifact_types": ["angular_component"]
+      },
+      "content": "Customer components delegate data access to the customer facade.\n",
+      "source": "knowledge/project/customer-component-boundary.md"
     },
     {
       "id": "company-security",

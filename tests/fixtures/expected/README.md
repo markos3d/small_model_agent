@@ -206,6 +206,14 @@ complete plan, inventory, task section, metadata, content, provenance, and
 validity values without token policy, date evaluation, conflict resolution,
 assembly, rendering, persistence, or CLI behavior.
 
+`phase4-context-architecture-constraints-section-planning-v1.json` records the
+initial versioned architecture-constraints planner over the complete serialized
+mandatory-rules section. It selects only active scoped architecture decisions
+in existing precedence order, exposes IDs omitted because the mandatory-rules
+section already owns them, and preserves the complete inventory and source
+chain without fallback selection, date evaluation, conflict resolution, token
+policy, serialization, assembly, rendering, persistence, or CLI behavior.
+
 `phase4-context-explanation-v1.json` records the initial versioned canonical
 explanation boundary over that exact serialized context. It preserves the
 complete source object and its nested decisions, evidence, directives,

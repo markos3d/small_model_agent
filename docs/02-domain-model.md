@@ -851,7 +851,29 @@ These contracts add no semantic conflict resolution, content rewriting, token
 estimation, budget selection, packet assembly, source loading, persistence,
 Markdown or JSON rendering, model invocation, or CLI behavior.
 
-### 1.28 Phase 4 canonical context explanation
+### 1.28 Phase 4 architecture-constraints section planning
+
+The `classified_task_architecture_constraints` version 1 planner consumes one
+complete successful `SerializedMandatoryRulesSection`. Its closed immutable
+`ArchitectureConstraintsSectionPlan` preserves that exact source chain, uses
+the canonical `architecture` identity, and contains only exact `KnowledgeItem`
+objects from the preserved inventory.
+
+Selection requires `active` status and `architecture_decision` kind, applies
+the same conservative conjunctive task-scope matching as mandatory rules, and
+uses the existing `(precedence, id, source)` ordering. Decisions already
+selected by the mandatory-rules plan are not selected again. Their exact IDs,
+in mandatory-rule order, are exposed by `excluded_as_mandatory_rule_ids`; this
+is the only deduplication rule. There is no fallback to constraints, rules,
+guidelines, inactive items, or unscoped external content. Existing upstream
+failures pass through by identity.
+
+This contract adds no validity-date evaluation, semantic conflict resolution,
+token estimation or selection, structured architecture serialization, packet
+assembly, source loading, persistence, rendering, model invocation, or CLI
+behavior.
+
+### 1.29 Phase 4 canonical context explanation
 
 The initial context explainer is `canonical_context_explanation` version 1. It
 accepts only the completed `canonical_context` version 1 result and places that
@@ -874,7 +896,7 @@ persist a packet; mutate source; register CLI behavior; or introduce semantic,
 graph, recency, Git-history, quality-boost, embedding, reranking, or
 model-based policy.
 
-### 1.29 Phase 4 stored-context packet payload
+### 1.30 Phase 4 stored-context packet payload
 
 The initial stored-context packet contract is
 `canonical_stored_context_packet` version 1. It accepts only the completed

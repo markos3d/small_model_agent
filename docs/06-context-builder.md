@@ -307,6 +307,27 @@ evidence. Serialization adds no date evaluation, conflict resolution, token
 estimation or budgeting, packet assembly, source loading, persistence, Markdown
 or JSON rendering, model behavior, or CLI registration.
 
+The first deterministic architecture-constraints planner is
+`classified_task_architecture_constraints` version 1. It consumes the complete
+serialized mandatory-rules section and its preserved validated knowledge
+inventory. Only active `architecture_decision` items are eligible. It reuses
+the mandatory-rules planner's explicit conservative conjunctive task-scope
+matching and the existing knowledge-precedence order.
+
+An eligible architecture decision already emitted as a mandatory rule is not
+selected again. The plan exposes every such identifier, in existing
+mandatory-rule order, as `excluded_as_mandatory_rule_ids`. This is an explicit
+deduplication rule, not a fallback: no constraint, rule, guideline, inactive
+item, unrelated source, or inferred content can replace a missing architecture
+decision. The complete serialized mandatory-rules section, inventory, task
+section, context, and nested source chain remain unchanged; existing failures
+pass through by identity.
+
+This initial slice plans only. It performs no validity-date evaluation,
+semantic conflict resolution, token estimation or budgeting, architecture
+serialization, approved-pattern selection, packet assembly, source loading,
+persistence, Markdown or JSON rendering, model invocation, or CLI registration.
+
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable
 evidence boundary around the exact completed `SerializedContext`. That source

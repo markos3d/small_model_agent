@@ -177,7 +177,15 @@ def serialized_mandatory_rule_item(
 
 
 def _scope_matches(item: KnowledgeItem, classification: TaskClassification) -> bool:
-    scope = item.scope
+    return knowledge_scope_matches(item.scope, classification)
+
+
+def knowledge_scope_matches(
+    scope: KnowledgeScope,
+    classification: TaskClassification,
+) -> bool:
+    """Match explicit knowledge scope without narrowing unresolved task dimensions."""
+
     return (
         _stack_scope_matches(scope.stack, classification.stack)
         and _module_scope_matches(scope.modules, classification.feature_module)

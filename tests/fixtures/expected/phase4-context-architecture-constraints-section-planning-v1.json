@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "source_fixture": "phase4-context-mandatory-rules-section-serialization-v1.json",
+  "planner_contract": {
+    "name": "classified_task_architecture_constraints",
+    "version": 1
+  },
+  "result": {
+    "planner_identity": {
+      "name": "classified_task_architecture_constraints",
+      "version": 1
+    },
+    "section": "architecture",
+    "selected_constraints": [
+      {
+        "id": "project-customer-component-boundary",
+        "origin": "project",
+        "source": "knowledge/project/customer-component-boundary.md",
+        "content": "Customer components delegate data access to the customer facade.\n"
+      }
+    ],
+    "excluded_as_mandatory_rule_ids": [
+      "project-customer-architecture"
+    ],
+    "complete_source_mandatory_rules_section_preserved": true,
+    "complete_knowledge_inventory_preserved": true,
+    "source_mandatory_rules_serializer_identity_preserved": {
+      "name": "canonical_mandatory_rules_section",
+      "version": 1
+    }
+  }
+}

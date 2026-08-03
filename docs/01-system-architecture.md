@@ -205,6 +205,18 @@ plan and source chain. Date evaluation, semantic conflict resolution, token
 policy, assembly, persistence, human or machine rendering, model invocation,
 and CLI behavior remain outside this seam.
 
+The next Context Builder seam is the
+`classified_task_architecture_constraints` version 1 planner. It consumes the
+complete serialized mandatory-rules section and selects only active
+`architecture_decision` knowledge items under the same explicit conservative
+task-scope policy and existing knowledge-precedence order. An architecture
+decision already emitted as a mandatory rule is not selected again; every such
+identifier is exposed in `excluded_as_mandatory_rule_ids`. The complete
+mandatory-rules section and knowledge inventory remain unchanged. There is no
+fallback to another knowledge kind, status, scope rule, or source. Serialization,
+date evaluation, conflict resolution, token policy, assembly, persistence,
+rendering, model invocation, and CLI behavior remain outside this seam.
+
 ## 6. MVP storage decision
 
 Use SQLite for:

@@ -202,6 +202,8 @@ Deliverables:
 - task section (initial deterministic planning and structured serialization contracts complete)
 - mandatory rules (initial deterministic classified-task planning and structured
   serialization contracts complete)
+- architecture constraints (initial deterministic classified-task planning
+  contract complete; structured serialization open)
 - warnings (initial hard-filter planning and structured serialization contracts complete)
 - context explanation (initial deterministic structured boundary complete)
 - stored context packet (initial deterministic payload boundary complete;
@@ -316,6 +318,18 @@ the complete plan, inventory, task section, content, metadata, provenance, and
 validity-date values unchanged. Existing failures again pass through by
 identity. These contracts add no token policy, assembly, persistence, Markdown
 or JSON rendering, model invocation, or CLI behavior.
+
+The initial architecture-constraints planner is also complete.
+`classified_task_architecture_constraints` version 1 preserves the complete
+serialized mandatory-rules section and validated knowledge inventory. It
+selects only active `architecture_decision` items under the same conservative
+task-scope policy and existing precedence order. Architecture decisions already
+emitted as mandatory rules are not duplicated and their identifiers are exposed
+as `excluded_as_mandatory_rule_ids`. No other kind, status, source, or inferred
+content is used as a fallback. Existing failures pass through by identity. The
+contract adds no date evaluation, conflict resolution, token behavior,
+architecture serialization, approved-pattern semantics, assembly, persistence,
+rendering, model invocation, or CLI behavior.
 
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact

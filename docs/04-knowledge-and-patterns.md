@@ -285,6 +285,14 @@ ordered selection one-to-one into immutable structured items while preserving
 every knowledge value and the complete plan and inventory unchanged. It adds no
 new knowledge selection or interpretation.
 
+The adjacent `classified_task_architecture_constraints` version 1 planner
+selects only active `architecture_decision` items from that preserved inventory.
+It applies the same conservative task-scope rule and existing precedence order.
+Items already emitted by the mandatory-rules section are excluded from a second
+selection and their identifiers are exposed explicitly. No other knowledge kind
+or status is used as a fallback. The complete inventory and serialized
+mandatory-rules source remain unchanged.
+
 ## 9. Pattern inventory
 
 `smc patterns list [PATH]` is a read-only inventory command. It loads and

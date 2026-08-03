@@ -496,6 +496,16 @@ persistence, model invocation, or CLI behavior. The deterministic interface is
 now implemented and tested at the application seam; a production Markdown
 estimator adapter remains separate.
 
+ADR-0010 now selects that production Markdown estimator as the next Phase 4
+interface to specify. This work-order decision completes the existing Markdown
+accounting seam before defining over-budget recovery or opening the independent
+JSON renderer seam. It selects no tokenizer, algorithm, target-model
+relationship, dependency, configuration, identity, exception policy, adapter,
+or implementation. ADR-0009's exact-rendering evidence, one-call estimator
+port, accounting outcomes, and upstream failure pass-through remain unchanged;
+`exceeds_budget` still authorizes no mutation, and JSON still requires its own
+direct aggregate projection and accounting evidence.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

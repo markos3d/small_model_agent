@@ -440,6 +440,15 @@ over-budget mutation policy, persistence, explanation, model invocation, or
 CLI integration. The deterministic interface is now implemented and tested
 with an injected test estimator; no production estimator adapter is selected.
 
+ADR-0010 selects the production Markdown estimator as the next Phase 4
+interface to specify. This is a work-order decision only: estimator algorithm,
+tokenizer, model relationship, dependency, configuration, identity, exception
+semantics, adapter, and implementation remain unresolved. The future adapter
+must satisfy the existing one-call Unicode Markdown estimator seam and preserve
+the exact rendered object and its own complete identity. Over-budget behavior
+remains evidence without mutation policy, and JSON remains an independent
+future renderer with separate accounting.
+
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable
 evidence boundary around the exact completed `SerializedContext`. That source

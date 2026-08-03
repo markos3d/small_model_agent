@@ -423,6 +423,15 @@ model invocation, CLI behavior, or change to the version 1 stored-packet
 lineage. The deterministic interface is now implemented and tested through an
 injected application-seam estimator; a production estimator remains deferred.
 
+The next Phase 4 work order is now accepted in ADR-0010: specify the production
+Markdown estimator adapter before defining over-budget policy or the independent
+JSON renderer. The decision closes no adapter semantics and adds no code;
+algorithm, tokenizer, model relationship, dependency, configuration, identity,
+exception handling, and implementation remain unresolved. The accepted
+Markdown rendering and accounting contracts remain unchanged,
+`exceeds_budget` still grants no mutation authority, and future JSON rendering
+and accounting remain separate.
+
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact
 `SerializedContext` in a closed, immutable evidence boundary. Its preserved

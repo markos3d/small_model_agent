@@ -389,6 +389,15 @@ allocation, or selection; validity-date behavior; source loading; approval
 rationale; rendering; packet construction; persistence; mutation; model
 invocation; or CLI registration.
 
+ADR-0005 accepts the aggregate itself as the direct structured source for any
+future renderer. A behavior-free assembly wrapper would duplicate the ordering
+and continuity interface already owned by `AggregatedContextSections`, so none
+is introduced. The earlier `SerializedContext`, `ContextExplanation`, and
+`StoredContextPacket` version 1 lineage remains separate and unchanged; it is
+not a post-aggregation consumer and does not become a rendered seven-section
+packet. Exact human and machine representation, full-packet token accounting,
+and any future rendered-packet persistence interface remain unresolved.
+
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable
 evidence boundary around the exact completed `SerializedContext`. That source

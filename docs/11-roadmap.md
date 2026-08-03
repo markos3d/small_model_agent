@@ -373,6 +373,15 @@ This boundary adds no token policy, source loading, validity-date behavior,
 approval rationale, rendering, packet construction, persistence, model
 invocation, or CLI behavior.
 
+The post-aggregation continuity decision is now accepted in ADR-0005.
+`AggregatedContextSections` is the direct structured source for any future
+renderer, and no behavior-free assembly wrapper is added. The earlier
+`SerializedContext` → `ContextExplanation` → `StoredContextPacket` version 1
+lineage remains separate and unchanged rather than being silently connected to
+the aggregate or redefined as a rendered seven-section packet. Canonical human
+and machine representation, full-packet token accounting, and any future
+rendered-packet persistence interface remain unresolved.
+
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact
 `SerializedContext` in a closed, immutable evidence boundary. Its preserved

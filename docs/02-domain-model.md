@@ -922,6 +922,15 @@ estimation, allocation, or selection; validity-date behavior; pattern source
 loading; approval rationale; rendering; persistence; model invocation; or CLI
 behavior.
 
+ADR-0005 accepts `AggregatedContextSections` as the direct structured source for
+any future renderer. No additional assembly model is introduced because the
+aggregate already owns canonical order and shared source continuity. The older
+`SerializedContext` → `ContextExplanation` → `StoredContextPacket` version 1
+lineage remains separate, unchanged, and pre-aggregation; none of those models
+is redefined as a rendered or complete seven-section packet. The rendered
+representation, its full-packet accounting, and any future persistence contract
+remain unresolved.
+
 ### 1.31 Phase 4 canonical context explanation
 
 The initial context explainer is `canonical_context_explanation` version 1. It

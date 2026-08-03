@@ -450,6 +450,14 @@ adds no token behavior, source loading, validity-date behavior, approval
 rationale, rendering, packet construction, persistence, model, or CLI
 semantics.
 
+ADR-0005 now makes the post-aggregation seam explicit:
+`AggregatedContextSections` is the direct structured source for any future
+renderer, so no behavior-free assembly wrapper is introduced. The older
+`SerializedContext` → `ContextExplanation` → `StoredContextPacket` lineage
+remains separate and unchanged; it is not silently upgraded into a complete or
+rendered seven-section packet. Rendering representation, full-packet token
+accounting, future persistence, model, and CLI interfaces remain unresolved.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

@@ -243,6 +243,15 @@ construction, token policy, source loading, validity-date behavior, approval
 rationale, persistence, model invocation, and CLI behavior remain outside this
 seam.
 
+ADR-0005 establishes the next-consumer continuity without adding another
+module: any future renderer consumes the complete successful
+`AggregatedContextSections` directly and preserves it as source evidence. The
+older `SerializedContext`, `ContextExplanation`, and `StoredContextPacket`
+version 1 lineage remains separate and unchanged; none is a post-aggregation
+consumer or evidence of a rendered seven-section packet. Exact rendering,
+full-packet accounting, and any future rendered-packet storage interface remain
+unresolved.
+
 ## 6. MVP storage decision
 
 Use SQLite for:

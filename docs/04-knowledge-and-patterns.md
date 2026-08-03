@@ -251,6 +251,13 @@ ranking, or mutate pattern metadata. Those behaviors remain outside this Phase
 2 slice. Pattern inventory and validation commands retain their existing output
 and ordering contracts and continue to include every status.
 
+The separate Phase 4 `explicit_intent_stack_approved_patterns` version 1
+planner combines this status rule with explicit task intents and project-stack
+versions. It requires exact symbolic intent overlap and compatibility with all
+declared stack constraints, records every exclusion explicitly, and orders
+decisions by `(id, metadata_path)`. This does not change Phase 2 inventory or
+eligibility behavior.
+
 ## 8. Knowledge inventory
 
 `smc knowledge list [PATH]` is a read-only inventory command. It loads and

@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "source_fixture": "phase4-context-architecture-constraints-section-serialization-v1.json",
+  "planner_contract": {
+    "name": "explicit_intent_stack_approved_patterns",
+    "version": 1
+  },
+  "result": {
+    "planner_identity": {
+      "name": "explicit_intent_stack_approved_patterns",
+      "version": 1
+    },
+    "section": "patterns",
+    "task_intents": [
+      "add_filtering"
+    ],
+    "project_stack_versions": [
+      {
+        "stack": "angular",
+        "version": "21"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "angular-table-filtering-v1",
+        "outcome": "selected",
+        "matched_intents": [
+          "add_filtering"
+        ],
+        "stack_checks": [
+          {
+            "stack": "angular",
+            "required_constraint": ">=17",
+            "actual_version": "21",
+            "outcome": "compatible"
+          }
+        ],
+        "exclusion_reasons": []
+      },
+      {
+        "id": "spring-rest-endpoint-v1",
+        "outcome": "excluded",
+        "matched_intents": [],
+        "stack_checks": [
+          {
+            "stack": "spring",
+            "required_constraint": ">=3.3",
+            "actual_version": null,
+            "outcome": "stack_not_detected"
+          }
+        ],
+        "exclusion_reasons": [
+          "not_approved",
+          "intent_mismatch",
+          "stack_not_detected"
+        ]
+      }
+    ],
+    "selected_pattern_ids": [
+      "angular-table-filtering-v1"
+    ],
+    "complete_pattern_inventory_preserved": true,
+    "complete_source_architecture_section_preserved": true
+  }
+}

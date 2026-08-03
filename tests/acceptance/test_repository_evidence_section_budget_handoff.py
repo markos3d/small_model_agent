@@ -4,6 +4,7 @@ from pathlib import Path
 from smc.adapters.filesystem.repository_context_content import (
     FilesystemRepositoryContextContentReader,
 )
+from smc.adapters.patterns.yaml_source import YamlPatternSource
 from smc.adapters.repository_context_token_estimator import (
     UTF8_BYTES_CEILING_DIVIDED_BY_FOUR_V1,
     Utf8BytesRepositoryContextTokenEstimator,
@@ -35,6 +36,10 @@ from smc.application.handoff_repository_evidence_section_budget import (
 from smc.application.load_repository_context_inputs import (
     DeterministicRepositoryContextInputLoader,
     LoadRepositoryContextInputsRequest,
+)
+from smc.application.plan_context_approved_patterns_section import (
+    DeterministicContextApprovedPatternsSectionPlanner,
+    PlanContextApprovedPatternsSectionRequest,
 )
 from smc.application.plan_context_architecture_constraints_section import (
     DeterministicContextArchitectureConstraintsSectionPlanner,
@@ -124,6 +129,11 @@ from smc.domain.context_mandatory_rules import (
     MandatoryRulesSectionPlan,
     SerializedMandatoryRulesSection,
 )
+from smc.domain.context_patterns import (
+    APPROVED_PATTERNS_SECTION_PLANNER_V1,
+    ApprovedPatternsSectionPlan,
+    ProjectStackVersion,
+)
 from smc.domain.context_task import (
     CANONICAL_CONTEXT_TASK_SECTION_SERIALIZER_V1,
     CONTEXT_TASK_SECTION_PLANNER_V1,
@@ -185,9 +195,13 @@ ARCHITECTURE_CONSTRAINTS_EXPECTED = (
 ARCHITECTURE_CONSTRAINTS_SERIALIZATION_EXPECTED = (
     EXPECTED_ROOT / "phase4-context-architecture-constraints-section-serialization-v1.json"
 )
+APPROVED_PATTERNS_EXPECTED = (
+    EXPECTED_ROOT / "phase4-context-approved-patterns-section-planning-v1.json"
+)
 CONTEXT_EXPLANATION_EXPECTED = EXPECTED_ROOT / "phase4-context-explanation-v1.json"
 STORED_CONTEXT_PACKET_EXPECTED = EXPECTED_ROOT / "phase4-stored-context-packet-v1.json"
 REPOSITORY = FIXTURE_ROOT / "angular_spring_repository"
+PATTERN_REPOSITORY = FIXTURE_ROOT / "pattern_repository"
 
 
 def test_versioned_repository_evidence_section_budget_handoff_contract() -> None:
@@ -220,6 +234,7 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     architecture_constraints_serialization_expected = json.loads(
         ARCHITECTURE_CONSTRAINTS_SERIALIZATION_EXPECTED.read_text(encoding="utf-8")
     )
+    approved_patterns_expected = json.loads(APPROVED_PATTERNS_EXPECTED.read_text(encoding="utf-8"))
     context_explanation_expected = json.loads(
         CONTEXT_EXPLANATION_EXPECTED.read_text(encoding="utf-8")
     )
@@ -241,6 +256,7 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     assert mandatory_rules_serialization_expected["schema_version"] == 1
     assert architecture_constraints_expected["schema_version"] == 1
     assert architecture_constraints_serialization_expected["schema_version"] == 1
+    assert approved_patterns_expected["schema_version"] == 1
     assert context_explanation_expected["schema_version"] == 1
     assert stored_context_packet_expected["schema_version"] == 1
     assert representation_expected["source_fixture"] == EXPECTED.name
@@ -262,6 +278,9 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     )
     assert architecture_constraints_serialization_expected["source_fixture"] == (
         ARCHITECTURE_CONSTRAINTS_EXPECTED.name
+    )
+    assert approved_patterns_expected["source_fixture"] == (
+        ARCHITECTURE_CONSTRAINTS_SERIALIZATION_EXPECTED.name
     )
     assert context_explanation_expected["source_fixture"] == CONTEXT_SERIALIZATION_EXPECTED.name
     assert stored_context_packet_expected["source_fixture"] == CONTEXT_EXPLANATION_EXPECTED.name
@@ -919,6 +938,53 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
         architecture_constraints_serialization_actual
         == architecture_constraints_serialization_expected["result"]
     )
+
+    pattern_inventory = YamlPatternSource(
+        PATTERN_REPOSITORY,
+        PATTERN_REPOSITORY / "patterns",
+    ).load()
+    approved_patterns = DeterministicContextApprovedPatternsSectionPlanner().plan(
+        PlanContextApprovedPatternsSectionRequest(
+            architecture_constraints_section_result=serialized_architecture_constraints,
+            pattern_inventory=pattern_inventory,
+            task_intents=("add_filtering",),
+            project_stack_versions=(ProjectStackVersion(stack="angular", version="21"),),
+        )
+    )
+    assert isinstance(approved_patterns, ApprovedPatternsSectionPlan)
+    assert approved_patterns.source_architecture_constraints_section is (
+        serialized_architecture_constraints
+    )
+    assert approved_patterns_expected["planner_contract"] == (
+        APPROVED_PATTERNS_SECTION_PLANNER_V1.model_dump(mode="json")
+    )
+    approved_patterns_actual = {
+        "planner_identity": approved_patterns.planner_identity.model_dump(mode="json"),
+        "section": approved_patterns.section.value,
+        "task_intents": list(approved_patterns.task_intents),
+        "project_stack_versions": [
+            item.model_dump(mode="json") for item in approved_patterns.project_stack_versions
+        ],
+        "decisions": [
+            {
+                "id": decision.pattern.id,
+                "outcome": decision.outcome.value,
+                "matched_intents": list(decision.matched_intents),
+                "stack_checks": [check.model_dump(mode="json") for check in decision.stack_checks],
+                "exclusion_reasons": [reason.value for reason in decision.exclusion_reasons],
+            }
+            for decision in approved_patterns.decisions
+        ],
+        "selected_pattern_ids": [pattern.id for pattern in approved_patterns.selected_patterns],
+        "complete_pattern_inventory_preserved": (
+            approved_patterns.pattern_inventory == pattern_inventory
+        ),
+        "complete_source_architecture_section_preserved": (
+            approved_patterns.source_architecture_constraints_section
+            is serialized_architecture_constraints
+        ),
+    }
+    assert approved_patterns_actual == approved_patterns_expected["result"]
 
     context_explanation = DeterministicContextExplainer().explain(
         ExplainContextRequest(context_result=serialized_context)

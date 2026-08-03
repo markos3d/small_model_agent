@@ -337,6 +337,36 @@ resolution, token estimation or budgeting, approved-pattern selection, packet
 assembly, source loading, persistence, Markdown or JSON rendering, model
 invocation, or CLI registration.
 
+The first deterministic approved-pattern planner is
+`explicit_intent_stack_approved_patterns` version 1. It consumes the complete
+serialized architecture-constraints section, the complete validated pattern
+inventory, explicit symbolic task intents, and explicit detected numeric
+project-stack versions. A pattern is selected only when its status is
+`approved`, at least one pattern intent exactly equals a supplied task intent,
+and every declared pattern stack constraint is compatible with the supplied
+version for that stack. These requirements are conjunctive and there is no
+fallback from missing task intents or stack versions.
+
+Version 1 supports numeric dotted versions and the operators `>=`, `>`, `<=`,
+`<`, and `==`; comma-separated clauses are conjunctive. A missing project
+stack, incompatible version, or unsupported constraint is explicit exclusion
+evidence rather than an inferred match. Every inventory pattern receives one
+decision in `(id, metadata_path)` order. Each decision retains the exact source
+`Pattern`, exact matched intents, one compatibility check per declared stack,
+and every applicable closed exclusion reason. Selected patterns use the same
+canonical order. The complete inventory and serialized architecture source
+chain remain unchanged; existing upstream failures pass through by identity.
+
+The adjacent structured summary projection is fully constrained for a later
+serializer: it must map selected patterns one-to-one and in plan order, retain
+the exact source `Pattern` and selection decision, expose every existing
+pattern field unchanged plus one-based section order, and treat exact
+`approved` status as the available approval evidence. It must not invent an
+approval rationale or load source-file content. This planning slice performs
+no validity-date evaluation, source loading, token estimation or budgeting,
+serialization, packet assembly, rendering, persistence, model invocation, or
+CLI registration.
+
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable
 evidence boundary around the exact completed `SerializedContext`. That source

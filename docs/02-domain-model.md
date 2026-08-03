@@ -873,7 +873,33 @@ token estimation or selection, structured architecture serialization, packet
 assembly, source loading, persistence, rendering, model invocation, or CLI
 behavior.
 
-### 1.29 Phase 4 canonical context explanation
+### 1.29 Phase 4 approved-pattern section planning
+
+The `explicit_intent_stack_approved_patterns` version 1 planner consumes one
+complete successful `SerializedArchitectureConstraintsSection`, the complete
+validated `Pattern` inventory, explicit symbolic task intents, and explicit
+detected project-stack versions. `ApprovedPatternsSectionPlan` preserves those
+sources unchanged under the canonical `patterns` identity.
+
+Selection requires exact `approved` status, at least one exact task-intent
+overlap, and compatibility with every pattern stack requirement. Project
+versions are numeric dotted values. Pattern constraints support `>=`, `>`,
+`<=`, `<`, and `==`; comma-separated clauses are conjunctive. Missing stacks,
+incompatible versions, unsupported constraints, intent mismatch, and
+non-approved status are closed exclusion reasons. Every inventory pattern has
+one decision ordered by `(id, metadata_path)` with its exact source object,
+matched intents, and per-stack evidence. Selected patterns retain that order.
+Existing failures pass through by identity.
+
+The later structured serializer must project selected patterns one-to-one and
+in plan order, preserving the exact source pattern and decision and exposing
+all existing `Pattern` fields unchanged plus one-based section order. Exact
+`approved` status is the only available approval evidence; no human rationale
+or source-file content may be invented. This planning contract adds no
+validity-date evaluation, source loading, token behavior, serialization,
+assembly, rendering, persistence, model invocation, or CLI behavior.
+
+### 1.30 Phase 4 canonical context explanation
 
 The initial context explainer is `canonical_context_explanation` version 1. It
 accepts only the completed `canonical_context` version 1 result and places that
@@ -896,7 +922,7 @@ persist a packet; mutate source; register CLI behavior; or introduce semantic,
 graph, recency, Git-history, quality-boost, embedding, reranking, or
 model-based policy.
 
-### 1.30 Phase 4 stored-context packet payload
+### 1.31 Phase 4 stored-context packet payload
 
 The initial stored-context packet contract is
 `canonical_stored_context_packet` version 1. It accepts only the completed

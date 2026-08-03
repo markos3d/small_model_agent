@@ -205,7 +205,7 @@ plan and source chain. Date evaluation, semantic conflict resolution, token
 policy, assembly, persistence, human or machine rendering, model invocation,
 and CLI behavior remain outside this seam.
 
-The next Context Builder seam is the
+The next Context Builder seam comprises the
 `classified_task_architecture_constraints` version 1 planner. It consumes the
 complete serialized mandatory-rules section and selects only active
 `architecture_decision` knowledge items under the same explicit conservative
@@ -213,9 +213,22 @@ task-scope policy and existing knowledge-precedence order. An architecture
 decision already emitted as a mandatory rule is not selected again; every such
 identifier is exposed in `excluded_as_mandatory_rule_ids`. The complete
 mandatory-rules section and knowledge inventory remain unchanged. There is no
-fallback to another knowledge kind, status, scope rule, or source. Serialization,
-date evaluation, conflict resolution, token policy, assembly, persistence,
+fallback to another knowledge kind, status, scope rule, or source. The adjacent
+serializer preserves every selected decision and the complete source chain.
+Date evaluation, conflict resolution, token policy, assembly, persistence,
 rendering, model invocation, and CLI behavior remain outside this seam.
+
+The following Context Builder seam is the
+`explicit_intent_stack_approved_patterns` version 1 planner. It accepts the
+complete serialized architecture section and validated pattern inventory plus
+explicit task intents and detected numeric project-stack versions. Exact
+approved status, exact intent overlap, and conjunctive compatibility with all
+declared pattern stack constraints are required. Every pattern receives an
+ordered decision with explicit match or exclusion evidence; missing or
+unsupported version evidence never becomes a match. Pattern source loading,
+validity-date evaluation, summary serialization, token policy, assembly,
+rendering, persistence, model invocation, and CLI behavior remain outside this
+seam.
 
 ## 6. MVP storage decision
 

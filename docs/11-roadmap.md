@@ -204,6 +204,7 @@ Deliverables:
   serialization contracts complete)
 - architecture constraints (initial deterministic classified-task planning and
   structured serialization contracts complete)
+- approved patterns (initial explicit-intent and stack-version planning contract complete)
 - warnings (initial hard-filter planning and structured serialization contracts complete)
 - context explanation (initial deterministic structured boundary complete)
 - stored context packet (initial deterministic payload boundary complete;
@@ -319,7 +320,7 @@ validity-date values unchanged. Existing failures again pass through by
 identity. These contracts add no token policy, assembly, persistence, Markdown
 or JSON rendering, model invocation, or CLI behavior.
 
-The initial architecture-constraints planner is also complete.
+The initial architecture-constraints planner and serializer are also complete.
 `classified_task_architecture_constraints` version 1 preserves the complete
 serialized mandatory-rules section and validated knowledge inventory. It
 selects only active `architecture_decision` items under the same conservative
@@ -327,9 +328,27 @@ task-scope policy and existing precedence order. Architecture decisions already
 emitted as mandatory rules are not duplicated and their identifiers are exposed
 as `excluded_as_mandatory_rule_ids`. No other kind, status, source, or inferred
 content is used as a fallback. Existing failures pass through by identity. The
-contract adds no date evaluation, conflict resolution, token behavior,
-architecture serialization, approved-pattern semantics, assembly, persistence,
-rendering, model invocation, or CLI behavior.
+adjacent `canonical_architecture_constraints_section` version 1 serializer maps
+each selected decision one-to-one and in plan order while preserving the exact
+source, plan, mandatory-rule exclusions, and nested chain. These contracts add
+no date evaluation, conflict resolution, token behavior, approved-pattern
+semantics, assembly, persistence, rendering, model invocation, or CLI behavior.
+
+The initial approved-pattern planner is also complete.
+`explicit_intent_stack_approved_patterns` version 1 preserves the complete
+serialized architecture section and validated pattern inventory. It selects
+only `approved` patterns with an exact supplied task-intent overlap and
+compatible versions for every declared stack requirement. Task intents and
+numeric dotted project-stack versions are explicit inputs. Supported
+constraints use `>=`, `>`, `<=`, `<`, or `==`, with comma-separated clauses
+evaluated conjunctively. Every pattern receives a canonical decision in
+`(id, metadata_path)` order, including exact matched intents, per-stack checks,
+and all applicable closed exclusion reasons. Missing stack evidence,
+incompatible versions, and unsupported constraints never match by fallback.
+Existing upstream failures pass through by identity. This slice does not
+evaluate validity dates, load pattern source files, serialize pattern summaries,
+estimate or allocate tokens, assemble a packet, render, persist, invoke a model,
+or register CLI behavior.
 
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact

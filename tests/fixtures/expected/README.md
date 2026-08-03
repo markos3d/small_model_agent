@@ -221,6 +221,15 @@ preserves the exact mandatory-rule exclusion IDs and complete source chain, and
 adds no selection, content, date, conflict, token, approved-pattern, assembly,
 rendering, persistence, model, or CLI semantics.
 
+`phase4-context-approved-patterns-section-planning-v1.json` records the first
+approved-pattern planner over the complete serialized architecture section and
+validated pattern inventory. Explicit task intents use exact symbolic overlap;
+every pattern stack requirement must match an explicitly supplied numeric
+project version. It preserves all inventory entries and records canonical
+selection or exclusion evidence without loading pattern source files,
+serializing a pattern section, estimating tokens, assembling a packet,
+rendering, persisting, invoking a model, or registering CLI behavior.
+
 `phase4-context-explanation-v1.json` records the initial versioned canonical
 explanation boundary over that exact serialized context. It preserves the
 complete source object and its nested decisions, evidence, directives,

@@ -420,6 +420,19 @@ no validity-date evaluation, conflict resolution, token behavior,
 approved-pattern selection, assembly, rendering, persistence, model invocation,
 or CLI behavior.
 
+The `explicit_intent_stack_approved_patterns` version 1 planner now consumes
+that complete serialized architecture section, the complete validated pattern
+inventory, explicit symbolic task intents, and explicit numeric project-stack
+versions. It selects only `approved` patterns with an exact intent overlap and
+compatible versions for every declared stack requirement. Every inventory
+pattern receives an ordered decision with matched intents, per-stack evidence,
+and all applicable closed exclusion reasons. Missing stacks, incompatible
+versions, and unsupported constraints never match by fallback. The complete
+inventory and source chain remain unchanged, and existing upstream failures
+pass through by identity. This slice does not evaluate validity dates, load
+pattern source files, serialize summaries, estimate or budget tokens, assemble
+a packet, render, persist, invoke a model, or register CLI behavior.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

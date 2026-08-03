@@ -406,6 +406,14 @@ packet cost. Accounting for one format is not evidence for another. Exact
 renderer and accounting interfaces, over-budget behavior, persistence,
 explanation, model, and CLI integration remain unresolved.
 
+ADR-0007 selects human-readable Markdown as the first exact renderer interface
+to specify. The packet structure in section 2 remains a conceptual outline, not
+an accepted rendering interface: exact identity, version, output type, encoding,
+headings, item projection, escaping, whitespace, separators, and empty-section
+behavior remain unresolved. No renderer is introduced. JSON remains a separate
+future renderer and cannot reuse future Markdown accounting as evidence of its
+own cost or fit.
+
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable
 evidence boundary around the exact completed `SerializedContext`. That source

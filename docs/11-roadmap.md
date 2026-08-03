@@ -390,6 +390,15 @@ estimates retain their narrower meanings and cannot establish complete-packet
 or cross-format budget fit. No renderer, accounting interface, over-budget
 policy, persistence, explanation, model, or CLI integration is introduced.
 
+The next renderer-specification order is now accepted in ADR-0007:
+human-readable Markdown is the first exact renderer interface to specify. This
+decision does not implement or define that interface, and the documented packet
+outline remains conceptual. Renderer identity, version, output type, encoding,
+and all exact representation rules remain unresolved. JSON remains a separate
+future renderer with separate accounting evidence. Existing aggregate,
+stored-packet, token-evidence, persistence, explanation, model, and CLI
+constraints remain unchanged.
+
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact
 `SerializedContext` in a closed, immutable evidence boundary. Its preserved

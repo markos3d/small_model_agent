@@ -260,6 +260,14 @@ cross-format budget fit. Renderer and accounting identities, representation
 rules, token-estimator semantics, over-budget behavior, and all downstream
 integration remain unresolved.
 
+ADR-0007 selects human-readable Markdown as the first renderer interface to
+specify, without defining or implementing that interface. The documented packet
+outline remains conceptual; renderer identity, version, output type, encoding,
+and every exact representation rule remain unresolved. JSON remains a separate
+future renderer and cannot inherit Markdown accounting evidence. Existing
+aggregate continuity, stored-packet separation, and downstream constraints are
+unchanged.
+
 ## 6. MVP storage decision
 
 Use SQLite for:

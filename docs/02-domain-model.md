@@ -939,6 +939,14 @@ their narrower meanings and are not evidence of complete-packet or
 cross-format budget fit. No renderer model, accounting model, token behavior,
 or downstream contract is defined yet.
 
+ADR-0007 narrows the next specification target to human-readable Markdown. It
+does not define a renderer model or promote the conceptual packet outline into
+an exact representation. Renderer identity, version, output type, encoding,
+headings, item projection, escaping, whitespace, separators, and empty-section
+behavior remain unresolved. JSON remains a separate future representation with
+separate accounting evidence, and every existing source-continuity and
+stored-packet constraint remains unchanged.
+
 ### 1.31 Phase 4 canonical context explanation
 
 The initial context explainer is `canonical_context_explanation` version 1. It

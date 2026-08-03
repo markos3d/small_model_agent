@@ -396,9 +396,14 @@ classification values conservatively retain potentially applicable mandatory
 items. Artifact targets match their exact symbolic value or an existing
 stack-qualified suffix such as `angular_component`. Selected items use the
 existing knowledge-precedence order. Deprecated and non-mandatory items remain
-visible only in the preserved inventory. The planner performs no date
-filtering, semantic conflict resolution, token estimation or budgeting,
-serialization, packet assembly, persistence, rendering, or CLI registration.
+visible only in the preserved inventory. The adjacent
+`canonical_mandatory_rules_section` version 1 serializer maps each selected
+`KnowledgeItem` one-to-one and in plan order into a closed immutable structured
+item. Every content, scope, provenance, status, date, and metadata value and the
+complete plan, inventory, and task-section chain remain unchanged. Existing
+failures pass through by identity. These contracts perform no date filtering,
+semantic conflict resolution, token estimation or budgeting, packet assembly,
+persistence, Markdown or JSON rendering, or CLI registration.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

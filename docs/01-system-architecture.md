@@ -191,15 +191,19 @@ existing `SerializedContext`, explanation, and stored-packet payload stable
 while later context assembly remains unresolved. The seam performs no
 rendering, token policy, persistence, model invocation, or CLI registration.
 
-The next Context Builder seam is the `classified_task_mandatory_rules` version
-1 planner. Its interface accepts that serialized task section plus the complete
-validated knowledge inventory. The module owns deterministic active-mandatory
-filtering, conservative conjunctive task-scope matching, and existing
+The next Context Builder seam comprises the
+`classified_task_mandatory_rules` version 1 planner and adjacent
+`canonical_mandatory_rules_section` version 1 structured serializer. The
+planner accepts that serialized task section plus the complete validated
+knowledge inventory and owns deterministic active-mandatory filtering,
+conservative conjunctive task-scope matching, and existing
 knowledge-precedence ordering while preserving both inputs unchanged.
 Unresolved task dimensions widen matching so a potentially applicable
-mandatory item is not silently dropped. Date evaluation, semantic conflict
-resolution, token policy, serialization, assembly, persistence, rendering,
-model invocation, and CLI behavior remain outside this seam.
+mandatory item is not silently dropped. The serializer maps only that ordered
+selection one-to-one into immutable section items and preserves the complete
+plan and source chain. Date evaluation, semantic conflict resolution, token
+policy, assembly, persistence, human or machine rendering, model invocation,
+and CLI behavior remain outside this seam.
 
 ## 6. MVP storage decision
 

@@ -292,8 +292,20 @@ The immutable plan preserves the complete task section and inventory, including
 every deprecated, non-mandatory, and out-of-scope item. Existing upstream
 failures pass through by identity. With no explicit as-of value, version 1 does
 not interpret validity dates. It also performs no semantic conflict resolution,
-token estimation, budget preservation, serialization, assembly, loading,
-persistence, rendering, model invocation, or CLI registration.
+token estimation, budget preservation, assembly, loading, persistence,
+rendering, model invocation, or CLI registration.
+
+The adjacent deterministic structured serializer is
+`canonical_mandatory_rules_section` version 1. It maps every selected
+`KnowledgeItem` one-to-one and in existing plan order into an immutable item,
+retaining the exact source rule, metadata, scope, validity dates, content,
+provenance, and one-based section order. The complete mandatory-rules plan,
+knowledge inventory, serialized task section, context, and nested source chain
+remain unchanged; existing failures pass through by identity. Closed validation
+rejects missing, reordered, rewritten, invented, unknown, or inconsistent
+evidence. Serialization adds no date evaluation, conflict resolution, token
+estimation or budgeting, packet assembly, source loading, persistence, Markdown
+or JSON rendering, model behavior, or CLI registration.
 
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable

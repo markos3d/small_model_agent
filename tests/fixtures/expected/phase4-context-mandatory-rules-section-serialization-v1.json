@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "source_fixture": "phase4-context-mandatory-rules-section-planning-v1.json",
+  "serializer_contract": {
+    "name": "canonical_mandatory_rules_section",
+    "version": 1
+  },
+  "result": {
+    "serializer_identity": {
+      "name": "canonical_mandatory_rules_section",
+      "version": 1
+    },
+    "section": "mandatory_rules",
+    "items": [
+      {
+        "id": "company-security",
+        "origin": "company",
+        "source": "knowledge/company/security.md",
+        "content": "Never expose secrets in client-side code.\n",
+        "section_order": 1
+      },
+      {
+        "id": "project-customer-architecture",
+        "origin": "project",
+        "source": "knowledge/project/customer-architecture.md",
+        "content": "Customer components must use the customer facade.\n",
+        "section_order": 2
+      },
+      {
+        "id": "stack-postgresql",
+        "origin": "stack",
+        "source": "knowledge/stack/postgresql.md",
+        "content": "Database changes require additive migrations.\n",
+        "section_order": 3
+      }
+    ],
+    "complete_plan_preserved": true,
+    "complete_knowledge_inventory_preserved": true,
+    "complete_source_task_section_preserved": true,
+    "source_planner_identity_preserved": {
+      "name": "classified_task_mandatory_rules",
+      "version": 1
+    }
+  }
+}

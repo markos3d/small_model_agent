@@ -1,6 +1,8 @@
-"""Closed contract for deterministic mandatory-rule section planning."""
+"""Closed contracts for deterministic mandatory-rule planning and serialization."""
 
 from __future__ import annotations
+
+from datetime import date
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -8,7 +10,10 @@ from smc.domain.context_budget import ContextSectionIdentity
 from smc.domain.context_task import SerializedContextTaskSection
 from smc.domain.knowledge import (
     KnowledgeItem,
+    KnowledgeKind,
+    KnowledgeOrigin,
     KnowledgePriority,
+    KnowledgeScope,
     KnowledgeStatus,
     order_knowledge_by_precedence,
 )
@@ -59,6 +64,79 @@ class MandatoryRulesSectionPlan(BaseModel):
         return self
 
 
+class MandatoryRulesSectionSerializerIdentity(BaseModel):
+    """Stable name and version of one mandatory-rules serializer."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    name: str = Field(pattern=r"^[a-z][a-z0-9_]*$", strict=True)
+    version: int = Field(gt=0, strict=True)
+
+
+CANONICAL_MANDATORY_RULES_SECTION_SERIALIZER_V1 = MandatoryRulesSectionSerializerIdentity(
+    name="canonical_mandatory_rules_section",
+    version=1,
+)
+
+
+class SerializedMandatoryRuleItem(BaseModel):
+    """Canonical section item for one unchanged selected knowledge rule."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_rule: KnowledgeItem
+    id: str = Field(min_length=1, pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+    kind: KnowledgeKind
+    priority: KnowledgePriority
+    status: KnowledgeStatus
+    origin: KnowledgeOrigin
+    scope: KnowledgeScope
+    tags: tuple[str, ...] = ()
+    valid_from: date | None = None
+    valid_until: date | None = None
+    content: str = Field(min_length=1)
+    source: str = Field(min_length=1)
+    section_order: int = Field(gt=0, strict=True)
+
+    @model_validator(mode="after")
+    def validate_item(self) -> SerializedMandatoryRuleItem:
+        expected = serialized_mandatory_rule_item(self.source_rule, self.section_order)
+        if self != expected:
+            raise ValueError("serialized mandatory rule must preserve its source rule unchanged")
+        return self
+
+
+class SerializedMandatoryRulesSection(BaseModel):
+    """Canonical structured mandatory-rules section preserving its complete plan."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_mandatory_rules_plan: MandatoryRulesSectionPlan
+    serializer_identity: MandatoryRulesSectionSerializerIdentity
+    section: ContextSectionIdentity
+    items: tuple[SerializedMandatoryRuleItem, ...] = ()
+
+    @model_validator(mode="after")
+    def validate_section(self) -> SerializedMandatoryRulesSection:
+        if self.serializer_identity != CANONICAL_MANDATORY_RULES_SECTION_SERIALIZER_V1:
+            raise ValueError("mandatory-rules section requires the supported serializer identity")
+        if self.section is not ContextSectionIdentity.MANDATORY_RULES:
+            raise ValueError("serialized mandatory rules must use the mandatory-rules identity")
+
+        expected_items = tuple(
+            serialized_mandatory_rule_item(rule, section_order)
+            for section_order, rule in enumerate(
+                self.source_mandatory_rules_plan.mandatory_rules,
+                start=1,
+            )
+        )
+        if self.items != expected_items:
+            raise ValueError(
+                "serialized mandatory-rule items must preserve every selected rule in plan order"
+            )
+        return self
+
+
 def select_mandatory_rules(
     inventory: tuple[KnowledgeItem, ...],
     classification: TaskClassification,
@@ -73,6 +151,29 @@ def select_mandatory_rules(
         and _scope_matches(item, classification)
     )
     return order_knowledge_by_precedence(selected)
+
+
+def serialized_mandatory_rule_item(
+    rule: KnowledgeItem,
+    section_order: int,
+) -> SerializedMandatoryRuleItem:
+    """Project one selected rule into its complete unchanged structured form."""
+
+    return SerializedMandatoryRuleItem.model_construct(
+        source_rule=rule,
+        id=rule.id,
+        kind=rule.kind,
+        priority=rule.priority,
+        status=rule.status,
+        origin=rule.origin,
+        scope=rule.scope,
+        tags=rule.tags,
+        valid_from=rule.valid_from,
+        valid_until=rule.valid_until,
+        content=rule.content,
+        source=rule.source,
+        section_order=section_order,
+    )
 
 
 def _scope_matches(item: KnowledgeItem, classification: TaskClassification) -> bool:

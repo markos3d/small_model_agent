@@ -199,6 +199,13 @@ existing precedence order, while preserving the complete inventory and task
 section without date evaluation, conflict resolution, token policy,
 serialization, assembly, persistence, rendering, or CLI behavior.
 
+`phase4-context-mandatory-rules-section-serialization-v1.json` records the
+adjacent canonical structured mandatory-rules serialization. It maps each
+selected knowledge item one-to-one and in plan order while preserving the
+complete plan, inventory, task section, metadata, content, provenance, and
+validity values without token policy, date evaluation, conflict resolution,
+assembly, rendering, persistence, or CLI behavior.
+
 `phase4-context-explanation-v1.json` records the initial versioned canonical
 explanation boundary over that exact serialized context. It preserves the
 complete source object and its nested decisions, evidence, directives,

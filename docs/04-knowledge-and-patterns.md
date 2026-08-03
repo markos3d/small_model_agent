@@ -279,7 +279,11 @@ existing task classification, and orders the result with the Phase 2
 precedence policy. Unresolved classification dimensions do not exclude
 potentially applicable mandatory items. The complete inventory remains
 unchanged as source evidence. This does not alter the inventory command and
-does not evaluate validity dates or resolve semantic conflicts.
+does not evaluate validity dates or resolve semantic conflicts. The adjacent
+`canonical_mandatory_rules_section` version 1 serializer projects only that
+ordered selection one-to-one into immutable structured items while preserving
+every knowledge value and the complete plan and inventory unchanged. It adds no
+new knowledge selection or interpretation.
 
 ## 9. Pattern inventory
 

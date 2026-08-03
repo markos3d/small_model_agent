@@ -813,7 +813,7 @@ interpretation, token estimation, budget selection, Markdown or JSON
 rendering, mandatory rules, architecture, patterns, source loading,
 persistence, model invocation, or CLI behavior.
 
-### 1.27 Phase 4 mandatory-rules section planning
+### 1.27 Phase 4 mandatory-rules section planning and serialization
 
 The `classified_task_mandatory_rules` version 1 planner consumes one complete
 successful `SerializedContextTaskSection` and the complete already-validated
@@ -835,9 +835,21 @@ including deprecated, recommended, informational, and out-of-scope items,
 remains unchanged as audit evidence.
 
 Version 1 intentionally performs no validity-date evaluation because it has no
-explicit as-of input. It also adds no semantic conflict resolution, content
-rewriting, token estimation, budget selection, serializer, packet assembly,
-source loading, persistence, rendering, model invocation, or CLI behavior.
+explicit as-of input.
+
+The adjacent `canonical_mandatory_rules_section` version 1 serializer maps
+every selected `KnowledgeItem` one-to-one and in plan order into a
+`SerializedMandatoryRuleItem`. Each item retains its exact source object,
+identifier, kind, priority, status, origin, scope, tags, validity dates,
+content, provenance, and one-based section order. The closed immutable
+`SerializedMandatoryRulesSection` retains the complete plan, inventory, and
+serialized task-section chain and rejects unsupported identities, another
+section identity, missing, reordered, rewritten, invented, or unknown values,
+and mutation. Existing failures pass through by identity.
+
+These contracts add no semantic conflict resolution, content rewriting, token
+estimation, budget selection, packet assembly, source loading, persistence,
+Markdown or JSON rendering, model invocation, or CLI behavior.
 
 ### 1.28 Phase 4 canonical context explanation
 

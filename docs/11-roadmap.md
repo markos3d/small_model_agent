@@ -200,7 +200,8 @@ Deliverables:
 - context-only output-contract section serialization (initial deterministic contract complete)
 - context serializer (initial deterministic structured boundary complete)
 - task section (initial deterministic planning and structured serialization contracts complete)
-- mandatory rules (initial deterministic classified-task planning contract complete)
+- mandatory rules (initial deterministic classified-task planning and structured
+  serialization contracts complete)
 - warnings (initial hard-filter planning and structured serialization contracts complete)
 - context explanation (initial deterministic structured boundary complete)
 - stored context packet (initial deterministic payload boundary complete;
@@ -299,7 +300,7 @@ existing context, explanation, and stored-packet payloads and add no
 interpretation, reclassification, token policy, rendering, other section
 content, persistence, model invocation, or CLI behavior.
 
-The initial mandatory-rules planner is also complete.
+The initial mandatory-rules planner and structured serializer are also complete.
 `classified_task_mandatory_rules` version 1 preserves a complete serialized
 task section and complete validated knowledge inventory, selects only active
 mandatory items under conservative conjunctive task-scope matching, and orders
@@ -308,8 +309,13 @@ match; mixed, unknown, or absent task dimensions widen matching so potentially
 applicable mandatory items are not silently dropped. Deprecated,
 non-mandatory, and out-of-scope items remain in the unchanged source inventory.
 Existing upstream failures pass through by identity. The contract adds no date
-evaluation, semantic conflict resolution, token policy, serialization,
-assembly, persistence, rendering, model invocation, or CLI behavior.
+evaluation or semantic conflict resolution. The adjacent
+`canonical_mandatory_rules_section` version 1 serializer maps every selected
+item one-to-one and in plan order into immutable structured items, preserving
+the complete plan, inventory, task section, content, metadata, provenance, and
+validity-date values unchanged. Existing failures again pass through by
+identity. These contracts add no token policy, assembly, persistence, Markdown
+or JSON rendering, model invocation, or CLI behavior.
 
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact

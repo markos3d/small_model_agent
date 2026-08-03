@@ -382,6 +382,14 @@ the aggregate or redefined as a rendered seven-section packet. Canonical human
 and machine representation, full-packet token accounting, and any future
 rendered-packet persistence interface remain unresolved.
 
+The post-aggregation sequencing decision is now accepted in ADR-0006. An exact
+renderer must be accepted before full-packet token accounting, and future
+accounting must consume one complete rendered representation while preserving
+its exact aggregate source. Existing section allocations and repository-input
+estimates retain their narrower meanings and cannot establish complete-packet
+or cross-format budget fit. No renderer, accounting interface, over-budget
+policy, persistence, explanation, model, or CLI integration is introduced.
+
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact
 `SerializedContext` in a closed, immutable evidence boundary. Its preserved

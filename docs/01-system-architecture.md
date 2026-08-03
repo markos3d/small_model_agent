@@ -252,6 +252,14 @@ consumer or evidence of a rendered seven-section packet. Exact rendering,
 full-packet accounting, and any future rendered-packet storage interface remain
 unresolved.
 
+ADR-0006 establishes sequencing without adding an interface: exact rendering
+precedes full-packet accounting. Future accounting must consume one complete
+rendered representation and retain its exact aggregate source; section
+allocations and repository-input estimates do not establish complete-packet or
+cross-format budget fit. Renderer and accounting identities, representation
+rules, token-estimator semantics, over-budget behavior, and all downstream
+integration remain unresolved.
+
 ## 6. MVP storage decision
 
 Use SQLite for:

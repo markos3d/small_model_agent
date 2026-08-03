@@ -398,6 +398,14 @@ not a post-aggregation consumer and does not become a rendered seven-section
 packet. Exact human and machine representation, full-packet token accounting,
 and any future rendered-packet persistence interface remain unresolved.
 
+ADR-0006 fixes only the order of those unresolved contracts. Exact rendering
+must precede full-packet accounting. Future accounting consumes one complete
+rendered representation and retains its exact aggregate source; it cannot sum
+section allocations or repository-input estimates and call the result a full
+packet cost. Accounting for one format is not evidence for another. Exact
+renderer and accounting interfaces, over-budget behavior, persistence,
+explanation, model, and CLI integration remain unresolved.
+
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable
 evidence boundary around the exact completed `SerializedContext`. That source

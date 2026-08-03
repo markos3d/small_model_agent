@@ -458,6 +458,14 @@ remains separate and unchanged; it is not silently upgraded into a complete or
 rendered seven-section packet. Rendering representation, full-packet token
 accounting, future persistence, model, and CLI interfaces remain unresolved.
 
+ADR-0006 fixes only the next-step ordering: an exact renderer must be accepted
+before full-packet token accounting, and that accounting must consume one
+complete rendered representation while retaining its exact
+`AggregatedContextSections` source. Existing section allocations and repository
+estimates are not full-packet accounting and cannot establish another format's
+budget fit. Renderer details, accounting interfaces, over-budget behavior,
+persistence, explanation, model, and CLI integration remain unresolved.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

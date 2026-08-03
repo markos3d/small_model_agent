@@ -931,6 +931,14 @@ is redefined as a rendered or complete seven-section packet. The rendered
 representation, its full-packet accounting, and any future persistence contract
 remain unresolved.
 
+ADR-0006 accepts only the ordering between the next contracts. An exact future
+renderer must exist before full-packet accounting, and accounting must consume
+one complete rendered representation while retaining its exact aggregate
+source. Existing section allocations and repository-input estimates preserve
+their narrower meanings and are not evidence of complete-packet or
+cross-format budget fit. No renderer model, accounting model, token behavior,
+or downstream contract is defined yet.
+
 ### 1.31 Phase 4 canonical context explanation
 
 The initial context explainer is `canonical_context_explanation` version 1. It

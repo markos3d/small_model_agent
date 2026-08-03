@@ -233,6 +233,16 @@ approved status remains the only approval evidence. Pattern source loading,
 validity-date evaluation, token policy, assembly, rendering, persistence, model
 invocation, and CLI behavior remain outside this seam.
 
+The next Context Builder seam is the `canonical_context_sections` version 1
+aggregator. The complete serialized approved-pattern section owns the terminal
+source chain, so it is the aggregator's only successful input. The aggregator
+preserves that source and exposes the exact seven existing serialized section
+objects in canonical `ContextSectionIdentity` order. It validates shared source
+continuity and does not reconstruct or reserialize sections. Rendering, packet
+construction, token policy, source loading, validity-date behavior, approval
+rationale, persistence, model invocation, and CLI behavior remain outside this
+seam.
+
 ## 6. MVP storage decision
 
 Use SQLite for:

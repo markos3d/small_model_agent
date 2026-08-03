@@ -372,6 +372,23 @@ These contracts perform no validity-date evaluation, source loading, token
 estimation or budgeting, packet assembly, rendering, persistence, model
 invocation, or CLI registration.
 
+The first deterministic context-section aggregator is
+`canonical_context_sections` version 1. It accepts only the complete successful
+`SerializedApprovedPatternsSection`, which is the terminal source containing
+all seven serialized sections through its nested chain. The closed immutable
+aggregation preserves that exact source and exposes the exact existing `task`,
+`mandatory_rules`, `architecture`, `patterns`, `repository_evidence`,
+`warnings`, and `output_contract` section objects in canonical
+`ContextSectionIdentity` order.
+
+Closed validation rejects unsupported aggregation identity, noncanonical
+section order, or entries that do not preserve the one shared source chain.
+Existing upstream failures pass through by identity. The aggregator does not
+reconstruct or reserialize a section and introduces no token estimation,
+allocation, or selection; validity-date behavior; source loading; approval
+rationale; rendering; packet construction; persistence; mutation; model
+invocation; or CLI registration.
+
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable
 evidence boundary around the exact completed `SerializedContext`. That source

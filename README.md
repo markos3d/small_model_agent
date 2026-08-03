@@ -440,6 +440,16 @@ section order, complete plan, inventory, and architecture source chain. Exact
 loads no source content, and adds no date, token, assembly, rendering,
 persistence, model, or CLI semantics.
 
+The `canonical_context_sections` version 1 aggregator now exposes the exact
+seven serialized sections already reachable through that approved-pattern
+source in canonical `ContextSectionIdentity` order. Its closed immutable result
+preserves the complete `SerializedApprovedPatternsSection` and validates that
+every ordered entry belongs to the same nested source chain. It reconstructs
+and reserializes nothing, passes existing failures through by identity, and
+adds no token behavior, source loading, validity-date behavior, approval
+rationale, rendering, packet construction, persistence, model, or CLI
+semantics.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

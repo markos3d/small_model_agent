@@ -206,6 +206,7 @@ Deliverables:
   structured serialization contracts complete)
 - approved patterns (initial explicit-intent and stack-version planning and structured
   serialization contracts complete)
+- context-section aggregation (initial deterministic structured boundary complete)
 - warnings (initial hard-filter planning and structured serialization contracts complete)
 - context explanation (initial deterministic structured boundary complete)
 - stored context packet (initial deterministic payload boundary complete;
@@ -359,6 +360,18 @@ The complete plan, inventory, serialized architecture section, and nested source
 chain remain unchanged, and existing failures pass through by identity. It adds
 no validity-date evaluation, source loading, token behavior, assembly,
 rendering, persistence, model invocation, or CLI behavior.
+
+The initial context-section aggregator is also complete.
+`canonical_context_sections` version 1 accepts only the complete serialized
+approved-pattern result, preserves that exact terminal source, and exposes the
+seven already-serialized sections reachable through its nested source chain in
+canonical `ContextSectionIdentity` order. Every exposed section is the existing
+object; the aggregator does not reconstruct or reserialize one. Closed
+validation rejects noncanonical order or sections that do not preserve the one
+shared source chain, and existing upstream failures pass through by identity.
+This boundary adds no token policy, source loading, validity-date behavior,
+approval rationale, rendering, packet construction, persistence, model
+invocation, or CLI behavior.
 
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact

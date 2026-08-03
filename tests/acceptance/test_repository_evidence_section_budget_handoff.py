@@ -9,6 +9,10 @@ from smc.adapters.repository_context_token_estimator import (
     UTF8_BYTES_CEILING_DIVIDED_BY_FOUR_V1,
     Utf8BytesRepositoryContextTokenEstimator,
 )
+from smc.application.aggregate_context_sections import (
+    AggregateContextSectionsRequest,
+    DeterministicContextSectionsAggregator,
+)
 from smc.application.allocate_context_section_budgets import (
     AllocateContextSectionBudgetsRequest,
     DeterministicContextSectionBudgetAllocator,
@@ -140,6 +144,10 @@ from smc.domain.context_patterns import (
     ProjectStackVersion,
     SerializedApprovedPatternsSection,
 )
+from smc.domain.context_sections import (
+    CANONICAL_CONTEXT_SECTIONS_AGGREGATION_V1,
+    AggregatedContextSections,
+)
 from smc.domain.context_task import (
     CANONICAL_CONTEXT_TASK_SECTION_SERIALIZER_V1,
     CONTEXT_TASK_SECTION_PLANNER_V1,
@@ -207,6 +215,7 @@ APPROVED_PATTERNS_EXPECTED = (
 APPROVED_PATTERNS_SERIALIZATION_EXPECTED = (
     EXPECTED_ROOT / "phase4-context-approved-patterns-section-serialization-v1.json"
 )
+CONTEXT_SECTIONS_AGGREGATION_EXPECTED = EXPECTED_ROOT / "phase4-context-section-aggregation-v1.json"
 CONTEXT_EXPLANATION_EXPECTED = EXPECTED_ROOT / "phase4-context-explanation-v1.json"
 STORED_CONTEXT_PACKET_EXPECTED = EXPECTED_ROOT / "phase4-stored-context-packet-v1.json"
 REPOSITORY = FIXTURE_ROOT / "angular_spring_repository"
@@ -247,6 +256,9 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     approved_patterns_serialization_expected = json.loads(
         APPROVED_PATTERNS_SERIALIZATION_EXPECTED.read_text(encoding="utf-8")
     )
+    context_sections_aggregation_expected = json.loads(
+        CONTEXT_SECTIONS_AGGREGATION_EXPECTED.read_text(encoding="utf-8")
+    )
     context_explanation_expected = json.loads(
         CONTEXT_EXPLANATION_EXPECTED.read_text(encoding="utf-8")
     )
@@ -270,6 +282,7 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     assert architecture_constraints_serialization_expected["schema_version"] == 1
     assert approved_patterns_expected["schema_version"] == 1
     assert approved_patterns_serialization_expected["schema_version"] == 1
+    assert context_sections_aggregation_expected["schema_version"] == 1
     assert context_explanation_expected["schema_version"] == 1
     assert stored_context_packet_expected["schema_version"] == 1
     assert representation_expected["source_fixture"] == EXPECTED.name
@@ -297,6 +310,9 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     )
     assert approved_patterns_serialization_expected["source_fixture"] == (
         APPROVED_PATTERNS_EXPECTED.name
+    )
+    assert context_sections_aggregation_expected["source_fixture"] == (
+        APPROVED_PATTERNS_SERIALIZATION_EXPECTED.name
     )
     assert context_explanation_expected["source_fixture"] == CONTEXT_SERIALIZATION_EXPECTED.name
     assert stored_context_packet_expected["source_fixture"] == CONTEXT_EXPLANATION_EXPECTED.name
@@ -326,6 +342,9 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     )
     assert approved_patterns_serialization_expected["serializer_contract"] == (
         CANONICAL_APPROVED_PATTERNS_SECTION_SERIALIZER_V1.model_dump(mode="json")
+    )
+    assert context_sections_aggregation_expected["aggregation_contract"] == (
+        CANONICAL_CONTEXT_SECTIONS_AGGREGATION_V1.model_dump(mode="json")
     )
     assert mandatory_rules_serialization_expected["serializer_contract"] == (
         CANONICAL_MANDATORY_RULES_SECTION_SERIALIZER_V1.model_dump(mode="json")
@@ -1056,6 +1075,43 @@ def test_versioned_repository_evidence_section_budget_handoff_contract() -> None
     assert (
         approved_patterns_serialization_actual == approved_patterns_serialization_expected["result"]
     )
+
+    context_sections = DeterministicContextSectionsAggregator().aggregate(
+        AggregateContextSectionsRequest(
+            approved_patterns_section_result=serialized_approved_patterns
+        )
+    )
+    assert isinstance(context_sections, AggregatedContextSections)
+    assert context_sections.source_approved_patterns_section is serialized_approved_patterns
+    expected_existing_sections = (
+        serialized_task_section,
+        serialized_mandatory_rules,
+        serialized_architecture_constraints,
+        serialized_approved_patterns,
+        serialized_result,
+        serialized_warnings,
+        serialized_output_contract,
+    )
+    context_sections_aggregation_actual = {
+        "aggregation_identity": context_sections.aggregation_identity.model_dump(mode="json"),
+        "section_identities": [section.section.value for section in context_sections.sections],
+        "section_serializer_identities": [
+            section.serializer_identity.model_dump(mode="json")
+            for section in context_sections.sections
+        ],
+        "complete_source_approved_patterns_section_preserved": (
+            context_sections.source_approved_patterns_section is serialized_approved_patterns
+        ),
+        "exact_existing_sections_preserved": all(
+            actual is existing
+            for actual, existing in zip(
+                context_sections.sections,
+                expected_existing_sections,
+                strict=True,
+            )
+        ),
+    }
+    assert context_sections_aggregation_actual == context_sections_aggregation_expected["result"]
 
     context_explanation = DeterministicContextExplainer().explain(
         ExplainContextRequest(context_result=serialized_context)

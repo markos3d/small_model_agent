@@ -901,7 +901,28 @@ failures pass through by identity. These contracts add no validity-date
 evaluation, source loading, token behavior, assembly, rendering, persistence,
 model invocation, or CLI behavior.
 
-### 1.30 Phase 4 canonical context explanation
+### 1.30 Phase 4 canonical context-section aggregation
+
+The initial context-section aggregator is `canonical_context_sections` version
+1. It consumes one complete successful `SerializedApprovedPatternsSection`,
+which already reaches all seven serialized sections through its nested source
+chain. Its closed immutable `AggregatedContextSections` preserves that exact
+terminal source and exposes the exact existing section objects in canonical
+`ContextSectionIdentity` order: `task`, `mandatory_rules`, `architecture`,
+`patterns`, `repository_evidence`, `warnings`, and `output_contract`.
+
+The aggregation identity is explicit and versioned. Validation rejects unknown
+fields, unsupported identity versions, missing or reordered section identities,
+and sections that do not belong to the one preserved source chain. The
+application aggregator reconstructs and reserializes nothing, and existing
+upstream failures pass through by identity.
+
+This boundary is not a rendered or persisted context packet. It adds no token
+estimation, allocation, or selection; validity-date behavior; pattern source
+loading; approval rationale; rendering; persistence; model invocation; or CLI
+behavior.
+
+### 1.31 Phase 4 canonical context explanation
 
 The initial context explainer is `canonical_context_explanation` version 1. It
 accepts only the completed `canonical_context` version 1 result and places that
@@ -924,7 +945,7 @@ persist a packet; mutate source; register CLI behavior; or introduce semantic,
 graph, recency, Git-history, quality-boost, embedding, reranking, or
 model-based policy.
 
-### 1.31 Phase 4 stored-context packet payload
+### 1.32 Phase 4 stored-context packet payload
 
 The initial stored-context packet contract is
 `canonical_stored_context_packet` version 1. It accepts only the completed

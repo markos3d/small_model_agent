@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "source_fixture": "phase4-context-approved-patterns-section-serialization-v1.json",
+  "aggregation_contract": {
+    "name": "canonical_context_sections",
+    "version": 1
+  },
+  "result": {
+    "aggregation_identity": {
+      "name": "canonical_context_sections",
+      "version": 1
+    },
+    "section_identities": [
+      "task",
+      "mandatory_rules",
+      "architecture",
+      "patterns",
+      "repository_evidence",
+      "warnings",
+      "output_contract"
+    ],
+    "section_serializer_identities": [
+      {"name": "canonical_context_task_section", "version": 1},
+      {"name": "canonical_mandatory_rules_section", "version": 1},
+      {"name": "canonical_architecture_constraints_section", "version": 1},
+      {"name": "canonical_approved_patterns_section", "version": 1},
+      {"name": "canonical_repository_evidence_section", "version": 1},
+      {"name": "canonical_repository_warnings_section", "version": 1},
+      {"name": "canonical_output_contract_section", "version": 1}
+    ],
+    "complete_source_approved_patterns_section_preserved": true,
+    "exact_existing_sections_preserved": true
+  }
+}

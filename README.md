@@ -476,15 +476,24 @@ evidence; all existing source, stored-packet, and integration constraints remain
 unchanged.
 
 ADR-0008 accepts `canonical_context_markdown` version 1 as the exact first
-renderer interface without implementing it. One complete successful aggregate
-maps directly to immutable Unicode `text/markdown` that retains that exact
+renderer interface. Its implementation maps one complete successful aggregate
+directly to immutable Unicode `text/markdown` that retains that exact
 aggregate; existing upstream failures pass through by identity. Exact headings,
 item projections, literal fencing, LF whitespace, separators, final newline,
 and empty sections are fixed. The interface emits no bytes and renders no token
-or capacity evidence. Markdown renderer implementation is now unblocked, while
-full Markdown accounting must still wait for that implementation. JSON and all
-persistence, ownership, explanation, model, and CLI behavior remain separate
-and unresolved.
+or capacity evidence.
+
+ADR-0009 now accepts `canonical_context_markdown_accounting` version 1 as the
+representation-specific full-packet accounting interface. It supplies the exact
+`RenderedContextMarkdown` to one Markdown estimator call, retains that object
+and its aggregate as evidence, and derives the authoritative total context
+maximum from the preserved source chain. A valid estimate produces exact
+within-budget or exceeds-budget evidence; invalid estimator responses produce a
+closed Markdown estimation failure, while existing upstream failures still pass
+through by identity without estimator interaction. The interface uses Unicode
+text and introduces no encoder, bytes, JSON behavior, mutation policy,
+persistence, model invocation, or CLI behavior. Implementation is the next
+unblocked slice; a production Markdown estimator adapter remains separate.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

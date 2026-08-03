@@ -406,10 +406,21 @@ Unicode `text/markdown` with the exact aggregate retained as source evidence;
 existing upstream failures pass through by identity. The decision fixes all
 headings, projections, dynamic literal fencing, LF whitespace and separators,
 the final newline, and empty-section behavior. It deliberately emits no bytes
-and no existing token value is promoted to full-packet evidence. Implementation
-is now the smallest unblocked Phase 4 slice. Markdown accounting remains
-blocked until that implementation is complete; JSON, over-budget behavior,
-persistence, ownership, explanation, model, and CLI integration remain open.
+and no existing token value is promoted to full-packet evidence. The exact
+renderer is now implemented.
+
+The Markdown full-packet accounting interface is now accepted in ADR-0009.
+`canonical_context_markdown_accounting` version 1 gives the exact
+`RenderedContextMarkdown` to one Markdown-specific estimator call, preserves
+that object and its complete aggregate, and derives the total context maximum
+from the aggregate's existing allocation evidence. It reports exact
+within-budget or exceeds-budget differences for a valid non-negative estimate
+and one closed Markdown estimation failure for invalid estimator evidence.
+Existing upstream failures pass through by identity without estimator access.
+The interface adds no algorithm or production estimator adapter, encoding,
+bytes, JSON sharing, over-budget mutation, persistence, ownership, explanation,
+model invocation, CLI behavior, or change to the version 1 stored-packet
+lineage. Direct interface implementation is the next unblocked Phase 4 slice.
 
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact

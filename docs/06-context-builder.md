@@ -422,10 +422,22 @@ accepted projection fixes the eight exact packet headings emitted from the
 seven canonical sections, item labels and ordering, dynamic backtick literal
 blocks for arbitrary source text, LF-only renderer whitespace, separators, one
 final LF, and `_None._` for empty item sections. It emits no bytes and renders
-no allocation, estimate, or remaining-capacity values. Implementation remains
-the next slice; full Markdown accounting remains blocked on its completion.
-JSON stays separate, and persistence, over-budget policy, explanation, model,
-and CLI integration remain unresolved.
+no allocation, estimate, or remaining-capacity values. That exact renderer is
+now implemented.
+
+ADR-0009 now accepts `canonical_context_markdown_accounting` version 1 as the
+Markdown full-packet accounting interface. One successful
+`RenderedContextMarkdown` is supplied unchanged to one injected Markdown token
+estimator; the result retains that exact rendering, renderer source, estimator
+identity, and estimate. The accountant derives `maximum_context_tokens` from
+the aggregate's preserved allocation chain rather than accepting disconnected
+request evidence, then reports exact within-budget remaining tokens or
+exceeds-budget excess tokens. Invalid estimator evidence produces one closed
+Markdown-specific estimation failure. Existing upstream failures bypass the
+estimator and pass through by identity. The seam consumes Unicode text and
+selects no encoding, packet bytes, estimator adapter, JSON behavior,
+over-budget mutation policy, persistence, explanation, model invocation, or
+CLI integration. Interface implementation is the next unblocked slice.
 
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable

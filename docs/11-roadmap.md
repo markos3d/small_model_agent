@@ -467,6 +467,20 @@ runtime authority. The contract is now implemented and tested directly at the
 application seam; runtime integration, artifact provisioning, and the
 stored-packet lineage remain unchanged.
 
+ADR-0014 selects the independent JSON renderer as the next smallest bounded
+Phase 4 interface to specify. This work-order decision defines no JSON
+interface or behavior. The aggregate source and representation-specific
+evidence prerequisites already exist, whereas bounded recovery still requires
+explicit source-changing ownership, ordered immutable attempt evidence, a
+finite bound, and a terminal outcome, and tokenizer-artifact provisioning plus
+runtime composition spans broader deployment seams. ADR-0009 accounting,
+upstream-failure bypass, exact Markdown evidence, one-call estimation and
+validation order, successful immutable `exceeds_budget` evidence, ADR-0013's
+terminal failure and exact source-accounting identity, and the separate stored
+packet lineage all remain unchanged. Recovery, retry, mutation, encoding,
+provisioning, runtime wiring, configuration, CLI, persistence, model invocation,
+and JSON behavior remain future work.
+
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact
 `SerializedContext` in a closed, immutable evidence boundary. Its preserved

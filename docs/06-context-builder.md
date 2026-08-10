@@ -483,6 +483,19 @@ runtime, CLI, configuration, or stored-packet authority. The exact contract is
 now implemented and tested directly at the application seam without runtime
 integration.
 
+ADR-0014 selects the independent JSON renderer as the next Phase 4 interface
+to specify, without defining or implementing that interface. Its direct-source
+and representation-specific evidence prerequisites are already established by
+ADR-0005 and ADR-0006, while the Markdown-first sequence is complete through
+the implemented fail-closed response. Bounded recovery remains deferred until
+source-changing authority, immutable ordered attempts, per-rendering accounting,
+a finite bound, and a terminal outcome are accepted. Tokenizer-artifact
+provisioning and runtime composition remain a separate deployment-facing
+direction. Existing Markdown accounting behavior, exact evidence and identity
+continuity, terminal failure behavior, upstream bypass, and the pre-aggregation
+stored-packet lineage remain unchanged; no JSON behavior or other deferred
+authority is introduced.
+
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable
 evidence boundary around the exact completed `SerializedContext`. That source

@@ -537,6 +537,18 @@ tested directly at the application seam. Runtime wiring, artifact provisioning,
 configuration and CLI behavior, JSON, persistence, model invocation, and the
 separate stored-packet lineage remain unchanged.
 
+ADR-0014 selects the independent JSON renderer as the next Phase 4 interface
+to specify. This is work order only: no JSON representation or behavior is
+defined or implemented. Recovery remains blocked on explicit source-changing
+authority, attempt evidence, a finite bound, and a terminal outcome; production
+tokenizer-artifact provisioning and runtime composition remain a broader,
+separate deployment decision. ADR-0009 accounting and evidence behavior,
+ADR-0013's terminal fail-closed response and exact source-accounting identity,
+upstream failure bypass, and the separate stored-packet lineage remain
+unchanged. No recovery, retry, mutation, encoding, provisioning, wiring,
+configuration, CLI, persistence, model invocation, or lineage authority is
+granted.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

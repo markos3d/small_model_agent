@@ -14,3 +14,8 @@ _Avoid_: Over-budget recovery, Markdown accounting
 The terminal fail-closed response that retains one exact successful
 exceeds-budget Markdown accounting result.
 _Avoid_: Estimation failure, retry request, mutated accounting
+
+**Independent JSON context representation**:
+The machine-readable context projection rendered directly from the exact
+aggregated context sections under its own versioned contract and evidence.
+_Avoid_: Markdown serialization, Markdown fallback, shared format accounting

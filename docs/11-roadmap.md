@@ -487,6 +487,21 @@ authority. Bounded recovery, tokenizer-artifact provisioning, runtime wiring,
 configuration, CLI, persistence, model invocation, and the separate stored
 packet lineage remain future work.
 
+ADR-0017 accepts `canonical_context_json_accounting` version 1 as the exact
+independent JSON accounting interface. It measures the entire completed JSON
+Unicode text in one call through a JSON-specific estimator port, retains the
+exact rendering and aggregate objects, validates estimator evidence in a fixed
+order, derives the one authoritative total context maximum from the preserved
+allocation chain, and produces JSON-specific immutable `within_budget` or
+`exceeds_budget` evidence. Existing upstream failures bypass the estimator and
+pass through unchanged by identity. JSON and Markdown types and evidence remain
+independent; ADR-0009 accounting, ADR-0013's terminal response, and the separate
+stored-packet lineage are unchanged. The next authorized slice is only direct
+interface implementation and unit tests with a test estimator. Production JSON
+estimation, an over-budget JSON response, provisioning, runtime wiring,
+configuration, CLI, persistence, retry, fallback, recovery, mutation,
+re-rendering, model invocation, and lineage changes remain future work.
+
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact
 `SerializedContext` in a closed, immutable evidence boundary. Its preserved

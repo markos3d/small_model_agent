@@ -19,3 +19,8 @@ _Avoid_: Estimation failure, retry request, mutated accounting
 The machine-readable context projection rendered directly from the exact
 aggregated context sections under its own versioned contract and evidence.
 _Avoid_: Markdown serialization, Markdown fallback, shared format accounting
+
+**Independent JSON full-packet accounting**:
+The JSON-specific estimate and budget-fit evidence for one complete exact
+independent JSON context representation.
+_Avoid_: Markdown accounting, section-estimate sum, shared format accounting

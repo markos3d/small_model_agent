@@ -556,6 +556,20 @@ unchanged. Recovery, retry, fallback, truncation, re-rendering, provisioning,
 runtime wiring, configuration, CLI, persistence, model invocation, and the
 separate stored-packet lineage remain deferred.
 
+ADR-0017 accepts `canonical_context_json_accounting` version 1 as the exact
+independent JSON full-packet accounting interface. One JSON-specific estimator
+call measures the complete `RenderedContextJson.text`, including syntax,
+escaping, compact separators, and final LF. Accounting and estimation-failure
+evidence retain that exact rendering and its exact aggregate by identity, while
+existing upstream failures bypass estimator interaction and pass through
+unchanged. JSON types, validation, estimates, and budget outcomes remain
+independent from ADR-0009 Markdown accounting; ADR-0013 remains terminal and
+Markdown-only. Only a direct interface implementation with a test estimator is
+authorized next. A production JSON estimator or adapter, over-budget response,
+runtime wiring, provisioning, persistence, CLI/configuration behavior, retry,
+fallback, recovery, mutation, re-rendering, model invocation, and lineage
+changes remain deferred.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

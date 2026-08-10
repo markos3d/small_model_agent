@@ -504,6 +504,22 @@ recovery, tokenizer-artifact provisioning, runtime wiring, persistence,
 configuration, CLI behavior, model invocation, and the pre-aggregation
 stored-packet lineage remain unresolved.
 
+ADR-0017 accepts the exact independent JSON full-packet accounting interface.
+`canonical_context_json_accounting` version 1 consumes one completed JSON
+rendering result and, on success, calls one JSON-specific estimator exactly once
+for the entire accepted Unicode text. Its accounting or estimation-failure
+evidence preserves the exact `RenderedContextJson` and nested aggregate by
+identity. The accountant derives the authoritative total context maximum from
+that aggregate's accepted repository-evidence allocation chain; it accepts no
+duplicate maximum. Existing retrieval, loading, and repository-input estimation
+failures bypass every JSON estimator interaction and pass through unchanged by
+identity. All JSON estimator, failure, accounting, and budget-outcome types are
+separate from Markdown. ADR-0009 and ADR-0013 remain unchanged, and the stored
+packet lineage remains disconnected. Only direct interface implementation and
+tests with a test JSON estimator are authorized next; production estimation,
+over-budget response, runtime and deployment behavior, persistence, mutation,
+recovery, and lineage changes remain unresolved.
+
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable
 evidence boundary around the exact completed `SerializedContext`. That source

@@ -467,19 +467,25 @@ runtime authority. The contract is now implemented and tested directly at the
 application seam; runtime integration, artifact provisioning, and the
 stored-packet lineage remain unchanged.
 
-ADR-0014 selects the independent JSON renderer as the next smallest bounded
-Phase 4 interface to specify. This work-order decision defines no JSON
-interface or behavior. The aggregate source and representation-specific
-evidence prerequisites already exist, whereas bounded recovery still requires
-explicit source-changing ownership, ordered immutable attempt evidence, a
-finite bound, and a terminal outcome, and tokenizer-artifact provisioning plus
-runtime composition spans broader deployment seams. ADR-0009 accounting,
-upstream-failure bypass, exact Markdown evidence, one-call estimation and
-validation order, successful immutable `exceeds_budget` evidence, ADR-0013's
-terminal failure and exact source-accounting identity, and the separate stored
-packet lineage all remain unchanged. Recovery, retry, mutation, encoding,
-provisioning, runtime wiring, configuration, CLI, persistence, model invocation,
-and JSON behavior remain future work.
+ADR-0015 accepts `canonical_context_json` version 1 as the exact independent
+JSON renderer, and its application seam is now implemented and tested. It
+projects the seven canonical section values from the direct aggregate into one
+complete compact deterministic Unicode JSON text, preserves the exact aggregate
+by identity, and passes existing upstream failures through unchanged. It does
+not derive from Markdown or introduce accounting, budget response, persistence,
+runtime, CLI, configuration, or stored-packet behavior.
+
+ADR-0016 selects independent JSON full-packet accounting as the next smallest
+bounded Phase 4 interface to specify. This work-order decision defines no
+accounting identity, estimator, maximum traversal, validation, outcome,
+failure, response, or implementation. A future exact contract must consume the
+complete `RenderedContextJson`, preserve that object and its exact aggregate by
+identity, and obtain representation-specific evidence for the entire accepted
+JSON text. ADR-0009 Markdown accounting and ADR-0013's terminal fail-closed
+response remain unchanged and cannot establish JSON cost, fit, or fallback
+authority. Bounded recovery, tokenizer-artifact provisioning, runtime wiring,
+configuration, CLI, persistence, model invocation, and the separate stored
+packet lineage remain future work.
 
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact

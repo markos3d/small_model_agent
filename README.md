@@ -537,17 +537,24 @@ tested directly at the application seam. Runtime wiring, artifact provisioning,
 configuration and CLI behavior, JSON, persistence, model invocation, and the
 separate stored-packet lineage remain unchanged.
 
-ADR-0014 selects the independent JSON renderer as the next Phase 4 interface
-to specify. This is work order only: no JSON representation or behavior is
-defined or implemented. Recovery remains blocked on explicit source-changing
-authority, attempt evidence, a finite bound, and a terminal outcome; production
-tokenizer-artifact provisioning and runtime composition remain a broader,
-separate deployment decision. ADR-0009 accounting and evidence behavior,
-ADR-0013's terminal fail-closed response and exact source-accounting identity,
-upstream failure bypass, and the separate stored-packet lineage remain
-unchanged. No recovery, retry, mutation, encoding, provisioning, wiring,
-configuration, CLI, persistence, model invocation, or lineage authority is
-granted.
+ADR-0015 now accepts and the code implements `canonical_context_json` version 1
+as an exact independent JSON renderer. It projects the seven canonical section
+values directly from one successful aggregate into compact deterministic
+Unicode JSON text, preserves that exact aggregate by identity, and passes each
+existing upstream failure through unchanged. The renderer does not consume or
+produce Markdown rendering, accounting, or budget-response evidence and adds no
+accounting, persistence, runtime, or stored-packet behavior.
+
+ADR-0016 selects independent JSON full-packet accounting as the next Phase 4
+interface to specify. This is work order only: no JSON accounting identity,
+estimator seam, maximum traversal, outcome, failure, over-budget response, or
+implementation is defined. The future contract must consume the complete exact
+`RenderedContextJson`, retain that object and its exact aggregate by identity,
+and obtain JSON-specific evidence for the entire accepted JSON text. ADR-0009
+Markdown accounting and ADR-0013's terminal fail-closed response remain
+unchanged. Recovery, retry, fallback, truncation, re-rendering, provisioning,
+runtime wiring, configuration, CLI, persistence, model invocation, and the
+separate stored-packet lineage remain deferred.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

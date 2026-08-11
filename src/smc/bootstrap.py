@@ -9,6 +9,9 @@ from smc.adapters.configuration.yaml_loader import YamlConfigLoader
 from smc.adapters.diagnostics.local_environment import LocalEnvironmentProbe
 from smc.adapters.export.json_manifest_exporter import JsonManifestExporter
 from smc.adapters.filesystem.project_workspace import FilesystemProjectWorkspace
+from smc.adapters.filesystem.repository_context_content import (
+    FilesystemRepositoryContextContentReader,
+)
 from smc.adapters.filesystem.repository_source import FilesystemSourceRepository
 from smc.adapters.git.repository_metadata import GitRepositoryMetadata
 from smc.adapters.knowledge.markdown_source import MarkdownKnowledgeSource
@@ -18,6 +21,12 @@ from smc.adapters.patterns.proposal_support import FilesystemPatternProposalSupp
 from smc.adapters.patterns.yaml_source import YamlPatternSource
 from smc.adapters.persistence.sqlite_artifact_index import SQLiteArtifactIndex
 from smc.adapters.persistence.sqlite_diagnostics import SQLiteDiagnosticProbe
+from smc.adapters.qwen35_context_json_token_estimator import (
+    Qwen35ContextJsonTokenEstimator,
+)
+from smc.adapters.repository_context_token_estimator import (
+    Utf8BytesRepositoryContextTokenEstimator,
+)
 from smc.application.analyze_repository import AnalyzeRepository
 from smc.application.diagnose_project import DiagnoseProject
 from smc.application.initialize_project import InitializeProject
@@ -25,8 +34,14 @@ from smc.application.list_knowledge import ListKnowledge
 from smc.application.list_patterns import ListPatterns
 from smc.application.ports.source_parser import SourceParserPort
 from smc.application.propose_pattern import ProposePattern
+from smc.application.respond_to_context_json_budget import ContextJsonBudgetResponseResult
+from smc.application.run_context_json_use_case import (
+    DeterministicContextJsonUseCase,
+    RunContextJsonUseCaseRequest,
+)
 from smc.application.validate_knowledge import ValidateKnowledge
 from smc.application.validate_patterns import ValidatePatterns
+from smc.domain.context_patterns import ProjectStackVersion
 from smc.domain.errors import PatternProposalRepositoryError
 from smc.domain.knowledge import KnowledgeOrigin
 
@@ -156,4 +171,58 @@ def build_propose_pattern(root: Path) -> ProposePattern:
             location=config.patterns,
         ),
         proposal_support=FilesystemPatternProposalSupport(config.project.root),
+    )
+
+
+def run_context_json_use_case(
+    root: Path,
+    *,
+    task_text: str,
+    tokenizer_json_path: Path,
+    task_intents: tuple[str, ...],
+    project_stack_versions: tuple[ProjectStackVersion, ...],
+    maximum_included_candidates: int,
+    maximum_tokens: int,
+    model_output_reserve_tokens: int,
+    known_feature_modules: tuple[str, ...] = (),
+) -> ContextJsonBudgetResponseResult:
+    """Run the existing JSON use case with production local dependencies."""
+
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    repository = GitRepositoryMetadata().describe(config.project.root)
+    snapshot = SQLiteArtifactIndex(config.storage.path).load_latest_completed_scan(repository.id)
+    if snapshot is None:
+        raise RuntimeError("a completed repository scan is required for JSON context production")
+
+    knowledge_inventory = MarkdownKnowledgeSource(
+        project_root=config.project.root,
+        locations={
+            KnowledgeOrigin.COMPANY: config.knowledge.company,
+            KnowledgeOrigin.PROJECT: config.knowledge.project,
+            KnowledgeOrigin.STACK: config.knowledge.stack,
+        },
+    ).load()
+    pattern_inventory = YamlPatternSource(
+        project_root=config.project.root,
+        location=config.patterns,
+    ).load()
+    use_case = DeterministicContextJsonUseCase(
+        FilesystemRepositoryContextContentReader(config.project.root),
+        Utf8BytesRepositoryContextTokenEstimator(),
+        Qwen35ContextJsonTokenEstimator(tokenizer_json_path),
+    )
+    return use_case.run(
+        RunContextJsonUseCaseRequest(
+            task_text=task_text,
+            artifacts=snapshot.artifacts,
+            known_feature_modules=known_feature_modules,
+            maximum_included_candidates=maximum_included_candidates,
+            maximum_tokens=maximum_tokens,
+            model_output_reserve_tokens=model_output_reserve_tokens,
+            knowledge_inventory=knowledge_inventory,
+            pattern_inventory=pattern_inventory,
+            task_intents=task_intents,
+            project_stack_versions=project_stack_versions,
+        )
     )

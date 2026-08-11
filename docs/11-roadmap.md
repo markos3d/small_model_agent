@@ -514,6 +514,20 @@ over-budget behavior, artifact provisioning, runtime wiring, persistence,
 encoding, packet bytes, CLI/configuration behavior, recovery, mutation, model
 invocation, and the separate stored-packet lineage remain unresolved.
 
+The subsequent bounded JSON slices are now complete. The independent
+`Qwen35ContextJsonTokenEstimator`, fail-closed JSON budget response,
+`DeterministicContextJsonProductionCoordinator`, and
+`DeterministicContextJsonUseCase` preserve the complete JSON-only evidence chain
+from raw task and indexed artifacts through the terminal budget response. The
+production bootstrap now loads the latest completed repository snapshot and the
+configured knowledge and pattern inventories, composes the filesystem content
+reader, existing repository-input estimator, and independent Qwen JSON
+estimator, and invokes that unchanged use case. Tokenizer location, task
+intents, project stack versions, candidate limit, model window, and output
+reserve remain explicit runtime inputs. No `smc context` output, rendered JSON
+persistence, stored-packet connection, model invocation, retry, fallback,
+recovery, truncation, omission, or reallocation behavior is selected.
+
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact
 `SerializedContext` in a closed, immutable evidence boundary. Its preserved

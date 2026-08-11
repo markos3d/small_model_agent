@@ -496,11 +496,23 @@ allocation chain, and produces JSON-specific immutable `within_budget` or
 `exceeds_budget` evidence. Existing upstream failures bypass the estimator and
 pass through unchanged by identity. JSON and Markdown types and evidence remain
 independent; ADR-0009 accounting, ADR-0013's terminal response, and the separate
-stored-packet lineage are unchanged. The next authorized slice is only direct
-interface implementation and unit tests with a test estimator. Production JSON
-estimation, an over-budget JSON response, provisioning, runtime wiring,
-configuration, CLI, persistence, retry, fallback, recovery, mutation,
-re-rendering, model invocation, and lineage changes remain future work.
+stored-packet lineage are unchanged. The interface is now implemented and
+tested directly with a test estimator. Production JSON estimation, an
+over-budget JSON response, provisioning, runtime wiring, configuration, CLI,
+persistence, retry, fallback, recovery, mutation, re-rendering, model
+invocation, and lineage changes remain future work.
+
+ADR-0018 selects a production JSON token-estimator adapter as the next smallest
+bounded Phase 4 interface to specify. This work-order decision defines no
+algorithm, tokenizer, target-model relationship, artifact, dependency,
+identity, configuration, adapter contract, exception behavior, or
+implementation. The future specification must satisfy the existing JSON-only
+port for the complete exact `RenderedContextJson`, retain that rendering by
+identity, and remain completely separate from Markdown adapters,
+implementations, identities, estimates, accounting, and responses. JSON
+over-budget behavior, artifact provisioning, runtime wiring, persistence,
+encoding, packet bytes, CLI/configuration behavior, recovery, mutation, model
+invocation, and the separate stored-packet lineage remain unresolved.
 
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact

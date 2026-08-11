@@ -515,10 +515,22 @@ duplicate maximum. Existing retrieval, loading, and repository-input estimation
 failures bypass every JSON estimator interaction and pass through unchanged by
 identity. All JSON estimator, failure, accounting, and budget-outcome types are
 separate from Markdown. ADR-0009 and ADR-0013 remain unchanged, and the stored
-packet lineage remains disconnected. Only direct interface implementation and
-tests with a test JSON estimator are authorized next; production estimation,
-over-budget response, runtime and deployment behavior, persistence, mutation,
-recovery, and lineage changes remain unresolved.
+packet lineage remains disconnected. The interface is now implemented and
+tested directly with a test JSON estimator; production estimation, over-budget
+response, runtime and deployment behavior, persistence, mutation, recovery,
+and lineage changes remain unresolved.
+
+ADR-0018 selects a production JSON token-estimator adapter as the next Phase 4
+interface to specify. The decision adds no adapter contract or code and selects
+no algorithm, tokenizer, target model, artifact, dependency, identity,
+configuration, initialization, caching, or exception behavior. A future
+contract must satisfy the existing JSON-specific estimator port for the
+complete exact `RenderedContextJson` and preserve that rendering by identity.
+The Markdown adapter and all Markdown identities, implementations, estimates,
+accounting, and responses remain separate and cannot supply JSON evidence.
+JSON over-budget response, provisioning, runtime wiring, persistence, encoding,
+packet bytes, CLI/configuration behavior, recovery, mutation, model invocation,
+and stored-packet lineage changes remain unresolved.
 
 The first deterministic context explainer is
 `canonical_context_explanation` version 1. It creates only a closed immutable

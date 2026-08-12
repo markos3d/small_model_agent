@@ -52,22 +52,12 @@ class BenchmarkExpectedEvidence(BaseModel):
     @field_validator("required_artifact_paths", "forbidden_artifact_paths")
     @classmethod
     def normalize_artifact_paths(cls, values: tuple[str, ...]) -> tuple[str, ...]:
-        normalized = tuple(sorted(values))
-        for value in normalized:
-            _validate_repository_relative_path(value)
-        if len(set(normalized)) != len(normalized):
-            raise ValueError("benchmark artifact paths must not contain duplicates")
-        return normalized
+        return normalize_benchmark_artifact_paths(values)
 
     @field_validator("required_knowledge_ids", "required_pattern_ids")
     @classmethod
     def normalize_evidence_ids(cls, values: tuple[str, ...]) -> tuple[str, ...]:
-        normalized = tuple(sorted(values))
-        if any(re.fullmatch(_IDENTIFIER_PATTERN, value) is None for value in normalized):
-            raise ValueError("benchmark evidence IDs must use identifier characters only")
-        if len(set(normalized)) != len(normalized):
-            raise ValueError("benchmark evidence IDs must not contain duplicates")
-        return normalized
+        return normalize_benchmark_evidence_ids(values)
 
     @model_validator(mode="after")
     def validate_artifact_sets(self) -> BenchmarkExpectedEvidence:
@@ -108,6 +98,28 @@ class BenchmarkTask(BaseModel):
         if self.format_identity != CANONICAL_BENCHMARK_TASK_V1:
             raise ValueError("benchmark task requires the supported format identity")
         return self
+
+
+def normalize_benchmark_artifact_paths(values: tuple[str, ...]) -> tuple[str, ...]:
+    """Validate and deterministically order repository-relative benchmark paths."""
+
+    normalized = tuple(sorted(values))
+    for value in normalized:
+        _validate_repository_relative_path(value)
+    if len(set(normalized)) != len(normalized):
+        raise ValueError("benchmark artifact paths must not contain duplicates")
+    return normalized
+
+
+def normalize_benchmark_evidence_ids(values: tuple[str, ...]) -> tuple[str, ...]:
+    """Validate and deterministically order benchmark knowledge or pattern identities."""
+
+    normalized = tuple(sorted(values))
+    if any(re.fullmatch(_IDENTIFIER_PATTERN, value) is None for value in normalized):
+        raise ValueError("benchmark evidence IDs must use identifier characters only")
+    if len(set(normalized)) != len(normalized):
+        raise ValueError("benchmark evidence IDs must not contain duplicates")
+    return normalized
 
 
 def _validate_repository_relative_path(value: str) -> None:

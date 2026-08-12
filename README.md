@@ -611,9 +611,19 @@ domain contract. It records one repository-pinned task, its documented category
 and exact prompt, plus required and forbidden artifact paths and required
 knowledge and approved-pattern identities for later retrieval scoring. This
 contract is in-memory only: task-file encoding/loading, suites, baseline
-runners, scoring, trace storage, human review, reports, CLI behavior, and model
+runners, trace storage, human review, reports, CLI behavior, and model
 invocation remain future Phase 5 work. It does not modify or connect to either
 completed Phase 4 rendering lineage.
+
+The next bounded Phase 5 slice adds the immutable
+`canonical_benchmark_retrieval_observation` version 1 contract and pure
+`exact_benchmark_retrieval_scorer` version 1 implementation. Explicit observed
+artifact paths, knowledge IDs, and approved-pattern IDs are compared only with
+the task's expected evidence. Each of the five retrieval metrics preserves its
+exact numerator and denominator identities and integer counts, including `0/0`
+when optional ground truth is empty. No task loading, suite, persistence,
+runner, report, CLI, model, context-token, Markdown, JSON-rendering, or Phase 4
+behavior is connected.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

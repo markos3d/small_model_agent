@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "source_fixture": "phase5-benchmark-task-v1.json",
+  "observation_contract": {
+    "name": "canonical_benchmark_retrieval_observation",
+    "version": 1
+  },
+  "scorer_contract": {
+    "name": "exact_benchmark_retrieval_scorer",
+    "version": 1
+  },
+  "observation": {
+    "format_identity": {
+      "name": "canonical_benchmark_retrieval_observation",
+      "version": 1
+    },
+    "artifact_paths": [
+      "src/app/customer/customer-table.component.ts",
+      "src/app/customer/mocks/customer.mock.ts",
+      "src/app/customer/unrelated.ts",
+      "src/main/java/example/customer/CustomerService.java"
+    ],
+    "knowledge_ids": [
+      "SEC-001",
+      "UNRELATED-001"
+    ],
+    "approved_pattern_ids": [
+      "spring-rest-endpoint"
+    ]
+  },
+  "score": {
+    "scorer_identity": {
+      "name": "exact_benchmark_retrieval_scorer",
+      "version": 1
+    },
+    "selected_file_precision": {
+      "numerator_count": 2,
+      "denominator_count": 4,
+      "numerator_identities": [
+        "src/app/customer/customer-table.component.ts",
+        "src/main/java/example/customer/CustomerService.java"
+      ],
+      "denominator_identities": [
+        "src/app/customer/customer-table.component.ts",
+        "src/app/customer/mocks/customer.mock.ts",
+        "src/app/customer/unrelated.ts",
+        "src/main/java/example/customer/CustomerService.java"
+      ]
+    },
+    "required_artifact_recall": {
+      "numerator_count": 2,
+      "denominator_count": 3,
+      "numerator_identities": [
+        "src/app/customer/customer-table.component.ts",
+        "src/main/java/example/customer/CustomerService.java"
+      ],
+      "denominator_identities": [
+        "src/app/customer/customer-table.component.ts",
+        "src/main/java/example/customer/CustomerController.java",
+        "src/main/java/example/customer/CustomerService.java"
+      ]
+    },
+    "forbidden_artifact_inclusion": {
+      "numerator_count": 1,
+      "denominator_count": 4,
+      "numerator_identities": [
+        "src/app/customer/mocks/customer.mock.ts"
+      ],
+      "denominator_identities": [
+        "src/app/customer/customer-table.component.ts",
+        "src/app/customer/mocks/customer.mock.ts",
+        "src/app/customer/unrelated.ts",
+        "src/main/java/example/customer/CustomerService.java"
+      ]
+    },
+    "required_knowledge_inclusion": {
+      "numerator_count": 1,
+      "denominator_count": 1,
+      "numerator_identities": [
+        "SEC-001"
+      ],
+      "denominator_identities": [
+        "SEC-001"
+      ]
+    },
+    "approved_pattern_inclusion": {
+      "numerator_count": 1,
+      "denominator_count": 2,
+      "numerator_identities": [
+        "spring-rest-endpoint"
+      ],
+      "denominator_identities": [
+        "angular-table-filtering",
+        "spring-rest-endpoint"
+      ]
+    }
+  }
+}

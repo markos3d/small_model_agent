@@ -600,8 +600,18 @@ The initial immutable `canonical_benchmark_task` version 1 domain contract is
 complete. It pins task identity, documented task category, exact prompt,
 repository version, and the required/forbidden artifact, knowledge, and
 approved-pattern ground truth needed for later retrieval metrics. It deliberately
-adds no serialized task-file format, loader, suite manifest, runner, scoring,
-trace persistence, report, CLI, model, or Phase 4 runtime behavior.
+adds no serialized task-file format, loader, suite manifest, runner, trace
+persistence, report, CLI, model, or Phase 4 runtime behavior.
+
+The immutable `canonical_benchmark_retrieval_observation` version 1 and
+`exact_benchmark_retrieval_scorer` version 1 contracts are also complete. They
+compare only explicitly supplied artifact paths, knowledge IDs, and
+approved-pattern IDs with `BenchmarkTask.expected_evidence`. The score records
+the exact identity sets and integer numerator/denominator counts for
+selected-file precision and recall, forbidden artifact inclusion, required
+knowledge inclusion, and approved-pattern inclusion. Empty denominators remain
+explicit `0/0` evidence. This slice adds no loading, suite, persistence,
+runner, report, CLI, model, context-rendering, or Phase 4 behavior.
 
 Commands:
 

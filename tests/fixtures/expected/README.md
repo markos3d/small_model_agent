@@ -4,8 +4,16 @@
 contract: stable format identity, task identity and category, repository
 version, exact prompt, required repository artifacts, forbidden artifact
 ground truth, and required knowledge and approved-pattern identities. It does
-not define task-file encoding, loading, trace storage, scoring, runners,
-reports, CLI behavior, model invocation, or any context-rendering lineage.
+not define task-file encoding, loading, trace storage, runners, reports, CLI
+behavior, model invocation, or any context-rendering lineage.
+
+`phase5-benchmark-retrieval-scoring-v1.json` records the immutable explicit
+retrieval-observation identity and deterministic scorer identity, plus the
+exact numerator and denominator identity sets and integer counts for
+selected-file precision and recall, forbidden artifact inclusion, required
+knowledge inclusion, and approved-pattern inclusion. It references the task
+fixture without adding loading, suite, persistence, runner, report, CLI, model,
+context-token, or context-rendering behavior.
 
 `phase1-acceptance-v1.json` is the versioned, stable acceptance contract for
 representative artifact classifications, production-pattern eligibility,

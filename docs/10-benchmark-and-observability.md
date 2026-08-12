@@ -37,9 +37,9 @@ artifact paths, required knowledge IDs, and required approved-pattern IDs.
 Required and forbidden paths are normalized, deterministic, and disjoint.
 
 This is an in-memory contract only. It does not select a task-file encoding or
-loader, define a suite manifest, run a baseline, score a result, store a trace,
-generate a report, register CLI behavior, or invoke a model. It is independent
-of every Markdown and JSON context-rendering identity and evidence chain.
+loader, define a suite manifest, run a baseline, store a trace, generate a
+report, register CLI behavior, or invoke a model. It is independent of every
+Markdown and JSON context-rendering identity and evidence chain.
 
 ## 4. Metrics
 
@@ -50,6 +50,25 @@ of every Markdown and JSON context-rendering identity and evidence chain.
 - forbidden artifact inclusion rate
 - approved pattern inclusion rate
 - context token count
+
+The next bounded contract is also complete. The immutable
+`canonical_benchmark_retrieval_observation` version 1 contract accepts only
+explicitly supplied artifact paths, knowledge IDs, and approved-pattern IDs;
+it does not inspect a retrieval result or any Phase 4 object. The
+`exact_benchmark_retrieval_scorer` version 1 compares that observation with one
+`BenchmarkTask.expected_evidence` and records the identities and integer counts
+behind each exact numerator and denominator:
+
+- selected-file precision: required artifact paths observed / all artifact paths observed
+- required-artifact recall: required artifact paths observed / required artifact paths
+- forbidden artifact inclusion: forbidden artifact paths observed / all artifact paths observed
+- required-knowledge inclusion: required knowledge IDs observed / required knowledge IDs
+- approved-pattern inclusion: required approved-pattern IDs observed / required pattern IDs
+
+An empty denominator is preserved as exact `0/0` evidence; this contract does
+not invent a floating-point value or pass/fail policy. It adds no task loading,
+suite discovery, persistence, runner, report, CLI, model, context-token, or
+rendering behavior.
 
 ### Model result
 

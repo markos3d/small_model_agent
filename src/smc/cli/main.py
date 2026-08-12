@@ -16,9 +16,20 @@ from smc.bootstrap import (
     build_propose_pattern,
     build_validate_knowledge,
     build_validate_patterns,
+    run_context_json_use_case,
 )
 from smc.cli.errors import ExitCode
 from smc.cli.output import OutputFormat, OutputWriter
+from smc.domain.context_input import (
+    RepositoryContextInputLoadingFailure,
+    RepositoryContextTokenEstimationFailure,
+)
+from smc.domain.context_json_accounting import (
+    ContextJsonTokenAccounting,
+    ContextJsonTokenEstimationFailure,
+)
+from smc.domain.context_json_budget_response import ContextJsonBudgetExceededFailure
+from smc.domain.context_patterns import ProjectStackVersion
 from smc.domain.errors import (
     ConfigurationError,
     KnowledgeValidationError,
@@ -27,6 +38,7 @@ from smc.domain.errors import (
     PatternValidationError,
 )
 from smc.domain.pattern import Pattern
+from smc.domain.retrieval_explanation import RepositoryCandidateRetrievalFailure
 from smc.domain.stack import StackDetectionStatus
 
 app = typer.Typer(
@@ -239,6 +251,84 @@ def analyze_command(
         for item in result.skipped_sources
     )
     writer.write(payload, "\n".join(lines))
+
+
+@app.command("context")
+def context_command(
+    context: typer.Context,
+    task: Annotated[str, typer.Argument(help="Task text to build context for.")],
+    tokenizer: Annotated[
+        Path,
+        typer.Option("--tokenizer", help="Absolute or project-relative tokenizer.json path."),
+    ],
+    project: Annotated[
+        Path,
+        typer.Option("--project", help="Repository root."),
+    ] = Path("."),
+    intents: Annotated[
+        list[str] | None,
+        typer.Option("--intent", help="Repeatable explicit task intent."),
+    ] = None,
+    stack_versions: Annotated[
+        list[str] | None,
+        typer.Option("--stack-version", help="Repeatable project stack version as NAME=VERSION."),
+    ] = None,
+    known_feature_modules: Annotated[
+        list[str] | None,
+        typer.Option("--feature-module", help="Repeatable known feature module."),
+    ] = None,
+    maximum_included_candidates: Annotated[
+        int,
+        typer.Option("--maximum-candidates", min=1, help="Maximum lexical candidates."),
+    ] = 5,
+    maximum_tokens: Annotated[
+        int,
+        typer.Option("--maximum-tokens", min=1, help="Complete model token window."),
+    ] = 10_000,
+    model_output_reserve_tokens: Annotated[
+        int,
+        typer.Option("--output-reserve-tokens", min=0, help="Reserved model-output tokens."),
+    ] = 3_000,
+) -> None:
+    """Render one transient, independently budgeted canonical JSON context."""
+
+    try:
+        if not intents:
+            raise ValueError("at least one --intent is required")
+        if not stack_versions:
+            raise ValueError("at least one --stack-version is required")
+        parsed_stack_versions = tuple(
+            _parse_project_stack_version(value) for value in stack_versions
+        )
+        tokenizer_path = tokenizer if tokenizer.is_absolute() else project / tokenizer
+        result = run_context_json_use_case(
+            project,
+            task_text=task,
+            tokenizer_json_path=tokenizer_path.resolve(),
+            task_intents=tuple(intents),
+            project_stack_versions=parsed_stack_versions,
+            maximum_included_candidates=maximum_included_candidates,
+            maximum_tokens=maximum_tokens,
+            model_output_reserve_tokens=model_output_reserve_tokens,
+            known_feature_modules=tuple(known_feature_modules or ()),
+        )
+    except (ConfigurationError, ValueError) as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        typer.echo(f"Context production failed: {error}", err=True)
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except Exception as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        typer.echo(f"Context production failed: {error}", err=True)
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+
+    if isinstance(result, ContextJsonTokenAccounting):
+        typer.echo(result.source_rendered_context.text, nl=False)
+        return
+
+    typer.echo(_context_failure_message(result), err=True)
+    raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE))
 
 
 @knowledge_app.command("validate")
@@ -736,6 +826,34 @@ def _parse_stack_option(value: str) -> tuple[str, str]:
             "--stack must contain a non-empty name and compatibility constraint",
         )
     return name, constraint
+
+
+def _parse_project_stack_version(value: str) -> ProjectStackVersion:
+    if "=" not in value:
+        raise ValueError("--stack-version must use NAME=VERSION, for example angular=21")
+    stack, version = value.split("=", maxsplit=1)
+    return ProjectStackVersion(stack=stack, version=version)
+
+
+def _context_failure_message(
+    result: (
+        ContextJsonBudgetExceededFailure
+        | ContextJsonTokenEstimationFailure
+        | RepositoryCandidateRetrievalFailure
+        | RepositoryContextInputLoadingFailure
+        | RepositoryContextTokenEstimationFailure
+    ),
+) -> str:
+    if isinstance(result, ContextJsonBudgetExceededFailure):
+        accounting = result.source_accounting
+        return (
+            "Context production failed: rendered JSON exceeds budget "
+            f"by {accounting.excess_tokens} tokens "
+            f"({accounting.estimated_tokens}/{accounting.maximum_context_tokens})"
+        )
+    if isinstance(result, RepositoryCandidateRetrievalFailure):
+        return f"Context production failed [{result.failure.value}]: {result.explanation}"
+    return f"Context production failed [{result.failure.value}]"
 
 
 def _pattern_metadata(pattern: Pattern) -> dict[str, object]:

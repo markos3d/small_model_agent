@@ -92,6 +92,7 @@ uv run smc knowledge validate
 uv run smc patterns list
 uv run smc patterns propose --help
 uv run smc patterns validate
+uv run smc context --help
 ```
 
 `smc analyze [PATH]` loads `.smc/config.yaml`, stores the completed scan in
@@ -127,8 +128,8 @@ approves a pattern.
 
 Phase 3 has begun with an immutable, deterministic task-classification contract
 and a rule-first application service. It classifies stack, intent, artifact
-target, feature module, and risk with stable explanation codes. It is not yet
-registered as `smc context`.
+target, feature module, and risk with stable explanation codes. The completed
+retrieval path is now consumed by the Phase 4 `smc context` command.
 
 Phase 3 also includes deterministic lexical candidate generation over already
 indexed repository artifacts. It preserves repository-artifact identity and
@@ -581,6 +582,16 @@ or budget response. JSON over-budget behavior, provisioning, runtime wiring,
 persistence, encoding, packet bytes, CLI/configuration behavior, recovery,
 mutation, model invocation, and the separate stored-packet lineage remain
 unresolved.
+
+The transient `smc context` interface composes the completed production JSON
+runtime. It requires an explicit local tokenizer path, at least one task
+intent, and at least one project stack version; optional feature modules and
+the candidate and token maxima remain explicit options. A within-budget result
+writes the existing canonical JSON text directly to stdout. Existing upstream,
+estimation, and over-budget failures emit no context and exit nonzero. The
+command does not persist rendered JSON, connect it to `StoredContextPacket`
+version 1, invoke a model, or introduce retry, fallback, recovery, truncation,
+omission, or reallocation behavior.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

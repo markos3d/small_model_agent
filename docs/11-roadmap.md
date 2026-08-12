@@ -168,7 +168,8 @@ the final pipeline result unchanged, preserving the complete successful source
 chain, empty outcomes, exclusions, and failure identities. It adds no retrieval
 or context-building policy.
 
-`smc context` remains unregistered.
+The completed Phase 3 retrieval contracts are now consumed by the transient
+Phase 4 `smc context` interface.
 
 Command:
 
@@ -524,9 +525,15 @@ configured knowledge and pattern inventories, composes the filesystem content
 reader, existing repository-input estimator, and independent Qwen JSON
 estimator, and invokes that unchanged use case. Tokenizer location, task
 intents, project stack versions, candidate limit, model window, and output
-reserve remain explicit runtime inputs. No `smc context` output, rendered JSON
-persistence, stored-packet connection, model invocation, retry, fallback,
-recovery, truncation, omission, or reallocation behavior is selected.
+reserve remain explicit runtime inputs. The Phase 4 closure audit selected
+transient canonical rendered JSON rather than a new persisted lineage for the
+first external interface. A successful
+within-budget result is written directly to stdout; every existing upstream,
+JSON-estimation, or fail-closed over-budget result emits no context and exits
+nonzero. The command is now implemented and acceptance-tested. It adds no
+output envelope, rendered-JSON persistence, stored-packet connection, model
+invocation, retry, fallback, recovery, truncation, omission, or reallocation
+behavior.
 
 The initial context explainer is also complete.
 `canonical_context_explanation` version 1 wraps that exact

@@ -1,0 +1,100 @@
+{
+  "score_set_contract": {
+    "name": "canonical_benchmark_retrieval_score_set",
+    "version": 1
+  },
+  "task_scores": [
+    {
+      "task_id": "customer-filtering",
+      "scorer_identity": {
+        "name": "exact_benchmark_retrieval_scorer",
+        "version": 1
+      },
+      "selected_file_precision": {
+        "numerator_count": 2,
+        "denominator_count": 2,
+        "numerator_identities": [
+          "src/main/java/com/example/CustomerResource.java",
+          "src/main/webapp/app/customer/customer.component.ts"
+        ],
+        "denominator_identities": [
+          "src/main/java/com/example/CustomerResource.java",
+          "src/main/webapp/app/customer/customer.component.ts"
+        ]
+      },
+      "required_artifact_recall": {
+        "numerator_count": 2,
+        "denominator_count": 2,
+        "numerator_identities": [
+          "src/main/java/com/example/CustomerResource.java",
+          "src/main/webapp/app/customer/customer.component.ts"
+        ],
+        "denominator_identities": [
+          "src/main/java/com/example/CustomerResource.java",
+          "src/main/webapp/app/customer/customer.component.ts"
+        ]
+      },
+      "forbidden_artifact_inclusion": {
+        "numerator_count": 0,
+        "denominator_count": 2,
+        "numerator_identities": [],
+        "denominator_identities": [
+          "src/main/java/com/example/CustomerResource.java",
+          "src/main/webapp/app/customer/customer.component.ts"
+        ]
+      },
+      "required_knowledge_inclusion": {
+        "numerator_count": 1,
+        "denominator_count": 2,
+        "numerator_identities": ["KNOWLEDGE-ANGULAR-HTTP"],
+        "denominator_identities": [
+          "KNOWLEDGE-ANGULAR-HTTP",
+          "KNOWLEDGE-SPRING-PAGING"
+        ]
+      },
+      "approved_pattern_inclusion": {
+        "numerator_count": 1,
+        "denominator_count": 1,
+        "numerator_identities": ["customer-filter-pattern"],
+        "denominator_identities": ["customer-filter-pattern"]
+      }
+    },
+    {
+      "task_id": "invoice-query",
+      "scorer_identity": {
+        "name": "exact_benchmark_retrieval_scorer",
+        "version": 1
+      },
+      "selected_file_precision": {
+        "numerator_count": 1,
+        "denominator_count": 1,
+        "numerator_identities": ["src/main/java/com/example/InvoiceRepository.java"],
+        "denominator_identities": ["src/main/java/com/example/InvoiceRepository.java"]
+      },
+      "required_artifact_recall": {
+        "numerator_count": 1,
+        "denominator_count": 1,
+        "numerator_identities": ["src/main/java/com/example/InvoiceRepository.java"],
+        "denominator_identities": ["src/main/java/com/example/InvoiceRepository.java"]
+      },
+      "forbidden_artifact_inclusion": {
+        "numerator_count": 0,
+        "denominator_count": 1,
+        "numerator_identities": [],
+        "denominator_identities": ["src/main/java/com/example/InvoiceRepository.java"]
+      },
+      "required_knowledge_inclusion": {
+        "numerator_count": 1,
+        "denominator_count": 1,
+        "numerator_identities": ["KNOWLEDGE-JPA-QUERY"],
+        "denominator_identities": ["KNOWLEDGE-JPA-QUERY"]
+      },
+      "approved_pattern_inclusion": {
+        "numerator_count": 0,
+        "denominator_count": 0,
+        "numerator_identities": [],
+        "denominator_identities": []
+      }
+    }
+  ]
+}

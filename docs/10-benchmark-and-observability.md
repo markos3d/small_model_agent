@@ -91,6 +91,18 @@ in-memory contract only: it performs no scoring or aggregation and adds no
 loading, discovery, persistence, runner, report, CLI, model, context-token,
 runtime-observation, or rendering behavior.
 
+The adjacent deterministic `canonical_benchmark_retrieval_score_set` version 1
+contract scores that complete in-memory observation set without changing it.
+For each canonical suite task/observation pair, it delegates independently to
+`exact_benchmark_retrieval_scorer` version 1 and retains the resulting
+`BenchmarkRetrievalScore` under the same task ID and canonical suite order.
+The supplied suite, tasks, repository pins, expected evidence, observation
+bindings, and observations remain unchanged, as do every per-task scorer
+identity and numerator/denominator evidence record. No metric or score
+aggregation, average, floating-point value, threshold, loading, discovery,
+persistence, runner, report, CLI, model, context-token, runtime observation, or
+rendering behavior is introduced.
+
 ### Model result
 
 - plan correctness

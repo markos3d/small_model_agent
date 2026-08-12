@@ -631,6 +631,17 @@ no scoring or aggregation, task-file encoding or loading, discovery,
 persistence, runner, report, CLI, model, context-token, runtime-observation,
 context-rendering, or Phase 4 behavior.
 
+The deterministic in-memory `canonical_benchmark_retrieval_score_set` version
+1 contract is now complete. It applies `exact_benchmark_retrieval_scorer`
+version 1 independently to every canonical task/observation pair, preserves
+the complete supplied observation set and every nested source object unchanged,
+and emits exactly one task-keyed `BenchmarkRetrievalScore` per suite task in
+canonical suite order. Every per-task scorer identity and exact numerator,
+denominator, count, and identity-set record is preserved without aggregation.
+It adds no averages, floating-point values, thresholds, loading, discovery,
+persistence, runner, report, CLI, model, context-token, runtime-observation,
+context-rendering, or Phase 4 behavior.
+
 Commands:
 
 ```bash

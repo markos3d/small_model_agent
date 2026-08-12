@@ -645,6 +645,17 @@ It performs no scoring or aggregation and adds no loading, discovery,
 persistence, runner, report, CLI, model, context-token, runtime-observation,
 Markdown, JSON-rendering, or Phase 4 behavior.
 
+The deterministic in-memory `canonical_benchmark_retrieval_score_set` version
+1 contract now applies the existing exact scorer independently to every
+canonical task/observation pair. It preserves the complete observation set and
+all nested suite, task, repository-pin, expected-evidence, binding, and
+observation objects unchanged; emits exactly one task-keyed score per suite
+task in canonical order; and retains every per-task scorer identity and exact
+numerator/denominator evidence record. It adds no aggregation, averages,
+floating-point values, thresholds, loading, discovery, persistence, runner,
+report, CLI, model, context-token, runtime-observation, Markdown, JSON-rendering,
+or Phase 4 behavior.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

@@ -15,6 +15,14 @@ knowledge inclusion, and approved-pattern inclusion. It references the task
 fixture without adding loading, suite, persistence, runner, report, CLI, model,
 context-token, or context-rendering behavior.
 
+`phase5-benchmark-suite-v1.json` records the immutable deterministic in-memory
+suite contract over explicitly supplied benchmark tasks: stable suite identity,
+non-empty unique membership, canonical task-ID order, and unchanged task,
+repository-pin, and expected-evidence values. It is an acceptance oracle, not a
+task-file encoding or loader, and adds no discovery, persistence, runner, score
+aggregation, report, CLI, model, context-token, runtime-observation, or
+context-rendering behavior.
+
 `phase1-acceptance-v1.json` is the versioned, stable acceptance contract for
 representative artifact classifications, production-pattern eligibility,
 Angular and Spring relationships, and partial-parser warnings. Dynamic scan

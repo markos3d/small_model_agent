@@ -625,6 +625,16 @@ when optional ground truth is empty. No task loading, suite, persistence,
 runner, report, CLI, model, context-token, Markdown, JSON-rendering, or Phase 4
 behavior is connected.
 
+The immutable `canonical_benchmark_suite` version 1 contract now provides the
+smallest deterministic in-memory suite boundary over explicitly supplied
+`BenchmarkTask` values. It requires a stable suite ID and non-empty membership,
+rejects duplicate task IDs, orders tasks canonically by task ID, and preserves
+every supplied task object, repository pin, and expected evidence unchanged.
+It remains independent of retrieval scoring, Phase 4, Markdown, and both
+context-rendering lineages, and adds no file encoding/loading, discovery,
+persistence, runner, aggregation, report, CLI, model, context-token, or runtime
+observation behavior.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

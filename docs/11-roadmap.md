@@ -613,6 +613,14 @@ knowledge inclusion, and approved-pattern inclusion. Empty denominators remain
 explicit `0/0` evidence. This slice adds no loading, suite, persistence,
 runner, report, CLI, model, context-rendering, or Phase 4 behavior.
 
+The immutable in-memory `canonical_benchmark_suite` version 1 contract is now
+complete. It gives an explicitly supplied non-empty set of `BenchmarkTask`
+values a stable suite ID, rejects duplicate task IDs, and orders tasks by their
+stable IDs while preserving every supplied task object, repository pin, and
+expected evidence unchanged. It adds no task-file encoding or loading,
+discovery, persistence, runner, score aggregation, report, CLI, model,
+context-token, runtime-observation, context-rendering, or Phase 4 behavior.
+
 Commands:
 
 ```bash

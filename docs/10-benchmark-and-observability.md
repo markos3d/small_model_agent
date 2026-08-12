@@ -70,6 +70,17 @@ not invent a floating-point value or pass/fail policy. It adds no task loading,
 suite discovery, persistence, runner, report, CLI, model, context-token, or
 rendering behavior.
 
+The adjacent immutable `canonical_benchmark_suite` version 1 contract is also
+complete as an in-memory boundary over explicitly supplied `BenchmarkTask`
+values. A stable explicit suite ID identifies each non-empty suite. Duplicate
+task IDs are rejected, and tasks are deterministically ordered by task ID while
+each supplied task object, repository version, and expected-evidence value is
+preserved unchanged. The suite is independent of retrieval scoring and every
+Phase 4 or context-rendering object. It defines no task-file encoding or
+loading, filesystem or package discovery, persistence, baseline runner, score
+aggregation, report, CLI, model behavior, context-token count, or runtime
+observation.
+
 ### Model result
 
 - plan correctness

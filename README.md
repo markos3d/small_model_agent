@@ -60,9 +60,14 @@ The first prototype should support:
 smc init
 smc analyze
 smc context "Add filtering to the customer table"
-smc explain-context <context-id>
 smc benchmark run
 ```
+
+The ID-based `smc explain-context <context-id>` interface is deferred. The
+completed transient context command does not persist rendered JSON or create a
+lookup identity; adding that command requires a separately approved persisted
+rendered-JSON lineage and must not connect rendered JSON to
+`StoredContextPacket` version 1 implicitly.
 
 The first implementation must remain read-only. It should not modify source code.
 
@@ -592,6 +597,14 @@ estimation, and over-budget failures emit no context and exit nonzero. The
 command does not persist rendered JSON, connect it to `StoredContextPacket`
 version 1, invoke a model, or introduce retry, fallback, recovery, truncation,
 omission, or reallocation behavior.
+
+Phase 4 is complete. Its closure audit confirms that the exact canonical JSON
+is independently estimated and kept within the derived context budget by the
+fail-closed response, required-rule evidence remains present in the seven
+canonical serialized sections, and the resulting output is directly useful
+without model invocation. An ID-based explanation command is not required by
+those exit criteria and remains deferred pending an explicit rendered-JSON
+persistence-lineage decision.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

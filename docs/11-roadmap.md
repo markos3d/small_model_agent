@@ -185,6 +185,8 @@ Exit criteria:
 
 ## Phase 4 — Context Builder
 
+Status: **complete**.
+
 Deliverables:
 
 - token estimator (initial deterministic repository-input estimate contract complete)
@@ -218,14 +220,27 @@ Commands:
 
 ```bash
 smc context "task"
-smc explain-context <id>
 ```
+
+The previously documented `smc explain-context <id>` command is deferred from
+Phase 4. The completed transient JSON interface creates no persisted rendered-
+JSON identity, so an ID-based lookup would require a separately approved
+persisted rendered-JSON lineage. It must not be connected to
+`StoredContextPacket` version 1 without an explicit architecture decision.
 
 Exit criteria:
 
 - packets remain below budget
 - required rules are preserved
 - outputs are useful without model invocation
+
+The closure audit confirms all three criteria are satisfied by the completed
+production JSON path. Independent Qwen JSON estimation accounts for the exact
+canonical rendering and fails closed when it exceeds the derived context
+maximum; the seven-section aggregation preserves required-rule evidence; and
+the transient command emits the useful canonical JSON directly without model
+invocation. The deferred ID-based explanation command is not required by these
+exit criteria.
 
 The initial section-budget foundation is complete as a separate immutable,
 versioned contract. It treats the documented maximum as the complete model
@@ -566,7 +581,8 @@ call. A narrow application use case composes that coordinator with the existing
 deterministic packet builder from the explanation result and supplied session
 id. These modules add no adapter, schema, migration, metadata, or persistence
 failure policy. ADR-0004 records the accepted interfaces and remaining
-constraints. Rendering and context CLI registration also remain future work.
+constraints. Stored-packet rendering and stored-packet CLI registration also
+remain future work and are not part of the completed transient JSON lineage.
 
 ## Phase 5 — Benchmark
 

@@ -586,6 +586,8 @@ remain future work and are not part of the completed transient JSON lineage.
 
 ## Phase 5 — Benchmark
 
+Status: **in progress**.
+
 Deliverables:
 
 - benchmark task format
@@ -593,6 +595,13 @@ Deliverables:
 - trace storage
 - human scoring sheet
 - report generation
+
+The initial immutable `canonical_benchmark_task` version 1 domain contract is
+complete. It pins task identity, documented task category, exact prompt,
+repository version, and the required/forbidden artifact, knowledge, and
+approved-pattern ground truth needed for later retrieval metrics. It deliberately
+adds no serialized task-file format, loader, suite manifest, runner, scoring,
+trace persistence, report, CLI, model, or Phase 4 runtime behavior.
 
 Commands:
 

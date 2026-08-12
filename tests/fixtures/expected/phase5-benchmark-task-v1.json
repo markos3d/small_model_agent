@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "task": {
+    "format_identity": {
+      "name": "canonical_benchmark_task",
+      "version": 1
+    },
+    "task_id": "customer-server-filtering",
+    "category": "cross_stack_feature",
+    "prompt": "Add server-side filtering to the customer table.",
+    "repository_version": "fixture-repository-v1",
+    "expected_evidence": {
+      "required_artifact_paths": [
+        "src/app/customer/customer-table.component.ts",
+        "src/main/java/example/customer/CustomerController.java",
+        "src/main/java/example/customer/CustomerService.java"
+      ],
+      "forbidden_artifact_paths": [
+        "src/app/customer/customer-table.component.stories.ts",
+        "src/app/customer/mocks/customer.mock.ts"
+      ],
+      "required_knowledge_ids": [
+        "SEC-001"
+      ],
+      "required_pattern_ids": [
+        "angular-table-filtering",
+        "spring-rest-endpoint"
+      ]
+    }
+  }
+}

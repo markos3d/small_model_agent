@@ -606,6 +606,15 @@ without model invocation. An ID-based explanation command is not required by
 those exit criteria and remains deferred pending an explicit rendered-JSON
 persistence-lineage decision.
 
+Phase 5 has entered with the bounded `canonical_benchmark_task` version 1
+domain contract. It records one repository-pinned task, its documented category
+and exact prompt, plus required and forbidden artifact paths and required
+knowledge and approved-pattern identities for later retrieval scoring. This
+contract is in-memory only: task-file encoding/loading, suites, baseline
+runners, scoring, trace storage, human review, reports, CLI behavior, and model
+invocation remain future Phase 5 work. It does not modify or connect to either
+completed Phase 4 rendering lineage.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

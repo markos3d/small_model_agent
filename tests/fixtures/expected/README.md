@@ -1,5 +1,12 @@
 # Fixture expectations
 
+`phase5-benchmark-task-v1.json` records the initial immutable benchmark-task
+contract: stable format identity, task identity and category, repository
+version, exact prompt, required repository artifacts, forbidden artifact
+ground truth, and required knowledge and approved-pattern identities. It does
+not define task-file encoding, loading, trace storage, scoring, runners,
+reports, CLI behavior, model invocation, or any context-rendering lineage.
+
 `phase1-acceptance-v1.json` is the versioned, stable acceptance contract for
 representative artifact classifications, production-pattern eligibility,
 Angular and Spring relationships, and partial-parser warnings. Dynamic scan

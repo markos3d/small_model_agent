@@ -29,6 +29,18 @@ Create 20–30 tasks from real work:
 
 Store expected evidence, not only expected code.
 
+The initial `canonical_benchmark_task` version 1 domain contract defines the
+smallest task boundary needed to begin that set. Each immutable task pins a
+stable task ID, one category from the list above, the exact prompt, a repository
+version, and expected retrieval evidence: required artifact paths, forbidden
+artifact paths, required knowledge IDs, and required approved-pattern IDs.
+Required and forbidden paths are normalized, deterministic, and disjoint.
+
+This is an in-memory contract only. It does not select a task-file encoding or
+loader, define a suite manifest, run a baseline, score a result, store a trace,
+generate a report, register CLI behavior, or invoke a model. It is independent
+of every Markdown and JSON context-rendering identity and evidence chain.
+
 ## 4. Metrics
 
 ### Retrieval

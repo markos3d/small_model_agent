@@ -23,6 +23,15 @@ task-file encoding or loader, and adds no discovery, persistence, runner, score
 aggregation, report, CLI, model, context-token, runtime-observation, or
 context-rendering behavior.
 
+`phase5-benchmark-observation-set-v1.json` records the immutable deterministic
+in-memory retrieval-observation-set contract for one explicitly supplied suite.
+It binds exactly one unchanged `BenchmarkRetrievalObservation` to every suite
+task ID, rejects duplicate, missing, and unknown task IDs, follows canonical
+suite task order, and preserves the complete suite, tasks, repository pins, and
+expected evidence unchanged. It adds no scoring, aggregation, loading,
+discovery, persistence, runner, report, CLI, model, context-token,
+runtime-observation, or context-rendering behavior.
+
 `phase1-acceptance-v1.json` is the versioned, stable acceptance contract for
 representative artifact classifications, production-pattern eligibility,
 Angular and Spring relationships, and partial-parser warnings. Dynamic scan

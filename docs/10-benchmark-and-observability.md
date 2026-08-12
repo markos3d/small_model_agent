@@ -81,6 +81,16 @@ loading, filesystem or package discovery, persistence, baseline runner, score
 aggregation, report, CLI, model behavior, context-token count, or runtime
 observation.
 
+The immutable `canonical_benchmark_retrieval_observation_set` version 1
+contract now binds explicitly supplied `BenchmarkRetrievalObservation` values
+to exactly one task ID each for one explicitly supplied `BenchmarkSuite`.
+Duplicate, missing, and unknown task IDs are rejected, and bindings follow the
+suite's canonical task order. The complete suite, tasks, repository pins,
+expected evidence, and observation values are preserved unchanged. This is an
+in-memory contract only: it performs no scoring or aggregation and adds no
+loading, discovery, persistence, runner, report, CLI, model, context-token,
+runtime-observation, or rendering behavior.
+
 ### Model result
 
 - plan correctness

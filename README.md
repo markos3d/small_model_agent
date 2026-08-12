@@ -635,6 +635,16 @@ context-rendering lineages, and adds no file encoding/loading, discovery,
 persistence, runner, aggregation, report, CLI, model, context-token, or runtime
 observation behavior.
 
+The immutable `canonical_benchmark_retrieval_observation_set` version 1
+contract adds the task-keyed in-memory observation boundary for one explicitly
+supplied `BenchmarkSuite`. It requires exactly one unchanged explicit
+`BenchmarkRetrievalObservation` for each suite task ID, rejects duplicate,
+missing, and unknown task IDs, and uses canonical suite task order while
+preserving the suite, tasks, repository pins, and expected evidence unchanged.
+It performs no scoring or aggregation and adds no loading, discovery,
+persistence, runner, report, CLI, model, context-token, runtime-observation,
+Markdown, JSON-rendering, or Phase 4 behavior.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

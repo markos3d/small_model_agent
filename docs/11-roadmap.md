@@ -621,6 +621,16 @@ expected evidence unchanged. It adds no task-file encoding or loading,
 discovery, persistence, runner, score aggregation, report, CLI, model,
 context-token, runtime-observation, context-rendering, or Phase 4 behavior.
 
+The immutable in-memory `canonical_benchmark_retrieval_observation_set` version
+1 contract is also complete. For one explicitly supplied `BenchmarkSuite`, it
+requires exactly one explicitly supplied `BenchmarkRetrievalObservation` per
+suite task ID, rejects duplicate, missing, and unknown task IDs, and orders the
+bindings by the suite's canonical task order. It preserves the complete suite,
+tasks, repository pins, expected evidence, and observations unchanged. It adds
+no scoring or aggregation, task-file encoding or loading, discovery,
+persistence, runner, report, CLI, model, context-token, runtime-observation,
+context-rendering, or Phase 4 behavior.
+
 Commands:
 
 ```bash

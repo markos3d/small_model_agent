@@ -103,6 +103,19 @@ aggregation, average, floating-point value, threshold, loading, discovery,
 persistence, runner, report, CLI, model, context-token, runtime observation, or
 rendering behavior is introduced.
 
+The exact deterministic
+`canonical_benchmark_retrieval_micro_aggregation` version 1 contract now gives
+that complete score set its smallest suite-level interpretation. For each of
+the five retrieval metrics it sums every task-level integer numerator and
+denominator independently. Task-level `0/0` evidence therefore contributes
+exactly `+0/+0`; it is neither assigned a value nor removed by a separate
+applicability policy. The complete supplied `BenchmarkRetrievalScoreSet` and
+all nested suite, task, repository-pin, expected-evidence, observation,
+scorer-identity, identity-set, and count evidence remain unchanged. The result
+contains no floating-point value, average, threshold, loading, persistence,
+runner, report, CLI, model, context-token, runtime-observation, or rendering
+behavior.
+
 ### Model result
 
 - plan correctness

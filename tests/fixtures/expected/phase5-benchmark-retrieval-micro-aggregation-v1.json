@@ -1,0 +1,28 @@
+{
+  "aggregation_contract": {
+    "name": "canonical_benchmark_retrieval_micro_aggregation",
+    "version": 1
+  },
+  "metrics": {
+    "selected_file_precision": {
+      "numerator_count": 3,
+      "denominator_count": 3
+    },
+    "required_artifact_recall": {
+      "numerator_count": 3,
+      "denominator_count": 3
+    },
+    "forbidden_artifact_inclusion": {
+      "numerator_count": 0,
+      "denominator_count": 3
+    },
+    "required_knowledge_inclusion": {
+      "numerator_count": 2,
+      "denominator_count": 3
+    },
+    "approved_pattern_inclusion": {
+      "numerator_count": 1,
+      "denominator_count": 1
+    }
+  }
+}

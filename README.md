@@ -656,6 +656,17 @@ floating-point values, thresholds, loading, discovery, persistence, runner,
 report, CLI, model, context-token, runtime-observation, Markdown, JSON-rendering,
 or Phase 4 behavior.
 
+The deterministic in-memory
+`canonical_benchmark_retrieval_micro_aggregation` version 1 contract now
+provides the smallest exact suite-level interpretation of that score set. It
+preserves the complete supplied score set and every nested object unchanged,
+then sums task-level numerator and denominator counts independently for all
+five retrieval metrics. Exact `0/0` evidence contributes `+0/+0`; no value is
+invented and no task is silently removed. The contract adds no floating-point
+values, macro averages, thresholds, loading, discovery, persistence, runner,
+report, CLI, model, context-token, runtime-observation, Markdown,
+JSON-rendering, or Phase 4 behavior.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

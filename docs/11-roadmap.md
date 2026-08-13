@@ -642,6 +642,17 @@ It adds no averages, floating-point values, thresholds, loading, discovery,
 persistence, runner, report, CLI, model, context-token, runtime-observation,
 context-rendering, or Phase 4 behavior.
 
+The deterministic in-memory
+`canonical_benchmark_retrieval_micro_aggregation` version 1 contract is now
+complete. It retains the complete supplied `BenchmarkRetrievalScoreSet` and
+every nested source object unchanged, then independently sums the exact
+integer numerator and denominator counts for each of the five retrieval
+metrics. Each task-level `0/0` contributes exactly `+0/+0`, preserving its
+unchanged identity and count evidence in the source score set without inventing
+an applicability value. It adds no floating-point values, macro averages,
+thresholds, loading, discovery, persistence, runner, report, CLI, model,
+context-token, runtime-observation, context-rendering, or Phase 4 behavior.
+
 Commands:
 
 ```bash

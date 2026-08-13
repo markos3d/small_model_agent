@@ -32,6 +32,17 @@ expected evidence unchanged. It adds no scoring, aggregation, loading,
 discovery, persistence, runner, report, CLI, model, context-token,
 runtime-observation, or context-rendering behavior.
 
+`phase5-benchmark-retrieval-score-set-v1.json` records the deterministic
+task-keyed application of the exact retrieval scorer to the complete
+observation set while preserving all source evidence unchanged.
+
+`phase5-benchmark-retrieval-micro-aggregation-v1.json` records the exact
+suite-level sums of every task numerator and denominator for all five retrieval
+metrics. Task-level `0/0` evidence contributes `+0/+0`; the complete source
+score set retains every task-level identity and count record unchanged. The
+fixture adds no floating-point value, macro average, threshold, loading,
+persistence, runner, report, CLI, model, runtime, or rendering behavior.
+
 `phase1-acceptance-v1.json` is the versioned, stable acceptance contract for
 representative artifact classifications, production-pattern eligibility,
 Angular and Spring relationships, and partial-parser warnings. Dynamic scan

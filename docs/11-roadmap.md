@@ -691,6 +691,20 @@ evaluation, token or runtime observation, retry, fallback, recovery,
 truncation, omission, reallocation, stored-context, or explain-context
 behavior.
 
+The immutable `canonical_benchmark_suite_json_decoder` version 1 result
+contract and pure in-memory decoder are now complete. They accept only the
+byte-exact canonical suite JSON document, preserve the complete supplied bytes
+unchanged in every outcome, and return a validated `BenchmarkSuite` on
+success. This slice explicitly approves strict UTF-8 decoding only here. A BOM,
+malformed UTF-8, malformed JSON, duplicate object keys, unsupported suite or
+task identities, schema failures, and semantically equivalent noncanonical
+documents map to closed deterministic failure reasons. Only the noncanonical
+case also retains the exact canonical replacement bytes. It adds no filesystem
+or package discovery, persistence, runner, report, CLI, model, human
+evaluation, context-token or runtime observation, retry, fallback, recovery,
+truncation, omission, reallocation, stored-context, explain-context, Markdown,
+or Phase 4 behavior.
+
 Commands:
 
 ```bash

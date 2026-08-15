@@ -162,6 +162,19 @@ runner, report, CLI, model, human evaluation, context-token or runtime
 observation, retry, fallback, recovery, truncation, omission, reallocation,
 stored-context connection, or explain-context behavior.
 
+The immutable `canonical_benchmark_suite_json_decoder` version 1 result
+contract and pure in-memory decoder consume only explicitly supplied bytes.
+Success requires the byte-exact canonical version 1 JSON document, preserves
+those complete bytes unchanged, and returns a validated `BenchmarkSuite`.
+UTF-8 is approved only at this boundary; a BOM, malformed UTF-8, malformed
+JSON, duplicate object key, unsupported suite or task identity, schema failure,
+and semantically valid but noncanonical JSON each produce closed deterministic
+failure evidence. Noncanonical evidence retains both the complete input bytes
+and exact canonical replacement bytes. The decoder normalizes no input and
+adds none of the loading, discovery, persistence, execution, reporting, CLI,
+model, evaluation, runtime, context-token, or rendering behavior excluded
+above.
+
 ### Model result
 
 - plan correctness

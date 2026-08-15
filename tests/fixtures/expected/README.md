@@ -26,9 +26,10 @@ context-rendering behavior.
 `phase5-benchmark-suite-json-v1.json` is the byte-exact canonical Phase 5 suite
 document oracle. It records declared suite, task, and expected-evidence field
 order, canonical collection order, compact ASCII-escaped JSON, UTF-8 encoding,
-and exactly one terminal LF. It adds no loader, discovery, persistence, runner,
-report, CLI, model, evaluation, runtime observation, or context-rendering
-behavior.
+and exactly one terminal LF. It is also the success oracle for the pure
+in-memory decoder, which preserves those exact bytes and returns a validated
+suite without adding loading, discovery, persistence, runner, report, CLI,
+model, evaluation, runtime observation, or context-rendering behavior.
 
 `phase5-benchmark-observation-set-v1.json` records the immutable deterministic
 in-memory retrieval-observation-set contract for one explicitly supplied suite.

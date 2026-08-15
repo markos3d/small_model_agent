@@ -703,6 +703,20 @@ loading, filesystem or package discovery, persistence, runner, report, CLI,
 model, evaluation, runtime observation, retry, fallback, recovery, truncation,
 omission, reallocation, stored-context, or explain-context behavior.
 
+The immutable `canonical_benchmark_suite_json_decoder` version 1 result
+contract and pure in-memory decoder now accept only explicitly supplied,
+byte-exact canonical suite JSON. Success preserves the complete input bytes
+unchanged and returns a validated `BenchmarkSuite`. Strict UTF-8 decoding is
+approved for this slice only. BOM-prefixed input, malformed UTF-8, malformed
+JSON, duplicate object keys, unsupported suite or task identities, schema
+failures, and semantically equivalent noncanonical documents produce closed
+deterministic failure evidence; noncanonical evidence also retains the exact
+canonical replacement bytes. No input is normalized. The decoder remains
+Phase 5-only and adds no loading, filesystem or package discovery, persistence,
+runner, report, CLI, model, evaluation, context-token or runtime observation,
+retry, fallback, recovery, truncation, omission, reallocation, stored-context,
+explain-context, Markdown, or Phase 4 behavior.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

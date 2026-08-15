@@ -116,6 +116,20 @@ contains no floating-point value, average, threshold, loading, persistence,
 runner, report, CLI, model, context-token, runtime-observation, or rendering
 behavior.
 
+The immutable `canonical_benchmark_retrieval_aggregation_set` version 1
+contract now binds a non-empty explicitly supplied subset of completed micro
+aggregations to the four closed baseline identities `user_prompt_only`,
+`agents_md`, `manually_selected_files`, and `smc_context_packet`. Bindings are
+unique and canonically ordered in that documented A–D order. Every supplied
+`BenchmarkRetrievalMicroAggregation`, its complete score set, and every nested
+suite, task, observation, score, identity-set, and integer count record remain
+unchanged. All bindings must preserve the same exact benchmark suite. The
+contract does not require all four baselines to have been completed and does
+not compare them, calculate relative improvement, assign values to empty
+denominators, introduce floating-point values or thresholds, or add loading,
+discovery, persistence, runners, reports, CLI, model, context-token,
+runtime-observation, or rendering behavior.
+
 ### Model result
 
 - plan correctness

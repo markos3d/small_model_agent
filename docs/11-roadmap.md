@@ -653,6 +653,20 @@ an applicability value. It adds no floating-point values, macro averages,
 thresholds, loading, discovery, persistence, runner, report, CLI, model,
 context-token, runtime-observation, context-rendering, or Phase 4 behavior.
 
+The immutable in-memory
+`canonical_benchmark_retrieval_aggregation_set` version 1 contract is now
+complete. It accepts a non-empty explicitly supplied subset of completed micro
+aggregations under the four closed documented baseline identities, rejects
+duplicate baseline identities, orders bindings by the documented A–D baseline
+order, and requires every aggregation to preserve the same benchmark suite.
+Every supplied aggregation, complete score set, nested source object, and exact
+integer numerator and denominator remains unchanged. It does not require all
+four baseline results, compare baselines, calculate relative improvement,
+define zero-denominator comparison semantics, introduce floating-point values
+or thresholds, or add loading, discovery, persistence, runners, reports, CLI,
+model, context-token, runtime-observation, context-rendering, or Phase 4
+behavior.
+
 Commands:
 
 ```bash

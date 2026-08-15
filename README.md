@@ -667,6 +667,19 @@ values, macro averages, thresholds, loading, discovery, persistence, runner,
 report, CLI, model, context-token, runtime-observation, Markdown,
 JSON-rendering, or Phase 4 behavior.
 
+The immutable in-memory
+`canonical_benchmark_retrieval_aggregation_set` version 1 contract now binds a
+non-empty explicitly supplied subset of those completed aggregations to the
+four closed documented baseline identities. It rejects duplicate identities,
+uses the documented A–D baseline order, and requires exact benchmark-suite
+continuity while preserving every supplied aggregation, complete score set,
+nested source object, and integer numerator and denominator unchanged. It does
+not require all four baselines, compare them, calculate relative improvement,
+define zero-denominator comparison semantics, add floating-point values or
+thresholds, or introduce loading, discovery, persistence, runners, reports,
+CLI, model, context-token, runtime-observation, Markdown, JSON-rendering, or
+Phase 4 behavior.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

@@ -1,0 +1,13 @@
+{
+  "aggregation_set_contract": {
+    "name": "canonical_benchmark_retrieval_aggregation_set",
+    "version": 1
+  },
+  "canonical_baseline_order": [
+    "user_prompt_only",
+    "agents_md",
+    "manually_selected_files",
+    "smc_context_packet"
+  ],
+  "supplied_subset": ["agents_md", "smc_context_packet"]
+}

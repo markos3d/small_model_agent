@@ -731,6 +731,19 @@ runner, report, CLI, model, evaluation, context-token or runtime observation,
 retry, fallback, recovery, truncation, omission, reallocation, stored-context,
 explain-context, Markdown, or context-rendering behavior.
 
+The immutable deterministic `canonical_benchmark_task_preparation` version 1
+contract now accepts one successful canonical loader result, one explicit task
+ID, and one of the four existing baseline identities. It prepares one task,
+not a whole suite: successful results preserve the complete loader bytes,
+decoder result, suite, selected task, repository pin, and expected evidence by
+identity. Decoder failures pass through unchanged, while an unknown task ID
+returns closed evidence with all available IDs in canonical suite order. The
+contract does not execute a baseline or model and adds no repository checkout,
+discovery, additional loading, context construction, runner configuration,
+observation, persistence, trace, report, CLI, retry, fallback, recovery,
+truncation, omission, reallocation, stored-context, explain-context, Markdown,
+or rendering behavior.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

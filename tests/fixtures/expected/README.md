@@ -34,6 +34,15 @@ It is also the unchanged success oracle for the explicit-path read-only
 filesystem loader, which retains the complete decoder result without adding
 repository-relative identity, scanning, discovery, or persistence.
 
+`phase5-benchmark-task-preparation-v1.json` records the stable projection of
+the immutable deterministic preparation of exactly one explicitly selected
+loaded task for one existing baseline identity. The result retains the loader,
+exact bytes, decoder, suite, selected task, repository pin, and expected
+evidence unchanged; the machine-specific absolute source path remains in that
+nested source rather than being duplicated in this fixture projection. It adds
+no execution, runner configuration, observation, persistence, trace, report,
+CLI, model, context, or rendering behavior.
+
 `phase5-benchmark-observation-set-v1.json` records the immutable deterministic
 in-memory retrieval-observation-set contract for one explicitly supplied suite.
 It binds exactly one unchanged `BenchmarkRetrievalObservation` to every suite

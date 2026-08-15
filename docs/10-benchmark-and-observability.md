@@ -189,6 +189,19 @@ boundary adds none of the discovery, persistence, execution, reporting, CLI,
 model, evaluation, runtime, context-token, Markdown, or context-rendering
 behavior excluded above.
 
+The immutable deterministic `canonical_benchmark_task_preparation` version 1
+contract now prepares exactly one explicitly selected task from one successful
+canonical loader result for one of the four existing baseline identities.
+Preparation is per task because later observations and traces are task-keyed;
+the suite remains unchanged source evidence rather than an execution unit. A
+decoder failure passes through unchanged. An unknown explicit task ID returns
+closed evidence containing that ID and every available task ID in canonical
+suite order. Success preserves the complete loader, byte, decoder, suite,
+selected-task, repository-pin, and expected-evidence chain by identity. It adds
+no repository materialization, baseline or model execution, context assembly,
+runner configuration, observation, persistence, report, CLI, retry, fallback,
+recovery, truncation, omission, reallocation, or rendering behavior.
+
 ### Model result
 
 - plan correctness

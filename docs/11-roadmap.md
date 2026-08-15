@@ -720,6 +720,18 @@ context-token or runtime observation, retry, fallback, recovery, truncation,
 omission, reallocation, stored-context, explain-context, Markdown, or
 context-rendering behavior.
 
+The immutable deterministic `canonical_benchmark_task_preparation` version 1
+contract is now complete. From one successful explicit-path loader result and
+one existing baseline identity it selects exactly one explicit task ID. It
+passes decoder failures through unchanged and returns closed canonical
+available-task evidence for an unknown ID. Success retains the complete load,
+byte, decoder, suite, selected-task, repository-version, and expected-evidence
+chain unchanged. This is preparation only: it adds no repository checkout,
+package or filesystem discovery, additional loading, context construction,
+baseline or model execution, runner configuration, observation, persistence,
+trace, report, CLI, retry, fallback, recovery, truncation, omission,
+reallocation, stored-context, explain-context, Markdown, or rendering behavior.
+
 Commands:
 
 ```bash

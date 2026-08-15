@@ -30,6 +30,9 @@ and exactly one terminal LF. It is also the success oracle for the pure
 in-memory decoder, which preserves those exact bytes and returns a validated
 suite without adding loading, discovery, persistence, runner, report, CLI,
 model, evaluation, runtime observation, or context-rendering behavior.
+It is also the unchanged success oracle for the explicit-path read-only
+filesystem loader, which retains the complete decoder result without adding
+repository-relative identity, scanning, discovery, or persistence.
 
 `phase5-benchmark-observation-set-v1.json` records the immutable deterministic
 in-memory retrieval-observation-set contract for one explicitly supplied suite.

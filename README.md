@@ -717,6 +717,20 @@ runner, report, CLI, model, evaluation, context-token or runtime observation,
 retry, fallback, recovery, truncation, omission, reallocation, stored-context,
 explain-context, Markdown, or Phase 4 behavior.
 
+The immutable `canonical_benchmark_suite_json_loader` version 1 result and
+read-only filesystem loader now compose that decoder for exactly one explicitly
+supplied absolute file path. The path may explicitly resolve through a symlink,
+but its target must be a regular file. The loader performs a bounded raw-byte
+read with a fixed 2 MiB maximum and verifies file identity, size, and modification
+evidence before, during, and after reading. Missing, non-regular, inaccessible,
+changed-during-read, and oversized inputs return closed failure evidence without
+host exception text. A stable read returns the complete decoder success or
+failure object unchanged, including all exact input and canonical-replacement
+bytes. It adds no repository-root identity, scanning, discovery, persistence,
+runner, report, CLI, model, evaluation, context-token or runtime observation,
+retry, fallback, recovery, truncation, omission, reallocation, stored-context,
+explain-context, Markdown, or context-rendering behavior.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

@@ -705,6 +705,21 @@ evaluation, context-token or runtime observation, retry, fallback, recovery,
 truncation, omission, reallocation, stored-context, explain-context, Markdown,
 or Phase 4 behavior.
 
+The immutable `canonical_benchmark_suite_json_loader` version 1 result and
+read-only filesystem adapter are also complete. They accept exactly one
+explicit absolute path, follow an explicitly supplied symlink only to a regular
+file, and perform one bounded raw-byte read under the repository's fixed 2 MiB
+default file limit. Mode, device, inode, size, modification, and resolved-target
+evidence must remain stable before, during, and after reading. Missing,
+non-regular, inaccessible, changed-during-read, and oversized inputs return
+closed failure evidence without host exception details. Stable input is passed
+unchanged to the existing decoder, and the complete decoder result and all its
+byte evidence are retained by identity. This slice adds no repository-relative
+identity, discovery, persistence, runner, report, CLI, model, human evaluation,
+context-token or runtime observation, retry, fallback, recovery, truncation,
+omission, reallocation, stored-context, explain-context, Markdown, or
+context-rendering behavior.
+
 Commands:
 
 ```bash

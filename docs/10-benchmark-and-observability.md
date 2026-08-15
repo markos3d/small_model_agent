@@ -175,6 +175,20 @@ adds none of the loading, discovery, persistence, execution, reporting, CLI,
 model, evaluation, runtime, context-token, or rendering behavior excluded
 above.
 
+The adjacent immutable `canonical_benchmark_suite_json_loader` version 1 result
+and read-only filesystem adapter accept exactly one explicit absolute `Path`;
+they do not derive a repository-relative identity or search for a package. An
+explicit symlink is followed to its target, which must be a regular file. The
+adapter reads raw bytes with a fixed 2 MiB bound and compares file mode, device,
+inode, size, and modification evidence for the path and opened file before and
+after the read. Closed failures distinguish missing, non-regular, inaccessible,
+changed-during-read, and oversized inputs without retaining host exception text.
+A stable read passes the same complete bytes to the existing decoder and retains
+its complete result object unchanged, whether decoding succeeds or fails. This
+boundary adds none of the discovery, persistence, execution, reporting, CLI,
+model, evaluation, runtime, context-token, Markdown, or context-rendering
+behavior excluded above.
+
 ### Model result
 
 - plan correctness

@@ -23,9 +23,7 @@ from smc.domain.benchmark_retrieval_comparison import (
 
 EXPECTED_ROOT = Path(__file__).parents[1] / "fixtures/expected"
 OBSERVATION_SET_EXPECTED = EXPECTED_ROOT / "phase5-benchmark-observation-set-v1.json"
-COMPARISON_SET_EXPECTED = (
-    EXPECTED_ROOT / "phase5-benchmark-retrieval-comparison-set-v1.json"
-)
+COMPARISON_SET_EXPECTED = EXPECTED_ROOT / "phase5-benchmark-retrieval-comparison-set-v1.json"
 
 
 def test_versioned_exact_baseline_retrieval_comparison_contract() -> None:

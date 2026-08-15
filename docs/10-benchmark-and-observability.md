@@ -147,6 +147,21 @@ floating-point value or threshold, and adds none of the loading, execution,
 persistence, reporting, CLI, model, runtime, context-token, or rendering
 behavior excluded above.
 
+The adjacent immutable `canonical_benchmark_suite_json` version 1 document
+contract and pure in-memory serializer define the first task-file encoding for
+one explicitly supplied `BenchmarkSuite`. The canonical field order is
+`format_identity`, `suite_id`, and `tasks`; nested format, task, and
+expected-evidence objects follow their existing declared contract order, and
+all collections retain their existing canonical domain order. The serializer
+uses compact separators, ASCII JSON escaping, UTF-8 encoding, and exactly one
+terminal LF. Its result preserves the complete supplied suite and every nested
+object unchanged. This Phase 5 identity and evidence are independent of
+Markdown, Phase 4 objects, and both context-rendering lineages. The contract
+adds no loading, filesystem or package discovery, persistence, baseline
+runner, report, CLI, model, human evaluation, context-token or runtime
+observation, retry, fallback, recovery, truncation, omission, reallocation,
+stored-context connection, or explain-context behavior.
+
 ### Model result
 
 - plan correctness

@@ -23,6 +23,13 @@ task-file encoding or loader, and adds no discovery, persistence, runner, score
 aggregation, report, CLI, model, context-token, runtime-observation, or
 context-rendering behavior.
 
+`phase5-benchmark-suite-json-v1.json` is the byte-exact canonical Phase 5 suite
+document oracle. It records declared suite, task, and expected-evidence field
+order, canonical collection order, compact ASCII-escaped JSON, UTF-8 encoding,
+and exactly one terminal LF. It adds no loader, discovery, persistence, runner,
+report, CLI, model, evaluation, runtime observation, or context-rendering
+behavior.
+
 `phase5-benchmark-observation-set-v1.json` records the immutable deterministic
 in-memory retrieval-observation-set contract for one explicitly supplied suite.
 It binds exactly one unchanged `BenchmarkRetrievalObservation` to every suite

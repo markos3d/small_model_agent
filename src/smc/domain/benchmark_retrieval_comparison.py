@@ -23,11 +23,9 @@ class BenchmarkRetrievalComparisonSetFormatIdentity(BaseModel):
     version: int = Field(gt=0, strict=True)
 
 
-CANONICAL_BENCHMARK_RETRIEVAL_COMPARISON_SET_V1 = (
-    BenchmarkRetrievalComparisonSetFormatIdentity(
-        name="canonical_benchmark_retrieval_comparison_set",
-        version=1,
-    )
+CANONICAL_BENCHMARK_RETRIEVAL_COMPARISON_SET_V1 = BenchmarkRetrievalComparisonSetFormatIdentity(
+    name="canonical_benchmark_retrieval_comparison_set",
+    version=1,
 )
 
 

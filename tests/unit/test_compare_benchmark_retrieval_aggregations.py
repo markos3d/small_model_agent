@@ -108,8 +108,7 @@ def test_comparator_emits_every_unique_pair_in_canonical_baseline_order() -> Non
 
     assert result.source_aggregation_set is source
     assert tuple(
-        (item.first_baseline_identity, item.second_baseline_identity)
-        for item in result.comparisons
+        (item.first_baseline_identity, item.second_baseline_identity) for item in result.comparisons
     ) == (
         (BenchmarkBaselineIdentity.USER_PROMPT_ONLY, BenchmarkBaselineIdentity.AGENTS_MD),
         (
@@ -213,8 +212,8 @@ def test_single_baseline_emits_no_pairs_and_complete_source_remains_immutable() 
 
     assert result.comparisons == ()
     assert result.source_aggregation_set is source
-    assert result.source_aggregation_set.baseline_aggregations[0] is (
-        source.baseline_aggregations[0]
+    assert (
+        result.source_aggregation_set.baseline_aggregations[0] is (source.baseline_aggregations[0])
     )
     with pytest.raises(ValidationError):
         result.comparisons = ()
@@ -241,9 +240,7 @@ def test_contract_rejects_incomplete_pairs_wrong_evidence_and_extra_fields() -> 
     wrong_metric = first_comparison.selected_file_precision.model_copy(
         update={"first": _ratio(0, 1)}
     )
-    wrong_comparison = first_comparison.model_copy(
-        update={"selected_file_precision": wrong_metric}
-    )
+    wrong_comparison = first_comparison.model_copy(update={"selected_file_precision": wrong_metric})
     with pytest.raises(ValidationError, match="preserve exact counts"):
         BenchmarkRetrievalComparisonSet(
             format_identity=result.format_identity,

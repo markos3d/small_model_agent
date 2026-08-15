@@ -679,6 +679,18 @@ percentage, relative improvement, floating-point value, threshold, loading,
 discovery, persistence, runner, report, CLI, model, context-token, runtime
 observation, context rendering, or Phase 4 behavior.
 
+The immutable `canonical_benchmark_suite_json` version 1 document contract and
+pure in-memory serializer are now complete. They serialize one explicitly
+supplied `BenchmarkSuite` in exact declared field order with canonical nested
+collection order, compact separators, ASCII JSON escaping, UTF-8 encoding, and
+exactly one terminal LF. The result preserves the complete source suite and
+every nested object unchanged. Its identity and evidence remain independent of
+Markdown, every Phase 4 object, and both context-rendering lineages. This slice
+adds no loading, discovery, persistence, runner, report, CLI, model, human
+evaluation, token or runtime observation, retry, fallback, recovery,
+truncation, omission, reallocation, stored-context, or explain-context
+behavior.
+
 Commands:
 
 ```bash

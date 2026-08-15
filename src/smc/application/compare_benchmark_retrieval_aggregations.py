@@ -52,9 +52,7 @@ class DeterministicBenchmarkRetrievalComparator:
             )
 
         comparisons = []
-        for first_binding, second_binding in combinations(
-            aggregation_set.baseline_aggregations, 2
-        ):
+        for first_binding, second_binding in combinations(aggregation_set.baseline_aggregations, 2):
             first = first_binding.aggregation
             second = second_binding.aggregation
             comparisons.append(

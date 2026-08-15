@@ -691,6 +691,18 @@ to the ratio. No percentage, relative improvement, floating-point value,
 threshold, loading, persistence, runner, report, CLI, model, runtime,
 context-token, Markdown, JSON-rendering, or Phase 4 behavior is introduced.
 
+The immutable `canonical_benchmark_suite_json` version 1 document contract and
+pure in-memory serializer now provide the exact task-file representation of one
+explicitly supplied `BenchmarkSuite`. The projection uses the suite, task, and
+expected-evidence contract field order; retains canonical task and evidence
+order; emits compact ASCII-escaped JSON as UTF-8 with exactly one terminal LF;
+and preserves the complete supplied suite and every nested object unchanged in
+the result. Its identity and evidence are Phase 5-only and independent of
+Markdown, all Phase 4 objects, and both context-rendering lineages. It adds no
+loading, filesystem or package discovery, persistence, runner, report, CLI,
+model, evaluation, runtime observation, retry, fallback, recovery, truncation,
+omission, reallocation, stored-context, or explain-context behavior.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

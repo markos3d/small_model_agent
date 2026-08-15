@@ -732,6 +732,17 @@ baseline or model execution, runner configuration, observation, persistence,
 trace, report, CLI, retry, fallback, recovery, truncation, omission,
 reallocation, stored-context, explain-context, Markdown, or rendering behavior.
 
+The immutable deterministic
+`canonical_user_prompt_only_baseline_input_preparation` version 1 contract is
+now complete. It accepts the existing task-preparation result, passes its
+task-selection and decoder failures through unchanged, and for exactly a
+successful `user_prompt_only` preparation exposes only the selected task's
+exact prompt. The result preserves the full upstream loader-byte, decoder,
+suite, task, repository-pin, expected-evidence, and baseline-identity chain by
+identity. Other successful baseline identities return closed unsupported
+evidence. System prompts, repository content, context, and all executable-runner
+configuration remain absent and future work. No baseline or model is executed.
+
 Commands:
 
 ```bash

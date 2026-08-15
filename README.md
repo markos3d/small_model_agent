@@ -744,6 +744,20 @@ observation, persistence, trace, report, CLI, retry, fallback, recovery,
 truncation, omission, reallocation, stored-context, explain-context, Markdown,
 or rendering behavior.
 
+The immutable deterministic
+`canonical_user_prompt_only_baseline_input_preparation` version 1 result now
+accepts that existing preparation boundary and, for exactly a successful
+`user_prompt_only` preparation, exposes only the unchanged
+`BenchmarkTask.prompt`. The complete loader bytes, decoder result, suite,
+selected task, repository pin, expected evidence, and baseline identity remain
+available through the unchanged source preparation. Other successful baseline
+identities return closed unsupported-baseline evidence; upstream task-selection
+and decoder failures pass through unchanged. It permits no system prompt,
+repository content, or other context. Executable-runner settings and all
+execution, model, checkout, discovery, additional loading, persistence, trace,
+report, CLI, retry, fallback, recovery, truncation, omission, reallocation,
+stored-context, explain-context, Markdown, and rendering behavior remain absent.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

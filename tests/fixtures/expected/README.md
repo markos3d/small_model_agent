@@ -43,6 +43,14 @@ nested source rather than being duplicated in this fixture projection. It adds
 no execution, runner configuration, observation, persistence, trace, report,
 CLI, model, context, or rendering behavior.
 
+`phase5-user-prompt-only-baseline-input-preparation-v1.json` records the stable
+projection of exactly one immutable deterministic input prepared from a
+successful `user_prompt_only` task preparation. Its only baseline input is the
+selected task's exact prompt, while the result retains the complete preparation,
+loader-byte, decoder, suite, task, repository-pin, expected-evidence, and
+baseline-identity source chain unchanged. It adds no system prompt, repository
+content, context, runner configuration, execution, persistence, or rendering.
+
 `phase5-benchmark-observation-set-v1.json` records the immutable deterministic
 in-memory retrieval-observation-set contract for one explicitly supplied suite.
 It binds exactly one unchanged `BenchmarkRetrievalObservation` to every suite

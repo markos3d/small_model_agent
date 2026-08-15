@@ -1,0 +1,10 @@
+{
+  "format_identity": {
+    "name": "canonical_user_prompt_only_baseline_input_preparation",
+    "version": 1
+  },
+  "outcome": "succeeded",
+  "baseline_identity": "user_prompt_only",
+  "task_id": "customer-filtering",
+  "baseline_input": "Add server-side filtering to the customer table."
+}

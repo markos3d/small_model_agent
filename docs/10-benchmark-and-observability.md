@@ -202,6 +202,23 @@ no repository materialization, baseline or model execution, context assembly,
 runner configuration, observation, persistence, report, CLI, retry, fallback,
 recovery, truncation, omission, reallocation, or rendering behavior.
 
+The immutable deterministic
+`canonical_user_prompt_only_baseline_input_preparation` version 1 contract now
+projects exactly one successful `user_prompt_only` task preparation into a
+baseline input equal to `BenchmarkTask.prompt`, byte-for-byte as the existing
+Python string value. It preserves the complete preparation, loader-byte,
+decoder, suite, selected-task, repository-pin, expected-evidence, and baseline
+identity chain by identity. No system prompt, repository content, or other
+context is permitted. A successful preparation for another baseline returns a
+closed `unsupported_baseline_identity` failure; existing task-preparation and
+decoder failures pass through unchanged. Model identity, model parameters,
+system-message policy, invocation transport, timeouts, runtime limits, and
+observation capture remain future executable-runner configuration. This slice
+adds no execution, checkout or materialization, discovery, loading, context
+construction, persistence, trace, report, CLI, retry, fallback, recovery,
+truncation, omission, reallocation, stored-context, explain-context, Markdown,
+or rendering behavior.
+
 ### Model result
 
 - plan correctness

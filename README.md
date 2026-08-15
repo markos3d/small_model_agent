@@ -680,6 +680,17 @@ thresholds, or introduce loading, discovery, persistence, runners, reports,
 CLI, model, context-token, runtime-observation, Markdown, JSON-rendering, or
 Phase 4 behavior.
 
+The immutable `canonical_benchmark_retrieval_comparison_set` version 1 now
+preserves the complete supplied aggregation set unchanged and emits every
+unique unordered pair of explicitly supplied baselines in canonical A–D order;
+a one-baseline set emits none. Each metric records both unchanged exact count
+records, its approved direction, and an exact ordered-pair outcome. Positive
+denominators are compared by integer cross multiplication. If either
+denominator is zero, the outcome is `not_comparable`, without assigning a value
+to the ratio. No percentage, relative improvement, floating-point value,
+threshold, loading, persistence, runner, report, CLI, model, runtime,
+context-token, Markdown, JSON-rendering, or Phase 4 behavior is introduced.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

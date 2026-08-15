@@ -667,6 +667,18 @@ or thresholds, or add loading, discovery, persistence, runners, reports, CLI,
 model, context-token, runtime-observation, context-rendering, or Phase 4
 behavior.
 
+The immutable in-memory `canonical_benchmark_retrieval_comparison_set` version
+1 contract is now complete. It retains the complete supplied aggregation set
+and every nested source object unchanged, and emits all unique unordered pairs
+of its explicitly supplied baselines in canonical A–D order; one baseline emits
+no pairs. Every metric comparison retains both exact integer ratio records and
+an explicit metric direction. Positive denominators are ordered using integer
+cross products. If either denominator is zero, the outcome is
+`not_comparable`; no quotient or other value is invented. The slice adds no
+percentage, relative improvement, floating-point value, threshold, loading,
+discovery, persistence, runner, report, CLI, model, context-token, runtime
+observation, context rendering, or Phase 4 behavior.
+
 Commands:
 
 ```bash

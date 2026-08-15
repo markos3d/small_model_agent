@@ -130,6 +130,23 @@ denominators, introduce floating-point values or thresholds, or add loading,
 discovery, persistence, runners, reports, CLI, model, context-token,
 runtime-observation, or rendering behavior.
 
+The immutable `canonical_benchmark_retrieval_comparison_set` version 1 contract
+preserves that complete aggregation set unchanged and emits exactly one
+comparison for every unique unordered pair of explicitly supplied baselines. A
+single supplied baseline emits no pairs. Each pair and the pair collection use
+the documented A–D baseline order; absent AGENTS.md or SMC context does not
+change coverage because only explicitly supplied aggregation identities matter.
+For selected-file precision, required-artifact recall, required-knowledge
+inclusion, and approved-pattern inclusion, a greater exact ratio is better; for
+forbidden-artifact inclusion, a smaller exact ratio is better. Positive
+denominators are compared exactly by integer cross multiplication. If either
+denominator is zero, the metric outcome is `not_comparable`, with both exact
+count records preserved and no value assigned to the zero denominator. The
+contract calculates no percentage or relative improvement, introduces no
+floating-point value or threshold, and adds none of the loading, execution,
+persistence, reporting, CLI, model, runtime, context-token, or rendering
+behavior excluded above.
+
 ### Model result
 
 - plan correctness

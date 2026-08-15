@@ -1,0 +1,15 @@
+{
+  "comparison_set_contract": {
+    "name": "canonical_benchmark_retrieval_comparison_set",
+    "version": 1
+  },
+  "canonical_pair": ["agents_md", "smc_context_packet"],
+  "metric_directions": {
+    "selected_file_precision": "higher_is_better",
+    "required_artifact_recall": "higher_is_better",
+    "forbidden_artifact_inclusion": "lower_is_better",
+    "required_knowledge_inclusion": "higher_is_better",
+    "approved_pattern_inclusion": "higher_is_better"
+  },
+  "equal_outcome": "equal"
+}

@@ -1115,6 +1115,30 @@ adds no code: the adapter, its records, marker, transport seam, and tests are
 the next slice, while suite orchestration, run-ID coordination, timestamps,
 lifecycle, retention, report, and CLI behavior remain future slices.
 
+The accepted production runner adapter is now implemented at the existing
+seam. `OpenAiCompatibleUserPromptOnlyRunner` in
+`smc.adapters.runners.openai_compatible_user_prompt_only_runner` satisfies
+the unchanged runner port from one frozen explicit endpoint configuration,
+builds the closed request-field set from the canonical run specification,
+issues exactly one blocking non-streaming POST through one injectable
+transport callable whose production default is the redirect-refusing
+standard-library sender, and admits only the closed response shape,
+returning verbatim string content or `None` so the executor keeps every
+output judgment. Each invocation captures the four runtime-observation
+evidence unions — fingerprint-derived version evidence, caller-observed
+monotonic milliseconds, complete consistent bound-respecting usage triples,
+and the admitted finish reason — and a raising invocation records the closed
+failed-attempt quartet behind the one bare argument-free marker. Evidence
+crosses the adapter-owned single-invocation slot taken exactly once. Unit
+tests cover the exact request mapping, response admission and every breach,
+evidence capture and unavailability mappings, take-once and overwrite slot
+semantics, sanitized marker discipline, executor integration, and endpoint
+configuration validation; an acceptance test drives the executor and adapter
+through in-memory transports into attempts, observations, and the stored
+SQLite trace set without network access. Suite orchestration, run-ID
+coordination, YAML and CLI configuration, authentication, timestamps,
+lifecycle, retention, report, and CLI behavior remain future slices.
+
 Commands:
 
 ```bash

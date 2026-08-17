@@ -1288,6 +1288,35 @@ unconfigured-workspace outcomes without network access. `smc benchmark
 report`, authentication, timestamps, lifecycle, retention, human scoring,
 and report generation remain future slices.
 
+ADR-0029 now fixes the version 1 human scoring sheet for one stored
+`user_prompt_only` run. The exact
+`canonical_user_prompt_only_human_scoring_sheet_json` version 1 UTF-8 document
+projects the run ID, suite ID, baseline, exact pinned model repository and
+40-hex weights revision, and one canonical item per stored trace. Every item
+repeats its `(run_id, task_id)` trace identity and carries the task category,
+exact prompt, repository version, complete expected evidence, exact successful
+output or sanitized invocation-failure reason, and six ordered rubric slots —
+task understanding, selected files, selected patterns, rule compliance, plan
+feasibility, and risk awareness — initialized to JSON `null` and admitting
+only strict integers from 0 through 4 when a human edits them. Runtime evidence,
+source paths, internal contract identities, fixed invocation details, storage
+details, totals, reviewer metadata, timestamps, notes, and report state are
+omitted. A read-only application coordinator validates the explicit run ID by
+the shared trace rule, performs exactly one existing storage-coordinator
+lookup, passes its closed lookup failures through unchanged, and projects a
+found trace set. The composition builder uses only the configured existing
+benchmark trace database and no runner or network; a missing file fails with
+the closed `missing_benchmark_trace_database` precondition. `smc benchmark
+scoring-sheet [PATH] --run-id RUN_ID` writes the exact pretty-printed document
+to stdout at exit 0, while closed failures use the new
+`BENCHMARK_SCORING_SHEET_FAILURE = 6`. Human rubric values remain independent
+of automated retrieval observations, exact ratio scores, and aggregations.
+The decision adds no code: the document model and deterministic projection,
+read-only coordinator and composition, CLI command, exit code, fixtures, and
+tests are the next slice. Authentication, scorer identity, timestamps,
+lifecycle, retention, completed-sheet ingestion and persistence, aggregation,
+correction time, and report generation remain future slices.
+
 Commands:
 
 ```bash

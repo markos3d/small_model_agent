@@ -418,6 +418,28 @@ Score 0–4:
 - plan feasibility
 - risk awareness
 
+The version 1 human scoring sheet is the editable, read-only projection of one
+complete stored `user_prompt_only` trace set. Its document identity is
+`canonical_user_prompt_only_human_scoring_sheet_json` version 1. The sheet
+projects the run and suite identities, the `user_prompt_only` baseline, the
+exact `unsloth/Qwen3.8-27B-NVFP4` weights identity at immutable Hugging Face Git
+revision `7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108`, and one canonical task item
+per stored trace. Each item carries an explicit `(run_id, task_id)` trace
+identity, task category, prompt, repository version, complete expected
+evidence, exact successful model output or sanitized invocation-failure reason,
+and the six rubric fields above. A rubric field is `null` while unscored and a
+strict integer from 0 through 4 when scored.
+
+The generated UTF-8 JSON is pretty printed for human editing and emitted by
+`smc benchmark scoring-sheet [PATH] --run-id RUN_ID` on standard output. It
+omits source paths, internal contract identities, fixed invocation details,
+runtime observations, storage details, reviewer metadata, timestamps, notes,
+totals, and report state. Version 1 produces only a blank editable sheet; it
+does not ingest, authenticate, persist, aggregate, or report completed human
+scores. Human rubric scores are not retrieval observations, exact retrieval
+scores, numerator/denominator evidence, or retrieval aggregations, and no
+conversion between those contracts exists.
+
 ## 7. MVP success threshold
 
 Proceed to execution features only if SMC shows:

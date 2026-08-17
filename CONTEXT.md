@@ -34,3 +34,8 @@ _Avoid_: Task attempt, task session, suite definition
 The immutable evidence for one task attempt and its exact runtime observation
 within one benchmark suite run, identified by run ID and task ID together.
 _Avoid_: Runtime observation, suite trace, stored context packet
+
+**Trace-set document store**:
+The production SQLite persistence holding exactly one immutable canonical
+trace-set JSON document per benchmark suite run ID.
+_Avoid_: Relational trace decomposition, repository index, cache, session store

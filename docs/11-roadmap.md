@@ -899,6 +899,23 @@ canonical trace set and decode-then-serialize reproduces the exact canonical
 bytes. No filesystem, storage adapter, SQLite schema, migration, model,
 network, report, retry, fallback, recovery, or CLI behavior is added.
 
+ADR-0021 now selects the production trace-set persistence mechanism: a SQLite
+document store holding exactly one row per benchmark suite run, keyed by the
+explicit `run_id`, whose authoritative stored value is the exact canonical
+trace-set JSON version 1 byte sequence. Byte equality per ADR-0020 is the
+stored equality judgment, so byte-equal canonical content is the
+identity-preserving idempotent-create case while byte-different content
+surfaces closed `already_exists` evidence without replacement. Every lookup
+must pass the stored bytes through the existing fail-closed canonical decoder,
+and undecodable or run-ID-mismatched stored documents must surface as closed
+`invalid_stored_evidence`, never as `storage_unavailable` or a repaired
+object. Relational decomposition of trace evidence and a filesystem
+file-per-run store are rejected; stored rows are immutable and no second
+authoritative representation exists. The decision adds no code: table shape,
+migration and database-file placement, configuration, the exact adapter
+contract including undecodable-document port mechanics, timestamps, lifecycle,
+retention, retry, recovery, report, and CLI behavior remain future slices.
+
 Commands:
 
 ```bash

@@ -1,0 +1,142 @@
+{
+  "serializer_identity": {
+    "name": "canonical_user_prompt_only_trace_set_json",
+    "version": 1
+  },
+  "media_type": "application/json",
+  "encoding": "utf-8",
+  "source_identity_preserved": true,
+  "document": {
+    "format_identity": {
+      "name": "canonical_user_prompt_only_trace_set_json",
+      "version": 1
+    },
+    "run_id": "suite-run-001",
+    "source_suite": {
+      "format_identity": {
+        "name": "canonical_benchmark_suite",
+        "version": 1
+      },
+      "suite_id": "phase5-core",
+      "tasks": [
+        {
+          "format_identity": {
+            "name": "canonical_benchmark_task",
+            "version": 1
+          },
+          "task_id": "customer-filtering",
+          "category": "cross_stack_feature",
+          "prompt": "Add server-side filtering to the customer table.",
+          "repository_version": "abc123",
+          "expected_evidence": {
+            "required_artifact_paths": [
+              "src/main/java/com/example/CustomerResource.java",
+              "src/main/webapp/app/customer/customer.component.ts"
+            ],
+            "forbidden_artifact_paths": [
+              "src/main/webapp/app/customer/customer.mock.ts"
+            ],
+            "required_knowledge_ids": [
+              "KNOWLEDGE-ANGULAR-HTTP",
+              "KNOWLEDGE-SPRING-PAGING"
+            ],
+            "required_pattern_ids": [
+              "customer-filter-pattern"
+            ]
+          }
+        },
+        {
+          "format_identity": {
+            "name": "canonical_benchmark_task",
+            "version": 1
+          },
+          "task_id": "invoice-query",
+          "category": "repository_query",
+          "prompt": "Add an invoice query by customer ID.",
+          "repository_version": "def456",
+          "expected_evidence": {
+            "required_artifact_paths": [
+              "src/main/java/com/example/InvoiceRepository.java"
+            ],
+            "forbidden_artifact_paths": [],
+            "required_knowledge_ids": [
+              "KNOWLEDGE-JPA-QUERY"
+            ],
+            "required_pattern_ids": []
+          }
+        }
+      ]
+    },
+    "task_traces": [
+      {
+        "task_id": "customer-filtering",
+        "source_path": "<absolute-benchmark-suite-json-path>",
+        "invocation_result": {
+          "outcome": "succeeded",
+          "output_text": "Result for customer-filtering."
+        },
+        "runtime_observation": {
+          "runtime_evidence": {
+            "api_protocol": "openai_compatible",
+            "reported_runtime_identity": "vllm",
+            "version_evidence": {
+              "availability": "available",
+              "runtime_version": "0.23.0",
+              "system_fingerprint": "vllm-0.23.0-094eac01"
+            }
+          },
+          "elapsed_time_evidence": {
+            "availability": "available",
+            "clock_semantics": "caller_observed_monotonic",
+            "unit": "milliseconds",
+            "elapsed_time_ms": 22000
+          },
+          "token_count_evidence": {
+            "availability": "available",
+            "source": "openai_compatible_api_usage",
+            "tokenizer_identity": "unavailable_from_api",
+            "prompt_token_count": 18,
+            "generated_token_count": 200,
+            "total_token_count": 218
+          },
+          "termination_evidence": {
+            "availability": "available",
+            "finish_reason": "length",
+            "stop_reason": null
+          }
+        }
+      },
+      {
+        "task_id": "invoice-query",
+        "source_path": "<absolute-benchmark-suite-json-path>",
+        "invocation_result": {
+          "outcome": "failed",
+          "reason": "runner_exception"
+        },
+        "runtime_observation": {
+          "runtime_evidence": {
+            "api_protocol": "openai_compatible",
+            "reported_runtime_identity": "vllm",
+            "version_evidence": {
+              "availability": "unavailable",
+              "reason": "unavailable_due_to_failed_attempt"
+            }
+          },
+          "elapsed_time_evidence": {
+            "availability": "unavailable",
+            "reason": "unavailable_due_to_failed_attempt"
+          },
+          "token_count_evidence": {
+            "availability": "unavailable",
+            "tokenizer_identity": "unavailable_from_api",
+            "reason": "unavailable_due_to_failed_attempt"
+          },
+          "termination_evidence": {
+            "availability": "unavailable",
+            "reason": "unavailable_due_to_failed_attempt"
+          }
+        }
+      }
+    ]
+  }
+}

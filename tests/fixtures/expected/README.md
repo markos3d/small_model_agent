@@ -381,3 +381,13 @@ trace-to-observation identity continuity without aggregation or persistence.
 create/read seam over one complete trace set. It projects closed stored/found
 outcomes, run and task identity, and exact object preservation without choosing
 a database, schema, timestamp, lifecycle, replacement, retry, or CLI policy.
+
+`phase5-user-prompt-only-trace-set-json-v1.json` records the canonical
+deterministic version 1 JSON document for one complete trace set. It projects
+the document identity, media type, encoding, and the exact parsed document —
+run ID, the embedded canonical suite serialized once, and per-task free
+evidence (source path, closed invocation outcome, and the four
+runtime-observation evidence unions) in canonical suite order — with the
+machine-specific absolute source path replaced by a stable placeholder. All
+other chain values remain fixed by the closed version 1 contracts and are not
+repeated in the document.

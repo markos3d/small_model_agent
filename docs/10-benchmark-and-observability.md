@@ -440,6 +440,20 @@ scores. Human rubric scores are not retrieval observations, exact retrieval
 scores, numerator/denominator evidence, or retrieval aggregations, and no
 conversion between those contracts exists.
 
+This contract is now implemented at the read-only stored-trace seam. The
+deterministic projection validates the complete canonical trace set and emits
+the exact version 1 document; strict rubric models reject booleans, floats, and
+integers outside 0–4. The application producer validates the explicit run ID
+with the shared trace rule, performs one existing storage-coordinator lookup,
+passes its closed absence and failure evidence through unchanged, and preserves
+the found trace set by identity. The composition root opens only the configured
+existing benchmark trace database, and `smc benchmark scoring-sheet` emits the
+document directly without constructing a runner or granting network access.
+Unit and acceptance tests cover exact fixture bytes, score bounds, canonical
+source validation, identity-preserving lookup, early invalid-ID refusal,
+closed lookup failures, stdout success, sanitized stderr failures, and the
+non-creating missing-database precondition.
+
 ## 7. MVP success threshold
 
 Proceed to execution features only if SMC shows:

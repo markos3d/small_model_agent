@@ -1,0 +1,87 @@
+{
+  "format_identity": {
+    "name": "canonical_user_prompt_only_human_scoring_sheet_json",
+    "version": 1
+  },
+  "run_id": "suite-run-001",
+  "suite_id": "phase5-core",
+  "baseline_identity": "user_prompt_only",
+  "model_checkpoint": {
+    "repository_id": "unsloth/Qwen3.8-27B-NVFP4",
+    "revision": "7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108"
+  },
+  "task_scoring_items": [
+    {
+      "trace_identity": {
+        "run_id": "suite-run-001",
+        "task_id": "customer-filtering"
+      },
+      "task": {
+        "category": "cross_stack_feature",
+        "prompt": "Add server-side filtering to the customer table.",
+        "repository_version": "abc123",
+        "expected_evidence": {
+          "required_artifact_paths": [
+            "src/main/java/com/example/CustomerResource.java",
+            "src/main/webapp/app/customer/customer.component.ts"
+          ],
+          "forbidden_artifact_paths": [
+            "src/main/webapp/app/customer/customer.mock.ts"
+          ],
+          "required_knowledge_ids": [
+            "KNOWLEDGE-ANGULAR-HTTP",
+            "KNOWLEDGE-SPRING-PAGING"
+          ],
+          "required_pattern_ids": [
+            "customer-filter-pattern"
+          ]
+        }
+      },
+      "invocation_result": {
+        "outcome": "succeeded",
+        "output_text": "Result for customer-filtering."
+      },
+      "scores": {
+        "task_understanding": null,
+        "selected_files": null,
+        "selected_patterns": null,
+        "rule_compliance": null,
+        "plan_feasibility": null,
+        "risk_awareness": null
+      }
+    },
+    {
+      "trace_identity": {
+        "run_id": "suite-run-001",
+        "task_id": "invoice-query"
+      },
+      "task": {
+        "category": "repository_query",
+        "prompt": "Add an invoice query by customer ID.",
+        "repository_version": "def456",
+        "expected_evidence": {
+          "required_artifact_paths": [
+            "src/main/java/com/example/InvoiceRepository.java"
+          ],
+          "forbidden_artifact_paths": [],
+          "required_knowledge_ids": [
+            "KNOWLEDGE-JPA-QUERY"
+          ],
+          "required_pattern_ids": []
+        }
+      },
+      "invocation_result": {
+        "outcome": "failed",
+        "reason": "runner_exception"
+      },
+      "scores": {
+        "task_understanding": null,
+        "selected_files": null,
+        "selected_patterns": null,
+        "rule_compliance": null,
+        "plan_feasibility": null,
+        "risk_awareness": null
+      }
+    }
+  ]
+}

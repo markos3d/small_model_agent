@@ -398,3 +398,11 @@ identity, the successful decoding of one value-equal connected trace set whose
 reconstructed chains share one suite object and satisfy the existing identity
 validators, exact input-byte preservation, and the closed noncanonical-document
 failure carrying the exact canonical replacement bytes.
+
+`phase5-user-prompt-only-human-scoring-sheet-json-v1.json` records the exact
+pretty-printed editable JSON projection of one stored `user_prompt_only` trace
+set. It binds six blank 0-through-4 rubric slots to every `(run_id, task_id)`
+trace identity and projects only the suite, pinned checkpoint, task ground
+truth, and exact invocation result needed for review, without runtime,
+filesystem, storage, automated retrieval-score, reviewer, timestamp, or report
+evidence.

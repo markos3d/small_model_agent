@@ -17,6 +17,7 @@ from smc.bootstrap import (
     build_list_patterns,
     build_propose_pattern,
     build_user_prompt_only_benchmark_run,
+    build_user_prompt_only_human_scoring_sheet,
     build_validate_knowledge,
     build_validate_patterns,
     run_context_json_use_case,
@@ -41,6 +42,7 @@ from smc.domain.context_json_budget_response import ContextJsonBudgetExceededFai
 from smc.domain.context_patterns import ProjectStackVersion
 from smc.domain.errors import (
     BenchmarkRunPreconditionError,
+    BenchmarkScoringSheetPreconditionError,
     ConfigurationError,
     KnowledgeValidationError,
     PatternProposalInputError,
@@ -53,6 +55,10 @@ from smc.domain.stack import StackDetectionStatus
 from smc.domain.user_prompt_only_baseline_input_preparation import (
     UserPromptOnlyBaselineInputPreparationFailure,
 )
+from smc.domain.user_prompt_only_human_scoring_sheet import (
+    UserPromptOnlyHumanScoringSheetJsonDocument,
+    UserPromptOnlyHumanScoringSheetProductionFailure,
+)
 from smc.domain.user_prompt_only_run_specification import (
     QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
     UserPromptOnlyRunSpecificationFailure,
@@ -62,6 +68,7 @@ from smc.domain.user_prompt_only_trace_construction import (
     UserPromptOnlyTraceConstructionFailure,
 )
 from smc.domain.user_prompt_only_trace_storage import (
+    UserPromptOnlyTraceSetNotFound,
     UserPromptOnlyTraceSetStored,
     UserPromptOnlyTraceStorageFailure,
 )
@@ -456,6 +463,47 @@ def benchmark_run_command(
         + (f" at task {task_id}." if task_id else "."),
     )
     raise typer.Exit(code=int(ExitCode.BENCHMARK_RUN_FAILURE))
+
+
+@benchmark_app.command("scoring-sheet")
+def benchmark_scoring_sheet_command(
+    context: typer.Context,
+    run_id: Annotated[
+        str,
+        typer.Option("--run-id", help="Stored user-prompt-only benchmark run ID."),
+    ],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+) -> None:
+    """Emit one exact editable human scoring sheet for a stored run."""
+
+    try:
+        result = build_user_prompt_only_human_scoring_sheet(path).produce(run_id)
+    except ConfigurationError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        typer.echo(f"Human scoring sheet failed: {error}", err=True)
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except BenchmarkScoringSheetPreconditionError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        typer.echo(f"Human scoring sheet failed [{error.code}]: {error}", err=True)
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_SCORING_SHEET_FAILURE)) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        typer.echo("Human scoring sheet failed: unexpected_failure", err=True)
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+
+    if isinstance(result, UserPromptOnlyHumanScoringSheetJsonDocument):
+        typer.echo(result.text, nl=False)
+        return
+
+    contract, outcome, reason = _benchmark_scoring_sheet_failure_fields(result)
+    typer.echo(
+        f"Human scoring sheet failed [{contract}/{outcome}/{reason}] for run {run_id}.",
+        err=True,
+    )
+    raise typer.Exit(code=int(ExitCode.BENCHMARK_SCORING_SHEET_FAILURE))
 
 
 @knowledge_app.command("validate")
@@ -995,6 +1043,22 @@ def _benchmark_run_failure_fields(
             result.task_id,
         )
     return result.format_identity.name, result.outcome.value, result.reason.value, None
+
+
+def _benchmark_scoring_sheet_failure_fields(
+    result: (
+        UserPromptOnlyHumanScoringSheetProductionFailure
+        | UserPromptOnlyTraceSetNotFound
+        | UserPromptOnlyTraceStorageFailure
+    ),
+) -> tuple[str, str, str]:
+    if isinstance(result, UserPromptOnlyTraceSetNotFound):
+        return (
+            result.format_identity.name,
+            result.outcome.value,
+            result.outcome.value,
+        )
+    return result.format_identity.name, result.outcome.value, result.reason.value
 
 
 def _context_failure_message(

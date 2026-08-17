@@ -1317,6 +1317,31 @@ tests are the next slice. Authentication, scorer identity, timestamps,
 lifecycle, retention, completed-sheet ingestion and persistence, aggregation,
 correction time, and report generation remain future slices.
 
+The accepted human scoring sheet is now implemented at the existing read seam.
+`canonical_user_prompt_only_human_scoring_sheet_json` version 1 validates one
+complete canonical trace set and deterministically emits the exact pretty
+UTF-8/LF document with the pinned `unsloth/Qwen3.8-27B-NVFP4` revision
+`7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108`, complete task review evidence,
+the exact successful output or sanitized invocation-failure reason, explicit
+per-item `(run_id, task_id)`, and six null score slots. The strict rubric model
+admits only null or integer 0–4 values. `UserPromptOnlyHumanScoringSheetProducer`
+validates the run ID with the shared trace rule before access, performs exactly
+one existing storage-coordinator lookup, passes closed not-found and storage
+failures through unchanged, and preserves found evidence by identity. The
+composition root constructs only that producer and the configured SQLite trace
+store after the non-creating existing-file precondition; it constructs no
+runner. `smc benchmark scoring-sheet [PATH] --run-id RUN_ID` writes exact sheet
+text to stdout at exit 0, maps closed production and lookup outcomes plus the
+missing-database precondition to `BENCHMARK_SCORING_SHEET_FAILURE = 6`, retains
+configuration exit 2 and unexpected exit 1 with debug re-raise, and never emits
+a partial sheet on failure. Unit and acceptance tests cover exact fixture
+bytes, omitted evidence, score bounds, canonical validation, lookup identity
+and closure, invalid-ID refusal, CLI success, sanitized failures, and the
+non-creating database precondition without network access. Authentication,
+scorer identity, timestamps, lifecycle, retention, completed-sheet ingestion
+and persistence, aggregation, correction time, and report generation remain
+future slices.
+
 Commands:
 
 ```bash

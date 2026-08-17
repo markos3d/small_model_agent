@@ -81,3 +81,13 @@ class BenchmarkRunPreconditionError(SmcError):
             raise ValueError("benchmark run precondition errors require a code and message")
         self.code = code
         super().__init__(message)
+
+
+class BenchmarkScoringSheetPreconditionError(SmcError):
+    """Workspace state cannot support one read-only human scoring sheet."""
+
+    def __init__(self, code: str, message: str) -> None:
+        if not code or not message:
+            raise ValueError("benchmark scoring sheet preconditions require a code and message")
+        self.code = code
+        super().__init__(message)

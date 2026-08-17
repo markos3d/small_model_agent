@@ -53,6 +53,9 @@ from smc.application.initialize_project import InitializeProject
 from smc.application.list_knowledge import ListKnowledge
 from smc.application.list_patterns import ListPatterns
 from smc.application.ports.source_parser import SourceParserPort
+from smc.application.produce_user_prompt_only_human_scoring_sheet import (
+    UserPromptOnlyHumanScoringSheetProducer,
+)
 from smc.application.propose_pattern import ProposePattern
 from smc.application.respond_to_context_json_budget import ContextJsonBudgetResponseResult
 from smc.application.run_context_json_use_case import (
@@ -65,7 +68,11 @@ from smc.application.store_user_prompt_only_trace_set import (
 from smc.application.validate_knowledge import ValidateKnowledge
 from smc.application.validate_patterns import ValidatePatterns
 from smc.domain.context_patterns import ProjectStackVersion
-from smc.domain.errors import BenchmarkRunPreconditionError, PatternProposalRepositoryError
+from smc.domain.errors import (
+    BenchmarkRunPreconditionError,
+    BenchmarkScoringSheetPreconditionError,
+    PatternProposalRepositoryError,
+)
 from smc.domain.knowledge import KnowledgeOrigin
 
 
@@ -225,6 +232,26 @@ def build_user_prompt_only_benchmark_run(
                 SQLiteUserPromptOnlyTraceSetStore(benchmark_traces_path)
             ),
         ),
+    )
+
+
+def build_user_prompt_only_human_scoring_sheet(
+    root: Path,
+) -> UserPromptOnlyHumanScoringSheetProducer:
+    """Compose read-only human-sheet production from stored trace evidence."""
+
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    benchmark_traces_path = config.storage.benchmark_traces_path
+    if not benchmark_traces_path.is_file():
+        raise BenchmarkScoringSheetPreconditionError(
+            "missing_benchmark_trace_database",
+            "run smc init to create and migrate the configured benchmark trace database",
+        )
+    return UserPromptOnlyHumanScoringSheetProducer(
+        UserPromptOnlyTraceSetStorageCoordinator(
+            SQLiteUserPromptOnlyTraceSetStore(benchmark_traces_path)
+        )
     )
 
 

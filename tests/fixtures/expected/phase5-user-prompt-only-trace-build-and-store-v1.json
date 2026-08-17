@@ -1,0 +1,22 @@
+{
+  "storage_format_identity": {
+    "name": "canonical_user_prompt_only_trace_storage",
+    "version": 1
+  },
+  "store_outcome": "stored",
+  "lookup_outcome": "found",
+  "run_id": "suite-run-001",
+  "task_ids": [
+    "customer-filtering",
+    "invoice-query"
+  ],
+  "stored_identity_preserved": true,
+  "found_identity_preserved": true,
+  "failure_format_identity": {
+    "name": "canonical_user_prompt_only_trace_construction",
+    "version": 1
+  },
+  "failure_outcome": "failed",
+  "failure_reason": "invalid_run_id",
+  "failure_reached_storage": false
+}

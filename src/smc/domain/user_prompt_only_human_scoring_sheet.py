@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, InstanceOf, model_validator
@@ -123,13 +124,18 @@ class UserPromptOnlyHumanScoringSheetProductionFailure(BaseModel):
 
 def canonical_user_prompt_only_human_scoring_sheet_json_text(
     source: UserPromptOnlyTraceSet,
+    *,
+    task_scores: Mapping[str, UserPromptOnlyHumanRubricScores] | None = None,
 ) -> str:
     """Render the exact pretty-printed version 1 editable JSON document."""
 
     validate_canonical_user_prompt_only_trace_set(source)
+    task_ids = tuple(trace.task_id for trace in source.traces)
+    if task_scores is not None and set(task_scores) != set(task_ids):
+        raise ValueError("human scoring sheet scores must cover stored task IDs exactly once")
     return (
         json.dumps(
-            _canonical_scoring_sheet_projection(source),
+            _canonical_scoring_sheet_projection(source, task_scores),
             ensure_ascii=True,
             allow_nan=False,
             sort_keys=False,
@@ -139,7 +145,10 @@ def canonical_user_prompt_only_human_scoring_sheet_json_text(
     )
 
 
-def _canonical_scoring_sheet_projection(source: UserPromptOnlyTraceSet) -> dict[str, object]:
+def _canonical_scoring_sheet_projection(
+    source: UserPromptOnlyTraceSet,
+    task_scores: Mapping[str, UserPromptOnlyHumanRubricScores] | None,
+) -> dict[str, object]:
     suite = source.source_observation_set.source_attempt_set.source_suite
     return {
         "format_identity": CANONICAL_USER_PROMPT_ONLY_HUMAN_SCORING_SHEET_JSON_V1.model_dump(
@@ -150,12 +159,21 @@ def _canonical_scoring_sheet_projection(source: UserPromptOnlyTraceSet) -> dict[
         "baseline_identity": "user_prompt_only",
         "model_checkpoint": QWEN38_27B_NVFP4_CHECKPOINT.model_dump(mode="json"),
         "task_scoring_items": [
-            _canonical_task_scoring_item_projection(trace) for trace in source.traces
+            _canonical_task_scoring_item_projection(
+                trace,
+                UserPromptOnlyHumanRubricScores()
+                if task_scores is None
+                else task_scores[trace.task_id],
+            )
+            for trace in source.traces
         ],
     }
 
 
-def _canonical_task_scoring_item_projection(trace: UserPromptOnlyTrace) -> dict[str, object]:
+def _canonical_task_scoring_item_projection(
+    trace: UserPromptOnlyTrace,
+    scores: UserPromptOnlyHumanRubricScores,
+) -> dict[str, object]:
     result = trace.source_attempt.invocation_result
     task = result.source_run_specification.source_preparation.source_preparation.selected_task
     return {
@@ -167,7 +185,7 @@ def _canonical_task_scoring_item_projection(trace: UserPromptOnlyTrace) -> dict[
             "expected_evidence": task.expected_evidence.model_dump(mode="json"),
         },
         "invocation_result": _canonical_invocation_result_projection(result),
-        "scores": UserPromptOnlyHumanRubricScores().model_dump(mode="json"),
+        "scores": scores.model_dump(mode="json"),
     }
 
 

@@ -1363,6 +1363,28 @@ loading, CLI behavior, authentication, scorer identity, timestamps, lifecycle,
 retention, persistence, aggregation, correction time, report generation, and every
 combination with automated retrieval scoring remain future slices.
 
+The accepted completed human scoring sheet ingestion is now implemented at the
+existing in-memory and stored-trace lookup seams. The deterministic decoder rejects
+a BOM, malformed UTF-8 or JSON, duplicate keys, unsupported identity, closed-schema
+violations, and any byte representation other than the exact ADR-0029 two-space/LF
+form; its failure models contain no submitted bytes, replacement bytes, or parsed
+content. Canonical blank and edited sheets decode, after which
+`UserPromptOnlyHumanScoringSheetIngestor` performs exactly one existing lookup by
+the validated root run ID. It applies the accepted foreign, duplicate, missing, and
+reordered task-binding precedence, compares the complete non-score projection with
+the found immutable trace set — including the exact
+`unsloth/Qwen3.8-27B-NVFP4` revision
+`7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108` — and rejects any remaining null as
+`incomplete_scores`. Success retains the exact submitted bytes, the found trace set
+by identity, and one canonical task-keyed record of six strict integer 0-through-4
+human scores. Unit tests cover every decoding class, null and invalid score handling,
+binding precedence, copied-evidence mismatches, sanitized failures, and lookup
+pass-through; an acceptance test verifies completed ingestion against a temporary
+SQLite trace database without network access. Filesystem loading, CLI behavior,
+authentication, scorer identity, timestamps, lifecycle, retention, persistence,
+aggregation, correction time, report generation, and every combination with
+automated retrieval scoring remain future slices.
+
 Commands:
 
 ```bash

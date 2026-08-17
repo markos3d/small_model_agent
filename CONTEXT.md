@@ -44,3 +44,8 @@ _Avoid_: Relational trace decomposition, repository index, cache, session store
 The separately versioned SQLite database whose own contiguous migration
 lineage holds only immutable benchmark trace evidence.
 _Avoid_: Repository index database, artifact index lineage, shared metadata store
+
+**Invalid stored trace evidence**:
+A stored trace-set document that no longer decodes canonically or that
+decodes to a different suite run than the one it is stored under.
+_Avoid_: Storage unavailability, absent trace set, repaired document

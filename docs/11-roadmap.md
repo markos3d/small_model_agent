@@ -937,6 +937,29 @@ including undecodable-document port mechanics, initializer and CLI wiring,
 packaging, diagnostics, timestamps, lifecycle, retention, retry, recovery,
 report, and CLI behavior remain future slices.
 
+ADR-0023 now fixes the exact trace-set SQLite adapter contract against the
+unchanged seam. The port module declares one closed argument-free marker
+exception, `UserPromptOnlyTraceSetInvalidStoredEvidenceError`, as the seam's
+only channel for stored documents that cannot be returned as objects; the
+coordinator catches exactly that type ahead of its generic handler and
+reports closed `invalid_stored_evidence`, while every other adapter exception
+still becomes `storage_unavailable`. Port signatures, result unions, and the
+coordinator's post-lookup re-validation are unchanged. The adapter's fixed
+obligations are serialize-on-create with the existing canonical serializer,
+plain unique-key insert as the sole conflict detector returning `None` on
+fresh insert, byte-equality conflict judgment returning the exact supplied
+object when stored bytes are equal and the fail-closed-decoded stored set
+when they differ, decode-on-read through the existing canonical decoder with
+undecodable or run-ID-mismatched stored bytes raising the marker on every
+read path, bare marker raising with no exception text, `None` reserved for
+fresh insert and absence only, and insert-plus-single-row-read as the only
+statements. Widening the port return type, reusing `None` for invalid
+evidence, and classifying exceptions by content are rejected. The decision
+adds no code: the implementation, database file location and name,
+configuration, initializer and CLI wiring, packaging force-includes,
+diagnostics, timestamps, lifecycle, retention, retry, recovery, report, and
+CLI behavior remain future slices.
+
 Commands:
 
 ```bash

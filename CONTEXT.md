@@ -109,3 +109,14 @@ The closed fail-closed refusal, before any model work, of a benchmark run
 whose configured benchmark trace database file does not exist; the
 corrective action is `smc init`.
 _Avoid_: Storage unavailability, schema diagnostics, lazy database creation
+
+**Completed human scoring sheet**:
+One canonical human scoring sheet whose six rubric values for every stored task
+trace are strict integers from 0 through 4 and whose copied evidence matches that
+immutable trace set exactly.
+_Avoid_: Draft scoring sheet, automated retrieval score, benchmark report
+
+**Human scoring sheet ingestion**:
+The read-only acceptance of one completed human scoring sheet after exact document,
+task-binding, stored-evidence, and score-completion verification.
+_Avoid_: Score persistence, scorer authentication, aggregation, report generation

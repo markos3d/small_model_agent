@@ -1342,6 +1342,27 @@ scorer identity, timestamps, lifecycle, retention, completed-sheet ingestion
 and persistence, aggregation, correction time, and report generation remain
 future slices.
 
+ADR-0030 now fixes version 1 ingestion of one completed human-edited
+`user_prompt_only` scoring sheet. The in-memory decoder accepts only the exact
+ADR-0029 UTF-8 bytes: no BOM, strict UTF-8, one JSON value, no duplicate object
+keys, the supported document identity and closed schema, and byte equality after
+deterministic two-space-indented re-encoding. Its closed failures retain no input or
+canonical replacement bytes. Null remains valid editable-sheet syntax, while a
+completed sheet requires strict integer 0-through-4 values in all six rubric slots
+for every task. After decoding, one existing read-only lookup by the validated root
+run ID supplies the authoritative trace set; lookup failures pass through unchanged.
+Bindings fail closed, in fixed precedence, as foreign, duplicate, missing, or
+reordered, then every non-score field must equal the exact stored-trace projection,
+including the immutable `unsloth/Qwen3.8-27B-NVFP4` revision
+`7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108`. Success retains the submitted bytes,
+the found trace set by identity, and canonical task-keyed human scores. Failure
+evidence exposes no document content, task IDs, scores, paths, storage detail, or
+exception text. The decision adds no code: the decoder, completed-sheet and
+ingestion-result contracts, coordinator, and tests are the next slice. Filesystem
+loading, CLI behavior, authentication, scorer identity, timestamps, lifecycle,
+retention, persistence, aggregation, correction time, report generation, and every
+combination with automated retrieval scoring remain future slices.
+
 Commands:
 
 ```bash

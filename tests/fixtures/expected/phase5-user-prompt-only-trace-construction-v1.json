@@ -1,0 +1,20 @@
+{
+  "trace_format_identity": {
+    "name": "canonical_user_prompt_only_trace",
+    "version": 1
+  },
+  "run_id": "suite-run-001",
+  "task_id": "customer-filtering",
+  "trace_key": [
+    "suite-run-001",
+    "customer-filtering"
+  ],
+  "attempt_outcome": "succeeded",
+  "identity_preserved": true,
+  "failure_format_identity": {
+    "name": "canonical_user_prompt_only_trace_construction",
+    "version": 1
+  },
+  "failure_outcome": "failed",
+  "failure_reason": "invalid_run_id"
+}

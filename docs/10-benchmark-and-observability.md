@@ -344,6 +344,17 @@ nested source evidence rather than duplicated trace fields. Construction is
 purely in memory and adds no runner, clock, tokenization, model, filesystem,
 aggregation, persistence, storage, reporting, or CLI work.
 
+The immutable `canonical_user_prompt_only_trace_set` version 1 contract closes
+the in-memory suite-run boundary over one already-created canonical runtime
+observation set and exactly one already-created task trace per observation. Its
+identity is the explicitly supplied run ID shared by every trace. It rejects
+duplicate, missing, unknown, mismatched, noncanonical, disconnected, and
+mixed-run evidence, then exposes traces in the source observation set's
+canonical task order. The complete observation set, attempt set, suite, every
+attempt, observation, trace, and all nested evidence remain unchanged and
+object-identity-preserved. It performs no aggregation, persistence, storage,
+reporting, runner, clock, tokenization, filesystem, model, or CLI work.
+
 ### Model result
 
 - plan correctness

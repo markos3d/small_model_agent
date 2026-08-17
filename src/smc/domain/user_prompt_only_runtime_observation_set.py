@@ -46,42 +46,61 @@ class UserPromptOnlyRuntimeObservationSet(BaseModel):
 
     @model_validator(mode="after")
     def validate_contract(self) -> UserPromptOnlyRuntimeObservationSet:
-        if self.format_identity != CANONICAL_USER_PROMPT_ONLY_RUNTIME_OBSERVATION_SET_V1:
-            raise ValueError("runtime observation set requires the supported format identity")
-
-        _validate_canonical_source_attempt_set(self.source_attempt_set)
-        attempt_task_ids = tuple(
-            attempt.task_id for attempt in self.source_attempt_set.task_attempts
-        )
-        observation_task_ids = tuple(
-            observation.source_attempt.task_id for observation in self.observations
-        )
-        if len(set(observation_task_ids)) != len(observation_task_ids):
-            raise ValueError("runtime observation set task IDs must be unique")
-        if set(observation_task_ids).difference(attempt_task_ids):
-            raise ValueError("runtime observation set contains unknown task IDs")
-        if set(attempt_task_ids).difference(observation_task_ids):
-            raise ValueError("runtime observation set is missing execution-attempt task IDs")
-
-        observations_by_task_id = {
-            observation.source_attempt.task_id: observation for observation in self.observations
-        }
-        canonical_observations = tuple(
-            observations_by_task_id[task_id] for task_id in attempt_task_ids
-        )
-        for attempt, observation in zip(
-            self.source_attempt_set.task_attempts,
-            canonical_observations,
-            strict=True,
-        ):
-            validate_canonical_user_prompt_only_runtime_observation(observation)
-            if observation.source_attempt is not attempt:
-                raise ValueError(
-                    "runtime observation set must preserve the matching supplied execution attempt"
-                )
-
-        object.__setattr__(self, "observations", canonical_observations)
+        _validate_user_prompt_only_runtime_observation_set(self, canonicalize=True)
         return self
+
+
+def validate_canonical_user_prompt_only_runtime_observation_set(
+    observation_set: UserPromptOnlyRuntimeObservationSet,
+) -> None:
+    """Fail closed unless the set retains one exact canonical observation per attempt."""
+
+    _validate_user_prompt_only_runtime_observation_set(observation_set, canonicalize=False)
+
+
+def _validate_user_prompt_only_runtime_observation_set(
+    observation_set: UserPromptOnlyRuntimeObservationSet,
+    *,
+    canonicalize: bool,
+) -> None:
+
+    if observation_set.format_identity != CANONICAL_USER_PROMPT_ONLY_RUNTIME_OBSERVATION_SET_V1:
+        raise ValueError("runtime observation set requires the supported format identity")
+
+    _validate_canonical_source_attempt_set(observation_set.source_attempt_set)
+    attempt_task_ids = tuple(
+        attempt.task_id for attempt in observation_set.source_attempt_set.task_attempts
+    )
+    observation_task_ids = tuple(
+        observation.source_attempt.task_id for observation in observation_set.observations
+    )
+    if len(set(observation_task_ids)) != len(observation_task_ids):
+        raise ValueError("runtime observation set task IDs must be unique")
+    if set(observation_task_ids).difference(attempt_task_ids):
+        raise ValueError("runtime observation set contains unknown task IDs")
+    if set(attempt_task_ids).difference(observation_task_ids):
+        raise ValueError("runtime observation set is missing execution-attempt task IDs")
+
+    observations_by_task_id = {
+        observation.source_attempt.task_id: observation
+        for observation in observation_set.observations
+    }
+    canonical_observations = tuple(observations_by_task_id[task_id] for task_id in attempt_task_ids)
+    for attempt, observation in zip(
+        observation_set.source_attempt_set.task_attempts,
+        canonical_observations,
+        strict=True,
+    ):
+        validate_canonical_user_prompt_only_runtime_observation(observation)
+        if observation.source_attempt is not attempt:
+            raise ValueError(
+                "runtime observation set must preserve the matching supplied execution attempt"
+            )
+
+    if not canonicalize and observation_set.observations != canonical_observations:
+        raise ValueError("runtime observation set requires canonical observation order")
+    if canonicalize:
+        object.__setattr__(observation_set, "observations", canonical_observations)
 
 
 def _validate_canonical_source_attempt_set(

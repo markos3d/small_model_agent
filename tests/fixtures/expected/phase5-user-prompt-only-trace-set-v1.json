@@ -1,0 +1,30 @@
+{
+  "format_identity": {
+    "name": "canonical_user_prompt_only_trace_set",
+    "version": 1
+  },
+  "run_id": "suite-run-001",
+  "suite_id": "phase5-core",
+  "task_ids": [
+    "customer-filtering",
+    "invoice-query"
+  ],
+  "trace_keys": [
+    [
+      "suite-run-001",
+      "customer-filtering"
+    ],
+    [
+      "suite-run-001",
+      "invoice-query"
+    ]
+  ],
+  "attempt_outcomes": [
+    "succeeded",
+    "failed"
+  ],
+  "identity_preserved": [
+    true,
+    true
+  ]
+}

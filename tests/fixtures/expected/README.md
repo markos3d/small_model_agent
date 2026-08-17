@@ -371,3 +371,8 @@ an explicitly identified benchmark suite run. It projects the `(run_id,
 task_id)` key and source-derived suite, baseline, repository revision, attempt,
 and observation identities while the contract preserves the exact supplied
 attempt, observation, and complete nested evidence by object identity.
+
+`phase5-user-prompt-only-trace-set-v1.json` records the immutable task-keyed
+trace set for one complete benchmark suite run. It projects the shared run ID,
+suite ID, canonical task order, per-task trace keys, attempt outcomes, and exact
+trace-to-observation identity continuity without aggregation or persistence.

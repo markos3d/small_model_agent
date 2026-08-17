@@ -864,8 +864,12 @@ observation, and model identity remain derived from preserved canonical source
 evidence. The immutable `canonical_user_prompt_only_trace` version 1 contract
 now preserves one exact attempt and its exact observation under that key,
 rejecting disconnected or noncanonical evidence without runner, filesystem,
-aggregation, persistence, report, or CLI behavior. Trace-set and persistence
-semantics remain the next slices.
+aggregation, persistence, report, or CLI behavior. The adjacent immutable
+`canonical_user_prompt_only_trace_set` version 1 contract requires exactly one
+same-run trace per source observation, rejects incomplete, unknown,
+noncanonical, mixed-run, or disconnected evidence, and exposes traces in
+canonical source task order while preserving the complete source chain by
+object identity. Persistence remains the next slice.
 
 Commands:
 

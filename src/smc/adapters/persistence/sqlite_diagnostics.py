@@ -132,8 +132,7 @@ class SQLiteDiagnosticProbe:
                     f"Configured benchmark trace database does not exist or is not a file: {path}"
                 ),
                 corrective_action=(
-                    "Run `smc init` to create and migrate the configured benchmark "
-                    "trace database."
+                    "Run `smc init` to create and migrate the configured benchmark trace database."
                 ),
             )
         try:
@@ -184,13 +183,11 @@ class SQLiteDiagnosticProbe:
             current = max(versions)
             if current > supported_version:
                 raise RuntimeError(
-                    f"schema version {current} is newer than supported version "
-                    f"{supported_version}"
+                    f"schema version {current} is newer than supported version {supported_version}"
                 )
             if current < supported_version:
                 raise RuntimeError(
-                    f"schema version {current} is older than required version "
-                    f"{supported_version}"
+                    f"schema version {current} is older than required version {supported_version}"
                 )
             missing_tables = sorted(expected_tables - tables)
             if missing_tables:

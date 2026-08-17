@@ -38,14 +38,10 @@ def test_init_creates_migrated_benchmark_trace_database(tmp_path: Path) -> None:
 
     assert result.exit_code == 0, result.stdout
     with sqlite3.connect(tmp_path / ".smc/benchmark-traces.db") as connection:
-        versions = [
-            row[0] for row in connection.execute("SELECT version FROM schema_version")
-        ]
+        versions = [row[0] for row in connection.execute("SELECT version FROM schema_version")]
         tables = {
             row[0]
-            for row in connection.execute(
-                "SELECT name FROM sqlite_master WHERE type = 'table'"
-            )
+            for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
         }
     assert versions == [1]
     assert "user_prompt_only_trace_sets" in tables

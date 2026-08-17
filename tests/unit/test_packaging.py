@@ -9,9 +9,7 @@ _LINEAGES = (
 
 
 def test_every_packaged_sql_migration_has_a_wheel_force_include_entry() -> None:
-    pyproject = tomllib.loads(
-        (_REPOSITORY_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    )
+    pyproject = tomllib.loads((_REPOSITORY_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     force_include = pyproject["tool"]["hatch"]["build"]["targets"]["wheel"]["force-include"]
 
     for lineage in _LINEAGES:

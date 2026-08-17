@@ -916,6 +916,27 @@ migration and database-file placement, configuration, the exact adapter
 contract including undecodable-document port mechanics, timestamps, lifecycle,
 retention, retry, recovery, report, and CLI behavior remain future slices.
 
+ADR-0022 now fixes the trace-set table shape and its migration placement. The
+document store opens a separately versioned benchmark trace database with its
+own packaged contiguous migration lineage in
+`smc.adapters.persistence.benchmark_migrations`, beginning at version 1 under
+the existing lineage discipline; joining the artifact-index lineage as
+version 5 is rejected because immutable benchmark evidence must not share a
+file, lifecycle, or exact-version diagnostics with the rebuildable repository
+index, and a generic multi-baseline document table is rejected as speculative.
+Migration 1, `001_user_prompt_only_trace_sets.sql`, creates the
+`schema_version` bookkeeping table and a two-column
+`user_prompt_only_trace_sets` table — `run_id TEXT` as sole primary key and
+`document BLOB` holding the exact canonical trace-set JSON version 1 bytes —
+declared `STRICT, WITHOUT ROWID` with non-empty CHECK floors, so stored bytes
+stay verbatim, no surrogate or derived column exists, and unique-key insert
+remains the native conflict judgment. No secondary index, foreign key,
+trigger, timestamp, or baseline column is added. The decision adds no code:
+database file location and name, configuration, the exact adapter contract
+including undecodable-document port mechanics, initializer and CLI wiring,
+packaging, diagnostics, timestamps, lifecycle, retention, retry, recovery,
+report, and CLI behavior remain future slices.
+
 Commands:
 
 ```bash

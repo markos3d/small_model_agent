@@ -55,3 +55,15 @@ The read-only `smc doctor` checks that inspect the benchmark trace database
 against its own packaged migration lineage: path accessibility, fresh
 initialization, and exact schema-version and expected-table discipline.
 _Avoid_: Artifact index schema check, shared schema version, evidence repair
+
+**User-prompt-only production runner**:
+The OpenAI-compatible chat-completions adapter that satisfies the existing
+runner port with exactly one non-streaming request per invocation against one
+explicitly configured endpoint serving the immutable checkpoint.
+_Avoid_: Model controller, orchestration loop, retrying client, streaming client
+
+**Runner invocation evidence**:
+The adapter-captured quartet of runtime, elapsed-time, token-count, and
+termination evidence for the most recent runner invocation, taken exactly once
+to construct its runtime observation.
+_Avoid_: Runtime observation, task trace, port response, response payload

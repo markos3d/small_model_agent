@@ -1079,6 +1079,42 @@ inspection, and the independence of the two lineages' version disciplines.
 Timestamps, lifecycle, retention, retry, recovery, report, and CLI behavior
 remain future slices.
 
+ADR-0026 now fixes the production runner adapter for the canonical
+user-prompt-only run specification against the unchanged runner port.
+`OpenAiCompatibleUserPromptOnlyRunner` issues exactly one blocking
+non-streaming JSON POST per invocation to the fixed `/v1/chat/completions`
+path under one explicitly supplied frozen endpoint configuration — base URL,
+served-model identifier, and strict positive request timeout — reading no
+YAML, environment, or CLI value. The closed run specification maps onto a
+closed request-field set: the configured served-model identifier, the exact
+single `user` message with no system message, greedy decoding as exactly
+`temperature: 0`, `max_new_tokens` as `max_tokens`, thinking as
+`chat_template_kwargs`, and explicit `stream: false`; the immutable
+`unsloth/Qwen3.8-27B-NVFP4` revision
+`7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108` gains no request field because
+binding the served model to that checkpoint is a deployment obligation the
+protocol cannot prove. Response admission is closed at status 200, one
+well-formed JSON object, an exact served-model echo, exactly one `assistant`
+choice, and a `stop` or `length` finish reason; admitted string content
+becomes verbatim output text and absent content becomes `None`, preserving
+the executor's missing-, invalid-, and empty-output judgments. Each
+invocation captures the four runtime-observation evidence unions — available
+version evidence only for an exact `vllm-<version>-<hex>` fingerprint,
+caller-observed monotonic milliseconds, only complete internally consistent
+bound-respecting `usage` triples, and the admitted finish reason — while a
+raising invocation records the closed failed-attempt quartet. Evidence is
+exposed through one adapter-owned single-invocation slot taken exactly once;
+the port signature is unchanged. All transport, timeout, decoding, and
+admission failures re-raise one closed argument-free marker so no endpoint or
+exception text propagates, and the single exchange crosses one injectable
+transport callable so tests use in-memory doubles without network access.
+Widening the port, text completions with local chat templates, streaming, a
+third-party HTTP dependency, and an authentication surface are rejected;
+YAML and CLI configuration are deferred with the CLI slices. The decision
+adds no code: the adapter, its records, marker, transport seam, and tests are
+the next slice, while suite orchestration, run-ID coordination, timestamps,
+lifecycle, retention, report, and CLI behavior remain future slices.
+
 Commands:
 
 ```bash

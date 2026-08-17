@@ -746,8 +746,8 @@ configuration remain absent and future work. No baseline or model is executed.
 The immutable deterministic `canonical_user_prompt_only_run_specification`
 version 1 contract is now complete. It preserves that entire successful input
 preparation chain and describes exactly one future invocation of
-`Qwen/Qwen3.5-27B` weights pinned to Hugging Face revision
-`fc05daec18b0a78c049392ed2e771dde82bdf654`. The tokenizer digest is not used as
+`unsloth/Qwen3.8-27B-NVFP4` weights pinned to Hugging Face revision
+`7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108`. The tokenizer digest is not used as
 a weights identity. System-prompt absence is explicit and the invocation has
 only one `user` message with the unchanged task prompt. The closed generation
 configuration uses greedy decoding, enables thinking, and limits output to
@@ -774,6 +774,22 @@ in-memory test double exercises the seam; no production adapter, real model,
 weights access, tokenizer, transport, persistence, trace, report, CLI, retry,
 fallback, recovery, truncation, omission, reallocation, stored-context,
 explain-context, Markdown, or context-rendering behavior is added.
+
+The immutable `canonical_user_prompt_only_invocation_result_set` version 1
+contract is now complete. For one explicitly supplied `BenchmarkSuite`, it
+requires exactly one successful canonical user-prompt-only invocation result
+per task and exposes bindings in canonical suite order. It rejects duplicate,
+missing, unknown, mismatched, noncanonical, and disconnected evidence. Every
+preserved source chain must reach the exact supplied suite object, its matching
+task object, the `user_prompt_only` baseline, and the immutable
+`unsloth/Qwen3.8-27B-NVFP4` revision. The supplied suite, results, run
+specifications, preparations, loader bytes, decoder results, tasks, repository
+pins, and expected evidence remain identity-preserved. Runner failures remain
+outside this successful-result set and require a later execution-attempt set.
+Runtime identity, elapsed time, token counts, and stop reasons remain future
+observations. Construction is purely in memory, invokes no runner, and adds no
+production adapter, model access, transport, persistence, trace, report, CLI,
+retry, fallback, recovery, context, or rendering connection.
 
 Commands:
 

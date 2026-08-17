@@ -17,7 +17,7 @@ from smc.domain.benchmark_retrieval_aggregation_set import BenchmarkBaselineIden
 from smc.domain.benchmark_suite_json_loading import BenchmarkSuiteJsonLoadSuccess
 from smc.domain.user_prompt_only_invocation_result import UserPromptOnlyInvocationSuccess
 from smc.domain.user_prompt_only_run_specification import (
-    QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
+    QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
     UserPromptOnlyRunSpecificationSuccess,
 )
 
@@ -50,7 +50,7 @@ def test_versioned_user_prompt_only_invocation_result_contract() -> None:
     baseline_input = DeterministicUserPromptOnlyBaselineInputPreparer().prepare(task_preparation)
     run_specification = DeterministicUserPromptOnlyRunSpecificationPreparer().prepare(
         baseline_input,
-        QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
+        QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
     )
     assert isinstance(run_specification, UserPromptOnlyRunSpecificationSuccess)
 

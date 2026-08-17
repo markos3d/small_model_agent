@@ -8,8 +8,8 @@
   "task_id": "customer-filtering",
   "runner_configuration": {
     "model_checkpoint": {
-      "repository_id": "Qwen/Qwen3.5-27B",
-      "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654"
+      "repository_id": "unsloth/Qwen3.8-27B-NVFP4",
+      "revision": "7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108"
     },
     "generation": {
       "strategy": "greedy",

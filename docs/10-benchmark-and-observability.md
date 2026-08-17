@@ -221,9 +221,10 @@ or rendering behavior.
 
 The immutable deterministic `canonical_user_prompt_only_run_specification`
 version 1 contract prepares exactly one future invocation from a successful
-user-prompt-only baseline input. The model weights are `Qwen/Qwen3.5-27B` at
+user-prompt-only baseline input. The model weights are
+`unsloth/Qwen3.8-27B-NVFP4` at
 immutable Hugging Face revision
-`fc05daec18b0a78c049392ed2e771dde82bdf654`; this identity is deliberately
+`7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108`; this identity is deliberately
 separate from the tokenizer artifact digest. The invocation contains no system
 message, records system-prompt absence as `null`, and contains exactly one
 `user` message whose content is the unchanged baseline input. Greedy decoding,
@@ -257,6 +258,21 @@ is exercised only by a deterministic injected test double and adds no
 production adapter, model or weights access, transport, persistence, trace,
 report, CLI, retry, fallback, recovery, truncation, omission, reallocation, or
 context-rendering connection.
+
+The immutable `canonical_user_prompt_only_invocation_result_set` version 1
+contract collects exactly one successful canonical invocation result for every
+task of one explicitly supplied suite. Each explicit task binding must match
+the task reached through its preserved invocation, run-specification,
+baseline-input, and task-preparation chain. The set rejects duplicate, missing,
+unknown, mismatched, noncanonical, and disconnected evidence, then exposes
+bindings in canonical suite task order. Each decoder chain must point to the
+exact supplied suite object and matching task object, use the
+`user_prompt_only` baseline, and retain the exact pinned Qwen3.8 checkpoint.
+All nested results, preparations, loader bytes, decoder results, tasks,
+repository pins, and expected evidence remain unchanged and identity-preserved.
+Failures belong to a later execution-attempt set. Runtime identity, elapsed
+time, token counts, and stop reasons remain future observations. The set is
+purely in memory and performs no runner invocation.
 
 ### Model result
 

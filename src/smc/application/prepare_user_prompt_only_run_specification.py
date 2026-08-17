@@ -13,7 +13,7 @@ from smc.domain.user_prompt_only_baseline_input_preparation import (
 )
 from smc.domain.user_prompt_only_run_specification import (
     CANONICAL_USER_PROMPT_ONLY_RUN_SPECIFICATION_V1,
-    QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
+    QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
     InvocationMessage,
     InvocationMessageRole,
     UserPromptOnlyExecutableRunnerConfiguration,
@@ -43,7 +43,7 @@ class DeterministicUserPromptOnlyRunSpecificationPreparer:
         if not isinstance(preparation, UserPromptOnlyBaselineInputPreparationSuccess):
             return preparation
 
-        if runner_configuration != QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION:
+        if runner_configuration != QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION:
             return UserPromptOnlyRunSpecificationFailure(
                 format_identity=CANONICAL_USER_PROMPT_ONLY_RUN_SPECIFICATION_V1,
                 outcome=UserPromptOnlyRunSpecificationOutcome.FAILED,

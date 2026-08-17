@@ -35,9 +35,9 @@ class ModelCheckpointIdentity(BaseModel):
     revision: str = Field(pattern=r"^[0-9a-f]{40}$", strict=True)
 
 
-QWEN35_27B_CHECKPOINT = ModelCheckpointIdentity(
-    repository_id="Qwen/Qwen3.5-27B",
-    revision="fc05daec18b0a78c049392ed2e771dde82bdf654",
+QWEN38_27B_NVFP4_CHECKPOINT = ModelCheckpointIdentity(
+    repository_id="unsloth/Qwen3.8-27B-NVFP4",
+    revision="7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108",
 )
 
 
@@ -55,7 +55,7 @@ class DeterministicGenerationConfiguration(BaseModel):
     enable_thinking: bool = Field(strict=True)
 
 
-QWEN35_27B_DETERMINISTIC_GENERATION = DeterministicGenerationConfiguration(
+QWEN38_27B_NVFP4_DETERMINISTIC_GENERATION = DeterministicGenerationConfiguration(
     strategy=DeterministicGenerationStrategy.GREEDY,
     max_new_tokens=32_768,
     enable_thinking=True,
@@ -71,9 +71,11 @@ class UserPromptOnlyExecutableRunnerConfiguration(BaseModel):
     generation: DeterministicGenerationConfiguration
 
 
-QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION = UserPromptOnlyExecutableRunnerConfiguration(
-    model_checkpoint=QWEN35_27B_CHECKPOINT,
-    generation=QWEN35_27B_DETERMINISTIC_GENERATION,
+QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION = (
+    UserPromptOnlyExecutableRunnerConfiguration(
+        model_checkpoint=QWEN38_27B_NVFP4_CHECKPOINT,
+        generation=QWEN38_27B_NVFP4_DETERMINISTIC_GENERATION,
+    )
 )
 
 
@@ -118,7 +120,7 @@ class UserPromptOnlyRunSpecificationSuccess(BaseModel):
             self.outcome,
             UserPromptOnlyRunSpecificationOutcome.SUCCEEDED,
         )
-        if self.runner_configuration != QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION:
+        if self.runner_configuration != QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION:
             raise ValueError("run specification success requires the supported configuration")
         expected_messages = (
             InvocationMessage(
@@ -151,7 +153,7 @@ class UserPromptOnlyRunSpecificationFailure(BaseModel):
         )
         if self.reason is not UserPromptOnlyRunSpecificationFailureReason.UNSUPPORTED_CONFIGURATION:
             raise ValueError("run specification failure requires the supported reason")
-        if self.runner_configuration == QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION:
+        if self.runner_configuration == QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION:
             raise ValueError(
                 "unsupported configuration evidence requires a noncanonical configuration"
             )

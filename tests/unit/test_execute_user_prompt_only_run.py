@@ -26,7 +26,7 @@ from smc.domain.user_prompt_only_invocation_result import (
     UserPromptOnlyInvocationSuccess,
 )
 from smc.domain.user_prompt_only_run_specification import (
-    QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
+    QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
     ModelCheckpointIdentity,
     UserPromptOnlyRunSpecificationFailure,
     UserPromptOnlyRunSpecificationSuccess,
@@ -68,7 +68,7 @@ def _run_specification() -> UserPromptOnlyRunSpecificationSuccess:
     baseline_input = _baseline_input()
     result = DeterministicUserPromptOnlyRunSpecificationPreparer().prepare(
         baseline_input,
-        QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
+        QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
     )
     assert isinstance(result, UserPromptOnlyRunSpecificationSuccess)
     return result
@@ -156,10 +156,10 @@ def test_all_upstream_failures_pass_through_without_runner_access(tmp_path: Path
             raise AssertionError("upstream failure must not invoke runner")
 
     unsupported_baseline = _baseline_input(BenchmarkBaselineIdentity.AGENTS_MD)
-    unsupported_configuration = QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION.model_copy(
+    unsupported_configuration = QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION.model_copy(
         update={
             "model_checkpoint": ModelCheckpointIdentity(
-                repository_id="Qwen/Qwen3.5-27B",
+                repository_id="unsloth/Qwen3.8-27B-NVFP4",
                 revision="0" * 40,
             )
         }

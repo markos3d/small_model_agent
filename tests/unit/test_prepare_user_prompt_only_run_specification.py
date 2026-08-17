@@ -25,7 +25,7 @@ from smc.domain.user_prompt_only_baseline_input_preparation import (
 )
 from smc.domain.user_prompt_only_run_specification import (
     CANONICAL_USER_PROMPT_ONLY_RUN_SPECIFICATION_V1,
-    QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
+    QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
     DeterministicGenerationConfiguration,
     DeterministicGenerationStrategy,
     InvocationMessage,
@@ -66,7 +66,7 @@ def test_prepares_exact_user_message_and_preserves_complete_source_chain() -> No
 
     result = DeterministicUserPromptOnlyRunSpecificationPreparer().prepare(
         baseline_input,
-        QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
+        QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
     )
 
     assert isinstance(result, UserPromptOnlyRunSpecificationSuccess)
@@ -76,7 +76,7 @@ def test_prepares_exact_user_message_and_preserves_complete_source_chain() -> No
     assert result.source_preparation.source_preparation.selected_task.prompt == (
         result.messages[0].content
     )
-    assert result.runner_configuration is QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION
+    assert result.runner_configuration is QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION
     assert result.system_prompt is None
     assert result.messages == (
         InvocationMessage(
@@ -99,7 +99,7 @@ def test_noncanonical_configuration_returns_closed_failure() -> None:
     assert isinstance(baseline_input, UserPromptOnlyBaselineInputPreparationSuccess)
     unsupported = UserPromptOnlyExecutableRunnerConfiguration(
         model_checkpoint=ModelCheckpointIdentity(
-            repository_id="Qwen/Qwen3.5-27B",
+            repository_id="unsloth/Qwen3.8-27B-NVFP4",
             revision="0" * 40,
         ),
         generation=DeterministicGenerationConfiguration(
@@ -128,7 +128,7 @@ def test_all_upstream_failures_pass_through_unchanged(tmp_path: Path) -> None:
     assert (
         preparer.prepare(
             unsupported_baseline,
-            QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
+            QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
         )
         is unsupported_baseline
     )
@@ -140,7 +140,7 @@ def test_all_upstream_failures_pass_through_unchanged(tmp_path: Path) -> None:
     )
     assert isinstance(task_failure, BenchmarkTaskPreparationFailure)
     assert (
-        preparer.prepare(task_failure, QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION)
+        preparer.prepare(task_failure, QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION)
         is task_failure
     )
 
@@ -155,7 +155,7 @@ def test_all_upstream_failures_pass_through_unchanged(tmp_path: Path) -> None:
     )
     assert isinstance(decoder_failure, BenchmarkSuiteJsonDecodingFailure)
     assert (
-        preparer.prepare(decoder_failure, QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION)
+        preparer.prepare(decoder_failure, QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION)
         is decoder_failure
     )
 
@@ -165,7 +165,7 @@ def test_contract_is_closed_immutable_and_rejects_discontinuity() -> None:
     assert isinstance(baseline_input, UserPromptOnlyBaselineInputPreparationSuccess)
     result = DeterministicUserPromptOnlyRunSpecificationPreparer().prepare(
         baseline_input,
-        QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
+        QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
     )
     assert isinstance(result, UserPromptOnlyRunSpecificationSuccess)
 
@@ -176,7 +176,7 @@ def test_contract_is_closed_immutable_and_rejects_discontinuity() -> None:
             format_identity=CANONICAL_USER_PROMPT_ONLY_RUN_SPECIFICATION_V1,
             outcome=UserPromptOnlyRunSpecificationOutcome.SUCCEEDED,
             source_preparation=baseline_input,
-            runner_configuration=QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
+            runner_configuration=QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
             system_prompt=None,
             messages=(InvocationMessage(role=InvocationMessageRole.USER, content="changed"),),
         )

@@ -18,7 +18,7 @@ from smc.domain.user_prompt_only_baseline_input_preparation import (
     UserPromptOnlyBaselineInputPreparationSuccess,
 )
 from smc.domain.user_prompt_only_run_specification import (
-    QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
+    QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
     UserPromptOnlyRunSpecificationSuccess,
 )
 
@@ -43,7 +43,7 @@ def test_versioned_user_prompt_only_run_specification_contract() -> None:
 
     result = DeterministicUserPromptOnlyRunSpecificationPreparer().prepare(
         baseline_input,
-        QWEN35_27B_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
+        QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
     )
 
     assert isinstance(result, UserPromptOnlyRunSpecificationSuccess)

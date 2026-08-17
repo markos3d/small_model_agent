@@ -761,8 +761,8 @@ stored-context, explain-context, Markdown, and rendering behavior remain absent.
 The adjacent immutable deterministic
 `canonical_user_prompt_only_run_specification` version 1 result now describes
 exactly one future invocation from that successful baseline input. It pins
-`Qwen/Qwen3.5-27B` weights at immutable Hugging Face revision
-`fc05daec18b0a78c049392ed2e771dde82bdf654`, independently of the existing
+`unsloth/Qwen3.8-27B-NVFP4` weights at immutable Hugging Face revision
+`7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108`, independently of the existing
 tokenizer digest. Its only message has role `user` and the exact unchanged
 baseline input as content; absent system input is represented explicitly as
 `system_prompt: null` and by having no system-role message. Generation is
@@ -791,6 +791,20 @@ identity and version, elapsed time, token counts, and stop reasons remain future
 observations. Only a deterministic in-memory test double exercises this seam;
 no production adapter, model, weights, tokenizer, transport, persistence,
 trace, report, CLI, context, retry, fallback, or recovery behavior is added.
+
+The immutable `canonical_user_prompt_only_invocation_result_set` version 1
+contract now binds exactly one successful canonical invocation result to every
+task of one explicitly supplied `BenchmarkSuite`. Bindings derive task identity
+from the preserved result source chain, reject duplicate, missing, unknown,
+mismatched, and disconnected evidence, and are reordered to the suite's
+canonical task order. Every chain must preserve the supplied suite and matching
+task objects, the `user_prompt_only` baseline, and the exact immutable
+`unsloth/Qwen3.8-27B-NVFP4` checkpoint revision. The set retains all existing
+invocation, run-specification, preparation, loader-byte, decoder, task,
+repository-pin, and expected-evidence objects by identity. Runner failures are
+reserved for a later execution-attempt set; runtime identity, elapsed time,
+token counts, and stop reasons remain future observations. Construction is
+purely in memory and never invokes a runner.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

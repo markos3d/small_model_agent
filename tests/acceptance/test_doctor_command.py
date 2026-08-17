@@ -1,3 +1,4 @@
+import gc
 import json
 import logging
 import shutil
@@ -21,9 +22,12 @@ EXPECTED_ORDER = [
     "configured-repository-root",
     "runtime-directory",
     "sqlite-path",
+    "benchmark-traces-path",
     "sqlite-runtime",
     "sqlite-initialization",
     "sqlite-schema",
+    "benchmark-traces-initialization",
+    "benchmark-traces-schema",
     "repository-traversal",
     "configured-stacks",
     "deferred-providers",
@@ -172,7 +176,7 @@ def test_unwritable_runtime_and_sqlite_parent_fail_where_testable(
     assert result.exit_code == 1
     payload = json.loads(result.stdout)
     failed_names = {check["name"] for check in payload["checks"] if check["status"] == "failed"}
-    assert {"runtime-directory", "sqlite-path"} <= failed_names
+    assert {"runtime-directory", "sqlite-path", "benchmark-traces-path"} <= failed_names
 
 
 def test_missing_configured_sqlite_parent_and_database_fail(tmp_path: Path) -> None:
@@ -190,6 +194,24 @@ def test_missing_configured_sqlite_parent_and_database_fail(tmp_path: Path) -> N
     statuses = {check["name"]: check["status"] for check in payload["checks"]}
     assert statuses["sqlite-path"] == "failed"
     assert statuses["sqlite-schema"] == "failed"
+
+
+def test_missing_benchmark_trace_database_fails_doctor(tmp_path: Path) -> None:
+    assert runner.invoke(app, ["init", str(tmp_path)]).exit_code == 0
+    gc.collect()
+    (tmp_path / ".smc/benchmark-traces.db").unlink()
+
+    result = runner.invoke(app, ["doctor", str(tmp_path), "--format", "json"])
+
+    assert result.exit_code == 1
+    payload = json.loads(result.stdout)
+    statuses = {check["name"]: check["status"] for check in payload["checks"]}
+    assert statuses["benchmark-traces-path"] == "passed"
+    assert statuses["benchmark-traces-schema"] == "failed"
+    failure = next(
+        check for check in payload["checks"] if check["name"] == "benchmark-traces-schema"
+    )
+    assert "smc init" in failure["corrective_action"]
 
 
 def test_logs_do_not_corrupt_doctor_json(

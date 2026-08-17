@@ -54,6 +54,7 @@ class YamlConfigurationProbe:
         resolved = DiagnosticConfiguration(
             project_root=config.project.root,
             sqlite_path=config.storage.path,
+            benchmark_traces_path=config.storage.benchmark_traces_path,
             stacks=tuple(config.project.stacks),
             max_file_size_bytes=config.scan.max_file_size_bytes,
             allow_internal_symlinks=config.scan.allow_internal_symlinks,
@@ -76,8 +77,9 @@ class YamlConfigurationProbe:
                     name="resolved-paths",
                     status=DiagnosticStatus.PASSED,
                     message=(
-                        f"Resolved repository root {resolved.project_root} and SQLite path "
-                        f"{resolved.sqlite_path}"
+                        f"Resolved repository root {resolved.project_root}, SQLite path "
+                        f"{resolved.sqlite_path}, and benchmark trace database path "
+                        f"{resolved.benchmark_traces_path}"
                     ),
                 ),
                 DiagnosticCheck(

@@ -52,6 +52,7 @@ class DiagnosticFailureKind(StrEnum):
 class DiagnosticConfiguration:
     project_root: Path
     sqlite_path: Path
+    benchmark_traces_path: Path
     stacks: tuple[str, ...]
     max_file_size_bytes: int
     allow_internal_symlinks: bool

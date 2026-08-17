@@ -18,6 +18,7 @@ class LocalEnvironmentProbe:
                     self._repository_root_check(configuration.project_root),
                     self._runtime_directory_check(configuration.project_root),
                     self._sqlite_path_check(configuration.sqlite_path),
+                    self._benchmark_traces_path_check(configuration.benchmark_traces_path),
                     self._traversal_check(configuration.project_root),
                 )
             )
@@ -92,13 +93,17 @@ class LocalEnvironmentProbe:
         )
 
     @staticmethod
-    def _sqlite_path_check(path: Path) -> DiagnosticCheck:
+    def _database_path_is_ready(path: Path) -> bool:
         parent = path.parent
         parent_ready = parent.is_dir() and os.access(parent, os.R_OK) and os.access(parent, os.W_OK)
         path_ready = not path.exists() or (
             path.is_file() and os.access(path, os.R_OK) and os.access(path, os.W_OK)
         )
-        supported = parent_ready and path_ready
+        return parent_ready and path_ready
+
+    @staticmethod
+    def _sqlite_path_check(path: Path) -> DiagnosticCheck:
+        supported = LocalEnvironmentProbe._database_path_is_ready(path)
         return DiagnosticCheck(
             name="sqlite-path",
             status=DiagnosticStatus.PASSED if supported else DiagnosticStatus.FAILED,
@@ -111,6 +116,27 @@ class LocalEnvironmentProbe:
                 None
                 if supported
                 else "Set `storage.path` to a database file in a readable, writable directory."
+            ),
+        )
+
+    @staticmethod
+    def _benchmark_traces_path_check(path: Path) -> DiagnosticCheck:
+        supported = LocalEnvironmentProbe._database_path_is_ready(path)
+        return DiagnosticCheck(
+            name="benchmark-traces-path",
+            status=DiagnosticStatus.PASSED if supported else DiagnosticStatus.FAILED,
+            message=(
+                f"Benchmark trace database path and parent are accessible: {path}"
+                if supported
+                else f"Benchmark trace database path or its parent is inaccessible: {path}"
+            ),
+            corrective_action=(
+                None
+                if supported
+                else (
+                    "Set `storage.benchmark_traces_path` to a database file in a "
+                    "readable, writable directory."
+                )
             ),
         )
 

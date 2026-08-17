@@ -29,7 +29,14 @@ class _ConfigurationProbe:
         status = DiagnosticStatus.FAILED if self._failed else DiagnosticStatus.PASSED
         configuration = None
         if not self._failed:
-            configuration = DiagnosticConfiguration(root, root / ".smc/smc.db", (), 1, True)
+            configuration = DiagnosticConfiguration(
+                root,
+                root / ".smc/smc.db",
+                root / ".smc/benchmark-traces.db",
+                (),
+                1,
+                True,
+            )
         return ConfigurationDiagnosticResult(
             (_check("configuration-file", status),),
             configuration,

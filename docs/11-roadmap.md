@@ -1060,6 +1060,25 @@ field, the ordering entries, and their tests are the next slice, while
 timestamps, lifecycle, retention, retry, recovery, report, and CLI behavior
 remain future slices.
 
+The accepted benchmark trace database diagnostics are now implemented at the
+existing seams. `DiagnosticConfiguration` carries the resolved
+`benchmark_traces_path` beside the artifact-index path and the
+`resolved-paths` message reports it. The environment probe emits
+`benchmark-traces-path` beside `sqlite-path` through the shared
+database-path accessibility predicate. The SQLite probe emits
+`benchmark-traces-initialization` over a fresh throwaway database built by
+the production store's packaged benchmark migrations and
+`benchmark-traces-schema` over one read-only connection through the shared
+schema-inspection core, parameterized by the benchmark lineage version and
+the closed ADR-0022 expected-table set, with the fixed corrective actions.
+`DiagnoseProject` orders each new check immediately after its
+artifact-index counterpart. Unit, integration, and acceptance tests cover
+the widened configuration evidence, the passing post-init report order, the
+missing-database, newer-schema, and missing-table failures, read-only
+inspection, and the independence of the two lineages' version disciplines.
+Timestamps, lifecycle, retention, retry, recovery, report, and CLI behavior
+remain future slices.
+
 Commands:
 
 ```bash

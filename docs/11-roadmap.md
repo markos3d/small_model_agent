@@ -857,8 +857,15 @@ trace storage, report, or CLI behavior.
 Remaining Phase 5 work includes the other three baseline runners, baseline and
 model-result trace evidence, trace-storage identity and persistence semantics,
 the human scoring sheet, report generation, and the existing decision gate.
-The exact trace/run identity and persistence boundary remains the next hard
-architectural decision; it is not silently selected by this in-memory set.
+The accepted version 1 trace identity assigns one explicitly supplied `run_id`
+to one complete suite execution under one baseline. A task trace is identified
+by `(run_id, task_id)`, while suite, baseline, repository revision, attempt,
+observation, and model identity remain derived from preserved canonical source
+evidence. The immutable `canonical_user_prompt_only_trace` version 1 contract
+now preserves one exact attempt and its exact observation under that key,
+rejecting disconnected or noncanonical evidence without runner, filesystem,
+aggregation, persistence, report, or CLI behavior. Trace-set and persistence
+semantics remain the next slices.
 
 Commands:
 

@@ -1,0 +1,21 @@
+{
+  "format_identity": {
+    "name": "canonical_user_prompt_only_trace",
+    "version": 1
+  },
+  "run_id": "suite-run-001",
+  "task_id": "customer-filtering",
+  "trace_key": [
+    "suite-run-001",
+    "customer-filtering"
+  ],
+  "suite_id": "phase5-core",
+  "baseline": "user_prompt_only",
+  "repository_revision": "abc123",
+  "attempt_outcome": "succeeded",
+  "observation_format_identity": {
+    "name": "canonical_user_prompt_only_runtime_observation",
+    "version": 1
+  },
+  "identity_preserved": true
+}

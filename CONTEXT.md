@@ -24,3 +24,13 @@ _Avoid_: Markdown serialization, Markdown fallback, shared format accounting
 The JSON-specific estimate and budget-fit evidence for one complete exact
 independent JSON context representation.
 _Avoid_: Markdown accounting, section-estimate sum, shared format accounting
+
+**Benchmark suite run**:
+One explicitly identified execution of every task in one benchmark suite under
+one baseline; its run ID groups the task traces produced by that execution.
+_Avoid_: Task attempt, task session, suite definition
+
+**Task trace**:
+The immutable evidence for one task attempt and its exact runtime observation
+within one benchmark suite run, identified by run ID and task ID together.
+_Avoid_: Runtime observation, suite trace, stored context packet

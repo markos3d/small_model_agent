@@ -333,6 +333,17 @@ aggregation, persistence, trace storage, reporting, or CLI work. Baseline trace
 identity, model-result evidence, storage, human scoring, and reporting remain
 future Phase 5 boundaries.
 
+The immutable `canonical_user_prompt_only_trace` version 1 contract records one
+task trace within one explicitly identified benchmark suite run. The caller
+supplies the run ID as new trace evidence; the task ID is derived only from the
+unchanged execution attempt, making `(run_id, task_id)` the trace key. The trace
+preserves the exact already-created attempt and runtime observation by object
+identity and requires the observation to point to that same attempt. All suite,
+baseline, repository-revision, model, invocation, and runtime evidence remains
+nested source evidence rather than duplicated trace fields. Construction is
+purely in memory and adds no runner, clock, tokenization, model, filesystem,
+aggregation, persistence, storage, reporting, or CLI work.
+
 ### Model result
 
 - plan correctness

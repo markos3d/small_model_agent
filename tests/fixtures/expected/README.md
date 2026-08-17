@@ -365,3 +365,9 @@ projection.
 storable payload boundary over that exact context explanation. It preserves the
 complete explanation and nested chain without adding persistence identifiers,
 timestamps, lifecycle state, storage fields, rendering, or database behavior.
+
+`phase5-user-prompt-only-trace-v1.json` records one immutable task trace within
+an explicitly identified benchmark suite run. It projects the `(run_id,
+task_id)` key and source-derived suite, baseline, repository revision, attempt,
+and observation identities while the contract preserves the exact supplied
+attempt, observation, and complete nested evidence by object identity.

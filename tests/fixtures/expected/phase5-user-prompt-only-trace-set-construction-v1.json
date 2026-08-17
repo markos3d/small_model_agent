@@ -1,0 +1,32 @@
+{
+  "trace_set_format_identity": {
+    "name": "canonical_user_prompt_only_trace_set",
+    "version": 1
+  },
+  "run_id": "suite-run-001",
+  "task_ids": [
+    "customer-filtering",
+    "invoice-query"
+  ],
+  "trace_keys": [
+    [
+      "suite-run-001",
+      "customer-filtering"
+    ],
+    [
+      "suite-run-001",
+      "invoice-query"
+    ]
+  ],
+  "attempt_outcomes": [
+    "succeeded",
+    "failed"
+  ],
+  "identity_preserved": true,
+  "failure_format_identity": {
+    "name": "canonical_user_prompt_only_trace_construction",
+    "version": 1
+  },
+  "failure_outcome": "failed",
+  "failure_reason": "invalid_run_id"
+}

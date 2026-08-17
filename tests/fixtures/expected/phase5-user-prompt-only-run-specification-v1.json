@@ -1,0 +1,27 @@
+{
+  "format_identity": {
+    "name": "canonical_user_prompt_only_run_specification",
+    "version": 1
+  },
+  "outcome": "succeeded",
+  "baseline_identity": "user_prompt_only",
+  "task_id": "customer-filtering",
+  "runner_configuration": {
+    "model_checkpoint": {
+      "repository_id": "Qwen/Qwen3.5-27B",
+      "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654"
+    },
+    "generation": {
+      "strategy": "greedy",
+      "max_new_tokens": 32768,
+      "enable_thinking": true
+    }
+  },
+  "system_prompt": null,
+  "messages": [
+    {
+      "role": "user",
+      "content": "Add server-side filtering to the customer table."
+    }
+  ]
+}

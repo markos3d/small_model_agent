@@ -758,6 +758,27 @@ execution, model, checkout, discovery, additional loading, persistence, trace,
 report, CLI, retry, fallback, recovery, truncation, omission, reallocation,
 stored-context, explain-context, Markdown, and rendering behavior remain absent.
 
+The adjacent immutable deterministic
+`canonical_user_prompt_only_run_specification` version 1 result now describes
+exactly one future invocation from that successful baseline input. It pins
+`Qwen/Qwen3.5-27B` weights at immutable Hugging Face revision
+`fc05daec18b0a78c049392ed2e771dde82bdf654`, independently of the existing
+tokenizer digest. Its only message has role `user` and the exact unchanged
+baseline input as content; absent system input is represented explicitly as
+`system_prompt: null` and by having no system-role message. Generation is
+closed to greedy decoding, thinking enabled, and at most 32,768 new tokens.
+Any other well-formed runner configuration returns closed
+`unsupported_configuration` evidence, while baseline-input, task-preparation,
+and decoder failures pass through unchanged. The native 262,144-token model
+context remains checkpoint metadata rather than a run override. Provider,
+transport, adapter mapping, tokenizer and chat-template execution,
+context-window enforcement, timeouts, hardware, dtype or quantization,
+batching, stop-token mechanics, output capture, and all model execution remain
+future runtime behavior. This slice adds none of the previously excluded
+checkout, discovery, loading, context, persistence, trace, report, CLI, retry,
+fallback, recovery, truncation, omission, reallocation, stored-context,
+explain-context, Markdown, or rendering behavior.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

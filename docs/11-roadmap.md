@@ -743,6 +743,23 @@ identity. Other successful baseline identities return closed unsupported
 evidence. System prompts, repository content, context, and all executable-runner
 configuration remain absent and future work. No baseline or model is executed.
 
+The immutable deterministic `canonical_user_prompt_only_run_specification`
+version 1 contract is now complete. It preserves that entire successful input
+preparation chain and describes exactly one future invocation of
+`Qwen/Qwen3.5-27B` weights pinned to Hugging Face revision
+`fc05daec18b0a78c049392ed2e771dde82bdf654`. The tokenizer digest is not used as
+a weights identity. System-prompt absence is explicit and the invocation has
+only one `user` message with the unchanged task prompt. The closed generation
+configuration uses greedy decoding, enables thinking, and limits output to
+32,768 new tokens; the native 262,144-token context remains checkpoint
+metadata. Unsupported well-formed configuration returns closed evidence, and
+all existing baseline-input, task-preparation, and decoder failures pass
+through unchanged. Adapter and runtime mapping, transport, tokenization,
+chat-template execution, context-limit enforcement, timeouts, hardware,
+numeric representation, batching, stopping, response capture, observation,
+persistence, and model execution remain future work. No other Phase 5 or
+context behavior is connected.
+
 Commands:
 
 ```bash

@@ -219,6 +219,27 @@ construction, persistence, trace, report, CLI, retry, fallback, recovery,
 truncation, omission, reallocation, stored-context, explain-context, Markdown,
 or rendering behavior.
 
+The immutable deterministic `canonical_user_prompt_only_run_specification`
+version 1 contract prepares exactly one future invocation from a successful
+user-prompt-only baseline input. The model weights are `Qwen/Qwen3.5-27B` at
+immutable Hugging Face revision
+`fc05daec18b0a78c049392ed2e771dde82bdf654`; this identity is deliberately
+separate from the tokenizer artifact digest. The invocation contains no system
+message, records system-prompt absence as `null`, and contains exactly one
+`user` message whose content is the unchanged baseline input. Greedy decoding,
+thinking enabled, and a 32,768-new-token output bound are the complete runner
+configuration. The model's native 262,144-token context remains checkpoint
+metadata. Any noncanonical well-formed configuration produces closed
+`unsupported_configuration` evidence. Baseline-input, task-preparation, and
+decoder failures pass through unchanged. Provider and transport selection,
+adapter parameter mapping, tokenizer and chat-template execution,
+context-window enforcement, timeouts, hardware, dtype and quantization,
+batching, stop-token mechanics, response capture, observations, and execution
+remain future runtime behavior. No checkout, discovery, loading, context
+construction, persistence, trace, report, CLI, retry, fallback, recovery,
+truncation, omission, reallocation, stored-context, explain-context, Markdown,
+or rendering connection is added.
+
 ### Model result
 
 - plan correctness

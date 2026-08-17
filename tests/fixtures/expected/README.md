@@ -51,6 +51,13 @@ loader-byte, decoder, suite, task, repository-pin, expected-evidence, and
 baseline-identity source chain unchanged. It adds no system prompt, repository
 content, context, runner configuration, execution, persistence, or rendering.
 
+`phase5-user-prompt-only-run-specification-v1.json` records the stable public
+shape of one successful deterministic run specification prepared from that
+baseline input. It pins the exact Qwen3.5-27B weights revision, greedy generation
+with its output bound and thinking mode, explicit system-prompt absence, and one
+unchanged user message. It executes no model and adds no adapter, runtime,
+observation, persistence, trace, report, CLI, or context behavior.
+
 `phase5-benchmark-observation-set-v1.json` records the immutable deterministic
 in-memory retrieval-observation-set contract for one explicitly supplied suite.
 It binds exactly one unchanged `BenchmarkRetrievalObservation` to every suite

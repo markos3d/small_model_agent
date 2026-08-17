@@ -41,12 +41,21 @@ class UserPromptOnlyTraceSet(BaseModel):
 
     @model_validator(mode="after")
     def validate_contract(self) -> UserPromptOnlyTraceSet:
-        validate_canonical_user_prompt_only_trace_set(self)
+        _validate_user_prompt_only_trace_set(self, canonicalize=True)
         return self
 
 
 def validate_canonical_user_prompt_only_trace_set(trace_set: UserPromptOnlyTraceSet) -> None:
     """Fail closed unless a suite run retains exactly one trace per observation."""
+
+    _validate_user_prompt_only_trace_set(trace_set, canonicalize=False)
+
+
+def _validate_user_prompt_only_trace_set(
+    trace_set: UserPromptOnlyTraceSet,
+    *,
+    canonicalize: bool,
+) -> None:
 
     if trace_set.format_identity != CANONICAL_USER_PROMPT_ONLY_TRACE_SET_V1:
         raise ValueError("user-prompt-only trace set requires the supported format identity")
@@ -73,4 +82,7 @@ def validate_canonical_user_prompt_only_trace_set(trace_set: UserPromptOnlyTrace
         if trace.source_attempt is not observation.source_attempt:
             raise ValueError("user-prompt-only trace set must preserve its matching attempt")
 
-    object.__setattr__(trace_set, "traces", canonical_traces)
+    if not canonicalize and trace_set.traces != canonical_traces:
+        raise ValueError("user-prompt-only trace set requires canonical trace order")
+    if canonicalize:
+        object.__setattr__(trace_set, "traces", canonical_traces)

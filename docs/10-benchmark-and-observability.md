@@ -355,6 +355,16 @@ attempt, observation, trace, and all nested evidence remain unchanged and
 object-identity-preserved. It performs no aggregation, persistence, storage,
 reporting, runner, clock, tokenization, filesystem, model, or CLI work.
 
+The persistence-neutral trace-storage seam stores and reads only a complete
+canonical user-prompt-only trace set under its run ID. It uses immutable-create
+semantics: creating the exact same object again is idempotent, while a different
+object under an occupied run ID returns closed `already_exists` evidence and
+does not replace the completed run. Reads preserve a found trace set by object
+identity or return closed `not_found`; adapter exceptions and invalid stored
+evidence map to sanitized closed reasons without exception text. The seam adds
+no adapter, SQLite schema, migration, filesystem persistence, timestamp,
+lifecycle, retention, retry, recovery, reporting, or CLI behavior.
+
 ### Model result
 
 - plan correctness

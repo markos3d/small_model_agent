@@ -870,6 +870,12 @@ same-run trace per source observation, rejects incomplete, unknown,
 noncanonical, mixed-run, or disconnected evidence, and exposes traces in
 canonical source task order while preserving the complete source chain by
 object identity. Persistence remains the next slice.
+The persistence-neutral storage seam is now complete for whole trace sets under
+their run IDs. It permits only identity-preserving idempotent create, rejects a
+different object under an occupied ID without replacement, and returns closed
+found, not-found, unavailable, conflict, or invalid-stored-evidence results.
+No production adapter, schema, migration, timestamp, lifecycle, retention,
+retry, recovery, report, or CLI behavior is introduced.
 
 Commands:
 

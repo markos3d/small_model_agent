@@ -376,3 +376,8 @@ attempt, observation, and complete nested evidence by object identity.
 trace set for one complete benchmark suite run. It projects the shared run ID,
 suite ID, canonical task order, per-task trace keys, attempt outcomes, and exact
 trace-to-observation identity continuity without aggregation or persistence.
+
+`phase5-user-prompt-only-trace-storage-v1.json` records the persistence-neutral
+create/read seam over one complete trace set. It projects closed stored/found
+outcomes, run and task identity, and exact object preservation without choosing
+a database, schema, timestamp, lifecycle, replacement, retry, or CLI policy.

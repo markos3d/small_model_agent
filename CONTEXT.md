@@ -49,3 +49,9 @@ _Avoid_: Repository index database, artifact index lineage, shared metadata stor
 A stored trace-set document that no longer decodes canonically or that
 decodes to a different suite run than the one it is stored under.
 _Avoid_: Storage unavailability, absent trace set, repaired document
+
+**Benchmark trace database diagnostics**:
+The read-only `smc doctor` checks that inspect the benchmark trace database
+against its own packaged migration lineage: path accessibility, fresh
+initialization, and exact schema-version and expected-table discipline.
+_Avoid_: Artifact index schema check, shared schema version, evidence repair

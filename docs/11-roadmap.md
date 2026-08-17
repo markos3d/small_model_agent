@@ -1034,6 +1034,32 @@ benchmark schema, and evidence preservation across repeated `smc init`.
 Diagnostics coverage, timestamps, lifecycle, retention, retry, recovery,
 report, and CLI behavior remain future slices.
 
+ADR-0025 now fixes the `smc doctor` diagnostics coverage for the benchmark
+trace database as exactly three checks. `benchmark-traces-path`, beside the
+existing `sqlite-path` in the environment probe, verifies the resolved
+benchmark trace database path and parent accessibility.
+`benchmark-traces-initialization` proves the packaged benchmark migration
+lineage initializes a fresh throwaway database at the supported benchmark
+schema version. `benchmark-traces-schema` verifies, over one read-only
+connection, that the configured file exists with non-empty contiguous
+`schema_version` bookkeeping equal to the supported benchmark lineage
+version exactly, the closed ADR-0022 expected tables, and a passing
+integrity check, failing a missing file toward `smc init` and an
+incompatible schema toward backup plus forward migration. The discipline
+runs only against the separately versioned benchmark lineage, never the
+artifact-index `SCHEMA_VERSION`. `DiagnosticConfiguration` gains the
+resolved `benchmark_traces_path` beside the artifact-index path, the
+`resolved-paths` message additionally reports it, probe port signatures
+stay unchanged, and the fixed report order places the new checks
+immediately after their artifact-index counterparts. Extending
+`sqlite-schema` across both databases, duplicating `sqlite-runtime`,
+warning instead of failing on a missing database, and deferring diagnostics
+are rejected. Diagnostics never create, migrate, repair, or delete stored
+evidence. The decision adds no code: the checks, the configuration-evidence
+field, the ordering entries, and their tests are the next slice, while
+timestamps, lifecycle, retention, retry, recovery, report, and CLI behavior
+remain future slices.
+
 Commands:
 
 ```bash

@@ -877,6 +877,28 @@ found, not-found, unavailable, conflict, or invalid-stored-evidence results.
 No production adapter, schema, migration, timestamp, lifecycle, retention,
 retry, recovery, report, or CLI behavior is introduced.
 
+The `canonical_user_prompt_only_trace_set_json` version 1 serialization
+contract accepted in ADR-0020 is now complete, together with its fail-closed
+`canonical_user_prompt_only_trace_set_json_decoder` version 1 counterpart and
+acceptance-tested round-trip guarantees. One complete version 1 trace set has
+exactly one deterministic compact ASCII UTF-8/LF JSON byte representation. The
+document embeds the shared canonical suite exactly once and records only the
+newly observed per-task free evidence — loader source path, closed invocation
+outcome, and the four runtime-observation evidence unions — in canonical suite
+order; every other chain value, including the immutable
+`unsloth/Qwen3.8-27B-NVFP4` revision
+`7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108` runner configuration, remains fixed
+by the closed version 1 contracts. Serialization fails closed with sanitized
+`noncanonical_trace_set` evidence. Decoding rebuilds one connected trace set
+around one shared suite object so the existing identity validators pass,
+returns closed sanitized failures for BOM, malformed UTF-8 or JSON, duplicate
+keys, unsupported document identities, schema or identity-breaking input, and
+rejects semantically equivalent noncanonical documents while retaining the
+exact canonical replacement bytes. Serialize-then-decode yields an equal
+canonical trace set and decode-then-serialize reproduces the exact canonical
+bytes. No filesystem, storage adapter, SQLite schema, migration, model,
+network, report, retry, fallback, recovery, or CLI behavior is added.
+
 Commands:
 
 ```bash

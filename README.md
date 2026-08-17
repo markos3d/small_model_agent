@@ -779,6 +779,19 @@ checkout, discovery, loading, context, persistence, trace, report, CLI, retry,
 fallback, recovery, truncation, omission, reallocation, stored-context,
 explain-context, Markdown, or rendering behavior.
 
+The adapter-neutral `canonical_user_prompt_only_invocation_result` version 1
+contract now executes exactly one successful canonical run specification
+through an injected runner port. The port receives that exact specification
+and returns immutable source evidence plus exact raw generated text. Success
+preserves the complete run-specification and preparation chain by identity.
+Runner exceptions and inconsistent, missing, invalid, or empty returned output
+become closed failures without exception details; every existing upstream
+failure bypasses runner access and passes through by identity. Runtime/provider
+identity and version, elapsed time, token counts, and stop reasons remain future
+observations. Only a deterministic in-memory test double exercises this seam;
+no production adapter, model, weights, tokenizer, transport, persistence,
+trace, report, CLI, context, retry, fallback, or recovery behavior is added.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

@@ -240,6 +240,24 @@ construction, persistence, trace, report, CLI, retry, fallback, recovery,
 truncation, omission, reallocation, stored-context, explain-context, Markdown,
 or rendering connection is added.
 
+The adapter-neutral `canonical_user_prompt_only_invocation_result` version 1
+contract establishes the first executable runner seam for exactly one
+successful canonical user-prompt-only run specification. Its injected port
+accepts that exact specification and returns immutable response evidence that
+must echo the same specification object plus a non-empty raw output string.
+Success retains the entire run-specification, baseline-input, task-preparation,
+loader-byte, decoder, suite, task, repository-pin, and expected-evidence chain
+by identity. Existing run-specification and preparation failures pass through
+unchanged without runner access. Runner exceptions and inconsistent, missing,
+invalid, or empty outputs produce closed sanitized failure reasons; exception
+text is not retained. Runtime/provider identity and version, elapsed time,
+token counts, stop reasons, and other observations remain deferred because this
+contract records the model output rather than a runtime observation. The seam
+is exercised only by a deterministic injected test double and adds no
+production adapter, model or weights access, transport, persistence, trace,
+report, CLI, retry, fallback, recovery, truncation, omission, reallocation, or
+context-rendering connection.
+
 ### Model result
 
 - plan correctness

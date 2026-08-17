@@ -58,6 +58,14 @@ with its output bound and thinking mode, explicit system-prompt absence, and one
 unchanged user message. It executes no model and adds no adapter, runtime,
 observation, persistence, trace, report, CLI, or context behavior.
 
+`phase5-user-prompt-only-invocation-result-v1.json` records the stable public
+shape of one successful invocation result produced through the adapter-neutral
+runner seam and a deterministic in-memory test double. The result retains the
+exact canonical run specification and its complete preparation chain by
+identity while exposing only the exact raw generated text. It records no
+runtime observation and adds no production adapter, model, weights, transport,
+persistence, trace, report, CLI, or context behavior.
+
 `phase5-benchmark-observation-set-v1.json` records the immutable deterministic
 in-memory retrieval-observation-set contract for one explicitly supplied suite.
 It binds exactly one unchanged `BenchmarkRetrievalObservation` to every suite

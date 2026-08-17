@@ -760,6 +760,21 @@ numeric representation, batching, stopping, response capture, observation,
 persistence, and model execution remain future work. No other Phase 5 or
 context behavior is connected.
 
+The adapter-neutral `canonical_user_prompt_only_invocation_result` version 1
+contract is now complete. An injected runner port accepts exactly one
+successful canonical run specification and returns immutable evidence carrying
+that same specification object and exact raw generated text. A successful
+result preserves the complete upstream source chain by identity. Existing
+run-specification, baseline-input, task-preparation, and decoder failures pass
+through unchanged without invoking the runner. Runner exceptions and
+inconsistent, missing, invalid, or empty output evidence return closed
+sanitized failures. Runtime identity/version, elapsed time, token counts, stop
+reasons, and all other observations remain deferred. Only a deterministic
+in-memory test double exercises the seam; no production adapter, real model,
+weights access, tokenizer, transport, persistence, trace, report, CLI, retry,
+fallback, recovery, truncation, omission, reallocation, stored-context,
+explain-context, Markdown, or context-rendering behavior is added.
+
 Commands:
 
 ```bash

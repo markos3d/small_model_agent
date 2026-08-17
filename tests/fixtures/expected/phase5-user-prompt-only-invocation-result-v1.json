@@ -1,0 +1,9 @@
+{
+  "format_identity": {
+    "name": "canonical_user_prompt_only_invocation_result",
+    "version": 1
+  },
+  "task_id": "customer-filtering",
+  "outcome": "succeeded",
+  "output_text": "A deterministic test-double response."
+}

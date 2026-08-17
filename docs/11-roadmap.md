@@ -987,6 +987,31 @@ configuration, initializer and CLI wiring, packaging force-includes,
 diagnostics, timestamps, lifecycle, retention, retry, recovery, report, and
 CLI behavior remain future slices.
 
+ADR-0024 now fixes the benchmark trace database location, configuration, and
+wiring. The production database is one SQLite file named
+`benchmark-traces.db`, defaulting to `.smc/benchmark-traces.db` under the
+configured project root and never sharing the artifact index file. The
+configuration surface is one defaulted `benchmark_traces_path` field on the
+existing `storage` section, keeping configuration `schema_version` 1,
+rendered in the default configuration, resolved against the project root
+exactly like the artifact index path, and validated fail-closed so the two
+resolved database paths always differ. The initializer mirrors the artifact
+index: `FilesystemProjectWorkspace` gains a second injected initializable
+trace-store factory invoked at the workspace default path and reported as
+created or existing, the composition root supplies the production
+`SQLiteUserPromptOnlyTraceSetStore`, and `smc init` only creates missing
+files and applies forward migrations without ever resetting stored benchmark
+evidence. Every numbered benchmark migration `.sql` receives its own
+explicit wheel force-include entry under the artifact-index packaging
+discipline, beginning with `001_user_prompt_only_trace_sets.sql`. A
+hardcoded unconfigurable path, a new top-level benchmark configuration
+section, and lazy creation on first benchmark write are rejected. The
+decision adds no code: the configuration field, loader resolution and
+equality validation, default rendering, initializer and composition-root
+wiring, packaging entries, and their tests are the next slice, while
+diagnostics coverage, timestamps, lifecycle, retention, retry, recovery,
+report, and CLI behavior remain future slices.
+
 Commands:
 
 ```bash

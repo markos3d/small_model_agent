@@ -826,6 +826,28 @@ evidence. The existing Qwen3.5 tokenizer-estimator contracts remain unchanged;
 their migration to a confirmed Qwen3.8 tokenizer artifact and exact artifact
 digest remains a separate architectural decision.
 
+The immutable `canonical_user_prompt_only_runtime_observation` version 1
+contract now adds the single-attempt observation boundary without invoking a
+runner or inspecting the environment. It retains one already-created
+`UserPromptOnlyTaskExecutionAttempt` and all explicitly supplied runtime,
+elapsed-time, token-count, and termination evidence by identity. Both successful
+and sanitized failed attempts are supported, while upstream failures remain
+outside the boundary and no separate attempt ID is introduced.
+
+The contract records only observable OpenAI-compatible evidence: the protocol,
+API-reported `vllm` identity, and either a matching runtime version plus complete
+opaque `system_fingerprint` or a closed unavailable reason. It infers no provider
+identity. Elapsed time is supplied caller-observed monotonic duration in integer
+milliseconds. Available token counts come only from the complete API `usage`
+triple, must satisfy exact total consistency and the run's generation bound, and
+retain tokenizer identity as `unavailable_from_api`; no tokenizer is invoked.
+Termination is closed to `stop` and `length` with null additional stop detail,
+and `length` remains compatible with a successful non-empty output. Missing or
+failed-attempt evidence uses explicit closed reasons, while inconsistent,
+partial, noncanonical, out-of-bound, or outcome-incompatible evidence is
+rejected. No filesystem or model access, persistence, trace storage, report,
+CLI, or suite-level runtime-observation set is added.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

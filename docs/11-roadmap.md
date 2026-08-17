@@ -813,6 +813,37 @@ separate architectural decision. Remaining Phase 5 work includes the other
 baseline runners, runtime observations, trace storage, human scoring, and
 report generation, subject to the existing decision gate and exclusions.
 
+The adjacent immutable `canonical_user_prompt_only_runtime_observation` version
+1 contract is now complete for exactly one already-created execution attempt.
+It preserves that `UserPromptOnlyTaskExecutionAttempt` and every explicitly
+supplied observation-evidence object by identity, uses the existing suite task
+ID without a separate attempt ID, and accepts both successful and sanitized
+failed attempts. It remains separate from execution evidence, any future trace
+storage, and reporting.
+
+Runtime evidence is limited to the observable OpenAI-compatible API protocol,
+its reported `vllm` identity, and either a complete matching version and opaque
+`system_fingerprint` or a closed unavailable reason; no provider identity is
+inferred. Elapsed time is supplied caller-observed monotonic duration in whole
+milliseconds from zero through the signed 64-bit maximum. Success requires that
+duration, while failure may record that timing was unavailable. Available token
+counts come only from the complete API `usage` triple, require exact
+`total = prompt + generated` consistency and the existing generation bound, and
+retain tokenizer identity as `unavailable_from_api`. Missing usage is explicit
+unavailable evidence, never a local estimate. The Qwen3.5 estimators remain
+unchanged and their Qwen3.8 tokenizer-artifact migration remains separate.
+
+Termination evidence accepts only `stop` and `length` with an explicitly null
+additional `stop_reason`; `length` remains a successful result when the existing
+invocation output is valid and non-empty. Sanitized failures may preserve
+available evidence or use closed failed-attempt unavailable reasons. Unsupported,
+partial, inconsistent, out-of-bound, or outcome-incompatible evidence fails
+closed. The contract performs no runner invocation, timing, tokenization,
+filesystem or model access, persistence, trace storage, report, or CLI behavior.
+The next smallest Phase 5 slice is a task-keyed in-memory runtime-observation set
+over an already-created execution-attempt set; it remains unimplemented until
+this single-attempt boundary has passed complete repository verification.
+
 Commands:
 
 ```bash

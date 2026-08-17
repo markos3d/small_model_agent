@@ -74,6 +74,17 @@ source chains by identity, and pins the exact Qwen3.8 weights revision. It
 performs no invocation and records no runtime identity, elapsed time, token
 counts, stop reasons, persistence, trace, report, CLI, or context behavior.
 
+`phase5-user-prompt-only-runtime-observation-v1.json` records the stable
+projection of explicit OpenAI-compatible runtime evidence for one unchanged
+already-created successful execution attempt. It covers the API-reported vLLM
+version and complete system fingerprint, monotonic caller-observed integer
+milliseconds, internally consistent API usage counts with unavailable tokenizer
+identity, `length` termination with null additional stop detail, and the exact
+Qwen3.8 weights revision retained through the source attempt. The contract also
+supports closed unavailable evidence for sanitized failures, but adds no runner,
+clock, tokenization, filesystem, model, persistence, trace, report, CLI, or
+suite-level observation behavior.
+
 `phase5-benchmark-observation-set-v1.json` records the immutable deterministic
 in-memory retrieval-observation-set contract for one explicitly supplied suite.
 It binds exactly one unchanged `BenchmarkRetrievalObservation` to every suite

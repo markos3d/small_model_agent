@@ -121,6 +121,38 @@ class UserPromptOnlyExecutionAttemptSet(BaseModel):
         return self
 
 
+def validate_canonical_user_prompt_only_execution_attempt(
+    task_attempt: UserPromptOnlyTaskExecutionAttempt,
+) -> None:
+    """Fail closed unless one task binding retains a complete canonical source chain."""
+
+    invocation_result = task_attempt.invocation_result
+    task_preparation = (
+        invocation_result.source_run_specification.source_preparation.source_preparation
+    )
+    load_result = task_preparation.source_load_result
+    decoding_result = load_result.decoding_result
+    if not isinstance(decoding_result, BenchmarkSuiteJsonDecodingSuccess):
+        raise ValueError("execution attempt requires successful decoded suite evidence")
+
+    source_suite = decoding_result.suite
+    if source_suite.format_identity != CANONICAL_BENCHMARK_SUITE_V1:
+        raise ValueError("execution attempt requires a canonical benchmark suite")
+    suite_tasks = source_suite.tasks
+    suite_task_ids = tuple(task.task_id for task in suite_tasks)
+    if len(set(suite_task_ids)) != len(suite_task_ids):
+        raise ValueError("execution attempt requires unique canonical suite task IDs")
+    if suite_task_ids != tuple(sorted(suite_task_ids)) or any(
+        task.format_identity != CANONICAL_BENCHMARK_TASK_V1 for task in suite_tasks
+    ):
+        raise ValueError("execution attempt requires canonical suite tasks")
+
+    matching_tasks = tuple(task for task in suite_tasks if task.task_id == task_attempt.task_id)
+    if len(matching_tasks) != 1 or task_preparation.selected_task is not matching_tasks[0]:
+        raise ValueError("execution attempt must preserve its matching supplied suite task")
+    _validate_source_chain(source_suite, matching_tasks[0], invocation_result)
+
+
 def _validate_source_chain(
     source_suite: BenchmarkSuite,
     suite_task: BenchmarkTask,

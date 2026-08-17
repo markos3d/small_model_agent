@@ -274,6 +274,49 @@ Failures belong to a later execution-attempt set. Runtime identity, elapsed
 time, token counts, and stop reasons remain future observations. The set is
 purely in memory and performs no runner invocation.
 
+The immutable `canonical_user_prompt_only_runtime_observation` version 1
+contract records explicitly supplied runtime evidence for exactly one
+already-created canonical user-prompt-only execution attempt. It preserves the
+complete `UserPromptOnlyTaskExecutionAttempt` object and every supplied evidence
+object by identity and introduces no separate attempt ID beyond the existing
+suite task ID. Both successful and sanitized failed boundary-crossing attempts
+are observable; upstream failures that never crossed the runner boundary remain
+outside this contract.
+
+The API evidence is deliberately limited to what the available OpenAI-compatible
+interface reports. It identifies the protocol as `openai_compatible`, retains
+the API-reported `vllm` runtime identity, and, when present, retains the complete
+opaque `system_fingerprint` plus its matching semantic runtime version. No
+provider identity is inferred. Missing version evidence is represented only by
+the closed `unavailable_from_api` or `unavailable_due_to_failed_attempt` reasons.
+
+Elapsed time is caller-observed monotonic runner duration in whole milliseconds,
+bounded from zero through the signed 64-bit maximum. A successful attempt
+requires elapsed-time evidence; a failed attempt may explicitly record that the
+measurement was unavailable. The contract validates this supplied value and
+performs no timing itself.
+
+Available token counts are the complete `usage.prompt_tokens`,
+`usage.completion_tokens`, and `usage.total_tokens` reported by the
+OpenAI-compatible API. They are non-negative signed-64-bit integers and total
+must equal prompt plus generated counts; generated count may not exceed the
+canonical run's `max_new_tokens`. The tokenizer identity remains explicitly
+`unavailable_from_api`, without changing the existing Qwen3.5 estimators or
+claiming a confirmed Qwen3.8 tokenizer artifact. Missing complete usage is
+closed unavailable evidence rather than a local estimate.
+
+Version 1 accepts only API `finish_reason` values `stop` and `length`, with an
+explicitly null additional `stop_reason`. Both are compatible with a successful
+non-empty invocation result; `length` records the runtime output bound rather
+than changing the invocation outcome to failure. Failed attempts may retain
+available termination evidence or use the closed failed-attempt unavailable
+reason. Other finish reasons, non-null stop details, partial or inconsistent
+counts, invalid bounds, and outcome-inconsistent unavailable reasons fail
+closed. Construction performs no runner invocation, clock access, tokenization,
+filesystem or model access, persistence, trace storage, reporting, or CLI work.
+A suite-level runtime-observation set remains deferred until this single-attempt
+boundary is complete and verified.
+
 ### Model result
 
 - plan correctness

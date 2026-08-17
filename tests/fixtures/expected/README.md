@@ -391,3 +391,10 @@ runtime-observation evidence unions) in canonical suite order — with the
 machine-specific absolute source path replaced by a stable placeholder. All
 other chain values remain fixed by the closed version 1 contracts and are not
 repeated in the document.
+
+`phase5-user-prompt-only-trace-set-json-decoding-v1.json` records the
+fail-closed decoder over those exact canonical bytes. It projects the decoder
+identity, the successful decoding of one value-equal connected trace set whose
+reconstructed chains share one suite object and satisfy the existing identity
+validators, exact input-byte preservation, and the closed noncanonical-document
+failure carrying the exact canonical replacement bytes.

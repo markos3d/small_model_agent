@@ -1,0 +1,21 @@
+{
+  "decoder_identity": {
+    "name": "canonical_user_prompt_only_trace_set_json_decoder",
+    "version": 1
+  },
+  "success_outcome": "succeeded",
+  "run_id": "suite-run-001",
+  "task_ids": [
+    "customer-filtering",
+    "invoice-query"
+  ],
+  "decoded_equals_source_trace_set": true,
+  "identity_relinked": [
+    true,
+    true
+  ],
+  "document_bytes_preserved": true,
+  "noncanonical_outcome": "failed",
+  "noncanonical_reason": "noncanonical_document",
+  "noncanonical_replacement_is_canonical": true
+}

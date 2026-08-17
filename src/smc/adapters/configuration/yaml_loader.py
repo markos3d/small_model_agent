@@ -28,6 +28,14 @@ class YamlConfigLoader:
             storage_path = config.storage.path
             if not storage_path.is_absolute():
                 storage_path = (project_root / storage_path).resolve()
+            benchmark_traces_path = config.storage.benchmark_traces_path
+            if not benchmark_traces_path.is_absolute():
+                benchmark_traces_path = (project_root / benchmark_traces_path).resolve()
+            if benchmark_traces_path == storage_path:
+                raise ConfigurationError(
+                    "benchmark trace database path must differ from the artifact "
+                    f"index path: {benchmark_traces_path}"
+                )
             knowledge_paths = {
                 name: self._resolve_knowledge_path(project_root, path)
                 for name, path in (
@@ -46,7 +54,12 @@ class YamlConfigLoader:
             return config.model_copy(
                 update={
                     "project": config.project.model_copy(update={"root": project_root}),
-                    "storage": config.storage.model_copy(update={"path": storage_path}),
+                    "storage": config.storage.model_copy(
+                        update={
+                            "path": storage_path,
+                            "benchmark_traces_path": benchmark_traces_path,
+                        }
+                    ),
                     "knowledge": config.knowledge.model_copy(update=knowledge_paths),
                     "patterns": pattern_path,
                 }
@@ -64,7 +77,11 @@ class YamlConfigLoader:
                 "root": ".",
                 "stacks": ["angular", "spring", "postgres"],
             },
-            "storage": {"metadata": "sqlite", "path": ".smc/smc.db"},
+            "storage": {
+                "metadata": "sqlite",
+                "path": ".smc/smc.db",
+                "benchmark_traces_path": ".smc/benchmark-traces.db",
+            },
             "scan": {
                 "max_file_size_bytes": 2 * 1024 * 1024,
                 "allow_internal_symlinks": True,

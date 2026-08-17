@@ -21,6 +21,9 @@ from smc.adapters.patterns.proposal_support import FilesystemPatternProposalSupp
 from smc.adapters.patterns.yaml_source import YamlPatternSource
 from smc.adapters.persistence.sqlite_artifact_index import SQLiteArtifactIndex
 from smc.adapters.persistence.sqlite_diagnostics import SQLiteDiagnosticProbe
+from smc.adapters.persistence.sqlite_user_prompt_only_trace_set_store import (
+    SQLiteUserPromptOnlyTraceSetStore,
+)
 from smc.adapters.qwen35_context_json_token_estimator import (
     Qwen35ContextJsonTokenEstimator,
 )
@@ -51,6 +54,7 @@ def build_initialize_project() -> InitializeProject:
     workspace = FilesystemProjectWorkspace(
         config_loader=config_loader,
         index_factory=SQLiteArtifactIndex,
+        trace_store_factory=SQLiteUserPromptOnlyTraceSetStore,
     )
     return InitializeProject(workspace)
 

@@ -18,10 +18,75 @@ def test_default_configuration_round_trips(tmp_path: Path) -> None:
     assert config.scan.max_file_size_bytes == 2 * 1024 * 1024
     assert config.project.root == tmp_path.resolve()
     assert config.storage.path == (tmp_path / ".smc/smc.db").resolve()
+    assert config.storage.benchmark_traces_path == (tmp_path / ".smc/benchmark-traces.db").resolve()
     assert config.knowledge.company == (tmp_path / "knowledge/company").resolve()
     assert config.knowledge.project == (tmp_path / "knowledge/project").resolve()
     assert config.knowledge.stack == (tmp_path / "knowledge/stack").resolve()
     assert config.patterns == (tmp_path / "patterns").resolve()
+
+
+def test_benchmark_trace_database_path_defaults_for_existing_configuration(
+    tmp_path: Path,
+) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text("schema_version: 1\n", encoding="utf-8")
+
+    config = YamlConfigLoader().load(config_path)
+
+    assert config.schema_version == 1
+    assert config.storage.benchmark_traces_path == (tmp_path / ".smc/benchmark-traces.db").resolve()
+
+
+def test_relative_benchmark_trace_database_path_resolves_against_project_root(
+    tmp_path: Path,
+) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "schema_version: 1\nstorage:\n  benchmark_traces_path: evidence/traces.db\n",
+        encoding="utf-8",
+    )
+
+    config = YamlConfigLoader().load(config_path)
+
+    assert config.storage.benchmark_traces_path == (tmp_path / "evidence/traces.db").resolve()
+
+
+def test_absolute_benchmark_trace_database_path_is_preserved(tmp_path: Path) -> None:
+    absolute = (tmp_path / "durable" / "traces.db").resolve()
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        f"schema_version: 1\nstorage:\n  benchmark_traces_path: {absolute.as_posix()}\n",
+        encoding="utf-8",
+    )
+
+    config = YamlConfigLoader().load(config_path)
+
+    assert config.storage.benchmark_traces_path == absolute
+
+
+def test_benchmark_trace_database_path_must_differ_from_artifact_index_path(
+    tmp_path: Path,
+) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "schema_version: 1\nstorage:\n  benchmark_traces_path: .smc/smc.db\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ConfigurationError, match="must differ from the artifact"):
+        YamlConfigLoader().load(config_path)
+
+
+def test_resolved_equality_of_trace_and_index_paths_is_rejected(tmp_path: Path) -> None:
+    absolute = (tmp_path / ".smc" / "smc.db").resolve()
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        f"schema_version: 1\nstorage:\n  benchmark_traces_path: {absolute.as_posix()}\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ConfigurationError, match="must differ from the artifact"):
+        YamlConfigLoader().load(config_path)
 
 
 def test_unknown_configuration_keys_are_rejected(tmp_path: Path) -> None:

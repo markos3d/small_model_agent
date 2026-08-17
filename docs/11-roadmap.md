@@ -1012,6 +1012,28 @@ wiring, packaging entries, and their tests are the next slice, while
 diagnostics coverage, timestamps, lifecycle, retention, retry, recovery,
 report, and CLI behavior remain future slices.
 
+The accepted benchmark trace database location, configuration, and wiring
+are now implemented. `StorageConfig` carries the defaulted
+`benchmark_traces_path` field at `.smc/benchmark-traces.db` under
+configuration `schema_version` 1, the rendered default configuration emits
+the key under `storage`, and the YAML loader resolves a relative value
+against the resolved project root exactly like the artifact index path and
+rejects, fail-closed, a resolved benchmark trace database path equal to the
+resolved artifact index path. `FilesystemProjectWorkspace` accepts a second
+injected initializable trace-store factory, constructs it at the workspace
+default `.smc/benchmark-traces.db` during `smc init`, and reports the file
+as created or existing exactly as `.smc/smc.db` is reported; the composition
+root supplies the production `SQLiteUserPromptOnlyTraceSetStore` as that
+factory, and re-initialization never resets stored benchmark evidence.
+`001_user_prompt_only_trace_sets.sql` has its own wheel force-include entry
+under the artifact-index packaging discipline, with a packaging test
+asserting every packaged migration of both lineages keeps an explicit
+entry. Unit and acceptance tests cover the configuration default, loader
+resolution, path-equality rejection, initializer reporting, migrated
+benchmark schema, and evidence preservation across repeated `smc init`.
+Diagnostics coverage, timestamps, lifecycle, retention, retry, recovery,
+report, and CLI behavior remain future slices.
+
 Commands:
 
 ```bash

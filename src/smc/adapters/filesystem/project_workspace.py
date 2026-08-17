@@ -4,6 +4,7 @@ from pathlib import Path
 from smc.adapters.configuration.yaml_loader import YamlConfigLoader
 from smc.application.dto import InitializeRequest, InitializeResult
 from smc.application.ports.artifact_index import ArtifactIndexPort
+from smc.application.ports.project_workspace import InitializableTraceSetStore
 
 
 class FilesystemProjectWorkspace:
@@ -20,9 +21,11 @@ class FilesystemProjectWorkspace:
         self,
         config_loader: YamlConfigLoader,
         index_factory: Callable[[Path], ArtifactIndexPort],
+        trace_store_factory: Callable[[Path], InitializableTraceSetStore],
     ) -> None:
         self._config_loader = config_loader
         self._index_factory = index_factory
+        self._trace_store_factory = trace_store_factory
 
     def initialize(self, request: InitializeRequest) -> InitializeResult:
         root = request.root.resolve()
@@ -49,6 +52,11 @@ class FilesystemProjectWorkspace:
         database_existed = database_path.exists()
         self._index_factory(database_path).initialize()
         (existing if database_existed else created).append(".smc/smc.db")
+
+        trace_database_path = root / ".smc/benchmark-traces.db"
+        trace_database_existed = trace_database_path.exists()
+        self._trace_store_factory(trace_database_path).initialize()
+        (existing if trace_database_existed else created).append(".smc/benchmark-traces.db")
 
         return InitializeResult(
             root=root,

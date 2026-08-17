@@ -17,6 +17,7 @@ class ProjectConfig(StrictModel):
 class StorageConfig(StrictModel):
     metadata: Literal["sqlite"] = "sqlite"
     path: Path = Path(".smc/smc.db")
+    benchmark_traces_path: Path = Path(".smc/benchmark-traces.db")
 
 
 class ScanConfig(StrictModel):

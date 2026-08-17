@@ -845,8 +845,20 @@ Termination is closed to `stop` and `length` with null additional stop detail,
 and `length` remains compatible with a successful non-empty output. Missing or
 failed-attempt evidence uses explicit closed reasons, while inconsistent,
 partial, noncanonical, out-of-bound, or outcome-incompatible evidence is
-rejected. No filesystem or model access, persistence, trace storage, report,
-CLI, or suite-level runtime-observation set is added.
+rejected. No filesystem or model access, persistence, trace storage, report, or
+CLI behavior is added.
+
+The immutable `canonical_user_prompt_only_runtime_observation_set` version 1
+contract now completes the task-keyed in-memory observation boundary over one
+already-created canonical execution-attempt set. It derives each version 1 key
+from the observation's preserved source attempt, requires exactly one
+observation per attempt, rejects duplicate, missing, unknown, mismatched,
+noncanonical, and disconnected evidence, and exposes the unchanged observations
+in canonical attempt-set task order. The supplied attempt set, every task
+attempt, every observation, and all nested evidence remain identity-preserved.
+The set accepts both successful and sanitized failed attempts and adds no runner,
+timing, tokenization, filesystem or model access, aggregation, persistence,
+trace storage, report, or CLI behavior.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

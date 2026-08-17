@@ -1,0 +1,37 @@
+{
+  "format_identity": {
+    "name": "canonical_user_prompt_only_runtime_observation_set",
+    "version": 1
+  },
+  "source_attempt_set_format_identity": {
+    "name": "canonical_user_prompt_only_execution_attempt_set",
+    "version": 1
+  },
+  "suite_id": "phase5-core",
+  "task_observations": [
+    {
+      "task_id": "customer-filtering",
+      "outcome": "succeeded",
+      "runtime_version": "0.23.0",
+      "system_fingerprint": "vllm-0.23.0-094eac01",
+      "elapsed_time_ms": 22000,
+      "prompt_token_count": 18,
+      "generated_token_count": 200,
+      "total_token_count": 218,
+      "finish_reason": "length",
+      "stop_reason": null
+    },
+    {
+      "task_id": "invoice-query",
+      "outcome": "failed",
+      "runtime_version_unavailable_reason": "unavailable_due_to_failed_attempt",
+      "elapsed_time_unavailable_reason": "unavailable_due_to_failed_attempt",
+      "token_counts_unavailable_reason": "unavailable_due_to_failed_attempt",
+      "termination_unavailable_reason": "unavailable_due_to_failed_attempt"
+    }
+  ],
+  "model_checkpoint": {
+    "repository_id": "unsloth/Qwen3.8-27B-NVFP4",
+    "revision": "7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108"
+  }
+}

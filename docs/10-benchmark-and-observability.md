@@ -314,8 +314,24 @@ reason. Other finish reasons, non-null stop details, partial or inconsistent
 counts, invalid bounds, and outcome-inconsistent unavailable reasons fail
 closed. Construction performs no runner invocation, clock access, tokenization,
 filesystem or model access, persistence, trace storage, reporting, or CLI work.
-A suite-level runtime-observation set remains deferred until this single-attempt
-boundary is complete and verified.
+
+The immutable `canonical_user_prompt_only_runtime_observation_set` version 1
+contract completes the task-keyed in-memory boundary over one already-created
+canonical `UserPromptOnlyExecutionAttemptSet` and explicitly supplied
+already-created observations. Each observation derives its only version 1 key
+from its preserved source attempt's suite task ID. The set requires exactly one
+observation for every attempt, rejects duplicate, missing, unknown, mismatched,
+noncanonical, and disconnected evidence, and exposes observations in canonical
+execution-attempt-set task order.
+
+The complete supplied attempt set, every task attempt, every runtime
+observation, and all nested evidence remain unchanged and preserved by object
+identity. Successful and sanitized failed attempts retain the completed
+single-attempt evidence rules without adding a new attempt identity. The set
+performs no invocation, timing, tokenization, filesystem or model access,
+aggregation, persistence, trace storage, reporting, or CLI work. Baseline trace
+identity, model-result evidence, storage, human scoring, and reporting remain
+future Phase 5 boundaries.
 
 ### Model result
 

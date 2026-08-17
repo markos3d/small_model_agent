@@ -363,40 +363,7 @@ class UserPromptOnlyRuntimeObservation(BaseModel):
 
     @model_validator(mode="after")
     def validate_observation(self) -> UserPromptOnlyRuntimeObservation:
-        if self.format_identity != CANONICAL_USER_PROMPT_ONLY_RUNTIME_OBSERVATION_V1:
-            raise ValueError("runtime observation requires the supported format identity")
-
-        validate_canonical_user_prompt_only_execution_attempt(self.source_attempt)
-        _validate_runtime(self.runtime_evidence)
-        if isinstance(self.elapsed_time_evidence, AvailableElapsedTimeEvidence):
-            _validate_available_elapsed_time(self.elapsed_time_evidence)
-        else:
-            _validate_unavailable_elapsed_time(self.elapsed_time_evidence)
-        if isinstance(self.token_count_evidence, AvailableTokenCountEvidence):
-            _validate_available_token_counts(self.token_count_evidence)
-        else:
-            _validate_unavailable_token_counts(self.token_count_evidence)
-        if isinstance(self.termination_evidence, AvailableTerminationEvidence):
-            _validate_available_termination(self.termination_evidence)
-        else:
-            _validate_unavailable_termination(self.termination_evidence)
-
-        invocation_result = self.source_attempt.invocation_result
-        succeeded = isinstance(invocation_result, UserPromptOnlyInvocationSuccess)
-        if succeeded:
-            if not isinstance(self.elapsed_time_evidence, AvailableElapsedTimeEvidence):
-                raise ValueError("successful attempts require available elapsed-time evidence")
-            if not isinstance(self.termination_evidence, AvailableTerminationEvidence):
-                raise ValueError("successful attempts require available termination evidence")
-        elif not isinstance(invocation_result, UserPromptOnlyInvocationFailure):
-            raise ValueError("runtime observation requires a boundary-crossing attempt outcome")
-
-        self._validate_unavailable_reasons(succeeded)
-        if isinstance(self.token_count_evidence, AvailableTokenCountEvidence):
-            runner_configuration = invocation_result.source_run_specification.runner_configuration
-            max_new_tokens = runner_configuration.generation.max_new_tokens
-            if self.token_count_evidence.generated_token_count > max_new_tokens:
-                raise ValueError("generated token count exceeds the canonical run bound")
+        validate_canonical_user_prompt_only_runtime_observation(self)
         return self
 
     def _validate_unavailable_reasons(self, succeeded: bool) -> None:
@@ -413,3 +380,44 @@ class UserPromptOnlyRuntimeObservation(BaseModel):
             is TokenCountsUnavailableReason.UNAVAILABLE_DUE_TO_FAILED_ATTEMPT
         ):
             raise ValueError("successful attempts cannot use failed-attempt token evidence")
+
+
+def validate_canonical_user_prompt_only_runtime_observation(
+    observation: UserPromptOnlyRuntimeObservation,
+) -> None:
+    """Fail closed unless one observation retains complete canonical attempt evidence."""
+
+    if observation.format_identity != CANONICAL_USER_PROMPT_ONLY_RUNTIME_OBSERVATION_V1:
+        raise ValueError("runtime observation requires the supported format identity")
+
+    validate_canonical_user_prompt_only_execution_attempt(observation.source_attempt)
+    _validate_runtime(observation.runtime_evidence)
+    if isinstance(observation.elapsed_time_evidence, AvailableElapsedTimeEvidence):
+        _validate_available_elapsed_time(observation.elapsed_time_evidence)
+    else:
+        _validate_unavailable_elapsed_time(observation.elapsed_time_evidence)
+    if isinstance(observation.token_count_evidence, AvailableTokenCountEvidence):
+        _validate_available_token_counts(observation.token_count_evidence)
+    else:
+        _validate_unavailable_token_counts(observation.token_count_evidence)
+    if isinstance(observation.termination_evidence, AvailableTerminationEvidence):
+        _validate_available_termination(observation.termination_evidence)
+    else:
+        _validate_unavailable_termination(observation.termination_evidence)
+
+    invocation_result = observation.source_attempt.invocation_result
+    succeeded = isinstance(invocation_result, UserPromptOnlyInvocationSuccess)
+    if succeeded:
+        if not isinstance(observation.elapsed_time_evidence, AvailableElapsedTimeEvidence):
+            raise ValueError("successful attempts require available elapsed-time evidence")
+        if not isinstance(observation.termination_evidence, AvailableTerminationEvidence):
+            raise ValueError("successful attempts require available termination evidence")
+    elif not isinstance(invocation_result, UserPromptOnlyInvocationFailure):
+        raise ValueError("runtime observation requires a boundary-crossing attempt outcome")
+
+    observation._validate_unavailable_reasons(succeeded)
+    if isinstance(observation.token_count_evidence, AvailableTokenCountEvidence):
+        runner_configuration = invocation_result.source_run_specification.runner_configuration
+        max_new_tokens = runner_configuration.generation.max_new_tokens
+        if observation.token_count_evidence.generated_token_count > max_new_tokens:
+            raise ValueError("generated token count exceeds the canonical run bound")

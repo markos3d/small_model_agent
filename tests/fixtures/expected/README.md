@@ -85,6 +85,16 @@ supports closed unavailable evidence for sanitized failures, but adds no runner,
 clock, tokenization, filesystem, model, persistence, trace, report, CLI, or
 suite-level observation behavior.
 
+`phase5-user-prompt-only-runtime-observation-set-v1.json` records the stable
+projection of exactly one unchanged runtime observation per attempt in one
+already-created canonical user-prompt-only execution-attempt set. Task keys are
+derived from preserved source attempts, output follows canonical attempt-set
+order, and both successful and sanitized failed evidence are represented. The
+complete supplied set, attempts, observations, and nested evidence remain
+identity-preserved. It adds no runner, timing, tokenization, filesystem or model
+access, aggregation, persistence, trace storage, report, CLI, or context
+behavior.
+
 `phase5-benchmark-observation-set-v1.json` records the immutable deterministic
 in-memory retrieval-observation-set contract for one explicitly supplied suite.
 It binds exactly one unchanged `BenchmarkRetrievalObservation` to every suite

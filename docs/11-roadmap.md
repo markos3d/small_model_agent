@@ -840,9 +840,25 @@ available evidence or use closed failed-attempt unavailable reasons. Unsupported
 partial, inconsistent, out-of-bound, or outcome-incompatible evidence fails
 closed. The contract performs no runner invocation, timing, tokenization,
 filesystem or model access, persistence, trace storage, report, or CLI behavior.
-The next smallest Phase 5 slice is a task-keyed in-memory runtime-observation set
-over an already-created execution-attempt set; it remains unimplemented until
-this single-attempt boundary has passed complete repository verification.
+
+The immutable `canonical_user_prompt_only_runtime_observation_set` version 1
+contract is now complete over one already-created canonical execution-attempt
+set and explicitly supplied already-created runtime observations. It uses each
+observation's preserved source-attempt task ID as the only version 1 key,
+requires exactly one observation per attempt, rejects duplicate, missing,
+unknown, mismatched, noncanonical, and disconnected evidence, and follows the
+attempt set's canonical task order. The complete attempt set, each task attempt,
+each observation, and every nested evidence object remain unchanged and
+identity-preserved. Both successful and sanitized failed attempts retain the
+single-attempt rules. Construction is purely in memory and adds no runner,
+timing, tokenization, filesystem or model access, aggregation, persistence,
+trace storage, report, or CLI behavior.
+
+Remaining Phase 5 work includes the other three baseline runners, baseline and
+model-result trace evidence, trace-storage identity and persistence semantics,
+the human scoring sheet, report generation, and the existing decision gate.
+The exact trace/run identity and persistence boundary remains the next hard
+architectural decision; it is not silently selected by this in-memory set.
 
 Commands:
 

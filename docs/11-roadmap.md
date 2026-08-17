@@ -960,6 +960,33 @@ configuration, initializer and CLI wiring, packaging force-includes,
 diagnostics, timestamps, lifecycle, retention, retry, recovery, report, and
 CLI behavior remain future slices.
 
+The accepted trace-set SQLite adapter contract is now implemented. The port
+module declares the closed argument-free
+`UserPromptOnlyTraceSetInvalidStoredEvidenceError`, and the coordinator
+catches exactly that type ahead of its generic handler in both store and get,
+reporting closed `invalid_stored_evidence` while every other adapter
+exception still becomes `storage_unavailable`. The packaged
+`smc.adapters.persistence.benchmark_migrations` lineage begins at version 1
+with the fixed `001_user_prompt_only_trace_sets.sql`, applied transactionally
+under the same contiguous lineage discipline as the artifact index through
+one shared migration runner. The production
+`SQLiteUserPromptOnlyTraceSetStore` is constructed from an explicitly
+supplied database path and satisfies the fixed obligations: create serializes
+through the existing deterministic serializer and inserts under the unique
+run-ID key, byte-equal stored content is the idempotent case returning the
+exact supplied object, byte-different stored content returns the
+fail-closed-decoded stored set so the coordinator reports closed
+`already_exists` without replacement, every read of stored bytes passes
+through the existing canonical decoder with undecodable or run-ID-mismatched
+documents raising the bare marker, `None` means exactly fresh insert and
+absence, and only inserts and single-row reads are issued. Unit, integration,
+and acceptance tests cover the seam mapping, migration lineage, idempotent
+create, conflict, lookup, absence, undecodable-document, run-ID-mismatch, and
+unavailable-database paths. The production database file location and name,
+configuration, initializer and CLI wiring, packaging force-includes,
+diagnostics, timestamps, lifecycle, retention, retry, recovery, report, and
+CLI behavior remain future slices.
+
 Commands:
 
 ```bash

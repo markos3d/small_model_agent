@@ -2,6 +2,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+import pytest
+
+from smc.application.ports.user_prompt_only_trace_set_storage import (
+    UserPromptOnlyTraceSetInvalidStoredEvidenceError,
+)
 from smc.application.store_user_prompt_only_trace_set import (
     GetUserPromptOnlyTraceSetRequest,
     StoreUserPromptOnlyTraceSetRequest,
@@ -23,12 +28,16 @@ class _TraceSetStorageFake:
     values: dict[str, UserPromptOnlyTraceSet] = field(default_factory=dict)
     fail_create: bool = False
     fail_get: bool = False
+    invalid_create: bool = False
+    invalid_get: bool = False
 
     def create(
         self,
         run_id: str,
         trace_set: UserPromptOnlyTraceSet,
     ) -> UserPromptOnlyTraceSet | None:
+        if self.invalid_create:
+            raise UserPromptOnlyTraceSetInvalidStoredEvidenceError()
         if self.fail_create:
             raise RuntimeError("host secret create failure")
         existing = self.values.get(run_id)
@@ -37,6 +46,8 @@ class _TraceSetStorageFake:
         return existing
 
     def get(self, run_id: str) -> UserPromptOnlyTraceSet | None:
+        if self.invalid_get:
+            raise UserPromptOnlyTraceSetInvalidStoredEvidenceError()
         if self.fail_get:
             raise RuntimeError("host secret read failure")
         return self.values.get(run_id)
@@ -94,6 +105,31 @@ def test_storage_seam_returns_closed_not_found_and_sanitized_failures() -> None:
     assert read_failure.reason is UserPromptOnlyTraceStorageFailureReason.STORAGE_UNAVAILABLE
     assert "host secret" not in write_failure.model_dump_json()
     assert "host secret" not in read_failure.model_dump_json()
+
+
+def test_storage_seam_maps_the_marker_exception_to_invalid_stored_evidence() -> None:
+    storage = _TraceSetStorageFake(invalid_create=True, invalid_get=True)
+    coordinator = UserPromptOnlyTraceSetStorageCoordinator(storage)
+    trace_set = _trace_set()
+
+    write_failure = coordinator.store(StoreUserPromptOnlyTraceSetRequest(trace_set=trace_set))
+    read_failure = coordinator.get(GetUserPromptOnlyTraceSetRequest(run_id=trace_set.run_id))
+
+    assert isinstance(write_failure, UserPromptOnlyTraceStorageFailure)
+    assert write_failure.reason is (UserPromptOnlyTraceStorageFailureReason.INVALID_STORED_EVIDENCE)
+    assert write_failure.run_id == trace_set.run_id
+    assert isinstance(read_failure, UserPromptOnlyTraceStorageFailure)
+    assert read_failure.reason is (UserPromptOnlyTraceStorageFailureReason.INVALID_STORED_EVIDENCE)
+    assert read_failure.run_id == trace_set.run_id
+
+
+def test_invalid_stored_evidence_marker_is_closed_and_argument_free() -> None:
+    marker = UserPromptOnlyTraceSetInvalidStoredEvidenceError()
+
+    assert marker.args == ()
+    assert str(marker) == ""
+    with pytest.raises(TypeError):
+        UserPromptOnlyTraceSetInvalidStoredEvidenceError("stored detail")  # type: ignore[call-arg]
 
 
 def test_storage_seam_rejects_invalid_or_mismatched_stored_evidence() -> None:

@@ -5,6 +5,7 @@ from __future__ import annotations
 from pydantic import BaseModel, ConfigDict, Field, InstanceOf
 
 from smc.application.ports.user_prompt_only_trace_set_storage import (
+    UserPromptOnlyTraceSetInvalidStoredEvidenceError,
     UserPromptOnlyTraceSetStoragePort,
 )
 from smc.domain.user_prompt_only_trace_set import (
@@ -47,6 +48,11 @@ class UserPromptOnlyTraceSetStorageCoordinator:
         validate_canonical_user_prompt_only_trace_set(trace_set)
         try:
             existing = self._storage.create(trace_set.run_id, trace_set)
+        except UserPromptOnlyTraceSetInvalidStoredEvidenceError:
+            return self._failure(
+                trace_set.run_id,
+                UserPromptOnlyTraceStorageFailureReason.INVALID_STORED_EVIDENCE,
+            )
         except Exception:
             return self._failure(
                 trace_set.run_id,
@@ -66,6 +72,11 @@ class UserPromptOnlyTraceSetStorageCoordinator:
     def get(self, request: GetUserPromptOnlyTraceSetRequest) -> UserPromptOnlyTraceLookupResult:
         try:
             trace_set = self._storage.get(request.run_id)
+        except UserPromptOnlyTraceSetInvalidStoredEvidenceError:
+            return self._failure(
+                request.run_id,
+                UserPromptOnlyTraceStorageFailureReason.INVALID_STORED_EVIDENCE,
+            )
         except Exception:
             return self._failure(
                 request.run_id,

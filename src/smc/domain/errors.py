@@ -71,3 +71,13 @@ class PatternProposalRepositoryError(SmcError):
             raise ValueError("pattern proposal repository errors require a code and message")
         self.code = code
         super().__init__(message)
+
+
+class BenchmarkRunPreconditionError(SmcError):
+    """Workspace state cannot support one production benchmark suite run."""
+
+    def __init__(self, code: str, message: str) -> None:
+        if not code or not message:
+            raise ValueError("benchmark run precondition errors require a code and message")
+        self.code = code
+        super().__init__(message)

@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from smc.adapters.configuration.model import DEFAULT_BENCHMARK_RUNNER_ENDPOINT
 from smc.adapters.configuration.yaml_loader import YamlConfigLoader
 from smc.domain.errors import ConfigurationError
 
@@ -23,6 +24,7 @@ def test_default_configuration_round_trips(tmp_path: Path) -> None:
     assert config.knowledge.project == (tmp_path / "knowledge/project").resolve()
     assert config.knowledge.stack == (tmp_path / "knowledge/stack").resolve()
     assert config.patterns == (tmp_path / "patterns").resolve()
+    assert config.benchmark.runner == DEFAULT_BENCHMARK_RUNNER_ENDPOINT
 
 
 def test_benchmark_trace_database_path_defaults_for_existing_configuration(
@@ -87,6 +89,98 @@ def test_resolved_equality_of_trace_and_index_paths_is_rejected(tmp_path: Path) 
 
     with pytest.raises(ConfigurationError, match="must differ from the artifact"):
         YamlConfigLoader().load(config_path)
+
+
+def test_benchmark_runner_endpoint_defaults_for_existing_configuration(tmp_path: Path) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text("schema_version: 1\n", encoding="utf-8")
+
+    config = YamlConfigLoader().load(config_path)
+
+    assert config.benchmark.runner == DEFAULT_BENCHMARK_RUNNER_ENDPOINT
+    assert config.benchmark.runner.base_url == "http://localhost:8000"
+    assert config.benchmark.runner.served_model_id == "unsloth/Qwen3.8-27B-NVFP4"
+    assert config.benchmark.runner.request_timeout_ms == 3_600_000
+
+
+def test_explicit_benchmark_runner_endpoint_values_are_loaded(tmp_path: Path) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "schema_version: 1\n"
+        "benchmark:\n"
+        "  runner:\n"
+        "    base_url: https://models.example.com/vllm\n"
+        "    served_model_id: qwen-benchmark\n"
+        "    request_timeout_ms: 120000\n",
+        encoding="utf-8",
+    )
+
+    config = YamlConfigLoader().load(config_path)
+
+    assert config.benchmark.runner.base_url == "https://models.example.com/vllm"
+    assert config.benchmark.runner.served_model_id == "qwen-benchmark"
+    assert config.benchmark.runner.request_timeout_ms == 120_000
+
+
+def test_invalid_benchmark_runner_base_url_is_rejected(tmp_path: Path) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        _benchmark_runner_yaml(base_url="ftp://models.example.com"),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ConfigurationError, match="invalid configuration"):
+        YamlConfigLoader().load(config_path)
+
+
+def test_non_positive_benchmark_runner_timeout_is_rejected(tmp_path: Path) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        _benchmark_runner_yaml(request_timeout_ms="0"),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ConfigurationError, match="invalid configuration"):
+        YamlConfigLoader().load(config_path)
+
+
+def test_partial_benchmark_runner_mapping_is_rejected(tmp_path: Path) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "schema_version: 1\nbenchmark:\n  runner:\n    base_url: http://localhost:9000\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ConfigurationError, match="invalid configuration"):
+        YamlConfigLoader().load(config_path)
+
+
+def test_unknown_benchmark_runner_keys_are_rejected(tmp_path: Path) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        _benchmark_runner_yaml(extra_line="    api_key: secret\n"),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ConfigurationError, match="invalid configuration"):
+        YamlConfigLoader().load(config_path)
+
+
+def _benchmark_runner_yaml(
+    *,
+    base_url: str = "http://localhost:8000",
+    request_timeout_ms: str = "60000",
+    extra_line: str = "",
+) -> str:
+    return (
+        "schema_version: 1\n"
+        "benchmark:\n"
+        "  runner:\n"
+        f"    base_url: {base_url}\n"
+        "    served_model_id: unsloth/Qwen3.8-27B-NVFP4\n"
+        f"    request_timeout_ms: {request_timeout_ms}\n"
+        f"{extra_line}"
+    )
 
 
 def test_unknown_configuration_keys_are_rejected(tmp_path: Path) -> None:

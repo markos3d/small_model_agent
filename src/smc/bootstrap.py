@@ -8,6 +8,9 @@ from smc.adapters.configuration.diagnostics import YamlConfigurationProbe
 from smc.adapters.configuration.yaml_loader import YamlConfigLoader
 from smc.adapters.diagnostics.local_environment import LocalEnvironmentProbe
 from smc.adapters.export.json_manifest_exporter import JsonManifestExporter
+from smc.adapters.filesystem.benchmark_suite_json_loader import (
+    ExplicitPathBenchmarkSuiteJsonLoader,
+)
 from smc.adapters.filesystem.project_workspace import FilesystemProjectWorkspace
 from smc.adapters.filesystem.repository_context_content import (
     FilesystemRepositoryContextContentReader,
@@ -30,8 +33,22 @@ from smc.adapters.qwen35_context_json_token_estimator import (
 from smc.adapters.repository_context_token_estimator import (
     Utf8BytesRepositoryContextTokenEstimator,
 )
+from smc.adapters.runners.openai_compatible_user_prompt_only_runner import (
+    OpenAiCompatibleUserPromptOnlyRunner,
+    UserPromptOnlyRunnerTransport,
+    send_with_urllib,
+)
 from smc.application.analyze_repository import AnalyzeRepository
+from smc.application.build_and_store_user_prompt_only_trace_set import (
+    UserPromptOnlyTraceSetBuildAndStoreCoordinator,
+)
+from smc.application.build_user_prompt_only_trace_set import (
+    DeterministicUserPromptOnlyTraceSetBuilder,
+)
 from smc.application.diagnose_project import DiagnoseProject
+from smc.application.execute_user_prompt_only_suite import (
+    UserPromptOnlySuiteExecutionCoordinator,
+)
 from smc.application.initialize_project import InitializeProject
 from smc.application.list_knowledge import ListKnowledge
 from smc.application.list_patterns import ListPatterns
@@ -42,10 +59,13 @@ from smc.application.run_context_json_use_case import (
     DeterministicContextJsonUseCase,
     RunContextJsonUseCaseRequest,
 )
+from smc.application.store_user_prompt_only_trace_set import (
+    UserPromptOnlyTraceSetStorageCoordinator,
+)
 from smc.application.validate_knowledge import ValidateKnowledge
 from smc.application.validate_patterns import ValidatePatterns
 from smc.domain.context_patterns import ProjectStackVersion
-from smc.domain.errors import PatternProposalRepositoryError
+from smc.domain.errors import BenchmarkRunPreconditionError, PatternProposalRepositoryError
 from smc.domain.knowledge import KnowledgeOrigin
 
 
@@ -175,6 +195,36 @@ def build_propose_pattern(root: Path) -> ProposePattern:
             location=config.patterns,
         ),
         proposal_support=FilesystemPatternProposalSupport(config.project.root),
+    )
+
+
+def build_benchmark_suite_json_loader() -> ExplicitPathBenchmarkSuiteJsonLoader:
+    return ExplicitPathBenchmarkSuiteJsonLoader()
+
+
+def build_user_prompt_only_benchmark_run(
+    root: Path,
+    transport: UserPromptOnlyRunnerTransport = send_with_urllib,
+) -> UserPromptOnlySuiteExecutionCoordinator:
+    """Compose the production suite run from loaded workspace configuration."""
+
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    benchmark_traces_path = config.storage.benchmark_traces_path
+    if not benchmark_traces_path.is_file():
+        raise BenchmarkRunPreconditionError(
+            "missing_benchmark_trace_database",
+            "run smc init to create and migrate the configured benchmark trace database",
+        )
+    runner = OpenAiCompatibleUserPromptOnlyRunner(config.benchmark.runner, transport)
+    return UserPromptOnlySuiteExecutionCoordinator(
+        runner,
+        UserPromptOnlyTraceSetBuildAndStoreCoordinator(
+            DeterministicUserPromptOnlyTraceSetBuilder(),
+            UserPromptOnlyTraceSetStorageCoordinator(
+                SQLiteUserPromptOnlyTraceSetStore(benchmark_traces_path)
+            ),
+        ),
     )
 
 

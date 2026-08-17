@@ -6,20 +6,29 @@ import typer
 
 from smc import __version__
 from smc.application.dto import DiagnosticFailureKind, DiagnosticStatus
+from smc.application.execute_user_prompt_only_suite import UserPromptOnlySuiteExecutionResult
 from smc.application.propose_pattern import ProposePatternRequest
 from smc.bootstrap import (
     build_analyze_repository,
+    build_benchmark_suite_json_loader,
     build_diagnose_project,
     build_initialize_project,
     build_list_knowledge,
     build_list_patterns,
     build_propose_pattern,
+    build_user_prompt_only_benchmark_run,
     build_validate_knowledge,
     build_validate_patterns,
     run_context_json_use_case,
 )
 from smc.cli.errors import ExitCode
 from smc.cli.output import OutputFormat, OutputWriter
+from smc.domain.benchmark_suite_json_decoding import BenchmarkSuiteJsonDecodingFailure
+from smc.domain.benchmark_suite_json_loading import (
+    BenchmarkSuiteJsonLoadFailure,
+    BenchmarkSuiteJsonLoadSuccess,
+)
+from smc.domain.benchmark_task_preparation import BenchmarkTaskPreparationFailure
 from smc.domain.context_input import (
     RepositoryContextInputLoadingFailure,
     RepositoryContextTokenEstimationFailure,
@@ -31,6 +40,7 @@ from smc.domain.context_json_accounting import (
 from smc.domain.context_json_budget_response import ContextJsonBudgetExceededFailure
 from smc.domain.context_patterns import ProjectStackVersion
 from smc.domain.errors import (
+    BenchmarkRunPreconditionError,
     ConfigurationError,
     KnowledgeValidationError,
     PatternProposalInputError,
@@ -40,6 +50,21 @@ from smc.domain.errors import (
 from smc.domain.pattern import Pattern
 from smc.domain.retrieval_explanation import RepositoryCandidateRetrievalFailure
 from smc.domain.stack import StackDetectionStatus
+from smc.domain.user_prompt_only_baseline_input_preparation import (
+    UserPromptOnlyBaselineInputPreparationFailure,
+)
+from smc.domain.user_prompt_only_run_specification import (
+    QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
+    UserPromptOnlyRunSpecificationFailure,
+)
+from smc.domain.user_prompt_only_suite_execution import UserPromptOnlySuiteExecutionFailure
+from smc.domain.user_prompt_only_trace_construction import (
+    UserPromptOnlyTraceConstructionFailure,
+)
+from smc.domain.user_prompt_only_trace_storage import (
+    UserPromptOnlyTraceSetStored,
+    UserPromptOnlyTraceStorageFailure,
+)
 
 app = typer.Typer(
     name="smc",
@@ -49,8 +74,10 @@ app = typer.Typer(
 )
 knowledge_app = typer.Typer(help="Validate repository knowledge.", no_args_is_help=True)
 patterns_app = typer.Typer(help="Inspect and validate repository patterns.", no_args_is_help=True)
+benchmark_app = typer.Typer(help="Run benchmark suites.", no_args_is_help=True)
 app.add_typer(knowledge_app, name="knowledge")
 app.add_typer(patterns_app, name="patterns")
+app.add_typer(benchmark_app, name="benchmark")
 
 
 def _version_callback(value: bool) -> None:
@@ -329,6 +356,106 @@ def context_command(
 
     typer.echo(_context_failure_message(result), err=True)
     raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE))
+
+
+@benchmark_app.command("run")
+def benchmark_run_command(
+    context: typer.Context,
+    run_id: Annotated[
+        str,
+        typer.Option("--run-id", help="Explicit benchmark suite run ID."),
+    ],
+    suite: Annotated[
+        Path,
+        typer.Option(
+            "--suite",
+            help="Absolute or repository-root-relative canonical benchmark-suite JSON path.",
+        ),
+    ],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat,
+        typer.Option("--format", help="Output format."),
+    ] = OutputFormat.HUMAN,
+) -> None:
+    """Execute one complete benchmark suite run under the user_prompt_only baseline."""
+
+    writer = OutputWriter(output_format)
+    suite_path = suite
+    try:
+        coordinator = build_user_prompt_only_benchmark_run(path)
+        if not suite_path.is_absolute():
+            suite_path = path.resolve(strict=True) / suite_path
+        load_result = build_benchmark_suite_json_loader().load(suite_path)
+        result: BenchmarkSuiteJsonLoadFailure | UserPromptOnlySuiteExecutionResult
+        if isinstance(load_result, BenchmarkSuiteJsonLoadSuccess):
+            result = coordinator.execute(
+                run_id,
+                load_result,
+                QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
+            )
+        else:
+            result = load_result
+    except ConfigurationError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": "benchmark run", "status": "failed", "error": str(error)},
+            f"Benchmark run failed: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except BenchmarkRunPreconditionError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "benchmark run",
+                "status": "failed",
+                "code": error.code,
+                "error": str(error),
+            },
+            f"Benchmark run failed [{error.code}]: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_RUN_FAILURE)) from None
+    except Exception as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": "benchmark run", "status": "failed", "error": str(error)},
+            f"Benchmark run failed: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+
+    if isinstance(result, UserPromptOnlyTraceSetStored):
+        trace_set = result.source_trace_set
+        writer.write(
+            {
+                "command": "benchmark run",
+                "status": "stored",
+                "run_id": trace_set.run_id,
+                "suite_path": str(suite_path),
+                "task_count": len(trace_set.traces),
+            },
+            f"Benchmark run {trace_set.run_id} stored {len(trace_set.traces)} task trace(s).",
+        )
+        return
+
+    contract, outcome, reason, task_id = _benchmark_run_failure_fields(result)
+    writer.write(
+        {
+            "command": "benchmark run",
+            "status": "failed",
+            "run_id": run_id,
+            "suite_path": str(suite_path),
+            "contract": contract,
+            "outcome": outcome,
+            "reason": reason,
+            "task_id": task_id,
+        },
+        f"Benchmark run failed [{contract}/{reason}]"
+        + (f" at task {task_id}." if task_id else "."),
+    )
+    raise typer.Exit(code=int(ExitCode.BENCHMARK_RUN_FAILURE))
 
 
 @knowledge_app.command("validate")
@@ -833,6 +960,41 @@ def _parse_project_stack_version(value: str) -> ProjectStackVersion:
         raise ValueError("--stack-version must use NAME=VERSION, for example angular=21")
     stack, version = value.split("=", maxsplit=1)
     return ProjectStackVersion(stack=stack, version=version)
+
+
+def _benchmark_run_failure_fields(
+    result: (
+        BenchmarkSuiteJsonLoadFailure
+        | BenchmarkSuiteJsonDecodingFailure
+        | BenchmarkTaskPreparationFailure
+        | UserPromptOnlyBaselineInputPreparationFailure
+        | UserPromptOnlyRunSpecificationFailure
+        | UserPromptOnlySuiteExecutionFailure
+        | UserPromptOnlyTraceConstructionFailure
+        | UserPromptOnlyTraceStorageFailure
+    ),
+) -> tuple[str, str, str, str | None]:
+    """Project one closed non-stored outcome onto its sanitized reporting fields."""
+
+    if isinstance(result, BenchmarkSuiteJsonLoadFailure):
+        return result.loader_identity.name, result.outcome.value, result.reason.value, None
+    if isinstance(result, BenchmarkSuiteJsonDecodingFailure):
+        return result.decoder_identity.name, result.outcome.value, result.reason.value, None
+    if isinstance(result, BenchmarkTaskPreparationFailure):
+        return (
+            result.format_identity.name,
+            result.outcome.value,
+            result.reason.value,
+            result.requested_task_id,
+        )
+    if isinstance(result, UserPromptOnlySuiteExecutionFailure):
+        return (
+            result.format_identity.name,
+            result.outcome.value,
+            result.reason.value,
+            result.task_id,
+        )
+    return result.format_identity.name, result.outcome.value, result.reason.value, None
 
 
 def _context_failure_message(

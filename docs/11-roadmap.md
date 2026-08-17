@@ -1253,6 +1253,41 @@ their tests are the next slice, while `smc benchmark report`,
 authentication, timestamps, lifecycle, retention, human scoring, and report
 generation remain future slices.
 
+The accepted benchmark run configuration and CLI are now implemented at the
+existing seams. `SmcConfig` carries the top-level `benchmark` section whose
+`runner` field is the adapter's frozen
+`OpenAiCompatibleRunnerEndpointConfiguration` with the accepted defaults, the
+rendered default configuration emits the three keys, and invalid, partial,
+or unknown-key runner mappings fail closed as `ConfigurationError` under
+configuration `schema_version` 1. The composition root exposes the
+explicit-path suite-loader builder and
+`build_user_prompt_only_benchmark_run`, which loads `.smc/config.yaml`,
+raises the closed `BenchmarkRunPreconditionError`
+(`missing_benchmark_trace_database`, corrective action `smc init`) when the
+resolved benchmark trace database file does not exist, and composes the
+production runner from the loaded record — with the injectable transport
+parameter defaulting to the production sender as the no-network test seam —
+the SQLite trace store from the resolved path, and the existing storage,
+build-and-store, and suite-execution coordinators around one runner
+instance. `smc benchmark run` takes the repository-root argument, required
+verbatim `--run-id`, required `--suite` resolved against the repository
+root when relative, and `--format`; it supplies exactly the canonical
+`QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION`, reports a stored
+run at exit 0 with run ID, suite path, and task-trace count, and maps every
+closed non-stored outcome onto the new `BENCHMARK_RUN_FAILURE = 5` exit
+code with a sanitized payload carrying only the closed contract identity
+name, outcome, reason, and the run, task, and suite-path identifiers the
+evidence already carries; `ConfigurationError` keeps exit 2 and unexpected
+exceptions keep exit 1 with `--debug` re-raise. Unit tests cover the
+endpoint defaults, explicit values, default-configuration round-trip, and
+fail-closed rejection of invalid, partial, and unknown-key runner mappings;
+acceptance tests drive the complete command through injected in-memory
+transports into a stored and re-read SQLite run and cover the invalid-run-ID,
+missing-suite, noncanonical-suite, missing-database-precondition, and
+unconfigured-workspace outcomes without network access. `smc benchmark
+report`, authentication, timestamps, lifecycle, retention, human scoring,
+and report generation remain future slices.
+
 Commands:
 
 ```bash

@@ -3,6 +3,16 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from smc.adapters.runners.openai_compatible_user_prompt_only_runner import (
+    OpenAiCompatibleRunnerEndpointConfiguration,
+)
+
+DEFAULT_BENCHMARK_RUNNER_ENDPOINT = OpenAiCompatibleRunnerEndpointConfiguration(
+    base_url="http://localhost:8000",
+    served_model_id="unsloth/Qwen3.8-27B-NVFP4",
+    request_timeout_ms=3_600_000,
+)
+
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -31,6 +41,10 @@ class KnowledgeConfig(StrictModel):
     stack: Path = Path("knowledge/stack")
 
 
+class BenchmarkConfig(StrictModel):
+    runner: OpenAiCompatibleRunnerEndpointConfiguration = DEFAULT_BENCHMARK_RUNNER_ENDPOINT
+
+
 class SmcConfig(StrictModel):
     schema_version: Literal[1] = 1
     project: ProjectConfig = ProjectConfig()
@@ -38,3 +52,4 @@ class SmcConfig(StrictModel):
     scan: ScanConfig = ScanConfig()
     knowledge: KnowledgeConfig = KnowledgeConfig()
     patterns: Path = Path("patterns")
+    benchmark: BenchmarkConfig = BenchmarkConfig()

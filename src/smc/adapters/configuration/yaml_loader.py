@@ -92,6 +92,13 @@ class YamlConfigLoader:
                 "stack": "knowledge/stack",
             },
             "patterns": "patterns",
+            "benchmark": {
+                "runner": {
+                    "base_url": "http://localhost:8000",
+                    "served_model_id": "unsloth/Qwen3.8-27B-NVFP4",
+                    "request_timeout_ms": 3_600_000,
+                },
+            },
         }
         output = StringIO()
         self._yaml.dump(data, output)

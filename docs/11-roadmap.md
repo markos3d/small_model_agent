@@ -1175,6 +1175,41 @@ run-ID rule, and tests are the next slice, while YAML and CLI
 configuration, authentication, timestamps, lifecycle, retention, report,
 and CLI behavior remain future slices.
 
+The accepted suite execution orchestration is now implemented at the
+existing seams. `UserPromptOnlySuiteExecutionCoordinator` in
+`smc.application.execute_user_prompt_only_suite` is constructed from one
+evidence-taking runner and the existing build-and-store coordinator,
+builds its own executor around that same runner instance, and owns the
+three deterministic preparers. The new application port
+`UserPromptOnlyEvidenceTakingRunnerPort` extends the unchanged runner port
+with `take_invocation_evidence()` returning a structural four-union
+evidence protocol the ADR-0026 adapter satisfies without change. The
+coordinator refuses, before any invocation, a run ID the version 1 trace
+contract would refuse — through the promoted shared
+`USER_PROMPT_ONLY_RUN_ID_PATTERN` rule — returning the existing closed
+`invalid_run_id` evidence, and returns a decoding failure unchanged by
+identity. Tasks execute sequentially in canonical suite order; evidence is
+taken exactly once immediately after each boundary-crossing attempt, and
+pass-through failures stop the suite unchanged before any later
+invocation. The new closed `canonical_user_prompt_only_suite_execution`
+version 1 failure covers exactly a raising evidence take
+(`missing_invocation_evidence`) and evidence the observation contract
+refuses (`incompatible_invocation_evidence`), carrying only the format
+identity, failed outcome, closed reason, and stable task ID. Sanitized
+invocation failures remain valid attempts and the suite continues into
+one mixed stored trace set. The completed observation set reaches the
+build-and-store coordinator unchanged by identity with the explicit
+`run_id`, and its result returns unchanged. Unit tests cover sequential
+invoke-then-take ordering, evidence identity preservation into stored
+observations, early run-ID refusal, decoding and unsupported-configuration
+pass-through without invocation, the continuing sanitized-failure path,
+both closed evidence failures without storage access, storage-conflict
+pass-through, and the closed immutable failure contract; an acceptance
+test drives the production runner adapter through in-memory transports
+and the SQLite store into a stored and re-read mixed suite run without
+network access. YAML and CLI configuration, authentication, timestamps,
+lifecycle, retention, report, and CLI behavior remain future slices.
+
 Commands:
 
 ```bash

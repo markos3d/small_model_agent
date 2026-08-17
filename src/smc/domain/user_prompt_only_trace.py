@@ -28,6 +28,8 @@ CANONICAL_USER_PROMPT_ONLY_TRACE_V1 = UserPromptOnlyTraceFormatIdentity(
     version=1,
 )
 
+USER_PROMPT_ONLY_RUN_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]*$"
+
 
 class UserPromptOnlyTrace(BaseModel):
     """One suite-run ID and exact completed evidence for one task attempt."""
@@ -35,7 +37,7 @@ class UserPromptOnlyTrace(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     format_identity: UserPromptOnlyTraceFormatIdentity
-    run_id: str = Field(min_length=1, pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]*$", strict=True)
+    run_id: str = Field(min_length=1, pattern=USER_PROMPT_ONLY_RUN_ID_PATTERN, strict=True)
     source_attempt: InstanceOf[UserPromptOnlyTaskExecutionAttempt]
     source_observation: InstanceOf[UserPromptOnlyRuntimeObservation]
 

@@ -1,0 +1,23 @@
+{
+  "format_identity": {
+    "name": "canonical_user_prompt_only_execution_attempt_set",
+    "version": 1
+  },
+  "suite_id": "phase5-core",
+  "task_attempts": [
+    {
+      "task_id": "customer-filtering",
+      "outcome": "succeeded",
+      "output_text": "A deterministic customer-filtering response."
+    },
+    {
+      "task_id": "invoice-query",
+      "outcome": "failed",
+      "reason": "runner_exception"
+    }
+  ],
+  "model_checkpoint": {
+    "repository_id": "unsloth/Qwen3.8-27B-NVFP4",
+    "revision": "7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108"
+  }
+}

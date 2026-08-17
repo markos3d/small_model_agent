@@ -66,6 +66,14 @@ identity while exposing only the exact raw generated text. It records no
 runtime observation and adds no production adapter, model, weights, transport,
 persistence, trace, report, CLI, or context behavior.
 
+`phase5-user-prompt-only-execution-attempt-set-v1.json` records the stable
+projection of one already-created boundary-crossing success or sanitized
+failure per task of one explicitly supplied suite. It uses task identity as
+the version 1 attempt key, follows canonical suite order, preserves complete
+source chains by identity, and pins the exact Qwen3.8 weights revision. It
+performs no invocation and records no runtime identity, elapsed time, token
+counts, stop reasons, persistence, trace, report, CLI, or context behavior.
+
 `phase5-benchmark-observation-set-v1.json` records the immutable deterministic
 in-memory retrieval-observation-set contract for one explicitly supplied suite.
 It binds exactly one unchanged `BenchmarkRetrievalObservation` to every suite

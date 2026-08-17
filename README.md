@@ -806,6 +806,26 @@ reserved for a later execution-attempt set; runtime identity, elapsed time,
 token counts, and stop reasons remain future observations. Construction is
 purely in memory and never invokes a runner.
 
+The adjacent immutable `canonical_user_prompt_only_execution_attempt_set`
+version 1 contract now binds exactly one already-created boundary-crossing
+invocation result to every task of one explicitly supplied `BenchmarkSuite`.
+An attempt is exactly either a `UserPromptOnlyInvocationSuccess` or a sanitized
+`UserPromptOnlyInvocationFailure`; upstream run-specification, baseline-input,
+task-preparation, decoder, and loader failures remain outside the set because
+they did not cross the runner boundary. Version 1 uses the suite task ID as its
+only attempt key and introduces no separate attempt identity. It derives that
+key from each result's preserved selected-task chain, rejects duplicate,
+missing, unknown, mismatched, noncanonical, and disconnected evidence, and
+exposes the unchanged attempts in canonical suite task order. Every chain must
+preserve the exact supplied suite and matching task objects, the
+`user_prompt_only` baseline, and `unsloth/Qwen3.8-27B-NVFP4` weights at revision
+`7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108`. Construction is purely in memory
+and invokes no runner. Runtime identity, elapsed time, token counts, stop
+reasons, and other future observations remain separate from execution-attempt
+evidence. The existing Qwen3.5 tokenizer-estimator contracts remain unchanged;
+their migration to a confirmed Qwen3.8 tokenizer artifact and exact artifact
+digest remains a separate architectural decision.
+
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact
 `SerializedContext`. The context's complete nested chain already carries the

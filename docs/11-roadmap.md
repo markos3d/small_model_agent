@@ -791,6 +791,28 @@ observations. Construction is purely in memory, invokes no runner, and adds no
 production adapter, model access, transport, persistence, trace, report, CLI,
 retry, fallback, recovery, context, or rendering connection.
 
+The immutable `canonical_user_prompt_only_execution_attempt_set` version 1
+contract is now complete. It accepts only already-created
+`UserPromptOnlyInvocationSuccess` and sanitized
+`UserPromptOnlyInvocationFailure` evidence, both of which crossed the runner
+boundary, and requires exactly one such attempt per task of one explicitly
+supplied `BenchmarkSuite`. Upstream run-specification, baseline-input,
+task-preparation, decoder, and loader failures remain outside the set. Version
+1 needs no attempt identity beyond the stable suite task ID. The set derives
+that ID from each preserved selected-task chain, rejects duplicate, missing,
+unknown, mismatched, noncanonical, and disconnected evidence, and exposes
+attempts in canonical suite task order. Every source chain preserves the exact
+supplied suite and matching task objects, `user_prompt_only` baseline, and
+immutable `unsloth/Qwen3.8-27B-NVFP4` revision
+`7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108`. Construction is purely in memory
+and invokes no runner. Runtime identity, elapsed time, token counts, stop
+reasons, and other observations remain a separate future contract. The
+existing Qwen3.5 tokenizer-estimator contracts are unchanged; migration to a
+confirmed Qwen3.8 tokenizer artifact and its exact artifact digest remains a
+separate architectural decision. Remaining Phase 5 work includes the other
+baseline runners, runtime observations, trace storage, human scoring, and
+report generation, subject to the existing decision gate and exclusions.
+
 Commands:
 
 ```bash

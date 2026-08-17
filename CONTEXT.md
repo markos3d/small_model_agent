@@ -88,3 +88,24 @@ boundary-crossing attempt: the unchanged pass-through upstream failure, or
 the closed suite-execution failure for missing or incompatible invocation
 evidence, always stopping the suite before any later invocation.
 _Avoid_: Invocation failure, partial trace set, skipped task, retry request
+
+**Benchmark runner endpoint configuration**:
+The workspace-configured frozen endpoint record — base URL, served-model
+identifier, and request timeout — loaded from the `benchmark.runner`
+configuration section and passed unchanged to the production runner.
+_Avoid_: Weights identity, model checkpoint configuration, authentication
+surface, CLI flag
+
+**Benchmark run command**:
+The CLI boundary that executes one complete benchmark suite run from an
+explicit verbatim run ID, an explicit suite document path, and loaded
+configuration, mapping every closed outcome onto sanitized output and a
+closed exit code.
+_Avoid_: Run-ID generator, database initializer, retry loop, report
+generation
+
+**Benchmark run precondition failure**:
+The closed fail-closed refusal, before any model work, of a benchmark run
+whose configured benchmark trace database file does not exist; the
+corrective action is `smc init`.
+_Avoid_: Storage unavailability, schema diagnostics, lazy database creation

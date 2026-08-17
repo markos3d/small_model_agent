@@ -1210,6 +1210,49 @@ and the SQLite store into a stored and re-read mixed suite run without
 network access. YAML and CLI configuration, authentication, timestamps,
 lifecycle, retention, report, and CLI behavior remain future slices.
 
+ADR-0028 now fixes the YAML configuration surface, composition wiring, and
+CLI behavior for one production benchmark suite run under the
+`user_prompt_only` baseline. `SmcConfig` gains one top-level `benchmark`
+section whose single `runner` field is the adapter's own frozen
+`OpenAiCompatibleRunnerEndpointConfiguration`, so the loaded value is
+validated by exactly the adapter's closed rules and a violation fails closed
+as `ConfigurationError`; the defaults — `http://localhost:8000`,
+`unsloth/Qwen3.8-27B-NVFP4`, and a one-hour `request_timeout_ms` — keep
+configuration `schema_version` 1 and every existing file valid, the rendered
+default configuration emits the keys, and no project-root resolution touches
+them. The composition root gains two builders: one returning the existing
+explicit-path suite loader, and `build_user_prompt_only_benchmark_run`,
+which loads `.smc/config.yaml`, fail-closes before any model work with the
+new closed `missing_benchmark_trace_database` precondition when the resolved
+benchmark trace database file does not exist, and constructs the production
+runner from the loaded record, the trace store from the resolved path, and
+the existing storage, build-and-store, and suite-execution coordinators
+around one runner instance, with one injectable transport parameter as the
+accepted no-network test seam. The CLI gains `smc benchmark run` with a
+repository-root argument, a required verbatim `--run-id`, a required
+`--suite` path resolved against the repository root when relative, and the
+existing `--format` writer; the canonical
+`QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION` is the only runner
+configuration the CLI supplies. `ExitCode` gains exactly
+`BENCHMARK_RUN_FAILURE = 5`: a stored trace set exits 0 with the run ID,
+suite path, and task-trace count, while every closed non-stored outcome —
+load, decoding, preparation, run-specification, suite-execution,
+trace-construction, storage, and the precondition — exits 5 with a payload
+naming only the closed contract identity, outcome, reason, and identifiers
+the evidence already carries; `ConfigurationError` keeps exit 2, unexpected
+exceptions keep exit 1 with `--debug` re-raise, and no exception text,
+endpoint value, document bytes, prompt, or model output crosses the
+boundary. Endpoint values as CLI flags or environment variables, reusing the
+Phase 6 `llm` sketch, placing endpoint fields under `storage`, duplicating
+the adapter's validation in the configuration model, CLI run-ID generation,
+CLI-configurable checkpoint or generation values, database initialization
+inside the run command, per-outcome exit codes, and unsanitized failure
+output are rejected. The decision adds no code: the configuration section,
+precondition error, builders, CLI command, exit code, payload mappings, and
+their tests are the next slice, while `smc benchmark report`,
+authentication, timestamps, lifecycle, retention, human scoring, and report
+generation remain future slices.
+
 Commands:
 
 ```bash

@@ -67,3 +67,24 @@ The adapter-captured quartet of runtime, elapsed-time, token-count, and
 termination evidence for the most recent runner invocation, taken exactly once
 to construct its runtime observation.
 _Avoid_: Runtime observation, task trace, port response, response payload
+
+**Suite execution orchestration**:
+The application coordination that drives every task of one benchmark suite
+run sequentially through the closed preparation, run-specification,
+execution, evidence-take, attempt, and observation contracts in canonical
+order, then hands the completed observation set unchanged to trace-set
+build-and-store under the explicit run ID.
+_Avoid_: Model controller, retry loop, partial run, report generation
+
+**Evidence-taking runner**:
+The joint application capability of the unchanged runner port plus taking the
+single-invocation evidence exactly once, satisfied structurally by the
+production adapter without widening the runner port.
+_Avoid_: Widened runner port, response payload, observation builder
+
+**Broken task chain evidence**:
+The closed fail-closed outcome of a suite task that cannot produce a
+boundary-crossing attempt: the unchanged pass-through upstream failure, or
+the closed suite-execution failure for missing or incompatible invocation
+evidence, always stopping the suite before any later invocation.
+_Avoid_: Invocation failure, partial trace set, skipped task, retry request

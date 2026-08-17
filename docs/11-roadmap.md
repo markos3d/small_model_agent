@@ -1139,6 +1139,42 @@ SQLite trace set without network access. Suite orchestration, run-ID
 coordination, YAML and CLI configuration, authentication, timestamps,
 lifecycle, retention, report, and CLI behavior remain future slices.
 
+ADR-0027 now fixes the application-level orchestration that executes one
+complete benchmark suite under the `user_prompt_only` baseline.
+`UserPromptOnlySuiteExecutionCoordinator` is constructed from one
+evidence-taking runner and the existing build-and-store coordinator, builds
+its own executor around that same runner instance, and owns the three
+deterministic preparers, so the ADR-0026 invoke-then-take discipline always
+runs against one adapter. Its single operation accepts one explicit
+`run_id`, one successful loader result, and one explicitly supplied runner
+configuration, reading no YAML, environment, or CLI value. It refuses,
+before any invocation, a run ID the version 1 trace contract would refuse —
+returning the existing closed `invalid_run_id` evidence under one shared
+rule — and returns a decoding failure unchanged by identity. Tasks execute
+sequentially in canonical suite order through the unchanged preparers and
+executor; evidence is taken exactly once immediately after each
+boundary-crossing attempt through a new application port,
+`UserPromptOnlyEvidenceTakingRunnerPort`, which extends the unchanged runner
+port with a structural four-union evidence result the production adapter
+already satisfies. A task whose chain cannot produce a boundary-crossing
+attempt stops the suite: pass-through failures return unchanged, while the
+new closed `canonical_user_prompt_only_suite_execution` version 1 failure —
+format identity, failed outcome, closed reason, stable task ID — covers
+exactly `missing_invocation_evidence` and
+`incompatible_invocation_evidence`. Sanitized invocation failures remain
+valid attempts and the suite continues. The completed attempt and
+observation sets are constructed from the exact per-task objects, and the
+observation set reaches the existing build-and-store coordinator unchanged
+by identity with the explicit `run_id`, which binds to evidence only at
+trace construction; the storage result returns unchanged. Wrapping upstream
+failures, continuing after a chain break, widening the runner port,
+declaring the take on the runner port, parallel execution, orchestration-
+generated run IDs, and post-hoc-only run-ID validation are rejected. The
+decision adds no code: the coordinator, port, failure contract, shared
+run-ID rule, and tests are the next slice, while YAML and CLI
+configuration, authentication, timestamps, lifecycle, retention, report,
+and CLI behavior remain future slices.
+
 Commands:
 
 ```bash

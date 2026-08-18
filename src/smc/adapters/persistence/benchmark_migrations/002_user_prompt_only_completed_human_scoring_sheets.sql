@@ -1,0 +1,8 @@
+INSERT INTO schema_version(version) VALUES (2);
+
+CREATE TABLE user_prompt_only_completed_human_scoring_sheets (
+    run_id TEXT NOT NULL PRIMARY KEY CHECK (length(run_id) > 0),
+    document BLOB NOT NULL CHECK (length(document) > 0),
+    FOREIGN KEY (run_id) REFERENCES user_prompt_only_trace_sets(run_id)
+        ON UPDATE RESTRICT ON DELETE RESTRICT
+) STRICT, WITHOUT ROWID;

@@ -243,22 +243,32 @@ class UserPromptOnlyCompletedHumanScoringSheet(BaseModel):
 
     @model_validator(mode="after")
     def validate_completed_sheet(self) -> UserPromptOnlyCompletedHumanScoringSheet:
-        if self.format_identity != CANONICAL_USER_PROMPT_ONLY_COMPLETED_HUMAN_SCORING_SHEET_V1:
-            raise ValueError("completed human scoring sheet requires the supported identity")
-        expected_task_ids = tuple(trace.task_id for trace in self.source_trace_set.traces)
-        if tuple(item.task_id for item in self.task_scores) != expected_task_ids:
-            raise ValueError("completed human scores must follow canonical stored trace order")
-        editable_scores = {
-            item.task_id: UserPromptOnlyHumanRubricScores.model_validate(item.scores.model_dump())
-            for item in self.task_scores
-        }
-        expected_bytes = canonical_user_prompt_only_human_scoring_sheet_json_text(
-            self.source_trace_set,
-            task_scores=editable_scores,
-        ).encode("utf-8")
-        if self.document_bytes != expected_bytes:
-            raise ValueError("completed human scoring sheet requires exact submitted bytes")
+        validate_canonical_user_prompt_only_completed_human_scoring_sheet(self)
         return self
+
+
+def validate_canonical_user_prompt_only_completed_human_scoring_sheet(
+    sheet: UserPromptOnlyCompletedHumanScoringSheet,
+) -> None:
+    """Reject an accepted completed sheet whose closed invariants no longer hold."""
+
+    if not isinstance(sheet, UserPromptOnlyCompletedHumanScoringSheet):
+        raise TypeError("completed human scoring sheet requires its canonical type")
+    if sheet.format_identity != CANONICAL_USER_PROMPT_ONLY_COMPLETED_HUMAN_SCORING_SHEET_V1:
+        raise ValueError("completed human scoring sheet requires the supported identity")
+    expected_task_ids = tuple(trace.task_id for trace in sheet.source_trace_set.traces)
+    if tuple(item.task_id for item in sheet.task_scores) != expected_task_ids:
+        raise ValueError("completed human scores must follow canonical stored trace order")
+    editable_scores = {
+        item.task_id: UserPromptOnlyHumanRubricScores.model_validate(item.scores.model_dump())
+        for item in sheet.task_scores
+    }
+    expected_bytes = canonical_user_prompt_only_human_scoring_sheet_json_text(
+        sheet.source_trace_set,
+        task_scores=editable_scores,
+    ).encode("utf-8")
+    if sheet.document_bytes != expected_bytes:
+        raise ValueError("completed human scoring sheet requires exact submitted bytes")
 
 
 class UserPromptOnlyHumanScoringSheetIngestionFormatIdentity(BaseModel):

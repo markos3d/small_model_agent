@@ -1406,6 +1406,29 @@ acceptance tests are the next slice. Authentication, scorer identity, timestamps
 lifecycle, retention, aggregation, correction time, report generation, and every
 combination with automated retrieval scoring remain future slices.
 
+The accepted completed human scoring sheet persistence is now implemented at the
+existing benchmark database and stored-trace seams. The closed
+`canonical_user_prompt_only_completed_human_scoring_sheet_storage` version 1 result
+contract, raw document port, and application coordinator re-ingest supplied and
+stored exact bytes against authoritative trace evidence, preserve the exact supplied
+accepted object on fresh and byte-idempotent creates, reject different valid content
+without replacement, reconstruct accepted evidence on get, and map corrupt,
+run-mismatched, invalid-source, absent, and operational cases onto sanitized closed
+results. The production SQLite adapter issues only immutable inserts and single-row
+reads, enables foreign keys on its write connections, and stores exact BLOB bytes in
+the version 2 table foreign-keyed to `user_prompt_only_trace_sets`. The packaged
+benchmark migration lineage, wheel force-includes, supported schema version,
+expected-table diagnostics, and existing migration guard tests now include version
+2 without adding a database path, configuration field, initializer, diagnostic check
+name, or CLI surface. Unit tests cover verification, create/get, exact-byte
+idempotency, conflicts, corruption, run mismatch, closure, and sanitized markers;
+integration tests cover the strict schema, foreign key, exact bytes, immutability,
+absence, and operational failures; an acceptance test persists and reconstructs a
+completed sheet through a temporary SQLite database without network access.
+Authentication, scorer identity, timestamps, lifecycle, retention, aggregation,
+correction time, report generation, and every combination with automated retrieval
+scoring remain future slices.
+
 Commands:
 
 ```bash

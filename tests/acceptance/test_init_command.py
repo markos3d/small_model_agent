@@ -4,6 +4,9 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
+from smc.adapters.persistence.sqlite_user_prompt_only_trace_set_store import (
+    BENCHMARK_TRACE_SCHEMA_VERSION,
+)
 from smc.cli.main import app
 
 runner = CliRunner()
@@ -43,7 +46,8 @@ def test_init_creates_migrated_benchmark_trace_database(tmp_path: Path) -> None:
             row[0]
             for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
         }
-    assert versions == [1]
+    assert versions == list(range(1, BENCHMARK_TRACE_SCHEMA_VERSION + 1))
+    assert "user_prompt_only_completed_human_scoring_sheets" in tables
     assert "user_prompt_only_trace_sets" in tables
 
 

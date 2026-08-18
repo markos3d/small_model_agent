@@ -24,6 +24,7 @@ _EXPECTED_TABLES = {
 }
 _EXPECTED_BENCHMARK_TABLES = {
     "schema_version",
+    "user_prompt_only_completed_human_scoring_sheets",
     "user_prompt_only_trace_sets",
 }
 

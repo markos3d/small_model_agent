@@ -70,7 +70,11 @@ def test_initialize_is_idempotent_and_applies_the_benchmark_lineage(tmp_path: Pa
         tables = connection.execute(
             "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name"
         ).fetchall()
-        assert [row[0] for row in tables] == ["schema_version", "user_prompt_only_trace_sets"]
+        assert [row[0] for row in tables] == [
+            "schema_version",
+            "user_prompt_only_completed_human_scoring_sheets",
+            "user_prompt_only_trace_sets",
+        ]
         table_sql = connection.execute(
             "SELECT sql FROM sqlite_master WHERE name = 'user_prompt_only_trace_sets'"
         ).fetchone()[0]
@@ -91,8 +95,8 @@ def test_initialize_rejects_newer_and_non_contiguous_database_versions(tmp_path:
             "version INTEGER PRIMARY KEY,"
             " applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
         )
-        connection.execute("INSERT INTO schema_version(version) VALUES (1)")
-        connection.execute("INSERT INTO schema_version(version) VALUES (2)")
+        for version in range(1, BENCHMARK_TRACE_SCHEMA_VERSION + 2):
+            connection.execute("INSERT INTO schema_version(version) VALUES (?)", (version,))
     with pytest.raises(RuntimeError, match="newer than supported"):
         SQLiteUserPromptOnlyTraceSetStore(newer_path).initialize()
 

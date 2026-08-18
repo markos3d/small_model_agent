@@ -471,6 +471,22 @@ not identify a scorer, establish a time, create lifecycle state, aggregate score
 calculate correction time, generate a report, or combine human judgments with automated
 retrieval evidence.
 
+A **human scoring authority** is the authenticated principal responsible for all six
+completed rubric judgments in one immutable completed scoring sheet. A **human scorer
+identity** is the future canonical, durable representation of that authenticated
+principal. An arbitrary CLI label, name, email address, local account, path, UUID, or
+document digest is not scorer identity. The current submission boundary authenticates no
+principal, so persisted version 1 completed sheets are authoritative but unattributed:
+SMC records the judgments and makes no claim about who made or submitted them.
+
+ADR-0037 requires a human-scorer authentication and authenticated-principal binding
+decision before scorer identity can be defined or implemented. That prerequisite must
+select the trusted issuer and principal namespace, canonical authenticated-principal
+evidence, verification and configuration ownership, submission-time binding, failure
+closure, and sanitized credential treatment. Existing version 1 scoring-sheet,
+submission, persistence, report, aggregation, comparison, and comparison-report contracts
+remain unchanged and must not infer a scorer.
+
 ## 7. MVP success threshold
 
 Proceed to execution features only if SMC shows:

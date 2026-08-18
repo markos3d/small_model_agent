@@ -1654,6 +1654,23 @@ scorer identity, timestamps, lifecycle, retention, correction behavior and time,
 thresholds, judgments, ranking, statistical significance, stored reports, and every
 automated retrieval combination remain future decisions.
 
+ADR-0037 now closes the human-scorer identity decision gate without defining or
+implementing a scorer identifier. The implemented submission boundary authenticates no
+principal, so a CLI label, name, email, local account, UUID, path, or document digest
+could only be a forgeable attribution claim, not evidence of the human scoring authority
+responsible for all six judgments in one immutable completed sheet. A human scoring
+authority is therefore fixed as an authenticated principal, and human scorer identity as
+the future canonical durable representation derived from or bound to that principal.
+Persisted version 1 sheets remain authoritative but unattributed; existing submission,
+persistence, reporting, aggregation, comparison, comparison-report, SQLite version 2,
+configuration, diagnostics, composition, and sanitized CLI contracts remain unchanged.
+The exact next required decision is **SLICE 32 — HUMAN-SCORER AUTHENTICATION AND
+AUTHENTICATED-PRINCIPAL BINDING DECISION**. It must select the authentication boundary,
+trusted issuer and principal namespace, canonical authenticated-principal evidence,
+verification adapter and configuration ownership, submission-time binding and failure
+closure, and sanitized credential treatment before scorer-identity persistence can be
+designed or implemented.
+
 Commands:
 
 ```bash

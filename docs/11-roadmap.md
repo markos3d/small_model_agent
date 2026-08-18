@@ -1429,6 +1429,29 @@ Authentication, scorer identity, timestamps, lifecycle, retention, aggregation,
 correction time, report generation, and every combination with automated retrieval
 scoring remain future slices.
 
+ADR-0032 now fixes version 1 submission of one explicitly supplied completed human
+scoring sheet through the accepted ingestion and persistence seams. The new loader
+accepts one absolute explicit path, follows an explicitly selected symlink to a regular
+file, reads once with a fixed 64 MiB bound, and compares path and open-file mode, device,
+inode, size, and modification evidence before and after the read. Missing, non-regular,
+inaccessible, changed, and oversized inputs fail closed without retaining bytes, resolved
+targets, host details, or review content; a stable read preserves the existing sanitized
+decoder result unchanged. A narrow submission coordinator passes loader and decoder
+failures through, ingests exact bytes through ADR-0030, and passes the accepted completed
+sheet unchanged to ADR-0031 storage, preserving its write-time re-verification,
+exact-byte idempotency, immutable `already_exists` conflict, and sanitized storage
+outcomes. The composition root uses the existing configured database and requires its
+file before reading the sheet, without initializing, migrating, or diagnosing it.
+`smc benchmark submit-scoring-sheet [PATH] --sheet SHEET_FILE [--format human|json]`
+resolves a relative sheet path against the repository root, reports only closed evidence
+plus the explicit sheet path, and assigns all closed submission failures to
+`BENCHMARK_SCORING_SHEET_SUBMISSION_FAILURE = 7`; configuration and unexpected failures
+retain exit codes 2 and 1. The decision adds no code, schema, migration, configuration,
+diagnostic, authentication, scorer metadata, timestamp, lifecycle, retention,
+aggregation, correction time, report, or connection to automated retrieval scoring. The
+loader contract and adapter, submission coordinator, composition, CLI command, and unit,
+integration, and acceptance tests are the next slice.
+
 Commands:
 
 ```bash

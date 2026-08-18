@@ -454,6 +454,23 @@ source validation, identity-preserving lookup, early invalid-ID refusal,
 closed lookup failures, stdout success, sanitized stderr failures, and the
 non-creating missing-database precondition.
 
+A **completed human scoring sheet submission** is the version 1 operation that accepts
+one explicit scoring-sheet file, ingests its exact canonical bytes against authoritative
+stored traces, and immutably persists the accepted completed sheet. Its filesystem source
+identity is the caller's explicit absolute path; that path is operational evidence only
+and never becomes the sheet or storage identity. The run ID remains the sole persisted
+identity and owner. Byte-identical repeated submission is idempotent, while different
+valid completed bytes for an occupied run ID are an immutable conflict and are never a
+correction or replacement.
+
+The submission loader follows an explicit symlink only to a stable regular-file target
+and performs one bounded 64 MiB read. It retains no sensitive bytes on filesystem failure.
+`smc benchmark submit-scoring-sheet [PATH] --sheet SHEET_FILE [--format human|json]`
+composes that loader with the existing ingestion and persistence modules. Submission does
+not identify a scorer, establish a time, create lifecycle state, aggregate scores,
+calculate correction time, generate a report, or combine human judgments with automated
+retrieval evidence.
+
 ## 7. MVP success threshold
 
 Proceed to execution features only if SMC shows:

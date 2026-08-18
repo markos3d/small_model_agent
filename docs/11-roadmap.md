@@ -1498,6 +1498,31 @@ Authentication, scorer identity, timestamps, lifecycle, retention, correction an
 replacement behavior, correction time, human-score aggregation, stored reports, and all
 automated retrieval combinations remain future slices.
 
+The accepted human-only scoring report is now implemented as a read-only projection over
+the existing completed-sheet storage seam. The frozen
+`canonical_user_prompt_only_human_scoring_report` version 1 model retains the exact
+reconstructed completed sheet and each canonical source task-score record by identity,
+and presents run, suite, `user_prompt_only` baseline, the exact pinned
+`unsloth/Qwen3.8-27B-NVFP4` revision
+`7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108`, task category, and the six ordered rubric
+integers without totals, averages, ratios, thresholds, or other aggregate evidence. The
+producer validates the explicit run ID before access, performs one existing
+completed-sheet lookup, passes absent and storage failures through unchanged, and never
+loads automated retrieval evidence. The composition root uses both existing SQLite stores
+over the configured database after the non-creating existing-file precondition, with no
+schema, migration, configuration, diagnostics, runner, or network change.
+`smc benchmark report [PATH] --run-id RUN_ID [--format human|json]` emits deterministic
+per-task human or compact sorted-key JSON output, maps every closed report failure to exit
+code 8, and sanitizes configuration, precondition, storage, and unexpected failures
+without partial scores or sensitive review evidence. Unit tests cover source identity,
+canonical order, exact checkpoint, aggregate omission, invalid-ID refusal, lookup
+pass-through, and invariant validation; integration and acceptance tests read temporary
+SQLite evidence and cover both success representations, sanitized absence, and the
+non-creating database precondition without model execution or network access.
+Authentication, scorer identity, timestamps, lifecycle, retention, correction and
+replacement behavior, correction time, human-score aggregation, stored reports, and all
+automated retrieval combinations remain future slices.
+
 Commands:
 
 ```bash

@@ -19,6 +19,7 @@ from smc.bootstrap import (
     build_propose_pattern,
     build_user_prompt_only_benchmark_run,
     build_user_prompt_only_completed_human_scoring_sheet_submission,
+    build_user_prompt_only_human_scoring_report,
     build_user_prompt_only_human_scoring_sheet,
     build_validate_knowledge,
     build_validate_patterns,
@@ -43,6 +44,7 @@ from smc.domain.context_json_accounting import (
 from smc.domain.context_json_budget_response import ContextJsonBudgetExceededFailure
 from smc.domain.context_patterns import ProjectStackVersion
 from smc.domain.errors import (
+    BenchmarkHumanScoringReportPreconditionError,
     BenchmarkRunPreconditionError,
     BenchmarkScoringSheetPreconditionError,
     BenchmarkScoringSheetSubmissionPreconditionError,
@@ -62,8 +64,13 @@ from smc.domain.user_prompt_only_completed_human_scoring_sheet_loading import (
     UserPromptOnlyCompletedHumanScoringSheetJsonLoadFailure,
 )
 from smc.domain.user_prompt_only_completed_human_scoring_sheet_storage import (
+    UserPromptOnlyCompletedHumanScoringSheetNotFound,
     UserPromptOnlyCompletedHumanScoringSheetStorageFailure,
     UserPromptOnlyCompletedHumanScoringSheetStored,
+)
+from smc.domain.user_prompt_only_human_scoring_report import (
+    UserPromptOnlyHumanScoringReport,
+    UserPromptOnlyHumanScoringReportFailure,
 )
 from smc.domain.user_prompt_only_human_scoring_sheet import (
     UserPromptOnlyHumanScoringSheetJsonDocument,
@@ -618,6 +625,88 @@ def benchmark_submit_scoring_sheet_command(
         + (f" for run {run_id}." if run_id else "."),
     )
     raise typer.Exit(code=int(ExitCode.BENCHMARK_SCORING_SHEET_SUBMISSION_FAILURE))
+
+
+@benchmark_app.command("report")
+def benchmark_report_command(
+    context: typer.Context,
+    run_id: Annotated[
+        str,
+        typer.Option("--run-id", help="Persisted completed human scoring-sheet run ID."),
+    ],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat,
+        typer.Option("--format", help="Output format."),
+    ] = OutputFormat.HUMAN,
+) -> None:
+    """Report exact per-task human scores for one persisted completed sheet."""
+
+    writer = OutputWriter(output_format)
+    try:
+        result = build_user_prompt_only_human_scoring_report(path).produce(run_id)
+    except ConfigurationError:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "benchmark report",
+                "status": "failed",
+                "reason": "invalid_configuration",
+            },
+            "Human scoring report failed: invalid_configuration",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except BenchmarkHumanScoringReportPreconditionError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "benchmark report",
+                "status": "failed",
+                "code": error.code,
+                "corrective_action": str(error),
+            },
+            f"Human scoring report failed [{error.code}]: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORING_REPORT_FAILURE)) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "benchmark report",
+                "status": "failed",
+                "reason": "unexpected_failure",
+            },
+            "Human scoring report failed: unexpected_failure",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+
+    if isinstance(result, UserPromptOnlyHumanScoringReport):
+        writer.write(
+            {
+                "command": "benchmark report",
+                "status": "reported",
+                "report": _human_scoring_report_payload(result),
+            },
+            _human_scoring_report_message(result),
+        )
+        return
+
+    contract, outcome, reason = _benchmark_human_scoring_report_failure_fields(result)
+    writer.write(
+        {
+            "command": "benchmark report",
+            "status": "failed",
+            "contract": contract,
+            "outcome": outcome,
+            "reason": reason,
+            "run_id": run_id,
+        },
+        f"Human scoring report failed [{contract}/{outcome}/{reason}] for run {run_id}.",
+    )
+    raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORING_REPORT_FAILURE))
 
 
 @knowledge_app.command("validate")
@@ -1202,6 +1291,57 @@ def _benchmark_scoring_sheet_submission_failure_fields(
         result.reason.value,
         result.run_id,
     )
+
+
+def _benchmark_human_scoring_report_failure_fields(
+    result: (
+        UserPromptOnlyHumanScoringReportFailure
+        | UserPromptOnlyCompletedHumanScoringSheetNotFound
+        | UserPromptOnlyCompletedHumanScoringSheetStorageFailure
+    ),
+) -> tuple[str, str, str]:
+    if isinstance(result, UserPromptOnlyCompletedHumanScoringSheetNotFound):
+        return result.format_identity.name, result.outcome.value, result.outcome.value
+    return result.format_identity.name, result.outcome.value, result.reason.value
+
+
+def _human_scoring_report_payload(
+    report: UserPromptOnlyHumanScoringReport,
+) -> dict[str, object]:
+    return {
+        "format_identity": report.format_identity.model_dump(mode="json"),
+        "run_id": report.run_id,
+        "suite_id": report.suite_id,
+        "baseline_identity": report.baseline_identity,
+        "model_checkpoint": report.model_checkpoint.model_dump(mode="json"),
+        "task_scores": [
+            {
+                "task_id": item.task_id,
+                "category": item.category.value,
+                "scores": item.scores.model_dump(mode="json"),
+            }
+            for item in report.task_scores
+        ],
+    }
+
+
+def _human_scoring_report_message(report: UserPromptOnlyHumanScoringReport) -> str:
+    lines = [
+        "Human-only scoring report",
+        f"Identity: {report.format_identity.name} v{report.format_identity.version}",
+        f"Run: {report.run_id}",
+        f"Suite: {report.suite_id}",
+        f"Baseline: {report.baseline_identity}",
+        f"Model repository: {report.model_checkpoint.repository_id}",
+        f"Model revision: {report.model_checkpoint.revision}",
+        "Task scores:",
+    ]
+    for item in report.task_scores:
+        lines.append(f"- {item.task_id} ({item.category.value})")
+        lines.extend(
+            f"  {name}={value}" for name, value in item.scores.model_dump(mode="json").items()
+        )
+    return "\n".join(lines)
 
 
 def _context_failure_message(

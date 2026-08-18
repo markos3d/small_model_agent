@@ -101,3 +101,13 @@ class BenchmarkScoringSheetSubmissionPreconditionError(SmcError):
             raise ValueError("benchmark scoring sheet submission requires a code and message")
         self.code = code
         super().__init__(message)
+
+
+class BenchmarkHumanScoringReportPreconditionError(SmcError):
+    """Workspace state cannot support one read-only human scoring report."""
+
+    def __init__(self, code: str, message: str) -> None:
+        if not code or not message:
+            raise ValueError("benchmark human scoring report requires a code and message")
+        self.code = code
+        super().__init__(message)

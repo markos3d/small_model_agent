@@ -136,3 +136,9 @@ The deterministic read-only presentation of the six exact persisted human rubric
 for every task in one explicitly identified completed scoring sheet, without aggregates
 or automated retrieval evidence.
 _Avoid_: Human-score aggregation, automated benchmark report, scoring sheet
+
+**Human-score aggregation**:
+The deterministic read-only suite-level evidence derived from one persisted completed
+human scoring sheet as six ordered per-rubric and one cross-rubric exact unreduced
+earned-score/possible-score pairs.
+_Avoid_: Human-only scoring report, average, percentage, grade, automated retrieval aggregation

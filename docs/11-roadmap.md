@@ -1523,6 +1523,27 @@ Authentication, scorer identity, timestamps, lifecycle, retention, correction an
 replacement behavior, correction time, human-score aggregation, stored reports, and all
 automated retrieval combinations remain future slices.
 
+ADR-0034 now fixes version 1 exact human-score aggregation for one explicitly identified
+persisted completed `user_prompt_only` human scoring sheet. The exact reconstructed sheet
+returned by one existing storage lookup is the sole authority and is retained by identity.
+Six rubric aggregates follow the established rubric order; each is the unreduced exact
+integer pair of earned-score sum over `4 × task_count`. One cross-rubric aggregate is the
+sum of those earned scores over `24 × task_count`. No division, floating point, rounding,
+percentage, fraction reduction, task omission, weighting, threshold, judgment, or
+comparison is admitted. This gives every task equal weight within a rubric and every
+rubric equal weight across rubrics while preserving task count in every denominator. The
+new `smc benchmark aggregate-human-scores [PATH] --run-id RUN_ID [--format human|json]`
+command presents this evidence independently, with closed failures assigned to
+`BENCHMARK_HUMAN_SCORE_AGGREGATION_FAILURE = 9`; it does not modify or emit
+`canonical_user_prompt_only_human_scoring_report` version 1. The existing configured
+schema-version-2 benchmark database, storage coordinators, diagnostics, and non-creating
+composition precondition are sufficient. The decision adds no code: the domain model,
+coordinator, composition, CLI, and unit, integration, and acceptance tests are the next
+slice. Authentication, scorer identity, timestamps, lifecycle, retention, correction and
+replacement behavior, correction time, thresholds, pass/fail judgments, run comparisons,
+report inclusion, stored aggregations, and every automated retrieval combination remain
+future decisions.
+
 Commands:
 
 ```bash

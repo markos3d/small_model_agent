@@ -1633,6 +1633,27 @@ identity, timestamps, lifecycle, retention, correction and replacement behavior,
 correction time, thresholds, judgments, ranking, statistical significance, stored
 reports, and every automated retrieval combination remain future decisions.
 
+The accepted human-score comparison report is now implemented as a thin versioned
+read-only presentation over exactly one ADR-0035 comparison. The frozen report root
+contains only its `canonical_user_prompt_only_human_score_comparison_report` version 1
+identity and the exact source comparison retained by identity; validation rechecks the
+complete comparison contract without copying or recalculating its ordered roles, source
+suite, task count, exact `unsloth/Qwen3.8-27B-NVFP4` revision
+`7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108`, ratios, or signed differences. The
+producer calls the comparator once and passes every closed failure through unchanged.
+Composition reuses the configured schema-version-2 SQLite database and existing storage,
+aggregation, and comparison seams behind a dedicated non-creating report precondition.
+`smc benchmark report-human-score-comparison` emits nested compact sorted-key JSON or
+deterministic human output, excludes retained aggregation and sheet evidence, sanitizes
+failures without partial report data, and maps closed failures to exit code 11. Unit,
+integration, and acceptance tests cover source identity and revalidation, failure
+pass-through, temporary SQLite reconstruction, exact JSON and human representations,
+sanitized absence, and the missing-database precondition without model execution or
+network access. ADR-0033, ADR-0034, and ADR-0035 outputs remain unchanged; authentication,
+scorer identity, timestamps, lifecycle, retention, correction behavior and time,
+thresholds, judgments, ranking, statistical significance, stored reports, and every
+automated retrieval combination remain future decisions.
+
 Commands:
 
 ```bash

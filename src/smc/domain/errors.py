@@ -131,3 +131,13 @@ class BenchmarkHumanScoreComparisonPreconditionError(SmcError):
             raise ValueError("benchmark human-score comparison requires a code and message")
         self.code = code
         super().__init__(message)
+
+
+class BenchmarkHumanScoreComparisonReportPreconditionError(SmcError):
+    """Workspace state cannot support a human-score comparison report."""
+
+    def __init__(self, code: str, message: str) -> None:
+        if not code or not message:
+            raise ValueError("benchmark human-score comparison report requires a code and message")
+        self.code = code
+        super().__init__(message)

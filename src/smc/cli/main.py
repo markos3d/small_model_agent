@@ -21,6 +21,7 @@ from smc.bootstrap import (
     build_user_prompt_only_completed_human_scoring_sheet_submission,
     build_user_prompt_only_human_score_aggregation,
     build_user_prompt_only_human_score_comparison,
+    build_user_prompt_only_human_score_comparison_report,
     build_user_prompt_only_human_scoring_report,
     build_user_prompt_only_human_scoring_sheet,
     build_validate_knowledge,
@@ -48,6 +49,7 @@ from smc.domain.context_patterns import ProjectStackVersion
 from smc.domain.errors import (
     BenchmarkHumanScoreAggregationPreconditionError,
     BenchmarkHumanScoreComparisonPreconditionError,
+    BenchmarkHumanScoreComparisonReportPreconditionError,
     BenchmarkHumanScoringReportPreconditionError,
     BenchmarkRunPreconditionError,
     BenchmarkScoringSheetPreconditionError,
@@ -79,6 +81,9 @@ from smc.domain.user_prompt_only_human_score_aggregation import (
 from smc.domain.user_prompt_only_human_score_comparison import (
     UserPromptOnlyHumanScoreComparison,
     UserPromptOnlyHumanScoreComparisonFailure,
+)
+from smc.domain.user_prompt_only_human_score_comparison_report import (
+    UserPromptOnlyHumanScoreComparisonReport,
 )
 from smc.domain.user_prompt_only_human_scoring_report import (
     UserPromptOnlyHumanScoringReport,
@@ -896,6 +901,94 @@ def benchmark_compare_human_scores_command(
     raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORE_COMPARISON_FAILURE))
 
 
+@benchmark_app.command("report-human-score-comparison")
+def benchmark_report_human_score_comparison_command(
+    context: typer.Context,
+    reference_run_id: Annotated[
+        str,
+        typer.Option("--reference-run-id", help="Reference completed-sheet run ID."),
+    ],
+    candidate_run_id: Annotated[
+        str,
+        typer.Option("--candidate-run-id", help="Candidate completed-sheet run ID."),
+    ],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat,
+        typer.Option("--format", help="Output format."),
+    ] = OutputFormat.HUMAN,
+) -> None:
+    """Report the accepted exact comparison of two completed human scoring sheets."""
+
+    writer = OutputWriter(output_format)
+    command = "benchmark report-human-score-comparison"
+    try:
+        result = build_user_prompt_only_human_score_comparison_report(path).produce(
+            reference_run_id,
+            candidate_run_id,
+        )
+    except ConfigurationError:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "invalid_configuration"},
+            "Human-score comparison report failed: invalid_configuration",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except BenchmarkHumanScoreComparisonReportPreconditionError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": command,
+                "status": "failed",
+                "code": error.code,
+                "corrective_action": str(error),
+            },
+            f"Human-score comparison report failed [{error.code}]: {error}",
+        )
+        raise typer.Exit(
+            code=int(ExitCode.BENCHMARK_HUMAN_SCORE_COMPARISON_REPORT_FAILURE)
+        ) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "unexpected_failure"},
+            "Human-score comparison report failed: unexpected_failure",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+
+    if isinstance(result, UserPromptOnlyHumanScoreComparisonReport):
+        writer.write(
+            {
+                "command": command,
+                "status": "reported",
+                "report": _human_score_comparison_report_payload(result),
+            },
+            _human_score_comparison_report_message(result),
+        )
+        return
+
+    contract, outcome, reason = _benchmark_human_score_comparison_failure_fields(result)
+    writer.write(
+        {
+            "command": command,
+            "status": "failed",
+            "contract": contract,
+            "outcome": outcome,
+            "reason": reason,
+            "reference_run_id": reference_run_id,
+            "candidate_run_id": candidate_run_id,
+        },
+        (
+            f"Human-score comparison report failed [{contract}/{outcome}/{reason}] for "
+            f"reference {reference_run_id} and candidate {candidate_run_id}."
+        ),
+    )
+    raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORE_COMPARISON_REPORT_FAILURE))
+
+
 @knowledge_app.command("validate")
 def knowledge_validate_command(
     context: typer.Context,
@@ -1645,6 +1738,30 @@ def _human_score_comparison_message(
         f"difference={cross.difference.numerator:+d}/{cross.difference.denominator}"
     )
     return "\n".join(lines)
+
+
+def _human_score_comparison_report_payload(
+    report: UserPromptOnlyHumanScoreComparisonReport,
+) -> dict[str, object]:
+    return {
+        "format_identity": report.format_identity.model_dump(mode="json"),
+        "comparison": _human_score_comparison_payload(report.comparison),
+    }
+
+
+def _human_score_comparison_report_message(
+    report: UserPromptOnlyHumanScoreComparisonReport,
+) -> str:
+    comparison_lines = _human_score_comparison_message(report.comparison).splitlines()
+    return "\n".join(
+        [
+            "Human-score comparison report",
+            f"Identity: {report.format_identity.name} v{report.format_identity.version}",
+            f"Comparison identity: {report.comparison.format_identity.name} "
+            f"v{report.comparison.format_identity.version}",
+            *comparison_lines[2:],
+        ]
+    )
 
 
 def _context_failure_message(

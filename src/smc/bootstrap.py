@@ -11,6 +11,9 @@ from smc.adapters.export.json_manifest_exporter import JsonManifestExporter
 from smc.adapters.filesystem.benchmark_suite_json_loader import (
     ExplicitPathBenchmarkSuiteJsonLoader,
 )
+from smc.adapters.filesystem.completed_human_scoring_sheet_json_loader import (
+    ExplicitPathCompletedHumanScoringSheetJsonLoader,
+)
 from smc.adapters.filesystem.project_workspace import FilesystemProjectWorkspace
 from smc.adapters.filesystem.repository_context_content import (
     FilesystemRepositoryContextContentReader,
@@ -24,6 +27,9 @@ from smc.adapters.patterns.proposal_support import FilesystemPatternProposalSupp
 from smc.adapters.patterns.yaml_source import YamlPatternSource
 from smc.adapters.persistence.sqlite_artifact_index import SQLiteArtifactIndex
 from smc.adapters.persistence.sqlite_diagnostics import SQLiteDiagnosticProbe
+from smc.adapters.persistence.sqlite_user_prompt_only_completed_human_scoring_sheet_store import (
+    SQLiteUserPromptOnlyCompletedHumanScoringSheetStore,
+)
 from smc.adapters.persistence.sqlite_user_prompt_only_trace_set_store import (
     SQLiteUserPromptOnlyTraceSetStore,
 )
@@ -49,6 +55,9 @@ from smc.application.diagnose_project import DiagnoseProject
 from smc.application.execute_user_prompt_only_suite import (
     UserPromptOnlySuiteExecutionCoordinator,
 )
+from smc.application.ingest_user_prompt_only_human_scoring_sheet import (
+    UserPromptOnlyHumanScoringSheetIngestor,
+)
 from smc.application.initialize_project import InitializeProject
 from smc.application.list_knowledge import ListKnowledge
 from smc.application.list_patterns import ListPatterns
@@ -62,8 +71,14 @@ from smc.application.run_context_json_use_case import (
     DeterministicContextJsonUseCase,
     RunContextJsonUseCaseRequest,
 )
+from smc.application.store_user_prompt_only_completed_human_scoring_sheet import (
+    UserPromptOnlyCompletedHumanScoringSheetStorageCoordinator,
+)
 from smc.application.store_user_prompt_only_trace_set import (
     UserPromptOnlyTraceSetStorageCoordinator,
+)
+from smc.application.submit_user_prompt_only_completed_human_scoring_sheet import (
+    UserPromptOnlyCompletedHumanScoringSheetSubmissionCoordinator,
 )
 from smc.application.validate_knowledge import ValidateKnowledge
 from smc.application.validate_patterns import ValidatePatterns
@@ -71,6 +86,7 @@ from smc.domain.context_patterns import ProjectStackVersion
 from smc.domain.errors import (
     BenchmarkRunPreconditionError,
     BenchmarkScoringSheetPreconditionError,
+    BenchmarkScoringSheetSubmissionPreconditionError,
     PatternProposalRepositoryError,
 )
 from smc.domain.knowledge import KnowledgeOrigin
@@ -252,6 +268,39 @@ def build_user_prompt_only_human_scoring_sheet(
         UserPromptOnlyTraceSetStorageCoordinator(
             SQLiteUserPromptOnlyTraceSetStore(benchmark_traces_path)
         )
+    )
+
+
+def build_completed_human_scoring_sheet_json_loader() -> (
+    ExplicitPathCompletedHumanScoringSheetJsonLoader
+):
+    """Build the explicit-path completed human scoring sheet loader."""
+
+    return ExplicitPathCompletedHumanScoringSheetJsonLoader()
+
+
+def build_user_prompt_only_completed_human_scoring_sheet_submission(
+    root: Path,
+) -> UserPromptOnlyCompletedHumanScoringSheetSubmissionCoordinator:
+    """Compose completed-sheet submission from existing ingestion and storage seams."""
+
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    benchmark_traces_path = config.storage.benchmark_traces_path
+    if not benchmark_traces_path.is_file():
+        raise BenchmarkScoringSheetSubmissionPreconditionError(
+            "missing_benchmark_trace_database",
+            "run smc init to create and migrate the configured benchmark trace database",
+        )
+    trace_storage = UserPromptOnlyTraceSetStorageCoordinator(
+        SQLiteUserPromptOnlyTraceSetStore(benchmark_traces_path)
+    )
+    return UserPromptOnlyCompletedHumanScoringSheetSubmissionCoordinator(
+        UserPromptOnlyHumanScoringSheetIngestor(trace_storage),
+        UserPromptOnlyCompletedHumanScoringSheetStorageCoordinator(
+            SQLiteUserPromptOnlyCompletedHumanScoringSheetStore(benchmark_traces_path),
+            trace_storage,
+        ),
     )
 
 

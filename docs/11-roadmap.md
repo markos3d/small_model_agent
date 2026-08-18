@@ -1452,6 +1452,33 @@ aggregation, correction time, report, or connection to automated retrieval scori
 loader contract and adapter, submission coordinator, composition, CLI command, and unit,
 integration, and acceptance tests are the next slice.
 
+The accepted completed human scoring sheet submission is now implemented without
+widening the decoding, ingestion, persistence, database, configuration, or diagnostics
+interfaces. The
+`canonical_user_prompt_only_completed_human_scoring_sheet_json_loader` version 1 result
+contract and explicit-path filesystem adapter enforce the fixed 64 MiB bound, follow an
+explicit symlink only to a stable regular file, compare path and open-file identity around
+one binary read, preserve the existing decoder result, and return closed missing,
+non-regular, inaccessible, changed, or oversized evidence without bytes, resolved targets,
+or host details. The submission coordinator passes filesystem and decoder failures through
+unchanged, delegates exact bytes to the existing ingestor, and passes its accepted completed
+sheet unchanged to the existing storage coordinator, retaining the mandatory second
+authoritative-trace verification, exact-byte idempotency, and immutable conflict refusal.
+The composition root checks only the existing configured benchmark database file and
+constructs both existing SQLite stores over it without initialization, migration,
+diagnostics, runner construction, or network access. `smc benchmark submit-scoring-sheet`
+resolves relative `--sheet` paths against the repository root, reports stored run and task
+counts or sanitized closed failure evidence through the existing output writer, and uses
+exit code 7 for every closed submission failure while preserving exit codes 2 and 1 for
+configuration and unexpected failures. Unit tests cover the loader race/size/path contract,
+sanitized evidence, coordinator pass-through, idempotency, and conflict; integration and
+acceptance tests submit temporary files through temporary SQLite databases, re-read exact
+stored bytes, and cover relative paths, repeats, immutable conflicts, missing and malformed
+files, and the database-first precondition without model execution or network access.
+Authentication, scorer identity, timestamps, lifecycle, retention, aggregation, correction
+time, report generation, and every combination with automated retrieval scoring remain
+future slices.
+
 Commands:
 
 ```bash

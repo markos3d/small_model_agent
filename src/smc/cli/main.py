@@ -11,12 +11,14 @@ from smc.application.propose_pattern import ProposePatternRequest
 from smc.bootstrap import (
     build_analyze_repository,
     build_benchmark_suite_json_loader,
+    build_completed_human_scoring_sheet_json_loader,
     build_diagnose_project,
     build_initialize_project,
     build_list_knowledge,
     build_list_patterns,
     build_propose_pattern,
     build_user_prompt_only_benchmark_run,
+    build_user_prompt_only_completed_human_scoring_sheet_submission,
     build_user_prompt_only_human_scoring_sheet,
     build_validate_knowledge,
     build_validate_patterns,
@@ -43,6 +45,7 @@ from smc.domain.context_patterns import ProjectStackVersion
 from smc.domain.errors import (
     BenchmarkRunPreconditionError,
     BenchmarkScoringSheetPreconditionError,
+    BenchmarkScoringSheetSubmissionPreconditionError,
     ConfigurationError,
     KnowledgeValidationError,
     PatternProposalInputError,
@@ -55,9 +58,20 @@ from smc.domain.stack import StackDetectionStatus
 from smc.domain.user_prompt_only_baseline_input_preparation import (
     UserPromptOnlyBaselineInputPreparationFailure,
 )
+from smc.domain.user_prompt_only_completed_human_scoring_sheet_loading import (
+    UserPromptOnlyCompletedHumanScoringSheetJsonLoadFailure,
+)
+from smc.domain.user_prompt_only_completed_human_scoring_sheet_storage import (
+    UserPromptOnlyCompletedHumanScoringSheetStorageFailure,
+    UserPromptOnlyCompletedHumanScoringSheetStored,
+)
 from smc.domain.user_prompt_only_human_scoring_sheet import (
     UserPromptOnlyHumanScoringSheetJsonDocument,
     UserPromptOnlyHumanScoringSheetProductionFailure,
+)
+from smc.domain.user_prompt_only_human_scoring_sheet_ingestion import (
+    UserPromptOnlyHumanScoringSheetIngestionFailure,
+    UserPromptOnlyHumanScoringSheetJsonDecodingFailure,
 )
 from smc.domain.user_prompt_only_run_specification import (
     QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
@@ -504,6 +518,106 @@ def benchmark_scoring_sheet_command(
         err=True,
     )
     raise typer.Exit(code=int(ExitCode.BENCHMARK_SCORING_SHEET_FAILURE))
+
+
+@benchmark_app.command("submit-scoring-sheet")
+def benchmark_submit_scoring_sheet_command(
+    context: typer.Context,
+    sheet: Annotated[
+        Path,
+        typer.Option(
+            "--sheet",
+            help="Absolute or repository-root-relative completed scoring-sheet path.",
+        ),
+    ],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat,
+        typer.Option("--format", help="Output format."),
+    ] = OutputFormat.HUMAN,
+) -> None:
+    """Load, verify, and immutably store one completed human scoring sheet."""
+
+    writer = OutputWriter(output_format)
+    sheet_path = sheet
+    try:
+        coordinator = build_user_prompt_only_completed_human_scoring_sheet_submission(path)
+        if not sheet_path.is_absolute():
+            sheet_path = path.resolve(strict=True) / sheet_path
+        load_result = build_completed_human_scoring_sheet_json_loader().load(sheet_path)
+        result = coordinator.submit(load_result)
+    except ConfigurationError:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "benchmark submit-scoring-sheet",
+                "status": "failed",
+                "reason": "invalid_configuration",
+            },
+            "Human scoring sheet submission failed: invalid_configuration",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except BenchmarkScoringSheetSubmissionPreconditionError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "benchmark submit-scoring-sheet",
+                "status": "failed",
+                "code": error.code,
+                "corrective_action": str(error),
+            },
+            f"Human scoring sheet submission failed [{error.code}]: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_SCORING_SHEET_SUBMISSION_FAILURE)) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "benchmark submit-scoring-sheet",
+                "status": "failed",
+                "reason": "unexpected_failure",
+            },
+            "Human scoring sheet submission failed: unexpected_failure",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+
+    if isinstance(result, UserPromptOnlyCompletedHumanScoringSheetStored):
+        completed = result.completed_sheet
+        writer.write(
+            {
+                "command": "benchmark submit-scoring-sheet",
+                "status": "stored",
+                "run_id": completed.source_trace_set.run_id,
+                "sheet_path": str(sheet_path),
+                "task_count": len(completed.task_scores),
+            },
+            (
+                f"Human scoring sheet for run {completed.source_trace_set.run_id} stored "
+                f"{len(completed.task_scores)} task score(s) from {sheet_path}."
+            ),
+        )
+        return
+
+    contract, outcome, reason, run_id = _benchmark_scoring_sheet_submission_failure_fields(result)
+    payload: dict[str, object] = {
+        "command": "benchmark submit-scoring-sheet",
+        "status": "failed",
+        "sheet_path": str(sheet_path),
+        "contract": contract,
+        "outcome": outcome,
+        "reason": reason,
+    }
+    if run_id is not None:
+        payload["run_id"] = run_id
+    writer.write(
+        payload,
+        f"Human scoring sheet submission failed [{contract}/{reason}]"
+        + (f" for run {run_id}." if run_id else "."),
+    )
+    raise typer.Exit(code=int(ExitCode.BENCHMARK_SCORING_SHEET_SUBMISSION_FAILURE))
 
 
 @knowledge_app.command("validate")
@@ -1059,6 +1173,35 @@ def _benchmark_scoring_sheet_failure_fields(
             result.outcome.value,
         )
     return result.format_identity.name, result.outcome.value, result.reason.value
+
+
+def _benchmark_scoring_sheet_submission_failure_fields(
+    result: (
+        UserPromptOnlyCompletedHumanScoringSheetJsonLoadFailure
+        | UserPromptOnlyHumanScoringSheetJsonDecodingFailure
+        | UserPromptOnlyHumanScoringSheetIngestionFailure
+        | UserPromptOnlyTraceSetNotFound
+        | UserPromptOnlyTraceStorageFailure
+        | UserPromptOnlyCompletedHumanScoringSheetStorageFailure
+    ),
+) -> tuple[str, str, str, str | None]:
+    if isinstance(result, UserPromptOnlyCompletedHumanScoringSheetJsonLoadFailure):
+        return result.loader_identity.name, result.outcome.value, result.reason.value, None
+    if isinstance(result, UserPromptOnlyHumanScoringSheetJsonDecodingFailure):
+        return result.decoder_identity.name, result.outcome.value, result.reason.value, None
+    if isinstance(result, UserPromptOnlyTraceSetNotFound):
+        return (
+            result.format_identity.name,
+            result.outcome.value,
+            result.outcome.value,
+            result.run_id,
+        )
+    return (
+        result.format_identity.name,
+        result.outcome.value,
+        result.reason.value,
+        result.run_id,
+    )
 
 
 def _context_failure_message(

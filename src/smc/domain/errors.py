@@ -91,3 +91,13 @@ class BenchmarkScoringSheetPreconditionError(SmcError):
             raise ValueError("benchmark scoring sheet preconditions require a code and message")
         self.code = code
         super().__init__(message)
+
+
+class BenchmarkScoringSheetSubmissionPreconditionError(SmcError):
+    """Workspace state cannot support one completed scoring-sheet submission."""
+
+    def __init__(self, code: str, message: str) -> None:
+        if not code or not message:
+            raise ValueError("benchmark scoring sheet submission requires a code and message")
+        self.code = code
+        super().__init__(message)

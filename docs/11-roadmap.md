@@ -1701,6 +1701,20 @@ temporary proof and registry inputs, and temporary SQLite databases with no mode
 execution or network access. Durable scorer identity and atomic provenance persistence
 remain the next decisions.
 
+ADR-0039 now fixes durable human scorer identity as the canonical issuer-and-principal
+pair derived only from authenticated-principal evidence, and fixes one separate immutable
+provenance document per completed-sheet run ID. Authenticated submission must create the
+unchanged completed-sheet bytes and canonical provenance bytes atomically in the benchmark
+SQLite database; exact repeated pairs are idempotent, while different or partially
+occupied state conflicts without repair or post-hoc attribution. Migration version 3
+adds only the run-keyed provenance document table with a restrictive foreign key to the
+completed-sheet table. Existing unattributed sheets and all version 1 reporting,
+aggregation, comparison, comparison-reporting, submission, and output contracts remain
+valid and unchanged. A separate read-only provenance command will expose only canonical
+issuer and principal identity on success. The next slice implements the domain document,
+joint persistence and lookup ports, SQLite transaction and forward migration, packaging
+and diagnostics updates, authenticated composition and CLI wiring, and complete tests.
+
 Commands:
 
 ```bash

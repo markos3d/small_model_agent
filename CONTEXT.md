@@ -169,3 +169,17 @@ _Avoid_: Scorer identity, principal identifier, scoring-sheet field
 The operator-custodied local trust source that declares one issuer namespace and maps
 principal identifiers to proof digests for offline authentication.
 _Avoid_: Scorer database, identity provider, credential file, benchmark evidence
+
+**Human scorer identity**:
+The canonical durable issuer-and-principal representation derived only from one
+authenticated human-scorer principal.
+_Avoid_: Authenticated principal evidence, display name, proof digest, scorer profile
+
+**Human scorer provenance**:
+The immutable run-owned binding stating which human scorer identity is responsible for
+the complete accepted scoring sheet and all six rubric judgments for every task.
+_Avoid_: Scoring-sheet field, authentication proof, mutable attribution, scorer profile
+
+**Unattributed completed human scoring sheet**:
+An accepted completed sheet with no atomically created human scorer provenance binding.
+_Avoid_: Anonymous scorer identity, missing score evidence, attachable provenance

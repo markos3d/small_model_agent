@@ -120,3 +120,13 @@ _Avoid_: Draft scoring sheet, automated retrieval score, benchmark report
 The read-only acceptance of one completed human scoring sheet after exact document,
 task-binding, stored-evidence, and score-completion verification.
 _Avoid_: Score persistence, scorer authentication, aggregation, report generation
+
+**Stored completed human scoring sheet**:
+The one immutable accepted completed human scoring-sheet document owned by a stored
+benchmark suite run ID and retained as its exact canonical submitted bytes.
+_Avoid_: Draft scoring sheet, trace-set mutation, decomposed rubric record, automated retrieval score
+
+**Invalid stored human scoring evidence**:
+A persisted completed scoring-sheet document that cannot be re-ingested against its
+owning immutable stored trace set or whose stored run identity disagrees with that owner.
+_Avoid_: Missing scoring sheet, storage unavailability, corrected document

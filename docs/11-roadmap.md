@@ -1385,6 +1385,27 @@ authentication, scorer identity, timestamps, lifecycle, retention, persistence,
 aggregation, correction time, report generation, and every combination with
 automated retrieval scoring remain future slices.
 
+ADR-0031 now fixes version 1 persistence of one accepted completed human scoring
+sheet per immutable stored `user_prompt_only` run. The run ID is the sole identity
+and owner; the exact accepted canonical submitted bytes are the authoritative stored
+representation in a separate immutable document row foreign-keyed to the trace-set
+row. Create re-verifies the supplied accepted value against authoritative stored
+trace evidence, inserts once, treats exact stored-byte equality as idempotent, and
+rejects different valid content as `already_exists` without replacement. Every
+occupied create and get re-ingests stored bytes against the immutable trace set;
+corrupt, noncanonical, incomplete, source-mismatched, or run-mismatched evidence
+fails closed as `invalid_stored_evidence`, while operational failures remain
+`storage_unavailable` and supplied evidence no longer matching the stored owner is
+`invalid_source_evidence`. Benchmark migration version 2 adds only the strict BLOB
+document table, ADR-0024 packaging gains its explicit resource, and ADR-0025
+diagnostics advance mechanically to the new exact schema version and expected table
+without new configuration, database, initializer, check name, or CLI surface. The
+decision adds no code: the result contract, raw document port, coordinator, SQLite
+adapter, migration, packaging and diagnostics updates, and unit, integration, and
+acceptance tests are the next slice. Authentication, scorer identity, timestamps,
+lifecycle, retention, aggregation, correction time, report generation, and every
+combination with automated retrieval scoring remain future slices.
+
 Commands:
 
 ```bash

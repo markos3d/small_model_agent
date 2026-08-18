@@ -147,3 +147,10 @@ _Avoid_: Human-only scoring report, average, percentage, grade, automated retrie
 The deterministic read-only exact difference between ordered reference and candidate
 human-score aggregations for two distinct runs over the same complete benchmark suite.
 _Avoid_: Human-only scoring report, ranking, pass/fail judgment, statistical significance, automated retrieval comparison
+
+**Human-score comparison report**:
+The versioned deterministic presentation of one accepted exact human-score comparison,
+retaining its ordered roles, complete-suite comparability, exact source ratios, and
+signed differences without recalculation or automated retrieval evidence.
+_Avoid_: Human-only scoring report, comparison calculation, combined benchmark report,
+ranking, pass/fail judgment

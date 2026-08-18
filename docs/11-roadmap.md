@@ -1615,6 +1615,24 @@ lifecycle, retention, correction and replacement behavior, correction time, thre
 pass/fail judgments, ranking, statistical significance, report inclusion, stored
 comparisons, and every automated retrieval combination remain future decisions.
 
+ADR-0036 now fixes a new version 1 human-score comparison report identity,
+`canonical_user_prompt_only_human_score_comparison_report`, rather than changing the
+one-run per-task report. Its sole authority is one exact ADR-0035 comparison retained
+unchanged by identity; it performs no lookup, aggregation, suite comparison, task
+pairing, or arithmetic. It presents ordered reference and candidate roles,
+same-complete-suite comparability, shared task count, the exact checkpoint, six ordered
+source ratio pairs and signed differences, and the cross-rubric source ratios and signed
+difference. `smc benchmark report-human-score-comparison [PATH]
+--reference-run-id REFERENCE_RUN_ID --candidate-run-id CANDIDATE_RUN_ID [--format
+human|json]` will emit deterministic sanitized report output under
+`BENCHMARK_HUMAN_SCORE_COMPARISON_REPORT_FAILURE = 11` without changing ADR-0033,
+ADR-0034, or ADR-0035 outputs. Existing schema-version-2 storage and non-creating
+composition remain sufficient. The decision adds no code; domain, producer,
+composition, CLI, and test implementation is the next slice. Authentication, scorer
+identity, timestamps, lifecycle, retention, correction and replacement behavior,
+correction time, thresholds, judgments, ranking, statistical significance, stored
+reports, and every automated retrieval combination remain future decisions.
+
 Commands:
 
 ```bash

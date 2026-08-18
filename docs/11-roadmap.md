@@ -1649,27 +1649,19 @@ failures without partial report data, and maps closed failures to exit code 11. 
 integration, and acceptance tests cover source identity and revalidation, failure
 pass-through, temporary SQLite reconstruction, exact JSON and human representations,
 sanitized absence, and the missing-database precondition without model execution or
-network access. ADR-0033, ADR-0034, and ADR-0035 outputs remain unchanged; authentication,
-scorer identity, timestamps, lifecycle, retention, correction behavior and time,
-thresholds, judgments, ranking, statistical significance, stored reports, and every
-automated retrieval combination remain future decisions.
+network access. At completion of this slice, authentication and scorer identity were
+still future decisions; ADR-0038, ADR-0039, Slice 33, and Slice 35 subsequently implemented
+them. Timestamps, lifecycle, retention, correction behavior and time, thresholds,
+judgments, ranking, statistical significance, stored reports, and every automated
+retrieval combination remain future decisions.
 
-ADR-0037 now closes the human-scorer identity decision gate without defining or
-implementing a scorer identifier. The implemented submission boundary authenticates no
-principal, so a CLI label, name, email, local account, UUID, path, or document digest
-could only be a forgeable attribution claim, not evidence of the human scoring authority
-responsible for all six judgments in one immutable completed sheet. A human scoring
-authority is therefore fixed as an authenticated principal, and human scorer identity as
-the future canonical durable representation derived from or bound to that principal.
-Persisted version 1 sheets remain authoritative but unattributed; existing submission,
-persistence, reporting, aggregation, comparison, comparison-report, SQLite version 2,
-configuration, diagnostics, composition, and sanitized CLI contracts remain unchanged.
-The exact next required decision is **SLICE 32 — HUMAN-SCORER AUTHENTICATION AND
-AUTHENTICATED-PRINCIPAL BINDING DECISION**. It must select the authentication boundary,
-trusted issuer and principal namespace, canonical authenticated-principal evidence,
-verification adapter and configuration ownership, submission-time binding and failure
-closure, and sanitized credential treatment before scorer-identity persistence can be
-designed or implemented.
+ADR-0037 closed the human-scorer identity decision gate by rejecting forgeable scorer
+labels and requiring authenticated-principal evidence first. ADR-0038 subsequently fixed
+the issuer, namespace, proof-verification, and authenticated-submission boundary, and
+ADR-0039 fixed the canonical durable scorer identity and immutable run-owned provenance.
+Legacy version 1 sheets remain authoritative but unattributed; the separate authenticated
+path now creates provenance atomically without changing legacy submission, reporting,
+aggregation, comparison, or comparison-report contracts.
 
 ADR-0038 now selects the smallest local authentication contract for authenticated human
 scoring-sheet submission. One scorer-custodied opaque bearer proof is verified offline by
@@ -1679,11 +1671,12 @@ authenticated-principal evidence; proof bytes and paths, registry bytes and path
 digests, rejected claims, adapter details, host details, and exceptions never enter stored
 evidence or CLI output. A separate authenticated submission operation authenticates
 first, binds one principal to the complete sheet and all six rubric judgments in memory,
-and preserves every existing version 1 submission and output contract unchanged. Durable
-scorer identity, atomic provenance persistence, reporting projection, provisioning, and
-lifecycle remain later decisions. The next slice implements the domain evidence,
-authentication port and local adapter, configuration and composition, separate sanitized
-CLI command, and deterministic unit, integration, and acceptance tests.
+and preserves every existing version 1 submission and output contract unchanged. At this
+decision point, durable scorer identity, atomic provenance persistence, reporting
+projection, provisioning, and lifecycle were deferred. Slice 33 implemented the domain
+evidence, authentication port and local adapter, configuration and composition, separate
+sanitized CLI command, and deterministic tests; ADR-0039 and Slice 35 subsequently
+implemented identity and provenance.
 
 The accepted local human-scorer authentication contract is now implemented at separate
 domain, application-port, adapter, composition, and CLI seams. The local adapter performs
@@ -1698,8 +1691,8 @@ version 1 sheet bytes, and output contracts while adding sanitized authenticated
 and closed authentication failures under exit code 12; neither proof path nor principal
 fields are emitted. Unit, integration, and acceptance tests use deterministic doubles,
 temporary proof and registry inputs, and temporary SQLite databases with no model
-execution or network access. Durable scorer identity and atomic provenance persistence
-remain the next decisions.
+execution or network access. ADR-0039 and Slice 35 subsequently added durable scorer
+identity and atomic provenance persistence without changing this authentication contract.
 
 ADR-0039 now fixes durable human scorer identity as the canonical issuer-and-principal
 pair derived only from authenticated-principal evidence, and fixes one separate immutable
@@ -1710,10 +1703,11 @@ occupied state conflicts without repair or post-hoc attribution. Migration versi
 adds only the run-keyed provenance document table with a restrictive foreign key to the
 completed-sheet table. Existing unattributed sheets and all version 1 reporting,
 aggregation, comparison, comparison-reporting, submission, and output contracts remain
-valid and unchanged. A separate read-only provenance command will expose only canonical
-issuer and principal identity on success. The next slice implements the domain document,
-joint persistence and lookup ports, SQLite transaction and forward migration, packaging
-and diagnostics updates, authenticated composition and CLI wiring, and complete tests.
+valid and unchanged. Slice 35 implemented the domain document, joint persistence and
+lookup ports, SQLite transaction and forward migration, packaging and diagnostics
+updates, authenticated composition and CLI wiring, complete tests, and the separate
+read-only provenance command exposing only canonical issuer and principal identity on
+success.
 
 Slice 35 now implements ADR-0039 end to end. Canonical human scorer identity is derived
 only from authenticated-principal evidence, and one exact compact version 1 provenance
@@ -1731,6 +1725,36 @@ contracts remain unchanged. Deterministic unit, temporary-SQLite integration, an
 acceptance tests exercise identity derivation, exact bytes, transaction rollback,
 idempotency, conflicts, sanitized lookup, and output closure without model execution or
 network access.
+
+ADR-0040 now fixes proof custody and initial local-registry creation without turning SMC
+into a credential generator or registry administrator. The human scorer creates and
+retains one high-entropy opaque proof outside SMC; the workspace operator owns the issuer,
+principal assignment, configured destination, and initialization invocation. SMC may
+read the selected stable 32–4096-byte proof only to hash it while creating one exact
+compact `local_human_scorer_authentication_registry` version 1 document containing one
+issuer and one principal. Direct exclusive creation refuses every existing destination,
+including symlinks and concurrent creation, without inspection, repair, or replacement.
+Failures close into distinct invalid-input, unavailable, refused, and storage-failure
+outcomes without emitting proof, digest, path, rejected identifier, filesystem, adapter,
+or host evidence. Configuration remains schema version 1 with the existing registry path;
+SQLite schema version 3 and all authentication, identity, provenance, submission, report,
+and diagnostic contracts remain unchanged. Slice 36 adds documentation only and performs
+no model execution or network access.
+
+The exact next implementation slice is **SLICE 37 — HUMAN-SCORER LOCAL REGISTRY
+INITIALIZATION IMPLEMENTATION**. Implement ADR-0040 end to end: add the canonical request,
+success, failure, outcome, and reason contracts; the application coordinator and narrow
+initializer port with argument-free seam markers; the filesystem adapter's stable proof
+read, SHA-256 calculation, exact canonical serialization, non-following destination
+inspection, direct exclusive-create write loop, file sync, close, and identity-checked
+best-effort rollback; deterministic doubles and complete unit/integration tests; the
+configuration/composition boundary that preserves the destination's final symlink
+identity and constructs no database or model graph; CLI command
+`smc benchmark initialize-human-scorer-registry` with deterministic sanitized human and
+JSON output; and dedicated exit code 14. Preserve every existing command, output,
+configuration value, database schema and document, and authentication/provenance
+contract. Do not add proof generation, registry mutation or administration, credential
+lifecycle, database access, model execution, or real network access.
 
 Commands:
 

@@ -160,15 +160,30 @@ The issuer-scoped principal established by successful trusted local proof verifi
 before one authenticated completed-sheet submission.
 _Avoid_: Human scorer identity, CLI label, operating-system account, proof file
 
-**Human-scorer authentication proof**:
-A scorer-custodied opaque bearer secret whose unique registry digest match establishes
-one authenticated human-scorer principal without becoming benchmark evidence.
-_Avoid_: Scorer identity, principal identifier, scoring-sheet field
+**Scorer-created authentication proof**:
+A high-entropy opaque bearer secret created and custodied outside SMC by the human scorer;
+its unique registry digest match establishes one authenticated human-scorer principal.
+_Avoid_: SMC-generated credential, scorer identity, principal identifier, benchmark evidence
 
 **Local human-scorer authentication registry**:
 The operator-custodied local trust source that declares one issuer namespace and maps
 principal identifiers to proof digests for offline authentication.
 _Avoid_: Scorer database, identity provider, credential file, benchmark evidence
+
+**Human-scorer registry initialization**:
+The one-time creation of a new local human-scorer authentication registry containing
+exactly one issuer and one principal derived from a scorer-created proof.
+_Avoid_: Registry administration, principal addition, registry repair, credential rotation
+
+**Human-scorer registry initializer**:
+The SMC boundary that creates only an absent one-issuer, one-principal local registry
+without generating, returning, or retaining the scorer-created proof.
+_Avoid_: Proof generator, registry editor, identity provider, credential recovery service
+
+**Existing-registry refusal**:
+The closed result when registry initialization encounters any existing entry at the
+configured destination and leaves it unchanged without inspection or repair.
+_Avoid_: Registry conflict resolution, migration, replacement, validation
 
 **Human scorer identity**:
 The canonical durable issuer-and-principal representation derived only from one

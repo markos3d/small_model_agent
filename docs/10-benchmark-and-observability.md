@@ -472,20 +472,33 @@ calculate correction time, generate a report, or combine human judgments with au
 retrieval evidence.
 
 A **human scoring authority** is the authenticated principal responsible for all six
-completed rubric judgments in one immutable completed scoring sheet. A **human scorer
-identity** is the future canonical, durable representation of that authenticated
-principal. An arbitrary CLI label, name, email address, local account, path, UUID, or
-document digest is not scorer identity. The current submission boundary authenticates no
-principal, so persisted version 1 completed sheets are authoritative but unattributed:
-SMC records the judgments and makes no claim about who made or submitted them.
+completed rubric judgments in one immutable completed scoring sheet. Authentication of
+that authority is established by the implemented ADR-0038 authenticated-submission
+boundary: one explicitly selected, bounded, stable opaque proof is matched offline by
+SHA-256 digest against the configured `local_human_scorer_authentication_registry`
+version 1. A unique match yields only canonical issuer and principal identifiers. Proof
+bytes and paths, registry bytes and paths, digests, rejected claims, adapter details, and
+host details are neither benchmark evidence nor CLI output. The legacy unauthenticated
+submission remains unchanged.
 
-ADR-0037 requires a human-scorer authentication and authenticated-principal binding
-decision before scorer identity can be defined or implemented. That prerequisite must
-select the trusted issuer and principal namespace, canonical authenticated-principal
-evidence, verification and configuration ownership, submission-time binding, failure
-closure, and sanitized credential treatment. Existing version 1 scoring-sheet,
-submission, persistence, report, aggregation, comparison, and comparison-report contracts
-remain unchanged and must not infer a scorer.
+A **human scorer identity** is the implemented `canonical_human_scorer_identity` version
+1 issuer-and-principal pair derived only from authenticated-principal evidence. ADR-0039
+is implemented by authenticated submission creating the unchanged completed-sheet bytes
+and one exact `canonical_user_prompt_only_human_scorer_provenance` version 1 document in
+the same SQLite transaction. The provenance is an immutable run-owned binding for the
+complete sheet; exact repeated pairs are idempotent, while different or partially
+occupied state fails closed. Existing legacy sheets remain valid and unattributed and
+cannot acquire provenance post hoc. Existing scoring-sheet, report, aggregation,
+comparison, and comparison-report contracts neither infer nor display scorer identity;
+the separate `smc benchmark report-scorer-provenance` command exposes the canonical
+binding.
+
+ADR-0040 keeps proof generation and custody outside SMC and selects one narrow future
+initialization operation for an absent registry. It will create only the exact compact
+version 1 one-issuer, one-principal registry already accepted by the authentication
+adapter, refuse every existing destination without inspection or repair, and emit no
+proof, digest, path, or identifier. `smc init` and `smc doctor` remain outside credential
+provisioning, and registry growth and credential lifecycle remain future decisions.
 
 ## 7. MVP success threshold
 

@@ -18,6 +18,7 @@ from smc.bootstrap import (
     build_initialize_project,
     build_list_knowledge,
     build_list_patterns,
+    build_local_human_scorer_authentication_registry_initialization,
     build_propose_pattern,
     build_user_prompt_only_benchmark_run,
     build_user_prompt_only_completed_human_scoring_sheet_submission,
@@ -72,6 +73,9 @@ from smc.domain.human_scorer_provenance import (
     HumanScorerProvenanceFound,
     HumanScorerProvenanceNotFound,
     HumanScorerProvenanceStorageFailure,
+)
+from smc.domain.human_scorer_registry_initialization import (
+    LocalHumanScorerAuthenticationRegistryInitializationFailure,
 )
 from smc.domain.pattern import Pattern
 from smc.domain.retrieval_explanation import RepositoryCandidateRetrievalFailure
@@ -655,6 +659,79 @@ def benchmark_submit_scoring_sheet_command(
         + (f" for run {run_id}." if run_id else "."),
     )
     raise typer.Exit(code=int(ExitCode.BENCHMARK_SCORING_SHEET_SUBMISSION_FAILURE))
+
+
+@benchmark_app.command("initialize-human-scorer-registry")
+def benchmark_initialize_human_scorer_registry_command(
+    context: typer.Context,
+    issuer_id: Annotated[
+        str,
+        typer.Option("--issuer-id", help="Canonical local issuer identifier."),
+    ],
+    principal_id: Annotated[
+        str,
+        typer.Option("--principal-id", help="Canonical local principal identifier."),
+    ],
+    authentication_proof: Annotated[
+        Path,
+        typer.Option("--authentication-proof", help="Existing authentication proof path."),
+    ],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat,
+        typer.Option("--format", help="Output format."),
+    ] = OutputFormat.HUMAN,
+) -> None:
+    """Initialize one new local human-scorer authentication registry."""
+
+    writer = OutputWriter(output_format)
+    command = "benchmark initialize-human-scorer-registry"
+    try:
+        requested_root = path.resolve(strict=True)
+        proof_path = authentication_proof
+        if not proof_path.is_absolute():
+            proof_path = requested_root / proof_path
+        coordinator = build_local_human_scorer_authentication_registry_initialization(
+            requested_root
+        )
+        result = coordinator.initialize_configured(issuer_id, principal_id, proof_path)
+    except ConfigurationError:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "invalid_configuration"},
+            "Human-scorer registry initialization failed: invalid_configuration",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "unexpected_failure"},
+            "Human-scorer registry initialization failed: unexpected_failure",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+
+    if isinstance(result, LocalHumanScorerAuthenticationRegistryInitializationFailure):
+        writer.write(
+            {
+                "command": command,
+                "status": "failed",
+                "contract": result.format_identity.name,
+                "outcome": result.outcome.value,
+                "reason": result.reason.value,
+            },
+            (
+                "Human-scorer registry initialization failed "
+                f"[{result.format_identity.name}/{result.outcome.value}/"
+                f"{result.reason.value}]."
+            ),
+        )
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORER_REGISTRY_INITIALIZATION_FAILURE))
+    writer.write(
+        {"command": command, "status": "initialized"},
+        "Human-scorer registry initialized.",
+    )
 
 
 @benchmark_app.command("submit-authenticated-scoring-sheet")

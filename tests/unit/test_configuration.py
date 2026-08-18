@@ -103,6 +103,27 @@ def test_benchmark_runner_endpoint_defaults_for_existing_configuration(tmp_path:
     assert config.benchmark.runner.request_timeout_ms == 3_600_000
 
 
+def test_registry_configuration_preserves_a_final_component_symlink(tmp_path: Path) -> None:
+    target = tmp_path / "registry-target"
+    target.write_text("registry", encoding="utf-8")
+    link = tmp_path / "registry-link"
+    try:
+        link.symlink_to(target)
+    except OSError:
+        pytest.skip("symlinks are unavailable")
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "schema_version: 1\nbenchmark:\n"
+        "  human_scorer_authentication_registry_path: registry-link\n",
+        encoding="utf-8",
+    )
+
+    config = YamlConfigLoader().load(config_path)
+
+    assert config.benchmark.human_scorer_authentication_registry_path == link
+    assert config.benchmark.human_scorer_authentication_registry_path != target
+
+
 def test_explicit_benchmark_runner_endpoint_values_are_loaded(tmp_path: Path) -> None:
     config_path = tmp_path / "config.yaml"
     config_path.write_text(

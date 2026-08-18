@@ -5,6 +5,9 @@ from pathlib import Path
 from uuid import uuid4
 
 from smc.adapters.authentication.local_registry import LocalRegistryHumanScorerAuthenticator
+from smc.adapters.authentication.local_registry_initializer import (
+    FilesystemLocalHumanScorerAuthenticationRegistryInitializer,
+)
 from smc.adapters.configuration.diagnostics import YamlConfigurationProbe
 from smc.adapters.configuration.yaml_loader import YamlConfigLoader
 from smc.adapters.diagnostics.local_environment import LocalEnvironmentProbe
@@ -67,6 +70,9 @@ from smc.application.execute_user_prompt_only_suite import (
 )
 from smc.application.ingest_user_prompt_only_human_scoring_sheet import (
     UserPromptOnlyHumanScoringSheetIngestor,
+)
+from smc.application.initialize_human_scorer_registry import (
+    InitializeLocalHumanScorerAuthenticationRegistry,
 )
 from smc.application.initialize_project import InitializeProject
 from smc.application.list_knowledge import ListKnowledge
@@ -369,6 +375,19 @@ def build_authenticated_human_scoring_sheet_submission(
 
     return AuthenticatedHumanScoringSheetSubmissionCoordinator(
         LocalRegistryHumanScorerAuthenticator(registry_path), atomic_submission
+    )
+
+
+def build_local_human_scorer_authentication_registry_initialization(
+    root: Path,
+) -> InitializeLocalHumanScorerAuthenticationRegistry:
+    """Compose registry initialization without constructing benchmark dependencies."""
+
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    return InitializeLocalHumanScorerAuthenticationRegistry(
+        FilesystemLocalHumanScorerAuthenticationRegistryInitializer(),
+        config.benchmark.human_scorer_authentication_registry_path,
     )
 
 

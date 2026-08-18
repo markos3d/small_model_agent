@@ -34,10 +34,10 @@ class YamlConfigLoader:
             authentication_registry_path = (
                 config.benchmark.human_scorer_authentication_registry_path
             )
-            if not authentication_registry_path.is_absolute():
-                authentication_registry_path = (
-                    project_root / authentication_registry_path
-                ).resolve()
+            authentication_registry_path = self._resolve_preserving_final_component(
+                project_root,
+                authentication_registry_path,
+            )
             if benchmark_traces_path == storage_path:
                 raise ConfigurationError(
                     "benchmark trace database path must differ from the artifact "
@@ -128,6 +128,11 @@ class YamlConfigLoader:
             path,
             label="knowledge location",
         )
+
+    @staticmethod
+    def _resolve_preserving_final_component(project_root: Path, path: Path) -> Path:
+        candidate = path if path.is_absolute() else project_root / path
+        return candidate.parent.resolve() / candidate.name
 
     @staticmethod
     def _resolve_project_path(project_root: Path, path: Path, *, label: str) -> Path:

@@ -1590,6 +1590,31 @@ correction time, thresholds, judgments, ranking, statistical significance, repor
 inclusion, stored comparisons, and every automated retrieval combination remain future
 decisions.
 
+The accepted exact human-score comparison is now implemented as an independent read-only
+projection over two ADR-0034 aggregations. The frozen
+`canonical_user_prompt_only_human_score_comparison` version 1 model preserves ordered
+reference and candidate aggregation objects and every source rubric record by identity,
+requires distinct run IDs and equal complete canonical source suites, validates the exact
+`unsloth/Qwen3.8-27B-NVFP4` revision
+`7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108`, and enforces six canonical rubric
+comparisons plus one cross-rubric comparison as exact signed candidate-minus-reference
+numerators over shared unreduced possible-score denominators. The comparator validates
+both IDs before access, performs reference then candidate aggregation with early closed
+failure pass-through, and refuses different suites without partial evidence. The
+composition root reuses the configured schema-version-2 benchmark database after its
+non-creating existing-file precondition. `smc benchmark compare-human-scores [PATH]
+--reference-run-id REFERENCE_RUN_ID --candidate-run-id CANDIDATE_RUN_ID [--format
+human|json]` emits deterministic exact comparison evidence separately from the unchanged
+ADR-0033 report and ADR-0034 aggregation commands, and maps every closed comparison
+failure to exit code 10. Unit, integration, and acceptance tests cover role and lookup
+precedence, source identity, exact positive and negative differences, same-suite
+enforcement, invariant rejection, temporary SQLite reconstruction, both output
+representations, sanitized failures, and the non-creating database precondition without
+model execution or network access. Authentication, scorer identity, timestamps,
+lifecycle, retention, correction and replacement behavior, correction time, thresholds,
+pass/fail judgments, ranking, statistical significance, report inclusion, stored
+comparisons, and every automated retrieval combination remain future decisions.
+
 Commands:
 
 ```bash

@@ -121,3 +121,13 @@ class BenchmarkHumanScoreAggregationPreconditionError(SmcError):
             raise ValueError("benchmark human-score aggregation requires a code and message")
         self.code = code
         super().__init__(message)
+
+
+class BenchmarkHumanScoreComparisonPreconditionError(SmcError):
+    """Workspace state cannot support read-only human-score comparison."""
+
+    def __init__(self, code: str, message: str) -> None:
+        if not code or not message:
+            raise ValueError("benchmark human-score comparison requires a code and message")
+        self.code = code
+        super().__init__(message)

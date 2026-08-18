@@ -1544,6 +1544,28 @@ replacement behavior, correction time, thresholds, pass/fail judgments, run comp
 report inclusion, stored aggregations, and every automated retrieval combination remain
 future decisions.
 
+The accepted exact human-score aggregation is now implemented as an independent read-only
+projection over the completed-sheet storage seam. The frozen
+`canonical_user_prompt_only_human_score_aggregation` version 1 model retains the exact
+reconstructed completed sheet by identity, validates the run, suite, baseline, immutable
+`unsloth/Qwen3.8-27B-NVFP4` revision
+`7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108`, strict positive task count, fixed rubric
+order, all six score sums over unreduced `4 × task_count` denominators, and the exact
+cross-rubric sum over `24 × task_count`. The producer validates the explicit run ID before
+access, performs one existing completed-sheet lookup, and passes absent or closed storage
+failures through unchanged. The composition root reuses the configured schema-version-2
+benchmark database after its non-creating existing-file precondition. `smc benchmark
+aggregate-human-scores [PATH] --run-id RUN_ID [--format human|json]` emits deterministic
+exact pairs separately from ADR-0033's unchanged report and maps every closed aggregation
+failure to exit code 9. Unit, integration, and acceptance tests cover exact sums,
+task-count denominators, source identity, invariant rejection, lookup pass-through,
+temporary SQLite reconstruction, both representations, sanitized absence and invalid ID,
+and the non-creating precondition without model execution or network access.
+Authentication, scorer identity, timestamps, lifecycle, retention, correction and
+replacement behavior, correction time, thresholds, pass/fail judgments, run comparisons,
+report inclusion, stored aggregations, and every automated retrieval combination remain
+future decisions.
+
 Commands:
 
 ```bash

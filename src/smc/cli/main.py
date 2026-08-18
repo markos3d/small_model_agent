@@ -19,6 +19,7 @@ from smc.bootstrap import (
     build_propose_pattern,
     build_user_prompt_only_benchmark_run,
     build_user_prompt_only_completed_human_scoring_sheet_submission,
+    build_user_prompt_only_human_score_aggregation,
     build_user_prompt_only_human_scoring_report,
     build_user_prompt_only_human_scoring_sheet,
     build_validate_knowledge,
@@ -44,6 +45,7 @@ from smc.domain.context_json_accounting import (
 from smc.domain.context_json_budget_response import ContextJsonBudgetExceededFailure
 from smc.domain.context_patterns import ProjectStackVersion
 from smc.domain.errors import (
+    BenchmarkHumanScoreAggregationPreconditionError,
     BenchmarkHumanScoringReportPreconditionError,
     BenchmarkRunPreconditionError,
     BenchmarkScoringSheetPreconditionError,
@@ -67,6 +69,10 @@ from smc.domain.user_prompt_only_completed_human_scoring_sheet_storage import (
     UserPromptOnlyCompletedHumanScoringSheetNotFound,
     UserPromptOnlyCompletedHumanScoringSheetStorageFailure,
     UserPromptOnlyCompletedHumanScoringSheetStored,
+)
+from smc.domain.user_prompt_only_human_score_aggregation import (
+    UserPromptOnlyHumanScoreAggregation,
+    UserPromptOnlyHumanScoreAggregationFailure,
 )
 from smc.domain.user_prompt_only_human_scoring_report import (
     UserPromptOnlyHumanScoringReport,
@@ -709,6 +715,88 @@ def benchmark_report_command(
     raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORING_REPORT_FAILURE))
 
 
+@benchmark_app.command("aggregate-human-scores")
+def benchmark_aggregate_human_scores_command(
+    context: typer.Context,
+    run_id: Annotated[
+        str,
+        typer.Option("--run-id", help="Persisted completed human scoring-sheet run ID."),
+    ],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat,
+        typer.Option("--format", help="Output format."),
+    ] = OutputFormat.HUMAN,
+) -> None:
+    """Aggregate exact human scores for one persisted completed sheet."""
+
+    writer = OutputWriter(output_format)
+    try:
+        result = build_user_prompt_only_human_score_aggregation(path).aggregate(run_id)
+    except ConfigurationError:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "benchmark aggregate-human-scores",
+                "status": "failed",
+                "reason": "invalid_configuration",
+            },
+            "Human-score aggregation failed: invalid_configuration",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except BenchmarkHumanScoreAggregationPreconditionError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "benchmark aggregate-human-scores",
+                "status": "failed",
+                "code": error.code,
+                "corrective_action": str(error),
+            },
+            f"Human-score aggregation failed [{error.code}]: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORE_AGGREGATION_FAILURE)) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "benchmark aggregate-human-scores",
+                "status": "failed",
+                "reason": "unexpected_failure",
+            },
+            "Human-score aggregation failed: unexpected_failure",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+
+    if isinstance(result, UserPromptOnlyHumanScoreAggregation):
+        writer.write(
+            {
+                "command": "benchmark aggregate-human-scores",
+                "status": "aggregated",
+                "aggregation": _human_score_aggregation_payload(result),
+            },
+            _human_score_aggregation_message(result),
+        )
+        return
+
+    contract, outcome, reason = _benchmark_human_score_aggregation_failure_fields(result)
+    writer.write(
+        {
+            "command": "benchmark aggregate-human-scores",
+            "status": "failed",
+            "contract": contract,
+            "outcome": outcome,
+            "reason": reason,
+            "run_id": run_id,
+        },
+        f"Human-score aggregation failed [{contract}/{outcome}/{reason}] for run {run_id}.",
+    )
+    raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORE_AGGREGATION_FAILURE))
+
+
 @knowledge_app.command("validate")
 def knowledge_validate_command(
     context: typer.Context,
@@ -1341,6 +1429,58 @@ def _human_scoring_report_message(report: UserPromptOnlyHumanScoringReport) -> s
         lines.extend(
             f"  {name}={value}" for name, value in item.scores.model_dump(mode="json").items()
         )
+    return "\n".join(lines)
+
+
+def _benchmark_human_score_aggregation_failure_fields(
+    result: (
+        UserPromptOnlyHumanScoreAggregationFailure
+        | UserPromptOnlyCompletedHumanScoringSheetNotFound
+        | UserPromptOnlyCompletedHumanScoringSheetStorageFailure
+    ),
+) -> tuple[str, str, str]:
+    if isinstance(result, UserPromptOnlyCompletedHumanScoringSheetNotFound):
+        return result.format_identity.name, result.outcome.value, result.outcome.value
+    return result.format_identity.name, result.outcome.value, result.reason.value
+
+
+def _human_score_aggregation_payload(
+    aggregation: UserPromptOnlyHumanScoreAggregation,
+) -> dict[str, object]:
+    return {
+        "format_identity": aggregation.format_identity.model_dump(mode="json"),
+        "run_id": aggregation.run_id,
+        "suite_id": aggregation.suite_id,
+        "baseline_identity": aggregation.baseline_identity,
+        "model_checkpoint": aggregation.model_checkpoint.model_dump(mode="json"),
+        "task_count": aggregation.task_count,
+        "rubric_aggregations": [
+            item.model_dump(mode="json") for item in aggregation.rubric_aggregations
+        ],
+        "cross_rubric_aggregation": aggregation.cross_rubric_aggregation.model_dump(mode="json"),
+    }
+
+
+def _human_score_aggregation_message(
+    aggregation: UserPromptOnlyHumanScoreAggregation,
+) -> str:
+    lines = [
+        "Human-score aggregation",
+        f"Identity: {aggregation.format_identity.name} v{aggregation.format_identity.version}",
+        f"Run: {aggregation.run_id}",
+        f"Suite: {aggregation.suite_id}",
+        f"Baseline: {aggregation.baseline_identity}",
+        f"Model repository: {aggregation.model_checkpoint.repository_id}",
+        f"Model revision: {aggregation.model_checkpoint.revision}",
+        f"Task count: {aggregation.task_count}",
+        "Rubric aggregations:",
+    ]
+    lines.extend(
+        f"- {item.rubric.value}={item.earned_score}/{item.possible_score}"
+        for item in aggregation.rubric_aggregations
+    )
+    cross = aggregation.cross_rubric_aggregation
+    lines.append(f"Cross-rubric aggregation: {cross.earned_score}/{cross.possible_score}")
     return "\n".join(lines)
 
 

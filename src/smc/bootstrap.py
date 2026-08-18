@@ -44,6 +44,9 @@ from smc.adapters.runners.openai_compatible_user_prompt_only_runner import (
     UserPromptOnlyRunnerTransport,
     send_with_urllib,
 )
+from smc.application.aggregate_user_prompt_only_human_scores import (
+    UserPromptOnlyHumanScoreAggregator,
+)
 from smc.application.analyze_repository import AnalyzeRepository
 from smc.application.build_and_store_user_prompt_only_trace_set import (
     UserPromptOnlyTraceSetBuildAndStoreCoordinator,
@@ -87,6 +90,7 @@ from smc.application.validate_knowledge import ValidateKnowledge
 from smc.application.validate_patterns import ValidatePatterns
 from smc.domain.context_patterns import ProjectStackVersion
 from smc.domain.errors import (
+    BenchmarkHumanScoreAggregationPreconditionError,
     BenchmarkHumanScoringReportPreconditionError,
     BenchmarkRunPreconditionError,
     BenchmarkScoringSheetPreconditionError,
@@ -325,6 +329,30 @@ def build_user_prompt_only_human_scoring_report(
         SQLiteUserPromptOnlyTraceSetStore(benchmark_traces_path)
     )
     return UserPromptOnlyHumanScoringReportProducer(
+        UserPromptOnlyCompletedHumanScoringSheetStorageCoordinator(
+            SQLiteUserPromptOnlyCompletedHumanScoringSheetStore(benchmark_traces_path),
+            trace_storage,
+        )
+    )
+
+
+def build_user_prompt_only_human_score_aggregation(
+    root: Path,
+) -> UserPromptOnlyHumanScoreAggregator:
+    """Compose exact read-only aggregation from persisted completed human scores."""
+
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    benchmark_traces_path = config.storage.benchmark_traces_path
+    if not benchmark_traces_path.is_file():
+        raise BenchmarkHumanScoreAggregationPreconditionError(
+            "missing_benchmark_trace_database",
+            "run smc init to create and migrate the configured benchmark trace database",
+        )
+    trace_storage = UserPromptOnlyTraceSetStorageCoordinator(
+        SQLiteUserPromptOnlyTraceSetStore(benchmark_traces_path)
+    )
+    return UserPromptOnlyHumanScoreAggregator(
         UserPromptOnlyCompletedHumanScoringSheetStorageCoordinator(
             SQLiteUserPromptOnlyCompletedHumanScoringSheetStore(benchmark_traces_path),
             trace_storage,

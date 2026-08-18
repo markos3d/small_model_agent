@@ -156,6 +156,7 @@ def test_benchmark_schema_missing_expected_table_is_rejected(tmp_path: Path) -> 
         connection.execute("CREATE TABLE schema_version(version INTEGER PRIMARY KEY)")
         connection.execute("INSERT INTO schema_version(version) VALUES (1)")
         connection.execute("INSERT INTO schema_version(version) VALUES (2)")
+        connection.execute("INSERT INTO schema_version(version) VALUES (3)")
 
     status, message = _benchmark_schema_check(database)
 

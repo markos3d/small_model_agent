@@ -14,6 +14,7 @@ from smc.bootstrap import (
     build_benchmark_suite_json_loader,
     build_completed_human_scoring_sheet_json_loader,
     build_diagnose_project,
+    build_human_scorer_provenance_report,
     build_initialize_project,
     build_list_knowledge,
     build_list_patterns,
@@ -54,6 +55,7 @@ from smc.domain.errors import (
     BenchmarkHumanScoreComparisonReportPreconditionError,
     BenchmarkHumanScoringReportPreconditionError,
     BenchmarkRunPreconditionError,
+    BenchmarkScorerProvenanceReportPreconditionError,
     BenchmarkScoringSheetPreconditionError,
     BenchmarkScoringSheetSubmissionPreconditionError,
     ConfigurationError,
@@ -65,6 +67,11 @@ from smc.domain.errors import (
 from smc.domain.human_scorer_authentication import (
     AuthenticatedHumanScoringSheetSubmissionFailure,
     AuthenticatedHumanScoringSheetSubmissionSuccess,
+)
+from smc.domain.human_scorer_provenance import (
+    HumanScorerProvenanceFound,
+    HumanScorerProvenanceNotFound,
+    HumanScorerProvenanceStorageFailure,
 )
 from smc.domain.pattern import Pattern
 from smc.domain.retrieval_explanation import RepositoryCandidateRetrievalFailure
@@ -777,6 +784,98 @@ def benchmark_submit_authenticated_scoring_sheet_command(
     else:
         raise RuntimeError("authenticated submission returned an unbound stored result")
     raise typer.Exit(code=int(ExitCode.BENCHMARK_AUTHENTICATED_SCORING_SHEET_SUBMISSION_FAILURE))
+
+
+@benchmark_app.command("report-scorer-provenance")
+def benchmark_report_scorer_provenance_command(
+    context: typer.Context,
+    run_id: Annotated[
+        str,
+        typer.Option("--run-id", help="Persisted completed human scoring-sheet run ID."),
+    ],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat,
+        typer.Option("--format", help="Output format."),
+    ] = OutputFormat.HUMAN,
+) -> None:
+    """Report the immutable human-scorer provenance for one completed sheet."""
+
+    command = "benchmark report-scorer-provenance"
+    writer = OutputWriter(output_format)
+    try:
+        result = build_human_scorer_provenance_report(path).get(run_id)
+    except ConfigurationError:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "invalid_configuration"},
+            "Scorer provenance report failed: invalid_configuration",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except BenchmarkScorerProvenanceReportPreconditionError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": command,
+                "status": "failed",
+                "code": error.code,
+                "corrective_action": str(error),
+            },
+            f"Scorer provenance report failed [{error.code}]: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_SCORER_PROVENANCE_REPORT_FAILURE)) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "unexpected_failure"},
+            "Scorer provenance report failed: unexpected_failure",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+
+    if isinstance(result, HumanScorerProvenanceFound):
+        provenance = result.provenance
+        scorer = provenance.scorer_identity
+        writer.write(
+            {
+                "command": command,
+                "status": "reported",
+                "provenance": {
+                    "format_identity": provenance.format_identity.model_dump(mode="json"),
+                    "run_id": provenance.run_id,
+                    "scorer_identity": scorer.model_dump(mode="json"),
+                },
+            },
+            (
+                f"Scorer provenance {provenance.format_identity.name} version "
+                f"{provenance.format_identity.version} for run {provenance.run_id}: "
+                f"{scorer.format_identity.name} version {scorer.format_identity.version}, "
+                f"issuer {scorer.issuer_id}, principal {scorer.principal_id}."
+            ),
+        )
+        return
+
+    if isinstance(result, (HumanScorerProvenanceNotFound, HumanScorerProvenanceStorageFailure)):
+        reason = (
+            result.outcome.value
+            if isinstance(result, HumanScorerProvenanceNotFound)
+            else result.reason.value
+        )
+        writer.write(
+            {
+                "command": command,
+                "status": "failed",
+                "contract": result.format_identity.name,
+                "outcome": result.outcome.value,
+                "reason": reason,
+                "run_id": run_id,
+            },
+            f"Scorer provenance report failed [{result.outcome.value}/{reason}] for run {run_id}.",
+        )
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_SCORER_PROVENANCE_REPORT_FAILURE))
+    raise RuntimeError("scorer provenance report returned an unsupported result")
 
 
 @benchmark_app.command("report")

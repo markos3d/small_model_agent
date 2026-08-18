@@ -113,6 +113,16 @@ class BenchmarkAuthenticatedScoringSheetSubmissionPreconditionError(SmcError):
         super().__init__(message)
 
 
+class BenchmarkScorerProvenanceReportPreconditionError(SmcError):
+    """Workspace state cannot support a read-only scorer provenance report."""
+
+    def __init__(self, code: str, message: str) -> None:
+        if not code or not message:
+            raise ValueError("scorer provenance report requires a code and message")
+        self.code = code
+        super().__init__(message)
+
+
 class BenchmarkHumanScoringReportPreconditionError(SmcError):
     """Workspace state cannot support one read-only human scoring report."""
 

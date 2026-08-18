@@ -180,6 +180,16 @@ The immutable run-owned binding stating which human scorer identity is responsib
 the complete accepted scoring sheet and all six rubric judgments for every task.
 _Avoid_: Scoring-sheet field, authentication proof, mutable attribution, scorer profile
 
+**Authenticated completed human scoring-sheet submission**:
+The operation that first authenticates one human scorer and then accepts a completed
+sheet only when that sheet and its human scorer provenance can be created together.
+_Avoid_: Legacy completed-sheet submission, post-hoc attribution, partial success
+
+**Human scorer provenance report**:
+The separate versioned read-only projection of one run's immutable human scorer
+provenance, independent of scoring-sheet and human-score reports.
+_Avoid_: Human-score report, scorer profile, credential report, combined benchmark report
+
 **Unattributed completed human scoring sheet**:
 An accepted completed sheet with no atomically created human scorer provenance binding.
 _Avoid_: Anonymous scorer identity, missing score evidence, attachable provenance

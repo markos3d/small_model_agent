@@ -1715,6 +1715,23 @@ issuer and principal identity on success. The next slice implements the domain d
 joint persistence and lookup ports, SQLite transaction and forward migration, packaging
 and diagnostics updates, authenticated composition and CLI wiring, and complete tests.
 
+Slice 35 now implements ADR-0039 end to end. Canonical human scorer identity is derived
+only from authenticated-principal evidence, and one exact compact version 1 provenance
+document binds that identity to the completed-sheet run ID. Packaged benchmark migration
+version 3 adds the strict run-owned provenance table, diagnostics require the version 3
+schema and exact table set, and authenticated submission now creates unchanged completed-
+sheet bytes and provenance bytes in one SQLite transaction. Exact repeated pairs are
+idempotent; different pairs and partially occupied state fail closed without repair, so a
+legacy unattributed sheet cannot gain provenance later. Separate read-only provenance
+lookup closes absence, corrupt or orphaned evidence, and storage unavailability without
+leaking storage details. `smc benchmark report-scorer-provenance` exposes only the
+versioned provenance and scorer identity under dedicated exit code 13. Legacy version 1
+submission, scoring-sheet, reporting, aggregation, comparison, and comparison-reporting
+contracts remain unchanged. Deterministic unit, temporary-SQLite integration, and CLI
+acceptance tests exercise identity derivation, exact bytes, transaction rollback,
+idempotency, conflicts, sanitized lookup, and output closure without model execution or
+network access.
+
 Commands:
 
 ```bash

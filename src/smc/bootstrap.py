@@ -28,6 +28,9 @@ from smc.adapters.patterns.proposal_support import FilesystemPatternProposalSupp
 from smc.adapters.patterns.yaml_source import YamlPatternSource
 from smc.adapters.persistence.sqlite_artifact_index import SQLiteArtifactIndex
 from smc.adapters.persistence.sqlite_diagnostics import SQLiteDiagnosticProbe
+from smc.adapters.persistence.sqlite_human_scorer_provenance_store import (
+    SQLiteHumanScorerProvenanceStore,
+)
 from smc.adapters.persistence.sqlite_user_prompt_only_completed_human_scoring_sheet_store import (
     SQLiteUserPromptOnlyCompletedHumanScoringSheetStore,
 )
@@ -84,6 +87,10 @@ from smc.application.run_context_json_use_case import (
     DeterministicContextJsonUseCase,
     RunContextJsonUseCaseRequest,
 )
+from smc.application.store_human_scorer_provenance import (
+    AtomicHumanScorerProvenanceStorageCoordinator,
+    HumanScorerProvenanceStorageCoordinator,
+)
 from smc.application.store_user_prompt_only_completed_human_scoring_sheet import (
     UserPromptOnlyCompletedHumanScoringSheetStorageCoordinator,
 )
@@ -91,6 +98,7 @@ from smc.application.store_user_prompt_only_trace_set import (
     UserPromptOnlyTraceSetStorageCoordinator,
 )
 from smc.application.submit_authenticated_human_scoring_sheet import (
+    AtomicAuthenticatedHumanScoringSheetSubmissionCoordinator,
     AuthenticatedHumanScoringSheetSubmissionCoordinator,
 )
 from smc.application.submit_user_prompt_only_completed_human_scoring_sheet import (
@@ -106,6 +114,7 @@ from smc.domain.errors import (
     BenchmarkHumanScoreComparisonReportPreconditionError,
     BenchmarkHumanScoringReportPreconditionError,
     BenchmarkRunPreconditionError,
+    BenchmarkScorerProvenanceReportPreconditionError,
     BenchmarkScoringSheetPreconditionError,
     BenchmarkScoringSheetSubmissionPreconditionError,
     PatternProposalRepositoryError,
@@ -338,9 +347,53 @@ def build_authenticated_human_scoring_sheet_submission(
             "missing_human_scorer_authentication_registry",
             "configure a provisioned local human-scorer authentication registry",
         )
+    benchmark_traces_path = config.storage.benchmark_traces_path
+    if not benchmark_traces_path.is_file():
+        raise BenchmarkAuthenticatedScoringSheetSubmissionPreconditionError(
+            "missing_benchmark_trace_database",
+            "run smc init to create and migrate the configured benchmark trace database",
+        )
+
+    def atomic_submission() -> AtomicAuthenticatedHumanScoringSheetSubmissionCoordinator:
+        trace_storage = UserPromptOnlyTraceSetStorageCoordinator(
+            SQLiteUserPromptOnlyTraceSetStore(benchmark_traces_path)
+        )
+        ingestor = UserPromptOnlyHumanScoringSheetIngestor(trace_storage)
+        return AtomicAuthenticatedHumanScoringSheetSubmissionCoordinator(
+            ingestor,
+            AtomicHumanScorerProvenanceStorageCoordinator(
+                SQLiteHumanScorerProvenanceStore(benchmark_traces_path),
+                ingestor,
+            ),
+        )
+
     return AuthenticatedHumanScoringSheetSubmissionCoordinator(
-        LocalRegistryHumanScorerAuthenticator(registry_path),
-        lambda: build_user_prompt_only_completed_human_scoring_sheet_submission(requested_root),
+        LocalRegistryHumanScorerAuthenticator(registry_path), atomic_submission
+    )
+
+
+def build_human_scorer_provenance_report(
+    root: Path,
+) -> HumanScorerProvenanceStorageCoordinator:
+    """Compose read-only scorer provenance lookup over the benchmark database."""
+
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    benchmark_traces_path = config.storage.benchmark_traces_path
+    if not benchmark_traces_path.is_file():
+        raise BenchmarkScorerProvenanceReportPreconditionError(
+            "missing_benchmark_trace_database",
+            "run smc init to create and migrate the configured benchmark trace database",
+        )
+    trace_storage = UserPromptOnlyTraceSetStorageCoordinator(
+        SQLiteUserPromptOnlyTraceSetStore(benchmark_traces_path)
+    )
+    return HumanScorerProvenanceStorageCoordinator(
+        SQLiteHumanScorerProvenanceStore(benchmark_traces_path),
+        UserPromptOnlyCompletedHumanScoringSheetStorageCoordinator(
+            SQLiteUserPromptOnlyCompletedHumanScoringSheetStore(benchmark_traces_path),
+            trace_storage,
+        ),
     )
 
 

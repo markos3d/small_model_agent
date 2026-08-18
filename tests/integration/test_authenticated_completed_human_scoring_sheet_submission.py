@@ -6,6 +6,9 @@ from smc.adapters.authentication.local_registry import LocalRegistryHumanScorerA
 from smc.adapters.filesystem.completed_human_scoring_sheet_json_loader import (
     ExplicitPathCompletedHumanScoringSheetJsonLoader,
 )
+from smc.adapters.persistence.sqlite_human_scorer_provenance_store import (
+    SQLiteHumanScorerProvenanceStore,
+)
 from smc.adapters.persistence.sqlite_user_prompt_only_completed_human_scoring_sheet_store import (
     SQLiteUserPromptOnlyCompletedHumanScoringSheetStore,
 )
@@ -15,18 +18,16 @@ from smc.adapters.persistence.sqlite_user_prompt_only_trace_set_store import (
 from smc.application.ingest_user_prompt_only_human_scoring_sheet import (
     UserPromptOnlyHumanScoringSheetIngestor,
 )
-from smc.application.store_user_prompt_only_completed_human_scoring_sheet import (
-    UserPromptOnlyCompletedHumanScoringSheetStorageCoordinator,
+from smc.application.store_human_scorer_provenance import (
+    AtomicHumanScorerProvenanceStorageCoordinator,
 )
 from smc.application.store_user_prompt_only_trace_set import (
     StoreUserPromptOnlyTraceSetRequest,
     UserPromptOnlyTraceSetStorageCoordinator,
 )
 from smc.application.submit_authenticated_human_scoring_sheet import (
+    AtomicAuthenticatedHumanScoringSheetSubmissionCoordinator,
     AuthenticatedHumanScoringSheetSubmissionCoordinator,
-)
-from smc.application.submit_user_prompt_only_completed_human_scoring_sheet import (
-    UserPromptOnlyCompletedHumanScoringSheetSubmissionCoordinator,
 )
 from smc.domain.human_scorer_authentication import (
     AuthenticatedHumanScoringSheetSubmissionSuccess,
@@ -76,12 +77,15 @@ def test_authenticated_principal_binds_to_complete_sheet_before_sqlite_write(
     sheet_path = tmp_path / "completed.json"
     sheet_path.write_bytes(_completed_sheet(trace_set).document_bytes)
 
-    def submission() -> UserPromptOnlyCompletedHumanScoringSheetSubmissionCoordinator:
-        return UserPromptOnlyCompletedHumanScoringSheetSubmissionCoordinator(
-            UserPromptOnlyHumanScoringSheetIngestor(trace_storage),
-            UserPromptOnlyCompletedHumanScoringSheetStorageCoordinator(
-                completed_adapter,
-                trace_storage,
+    provenance_adapter = SQLiteHumanScorerProvenanceStore(database)
+
+    def submission() -> AtomicAuthenticatedHumanScoringSheetSubmissionCoordinator:
+        ingestor = UserPromptOnlyHumanScoringSheetIngestor(trace_storage)
+        return AtomicAuthenticatedHumanScoringSheetSubmissionCoordinator(
+            ingestor,
+            AtomicHumanScorerProvenanceStorageCoordinator(
+                provenance_adapter,
+                ingestor,
             ),
         )
 
@@ -97,3 +101,7 @@ def test_authenticated_principal_binds_to_complete_sheet_before_sqlite_write(
     assert result.authenticated_principal.principal_id == "scorer-001"
     assert len(result.stored_result.completed_sheet.task_scores) == 2
     assert completed_adapter.get(trace_set.run_id) == _completed_sheet(trace_set).document_bytes
+    provenance_bytes = provenance_adapter.get(trace_set.run_id)
+    assert provenance_bytes is not None
+    assert b'"issuer_id":"local-benchmark-team"' in provenance_bytes
+    assert b'"principal_id":"scorer-001"' in provenance_bytes

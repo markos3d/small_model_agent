@@ -21,7 +21,7 @@ from smc.domain.user_prompt_only_trace_set_json_decoding import (
     UserPromptOnlyTraceSetJsonDecodingSuccess,
 )
 
-BENCHMARK_TRACE_SCHEMA_VERSION = 2
+BENCHMARK_TRACE_SCHEMA_VERSION = 3
 _MIGRATIONS_PACKAGE = "smc.adapters.persistence.benchmark_migrations"
 
 

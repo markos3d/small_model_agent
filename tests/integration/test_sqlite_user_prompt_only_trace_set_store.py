@@ -73,6 +73,7 @@ def test_initialize_is_idempotent_and_applies_the_benchmark_lineage(tmp_path: Pa
         assert [row[0] for row in tables] == [
             "schema_version",
             "user_prompt_only_completed_human_scoring_sheets",
+            "user_prompt_only_human_scorer_provenance",
             "user_prompt_only_trace_sets",
         ]
         table_sql = connection.execute(

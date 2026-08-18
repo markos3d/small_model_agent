@@ -1671,6 +1671,20 @@ verification adapter and configuration ownership, submission-time binding and fa
 closure, and sanitized credential treatment before scorer-identity persistence can be
 designed or implemented.
 
+ADR-0038 now selects the smallest local authentication contract for authenticated human
+scoring-sheet submission. One scorer-custodied opaque bearer proof is verified offline by
+SHA-256 digest against one operator-custodied, workspace-configured local registry. A
+unique match yields only canonical issuer and principal identifiers as in-memory
+authenticated-principal evidence; proof bytes and paths, registry bytes and paths,
+digests, rejected claims, adapter details, host details, and exceptions never enter stored
+evidence or CLI output. A separate authenticated submission operation authenticates
+first, binds one principal to the complete sheet and all six rubric judgments in memory,
+and preserves every existing version 1 submission and output contract unchanged. Durable
+scorer identity, atomic provenance persistence, reporting projection, provisioning, and
+lifecycle remain later decisions. The next slice implements the domain evidence,
+authentication port and local adapter, configuration and composition, separate sanitized
+CLI command, and deterministic unit, integration, and acceptance tests.
+
 Commands:
 
 ```bash

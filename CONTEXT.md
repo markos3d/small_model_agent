@@ -154,3 +154,18 @@ retaining its ordered roles, complete-suite comparability, exact source ratios, 
 signed differences without recalculation or automated retrieval evidence.
 _Avoid_: Human-only scoring report, comparison calculation, combined benchmark report,
 ranking, pass/fail judgment
+
+**Authenticated human-scorer principal**:
+The issuer-scoped principal established by successful trusted local proof verification
+before one authenticated completed-sheet submission.
+_Avoid_: Human scorer identity, CLI label, operating-system account, proof file
+
+**Human-scorer authentication proof**:
+A scorer-custodied opaque bearer secret whose unique registry digest match establishes
+one authenticated human-scorer principal without becoming benchmark evidence.
+_Avoid_: Scorer identity, principal identifier, scoring-sheet field
+
+**Local human-scorer authentication registry**:
+The operator-custodied local trust source that declares one issuer namespace and maps
+principal identifiers to proof digests for offline authentication.
+_Avoid_: Scorer database, identity provider, credential file, benchmark evidence

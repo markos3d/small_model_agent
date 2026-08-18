@@ -142,3 +142,8 @@ The deterministic read-only suite-level evidence derived from one persisted comp
 human scoring sheet as six ordered per-rubric and one cross-rubric exact unreduced
 earned-score/possible-score pairs.
 _Avoid_: Human-only scoring report, average, percentage, grade, automated retrieval aggregation
+
+**Human-score comparison**:
+The deterministic read-only exact difference between ordered reference and candidate
+human-score aggregations for two distinct runs over the same complete benchmark suite.
+_Avoid_: Human-only scoring report, ranking, pass/fail judgment, statistical significance, automated retrieval comparison

@@ -1566,6 +1566,30 @@ replacement behavior, correction time, thresholds, pass/fail judgments, run comp
 report inclusion, stored aggregations, and every automated retrieval combination remain
 future decisions.
 
+ADR-0035 now fixes version 1 exact human-score comparison for two explicitly identified
+persisted completed `user_prompt_only` human scoring sheets. Caller-supplied distinct run
+IDs retain ordered reference and candidate roles; the comparison calls the existing
+ADR-0034 aggregator in that order and retains both exact aggregation objects by identity.
+The runs are comparable only when their complete canonical source suites are equal, which
+also fixes the same canonical task population and positive task count. Six rubric
+comparisons follow the established order and one cross-rubric comparison follows them;
+each retains both source earned/possible pairs and an unreduced signed ratio difference
+whose numerator is candidate earned minus reference earned and whose denominator is the
+shared possible score. No division, floating point, percentage, suite normalization,
+task omission, threshold, pass/fail judgment, ranking, or statistical significance is
+admitted. The separate `smc benchmark compare-human-scores [PATH]
+--reference-run-id REFERENCE_RUN_ID --candidate-run-id CANDIDATE_RUN_ID [--format
+human|json]` command will present deterministic sanitized comparison evidence under
+`BENCHMARK_HUMAN_SCORE_COMPARISON_FAILURE = 10` without changing the ADR-0033 report or
+ADR-0034 aggregation outputs. The existing configured schema-version-2 benchmark
+database, storage coordinators, diagnostics, and non-creating composition precondition
+are sufficient. The decision adds no code; its domain, coordinator, composition, CLI,
+and unit, integration, and acceptance tests are the next slice. Authentication, scorer
+identity, timestamps, lifecycle, retention, correction and replacement behavior,
+correction time, thresholds, judgments, ranking, statistical significance, report
+inclusion, stored comparisons, and every automated retrieval combination remain future
+decisions.
+
 Commands:
 
 ```bash

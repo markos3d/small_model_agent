@@ -10,6 +10,7 @@ from smc.application.execute_user_prompt_only_suite import UserPromptOnlySuiteEx
 from smc.application.propose_pattern import ProposePatternRequest
 from smc.bootstrap import (
     build_analyze_repository,
+    build_authenticated_human_scoring_sheet_submission,
     build_benchmark_suite_json_loader,
     build_completed_human_scoring_sheet_json_loader,
     build_diagnose_project,
@@ -47,6 +48,7 @@ from smc.domain.context_json_accounting import (
 from smc.domain.context_json_budget_response import ContextJsonBudgetExceededFailure
 from smc.domain.context_patterns import ProjectStackVersion
 from smc.domain.errors import (
+    BenchmarkAuthenticatedScoringSheetSubmissionPreconditionError,
     BenchmarkHumanScoreAggregationPreconditionError,
     BenchmarkHumanScoreComparisonPreconditionError,
     BenchmarkHumanScoreComparisonReportPreconditionError,
@@ -59,6 +61,10 @@ from smc.domain.errors import (
     PatternProposalInputError,
     PatternProposalRepositoryError,
     PatternValidationError,
+)
+from smc.domain.human_scorer_authentication import (
+    AuthenticatedHumanScoringSheetSubmissionFailure,
+    AuthenticatedHumanScoringSheetSubmissionSuccess,
 )
 from smc.domain.pattern import Pattern
 from smc.domain.retrieval_explanation import RepositoryCandidateRetrievalFailure
@@ -642,6 +648,135 @@ def benchmark_submit_scoring_sheet_command(
         + (f" for run {run_id}." if run_id else "."),
     )
     raise typer.Exit(code=int(ExitCode.BENCHMARK_SCORING_SHEET_SUBMISSION_FAILURE))
+
+
+@benchmark_app.command("submit-authenticated-scoring-sheet")
+def benchmark_submit_authenticated_scoring_sheet_command(
+    context: typer.Context,
+    sheet: Annotated[
+        Path,
+        typer.Option("--sheet", help="Completed scoring-sheet path."),
+    ],
+    authentication_proof: Annotated[
+        Path,
+        typer.Option("--authentication-proof", help="Local authentication proof path."),
+    ],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat,
+        typer.Option("--format", help="Output format."),
+    ] = OutputFormat.HUMAN,
+) -> None:
+    """Authenticate a scorer, then immutably submit one completed sheet."""
+
+    writer = OutputWriter(output_format)
+    sheet_path = sheet
+    try:
+        requested_root = path.resolve(strict=True)
+        if not sheet_path.is_absolute():
+            sheet_path = requested_root / sheet_path
+        proof_path = authentication_proof
+        if not proof_path.is_absolute():
+            proof_path = requested_root / proof_path
+        coordinator = build_authenticated_human_scoring_sheet_submission(requested_root)
+        result = coordinator.submit(
+            proof_path,
+            lambda: build_completed_human_scoring_sheet_json_loader().load(sheet_path),
+        )
+    except ConfigurationError:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "benchmark submit-authenticated-scoring-sheet",
+                "status": "failed",
+                "reason": "invalid_configuration",
+            },
+            "Authenticated scoring sheet submission failed: invalid_configuration",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except (
+        BenchmarkAuthenticatedScoringSheetSubmissionPreconditionError,
+        BenchmarkScoringSheetSubmissionPreconditionError,
+    ) as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "benchmark submit-authenticated-scoring-sheet",
+                "status": "failed",
+                "code": error.code,
+                "corrective_action": str(error),
+            },
+            f"Authenticated scoring sheet submission failed [{error.code}]: {error}",
+        )
+        raise typer.Exit(
+            code=int(ExitCode.BENCHMARK_AUTHENTICATED_SCORING_SHEET_SUBMISSION_FAILURE)
+        ) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": "benchmark submit-authenticated-scoring-sheet",
+                "status": "failed",
+                "reason": "unexpected_failure",
+            },
+            "Authenticated scoring sheet submission failed: unexpected_failure",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+
+    if isinstance(result, AuthenticatedHumanScoringSheetSubmissionSuccess):
+        completed = result.stored_result.completed_sheet
+        writer.write(
+            {
+                "command": "benchmark submit-authenticated-scoring-sheet",
+                "status": "authenticated",
+                "run_id": completed.source_trace_set.run_id,
+                "sheet_path": str(sheet_path),
+                "task_count": len(completed.task_scores),
+            },
+            (
+                f"Authenticated human scoring sheet for run "
+                f"{completed.source_trace_set.run_id} stored "
+                f"{len(completed.task_scores)} task score(s) from {sheet_path}."
+            ),
+        )
+        return
+
+    if isinstance(result, AuthenticatedHumanScoringSheetSubmissionFailure):
+        writer.write(
+            {
+                "command": "benchmark submit-authenticated-scoring-sheet",
+                "status": "failed",
+                "contract": result.format_identity.name,
+                "outcome": result.outcome.value,
+                "reason": result.reason.value,
+            },
+            f"Authenticated scoring sheet submission failed [{result.reason.value}].",
+        )
+    elif not isinstance(result, UserPromptOnlyCompletedHumanScoringSheetStored):
+        contract, outcome, reason, run_id = _benchmark_scoring_sheet_submission_failure_fields(
+            result
+        )
+        payload: dict[str, object] = {
+            "command": "benchmark submit-authenticated-scoring-sheet",
+            "status": "failed",
+            "sheet_path": str(sheet_path),
+            "contract": contract,
+            "outcome": outcome,
+            "reason": reason,
+        }
+        if run_id is not None:
+            payload["run_id"] = run_id
+        writer.write(
+            payload,
+            f"Authenticated scoring sheet submission failed [{contract}/{reason}]"
+            + (f" for run {run_id}." if run_id else "."),
+        )
+    else:
+        raise RuntimeError("authenticated submission returned an unbound stored result")
+    raise typer.Exit(code=int(ExitCode.BENCHMARK_AUTHENTICATED_SCORING_SHEET_SUBMISSION_FAILURE))
 
 
 @benchmark_app.command("report")

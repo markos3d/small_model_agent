@@ -103,6 +103,16 @@ class BenchmarkScoringSheetSubmissionPreconditionError(SmcError):
         super().__init__(message)
 
 
+class BenchmarkAuthenticatedScoringSheetSubmissionPreconditionError(SmcError):
+    """Workspace state cannot support authenticated scoring-sheet submission."""
+
+    def __init__(self, code: str, message: str) -> None:
+        if not code or not message:
+            raise ValueError("authenticated scoring sheet submission requires a code and message")
+        self.code = code
+        super().__init__(message)
+
+
 class BenchmarkHumanScoringReportPreconditionError(SmcError):
     """Workspace state cannot support one read-only human scoring report."""
 

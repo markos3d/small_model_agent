@@ -31,6 +31,13 @@ class YamlConfigLoader:
             benchmark_traces_path = config.storage.benchmark_traces_path
             if not benchmark_traces_path.is_absolute():
                 benchmark_traces_path = (project_root / benchmark_traces_path).resolve()
+            authentication_registry_path = (
+                config.benchmark.human_scorer_authentication_registry_path
+            )
+            if not authentication_registry_path.is_absolute():
+                authentication_registry_path = (
+                    project_root / authentication_registry_path
+                ).resolve()
             if benchmark_traces_path == storage_path:
                 raise ConfigurationError(
                     "benchmark trace database path must differ from the artifact "
@@ -62,6 +69,13 @@ class YamlConfigLoader:
                     ),
                     "knowledge": config.knowledge.model_copy(update=knowledge_paths),
                     "patterns": pattern_path,
+                    "benchmark": config.benchmark.model_copy(
+                        update={
+                            "human_scorer_authentication_registry_path": (
+                                authentication_registry_path
+                            )
+                        }
+                    ),
                 }
             )
         except (OSError, UnicodeError) as exc:
@@ -98,6 +112,9 @@ class YamlConfigLoader:
                     "served_model_id": "unsloth/Qwen3.8-27B-NVFP4",
                     "request_timeout_ms": 3_600_000,
                 },
+                "human_scorer_authentication_registry_path": (
+                    ".smc/human-scorer-authentication.json"
+                ),
             },
         }
         output = StringIO()

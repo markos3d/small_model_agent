@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
+from smc.adapters.authentication.local_registry import LocalRegistryHumanScorerAuthenticator
 from smc.adapters.configuration.diagnostics import YamlConfigurationProbe
 from smc.adapters.configuration.yaml_loader import YamlConfigLoader
 from smc.adapters.diagnostics.local_environment import LocalEnvironmentProbe
@@ -89,6 +90,9 @@ from smc.application.store_user_prompt_only_completed_human_scoring_sheet import
 from smc.application.store_user_prompt_only_trace_set import (
     UserPromptOnlyTraceSetStorageCoordinator,
 )
+from smc.application.submit_authenticated_human_scoring_sheet import (
+    AuthenticatedHumanScoringSheetSubmissionCoordinator,
+)
 from smc.application.submit_user_prompt_only_completed_human_scoring_sheet import (
     UserPromptOnlyCompletedHumanScoringSheetSubmissionCoordinator,
 )
@@ -96,6 +100,7 @@ from smc.application.validate_knowledge import ValidateKnowledge
 from smc.application.validate_patterns import ValidatePatterns
 from smc.domain.context_patterns import ProjectStackVersion
 from smc.domain.errors import (
+    BenchmarkAuthenticatedScoringSheetSubmissionPreconditionError,
     BenchmarkHumanScoreAggregationPreconditionError,
     BenchmarkHumanScoreComparisonPreconditionError,
     BenchmarkHumanScoreComparisonReportPreconditionError,
@@ -317,6 +322,25 @@ def build_user_prompt_only_completed_human_scoring_sheet_submission(
             SQLiteUserPromptOnlyCompletedHumanScoringSheetStore(benchmark_traces_path),
             trace_storage,
         ),
+    )
+
+
+def build_authenticated_human_scoring_sheet_submission(
+    root: Path,
+) -> AuthenticatedHumanScoringSheetSubmissionCoordinator:
+    """Compose local authentication ahead of the unchanged submission chain."""
+
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    registry_path = config.benchmark.human_scorer_authentication_registry_path
+    if not registry_path.is_file():
+        raise BenchmarkAuthenticatedScoringSheetSubmissionPreconditionError(
+            "missing_human_scorer_authentication_registry",
+            "configure a provisioned local human-scorer authentication registry",
+        )
+    return AuthenticatedHumanScoringSheetSubmissionCoordinator(
+        LocalRegistryHumanScorerAuthenticator(registry_path),
+        lambda: build_user_prompt_only_completed_human_scoring_sheet_submission(requested_root),
     )
 
 

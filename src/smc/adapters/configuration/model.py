@@ -43,6 +43,7 @@ class KnowledgeConfig(StrictModel):
 
 class BenchmarkConfig(StrictModel):
     runner: OpenAiCompatibleRunnerEndpointConfiguration = DEFAULT_BENCHMARK_RUNNER_ENDPOINT
+    human_scorer_authentication_registry_path: Path = Path(".smc/human-scorer-authentication.json")
 
 
 class SmcConfig(StrictModel):

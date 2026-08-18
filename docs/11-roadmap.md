@@ -1685,6 +1685,22 @@ lifecycle remain later decisions. The next slice implements the domain evidence,
 authentication port and local adapter, configuration and composition, separate sanitized
 CLI command, and deterministic unit, integration, and acceptance tests.
 
+The accepted local human-scorer authentication contract is now implemented at separate
+domain, application-port, adapter, composition, and CLI seams. The local adapter performs
+bounded stable reads, strict versioned registry decoding, SHA-256 proof digesting, and
+constant-time unique matching, returning only canonical issuer and principal identifiers.
+The authenticated coordinator verifies first and lazily constructs and invokes the
+unchanged submission chain only after success, so authentication rejection or
+unavailability cannot load a sheet or perform a completed-sheet write. Workspace
+configuration resolves the default local registry path without provisioning it. `smc
+benchmark submit-authenticated-scoring-sheet` preserves the existing submission command,
+version 1 sheet bytes, and output contracts while adding sanitized authenticated success
+and closed authentication failures under exit code 12; neither proof path nor principal
+fields are emitted. Unit, integration, and acceptance tests use deterministic doubles,
+temporary proof and registry inputs, and temporary SQLite databases with no model
+execution or network access. Durable scorer identity and atomic provenance persistence
+remain the next decisions.
+
 Commands:
 
 ```bash

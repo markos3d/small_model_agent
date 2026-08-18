@@ -1479,6 +1479,25 @@ Authentication, scorer identity, timestamps, lifecycle, retention, aggregation, 
 time, report generation, and every combination with automated retrieval scoring remain
 future slices.
 
+ADR-0033 now fixes the version 1 human-only scoring report for one explicitly identified
+persisted completed `user_prompt_only` human scoring sheet. The explicit run ID receives
+one existing completed-sheet storage lookup, whose reconstructed accepted sheet and
+authoritative immutable trace source remain the sole evidence. The deterministic report
+presents run, suite, baseline, exact pinned model repository and 40-hex weights revision,
+and one canonical task entry containing category plus the six ordered strict integer human
+rubric scores. It deliberately contains no total, average, ratio, percentage, threshold,
+pass/fail judgment, comparison, or other aggregate evidence, so human-score aggregation
+remains a separate future decision rather than a prerequisite for meaningful per-task
+reporting. The composition root uses the existing configured schema-version-2 benchmark
+database read-only and retains its non-creating precondition. `smc benchmark report [PATH]
+--run-id RUN_ID [--format human|json]` emits deterministic sanitized output, uses the new
+`BENCHMARK_HUMAN_SCORING_REPORT_FAILURE = 8` for every closed report failure, and never
+loads or combines automated retrieval evidence. The decision adds no code: the report
+model, coordinator, composition, CLI, and unit and acceptance tests are the next slice.
+Authentication, scorer identity, timestamps, lifecycle, retention, correction and
+replacement behavior, correction time, human-score aggregation, stored reports, and all
+automated retrieval combinations remain future slices.
+
 Commands:
 
 ```bash

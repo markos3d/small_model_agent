@@ -130,3 +130,9 @@ _Avoid_: Draft scoring sheet, trace-set mutation, decomposed rubric record, auto
 A persisted completed scoring-sheet document that cannot be re-ingested against its
 owning immutable stored trace set or whose stored run identity disagrees with that owner.
 _Avoid_: Missing scoring sheet, storage unavailability, corrected document
+
+**Human-only scoring report**:
+The deterministic read-only presentation of the six exact persisted human rubric scores
+for every task in one explicitly identified completed scoring sheet, without aggregates
+or automated retrieval evidence.
+_Avoid_: Human-score aggregation, automated benchmark report, scoring sheet

@@ -531,9 +531,12 @@ observation set while owning no checkout or run identity. Shared contextual in-m
 construction and ADR-0049's three baseline-specific canonical trace documents are now
 implemented. Their decoders retain exact accepted bytes and typed immutable input,
 invocation, and runtime evidence without inventing loader paths or reconstructing live
-preparation graphs. The other baselines are still not persistently runnable: schema-v4 persistence,
-multi-baseline CLI/report ownership, and the SMC context-plan loader and composition
-bootstrap wiring remain local Phase 5 work. Empirical closure additionally requires authorized model runs,
+preparation graphs. ADR-0050 now allocates schema version 4 as three additive immutable
+document tables and fixes the byte-document storage seam without changing existing rows or
+configuration. The other baselines are still not persistently runnable: its migration,
+adapter, coordinator, and diagnostics implementation, multi-baseline CLI/report ownership,
+and the SMC context-plan loader and composition bootstrap wiring remain local Phase 5 work.
+Empirical closure additionally requires authorized model runs,
 an accepted real-work suite and pinned repository checkouts, the manual and SMC plans,
 the tokenizer artifact, and configured serving infrastructure.
 

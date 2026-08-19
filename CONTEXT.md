@@ -37,7 +37,7 @@ _Avoid_: Runtime observation, suite trace, stored context packet
 
 **Trace-set document store**:
 The production SQLite persistence holding exactly one immutable canonical
-trace-set JSON document per benchmark suite run ID.
+trace-set JSON document per baseline and benchmark suite run ID.
 _Avoid_: Relational trace decomposition, repository index, cache, session store
 
 **Benchmark trace database**:

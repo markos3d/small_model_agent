@@ -1870,9 +1870,13 @@ now complete:
     mandatory B/C/D input lineage. Baseline-bound decoders retain exact accepted bytes and a
     typed immutable evidence projection, omit operational loader paths, reject noncanonical
     inputs, and return only sanitized terminal failures.
+15. **ADR-0050 contextual trace persistence decision**: benchmark SQLite schema version 4
+    adds one immutable two-column document table per B/C/D identity. A byte-document port
+    and application-owned codec boundary preserve typed decoded evidence, baseline/run
+    continuity, immutable conflicts, and sanitized failures without reconstructing loaders.
 
-The next local Phase 5 tranche is now decision-first where identity remains durable:
-allocate SQLite persistence with an explicit schema-v4 migration decision, then add multi-baseline CLI,
+The next local Phase 5 tranche implements ADR-0050's schema-v4 migration, diagnostics,
+byte-document adapter, and contextual storage coordinator, then adds multi-baseline CLI,
 human-sheet, scoring, aggregation, comparison, and report ownership. Existing version 1
 `user_prompt_only` evidence remains closed and unchanged throughout.
 

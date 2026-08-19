@@ -1865,10 +1865,14 @@ now complete:
 13. **Contextual in-memory trace implementation**: additive contextual traces and trace
     sets bind an explicit run ID to every exact attempt/observation, require one homogeneous
     derived B–D baseline, and reject incomplete or disconnected evidence.
+14. **ADR-0049 contextual trace JSON implementation**: three baseline-specific canonical
+    UTF-8/LF documents preserve the common suite, invocation, and runtime evidence plus each
+    mandatory B/C/D input lineage. Baseline-bound decoders retain exact accepted bytes and a
+    typed immutable evidence projection, omit operational loader paths, reject noncanonical
+    inputs, and return only sanitized terminal failures.
 
 The next local Phase 5 tranche is now decision-first where identity remains durable:
-implement ADR-0049's three additive immutable contextual trace JSON documents, then allocate SQLite
-persistence (with an explicit schema migration decision); then add multi-baseline CLI,
+allocate SQLite persistence with an explicit schema-v4 migration decision, then add multi-baseline CLI,
 human-sheet, scoring, aggregation, comparison, and report ownership. Existing version 1
 `user_prompt_only` evidence remains closed and unchanged throughout.
 

@@ -1859,9 +1859,12 @@ now complete:
 11. **ADR-0047 and contextual runtime-evidence implementation**: additive task attempts,
     attempt sets, runtime observations, and observation sets retain complete B–D source
     continuity and exact taken runtime evidence in canonical suite order.
+12. **ADR-0048 and contextual suite-orchestration implementation**: one sequential B–D
+    coordinator uses a task-input preparation seam, takes invocation evidence immediately,
+    stops on broken chains, and returns one complete canonical observation set.
 
 The next local Phase 5 tranche is now decision-first where identity remains durable:
-define contextual suite orchestration; allocate additive immutable trace JSON and SQLite
+allocate additive immutable contextual trace JSON and SQLite
 persistence (with an explicit schema migration decision); then add multi-baseline CLI,
 human-sheet, scoring, aggregation, comparison, and report ownership. Existing version 1
 `user_prompt_only` evidence remains closed and unchanged throughout.

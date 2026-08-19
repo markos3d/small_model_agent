@@ -897,8 +897,10 @@ and sanitized-failure semantics without widening `user_prompt_only`. ADR-0046 an
 and exact success or sanitized failure while retaining each distinct preparation lineage.
 ADR-0047 adds the separate canonical contextual task-attempt, attempt-set,
 runtime-observation, and observation-set lineage while reusing only neutral observed
-runtime value types; complete sets retain every suite task in canonical order. Contextual
-suite orchestration, additive immutable trace
+runtime value types; complete sets retain every suite task in canonical order. ADR-0048
+adds sequential B–D suite orchestration through a task-input preparation seam, immediate
+take-once evidence consumption, fail-closed chain handling, and one complete canonical
+observation set without checkout or run-ID ownership. Additive immutable trace
 documents and persistence, multi-baseline CLI/report ownership, the explicit SMC
 context production bootstrap wiring, and empirical model runs remain future Phase 5 work. No
 coding execution is authorized by local contract completeness alone.

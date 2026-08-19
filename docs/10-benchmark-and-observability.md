@@ -525,8 +525,10 @@ widening `user_prompt_only`. ADR-0046 adds the shared additive contextual invoca
 and executor with the same closed output and failure judgments while retaining each B–D
 source lineage. ADR-0047 implements separate canonical contextual attempts and runtime
 observations, including complete task-keyed sets and unchanged API-observable evidence,
-without widening user-prompt-only documents. The other baselines are still not
-suite-executable: suite orchestration, additive trace documents and persistence,
+without widening user-prompt-only documents. ADR-0048 implements sequential B–D suite
+execution through an explicit task-input preparation seam and returns one complete
+observation set while owning no checkout or run identity. The other baselines are still not
+persistently runnable: additive trace documents and persistence,
 multi-baseline CLI/report ownership, and the SMC context-plan loader and composition
 bootstrap wiring remain local Phase 5 work. Empirical closure additionally requires authorized model runs,
 an accepted real-work suite and pinned repository checkouts, the manual and SMC plans,

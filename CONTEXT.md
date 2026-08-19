@@ -82,6 +82,11 @@ The application interface through which suite orchestration obtains one already-
 B–D input preparation for the exact current task and pinned repository materialization.
 _Avoid_: Checkout controller, inferred input provider, repository lifecycle
 
+**Contextual trace-set evidence document**:
+One of three baseline-specific canonical JSON documents retaining a complete B–D suite
+run's accepted immutable input, invocation, and runtime evidence without operational paths.
+_Avoid_: User-prompt-only trace set, optional baseline union, reconstructed live preparation
+
 **Runner invocation evidence**:
 The adapter-captured quartet of runtime, elapsed-time, token-count, and
 termination evidence for the most recent runner invocation, taken exactly once

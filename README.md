@@ -870,11 +870,22 @@ revision `7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108` and sanitize credential, pat
 filesystem, adapter, and host evidence.
 
 ADR-0041 keeps Phase 5 open until one accepted real-work suite produces comparable
-evidence under all four documented baselines. The next tranche begins with separate
-decisions for AGENTS.md authority, manually selected file authority, and the exact SMC
-context-packet lineage. Their implementations and the empirical model runs must not be
-collapsed into the existing version 1 `user_prompt_only` trace contract. No coding
-execution is authorized by local contract completeness alone.
+evidence under all four documented baselines. ADR-0042 through ADR-0044 now fix the
+separate AGENTS.md, manually selected files, and SMC context-JSON authorities and
+lineages. Their first additive input-preparation slices are implemented:
+`canonical_agents_md_baseline_input_preparation` version 1 reads only a stable bounded
+root `AGENTS.md` from the pinned repository; the canonical manual-selection manifest and
+`canonical_manually_selected_files_baseline_input_preparation` version 1 preserve
+curator order and exact bounded UTF-8 files; and
+`canonical_smc_context_baseline_input_preparation` version 1 accepts only the exact
+within-budget Phase 4 `RenderedContextJson.text` for the same task and repository
+revision. None is a `user_prompt_only` compatibility mode, and existing version 1 traces,
+sheets, provenance, schema, commands, and output remain unchanged.
+
+Run specifications, production runner mapping, suite orchestration, additive immutable
+trace documents and persistence, multi-baseline CLI/report ownership, the explicit SMC
+context-plan loader/composition, and empirical model runs remain future Phase 5 work.
+No coding execution is authorized by local contract completeness alone.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

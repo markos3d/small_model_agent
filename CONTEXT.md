@@ -218,3 +218,18 @@ _Avoid_: Phase 5 completion, benchmark success, model-quality proof
 The evidence checkpoint requiring comparable real-work results from all four documented
 baselines before SMC may claim Phase 5 value or proceed toward coding execution.
 _Avoid_: Local test gate, contract completeness, single-baseline readiness
+
+**Static AGENTS.md baseline input**:
+The exact bounded UTF-8 content of the repository-root `AGENTS.md` at a benchmark task's
+pinned revision, paired with the unchanged task prompt.
+_Avoid_: Nested instruction discovery, empty user-prompt fallback, expected-evidence scope
+
+**Manual file selection manifest**:
+The canonical caller-owned document in which a human benchmark curator binds an ordered,
+non-empty file selection to every task and repository revision in one benchmark suite.
+_Avoid_: Benchmark ground truth, inferred selection, mutable curator profile
+
+**SMC context baseline input**:
+The exact within-budget canonical Phase 4 JSON rendering for the same benchmark task and
+pinned repository revision, retained with its complete accounting lineage.
+_Avoid_: Stored context packet, re-rendered JSON, user-prompt-only compatibility mode

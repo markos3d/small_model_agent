@@ -506,8 +506,19 @@ ADR-0041 distinguishes local benchmark readiness from empirical Phase 5 completi
 The deterministic `user_prompt_only` foundation and its human-evidence custody are ready,
 but none of the criteria below is satisfied by contract coverage or test doubles alone.
 They require one accepted real-work suite executed comparably under all four documented
-baselines. The remaining baseline input and evidence lineages require the separate
-AGENTS.md, manually selected files, and SMC context-packet decisions before implementation.
+baselines. ADR-0042 through ADR-0044 now define the other three input authorities and
+evidence lineages, and their first preparation seams are implemented. The AGENTS.md path
+uses only a bounded stable root file from the pinned revision; the manual path uses an
+explicit canonical curator manifest and exact ordered bounded file contents; the SMC path
+uses only the exact successful within-budget Phase 4 JSON rendering for the same task and
+revision. They neither enter nor alter the version 1 `user_prompt_only` trace lineage.
+
+The other baselines are not executable yet. Separate run specifications, production
+adapter mapping, suite orchestration, additive trace documents and persistence,
+multi-baseline CLI/report ownership, and the SMC context-plan loader and composition
+remain local Phase 5 work. Empirical closure additionally requires authorized model runs,
+an accepted real-work suite and pinned repository checkouts, the manual and SMC plans,
+the tokenizer artifact, and configured serving infrastructure.
 
 Proceed to execution features only if SMC shows:
 

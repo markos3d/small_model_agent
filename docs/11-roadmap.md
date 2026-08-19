@@ -1814,22 +1814,45 @@ documentation tranche is:
 2. **Slice 39 — Slice 37 and Phase 5 documentation reconciliation**: synchronize this
    roadmap, the project glossary, benchmark architecture, README status, and ADR-0040.
 
-The next implementation tranche is intentionally decision-first and is not safely
-derivable from current contracts:
+The decision-first baseline tranche and its first input-preparation implementations are
+now complete:
 
-1. **Slice 40 — AGENTS.md baseline input and evidence decision**: authority, discovery,
-   ordering, prompt placement, bounded loading, and closed failures.
-2. **Slice 41 — manually selected files baseline authority decision**: selection owner,
-   canonical task/repository binding, representation, ordering, bounds, and closure.
-3. **Slice 42 — SMC context-packet baseline lineage decision**: exact Phase 4 source
-   representation, task and repository continuity, persistence ownership, and closure.
-4. **Later implementation slices**: implement those accepted preparations and runners,
-   generalize immutable trace storage and CLI/report ownership without altering version 1
-   `user_prompt_only` evidence, then execute the empirical gate only with explicit model,
-   data, credential, network, and infrastructure authorization.
+1. **Slice 40 / ADR-0042 — AGENTS.md baseline input and evidence decision**: the only
+   authority is a stable, nonsymlink, bounded repository-root `AGENTS.md` at the exact
+   task revision; its future system message is paired with the unchanged user task.
+2. **Slice 41 / ADR-0043 — manually selected files baseline authority decision**: one
+   external canonical curator manifest binds ordered selections to the suite, tasks, and
+   revisions; selected files are stable, confined, exact UTF-8 and bounded individually
+   and in aggregate.
+3. **Slice 42 / ADR-0044 — SMC context-packet baseline lineage decision**: the baseline
+   consumes the exact successful within-budget Phase 4 `RenderedContextJson.text`, not
+   the disconnected pre-aggregation `StoredContextPacket`, and retains its accounting
+   lineage under the same task and repository revision.
+4. **AGENTS.md input implementation**: the additive
+   `canonical_agents_md_baseline_input_preparation` version 1 domain, read port,
+   filesystem adapter, deterministic application service, and unit/integration/acceptance
+   coverage are complete.
+5. **Manual-files input implementation**: the canonical manifest decoder and bounded
+   explicit-path loader, confined ordered file reader,
+   `canonical_manually_selected_files_baseline_input_preparation` version 1 contract,
+   deterministic JSON projection, and unit/integration/acceptance coverage are complete.
+6. **SMC JSON input implementation**: the additive
+   `canonical_smc_context_baseline_input_preparation` version 1 contract and deterministic
+   seam accept only an identity-preserved within-budget Phase 4 JSON accounting result
+   whose task and repository revision match, with unit and acceptance coverage.
 
-Until Slices 40–42 are decided, no remaining implementation slice can be completed
-without inventing product or persistence policy. Registry or credential lifecycle,
+The next local Phase 5 tranche is now implementation-first: define the canonical SMC
+context-plan document and loader accepted by ADR-0044; add separate B–D run
+specifications with system/user placement and the immutable checkpoint; generalize the
+OpenAI-compatible request mapping without changing `user_prompt_only`; add suite
+orchestration and runtime evidence; allocate additive immutable trace JSON and SQLite
+persistence (with an explicit schema migration decision); then add multi-baseline CLI,
+human-sheet, scoring, aggregation, comparison, and report ownership. Existing version 1
+`user_prompt_only` evidence remains closed and unchanged throughout.
+
+Empirical execution remains blocked on explicit model/network authorization, an accepted
+real-work suite and pinned repositories, completed manual and SMC plans, the tokenizer
+artifact, and available local serving infrastructure. Registry or credential lifecycle,
 scorer profiles, immutable-evidence mutation, thresholds, judgments, rankings, and
 statistical significance remain excluded.
 

@@ -528,7 +528,8 @@ observations, including complete task-keyed sets and unchanged API-observable ev
 without widening user-prompt-only documents. ADR-0048 implements sequential B–D suite
 execution through an explicit task-input preparation seam and returns one complete
 observation set while owning no checkout or run identity. The other baselines are still not
-persistently runnable: additive trace documents and persistence,
+persistently runnable: shared contextual in-memory trace construction is implemented, while
+the three ADR-0049 baseline-specific trace documents and persistence,
 multi-baseline CLI/report ownership, and the SMC context-plan loader and composition
 bootstrap wiring remain local Phase 5 work. Empirical closure additionally requires authorized model runs,
 an accepted real-work suite and pinned repository checkouts, the manual and SMC plans,

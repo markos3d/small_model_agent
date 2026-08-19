@@ -901,6 +901,8 @@ runtime value types; complete sets retain every suite task in canonical order. A
 adds sequential B–D suite orchestration through a task-input preparation seam, immediate
 take-once evidence consumption, fail-closed chain handling, and one complete canonical
 observation set without checkout or run-ID ownership. Additive immutable trace
+construction now binds explicit run IDs to complete homogeneous contextual trace sets
+without entering the user-prompt-only family. The three ADR-0049 baseline-specific JSON
 documents and persistence, multi-baseline CLI/report ownership, the explicit SMC
 context production bootstrap wiring, and empirical model runs remain future Phase 5 work. No
 coding execution is authorized by local contract completeness alone.

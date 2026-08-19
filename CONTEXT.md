@@ -77,6 +77,11 @@ The additive immutable binding of one B–D task attempt to its exact API-observ
 elapsed-time, token-count, and termination evidence.
 _Avoid_: User-prompt-only observation, invocation result, inferred runtime evidence
 
+**Contextual baseline task-input preparation seam**:
+The application interface through which suite orchestration obtains one already-authorized
+B–D input preparation for the exact current task and pinned repository materialization.
+_Avoid_: Checkout controller, inferred input provider, repository lifecycle
+
 **Runner invocation evidence**:
 The adapter-captured quartet of runtime, elapsed-time, token-count, and
 termination evidence for the most recent runner invocation, taken exactly once

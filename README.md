@@ -606,14 +606,14 @@ without model invocation. An ID-based explanation command is not required by
 those exit criteria and remains deferred pending an explicit rendered-JSON
 persistence-lineage decision.
 
-Phase 5 has entered with the bounded `canonical_benchmark_task` version 1
-domain contract. It records one repository-pinned task, its documented category
-and exact prompt, plus required and forbidden artifact paths and required
-knowledge and approved-pattern identities for later retrieval scoring. This
-contract is in-memory only: task-file encoding/loading, suites, baseline
-runners, trace storage, human review, reports, CLI behavior, and model
-invocation remain future Phase 5 work. It does not modify or connect to either
-completed Phase 4 rendering lineage.
+Phase 5 remains in progress. Its deterministic local `user_prompt_only`
+foundation is complete through Slice 37: canonical suites, one production
+OpenAI-compatible baseline path, immutable schema-version-3 trace and human-score
+storage, human scoring and exact comparisons, authenticated scorer provenance,
+and exclusive one-time local authentication-registry initialization are implemented.
+The incremental contract history below starts with the bounded
+`canonical_benchmark_task` version 1 domain contract; statements about future work
+describe the boundary at that historical slice rather than the current repository.
 
 The next bounded Phase 5 slice adds the immutable
 `canonical_benchmark_retrieval_observation` version 1 contract and pure
@@ -859,6 +859,22 @@ attempt, every observation, and all nested evidence remain identity-preserved.
 The set accepts both successful and sanitized failed attempts and adds no runner,
 timing, tokenization, filesystem or model access, aggregation, persistence,
 trace storage, report, or CLI behavior.
+
+Subsequent Phase 5 slices complete the `user_prompt_only` suite orchestration,
+canonical trace-set JSON, immutable SQLite persistence and diagnostics, benchmark-run
+CLI, completed human-scoring-sheet ingestion and storage, human-only reporting, exact
+aggregation and comparison, local human-scorer authentication, canonical immutable
+scorer provenance, provenance reporting, and the ADR-0040 registry initializer. All of
+those boundaries preserve the exact `unsloth/Qwen3.8-27B-NVFP4` weights identity at
+revision `7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108` and sanitize credential, path,
+filesystem, adapter, and host evidence.
+
+ADR-0041 keeps Phase 5 open until one accepted real-work suite produces comparable
+evidence under all four documented baselines. The next tranche begins with separate
+decisions for AGENTS.md authority, manually selected file authority, and the exact SMC
+context-packet lineage. Their implementations and the empirical model runs must not be
+collapsed into the existing version 1 `user_prompt_only` trace contract. No coding
+execution is authorized by local contract completeness alone.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

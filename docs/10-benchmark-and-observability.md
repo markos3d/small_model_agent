@@ -493,14 +493,21 @@ comparison, and comparison-report contracts neither infer nor display scorer ide
 the separate `smc benchmark report-scorer-provenance` command exposes the canonical
 binding.
 
-ADR-0040 keeps proof generation and custody outside SMC and selects one narrow future
-initialization operation for an absent registry. It will create only the exact compact
+ADR-0040 keeps proof generation and custody outside SMC, and Slice 37 implements its
+narrow initialization operation for an absent registry. It creates only the exact compact
 version 1 one-issuer, one-principal registry already accepted by the authentication
-adapter, refuse every existing destination without inspection or repair, and emit no
+adapter, refuses every existing destination without inspection or repair, and emits no
 proof, digest, path, or identifier. `smc init` and `smc doctor` remain outside credential
 provisioning, and registry growth and credential lifecycle remain future decisions.
 
 ## 7. MVP success threshold
+
+ADR-0041 distinguishes local benchmark readiness from empirical Phase 5 completion.
+The deterministic `user_prompt_only` foundation and its human-evidence custody are ready,
+but none of the criteria below is satisfied by contract coverage or test doubles alone.
+They require one accepted real-work suite executed comparably under all four documented
+baselines. The remaining baseline input and evidence lineages require the separate
+AGENTS.md, manually selected files, and SMC context-packet decisions before implementation.
 
 Proceed to execution features only if SMC shows:
 

@@ -586,7 +586,8 @@ remain future work and are not part of the completed transient JSON lineage.
 
 ## Phase 5 — Benchmark
 
-Status: **in progress**.
+Status: **in progress — local `user_prompt_only` foundation complete; empirical
+four-baseline gate open**.
 
 Deliverables:
 
@@ -595,6 +596,58 @@ Deliverables:
 - trace storage
 - human scoring sheet
 - report generation
+
+Exit criteria:
+
+- one accepted real-work suite is executed under all four documented baselines;
+- comparable immutable evidence preserves the same suite tasks and repository pins;
+- retrieval, context-size, runtime, and authenticated human-score evidence needed by
+  the documented success criteria is available without reconstruction or mutation;
+- the existing success criteria in `docs/10-benchmark-and-observability.md` can be
+  evaluated without inventing a new threshold, grade, ranking, or statistical claim;
+- only then may the Phase 5 decision gate authorize later coding-execution work.
+
+### Slice 37 completion audit
+
+Slice 37 is implemented at commit `242102e1c413e18d1163335055777f1a68aa7339`.
+The local repository now provides:
+
+- canonical benchmark task, suite, exact JSON, loading, preparation, retrieval
+  scoring, aggregation, and comparison contracts for the four closed baseline
+  identities;
+- a complete production `user_prompt_only` path from canonical suite loading through
+  one OpenAI-compatible invocation per task, runtime observations, immutable trace-set
+  JSON, schema-version-3 SQLite persistence, configuration, diagnostics, composition,
+  and `smc benchmark run`;
+- immutable completed human scoring sheets, legacy and authenticated submission,
+  human-only reports, exact aggregation and comparison, and comparison reporting;
+- local proof authentication, canonical scorer identity, atomic immutable provenance,
+  provenance reporting, and one-time exclusive local-registry initialization;
+- sanitized closed failures and dedicated exit codes through 14, with deterministic
+  unit, integration, architecture, and acceptance coverage and no requirement that
+  tests execute a model or use a real network.
+
+The roadmap text that named Slice 37 as the next implementation was stale. Slice 37
+added no proof generation or credential lifecycle, changed no configuration or stored
+document schema identity, and preserved the exact model-weights identity
+`unsloth/Qwen3.8-27B-NVFP4` at revision
+`7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108`.
+
+The remaining work is divided by ownership:
+
+- **deterministic local work after decisions**: define and implement input preparation,
+  orchestration, trace evidence, persistence, reporting, and CLI composition for
+  `agents_md`, `manually_selected_files`, and `smc_context_packet`;
+- **product and evidence-lineage decisions**: select authoritative AGENTS.md scope and
+  ordering, manual-selection authority and representation, and the exact Phase 4
+  context representation and persistence lineage used by the SMC baseline;
+- **security, persistence, and lifecycle decisions not required by the empirical gate**:
+  registry growth, proof rotation or recovery, mutable scorer profiles, post-hoc
+  attribution, correction or replacement, timestamps, audit logs, and retention;
+- **external work**: obtain an accepted 20–30-task real-work suite and pinned repository
+  revisions, provision the exact checkpoint behind the configured endpoint, execute
+  the model, and collect empirical evidence. These require model execution, credentials
+  or local serving infrastructure, and real project data outside this session.
 
 The initial immutable `canonical_benchmark_task` version 1 domain contract is
 complete. It pins task identity, documented task category, exact prompt,
@@ -1738,23 +1791,47 @@ Failures close into distinct invalid-input, unavailable, refused, and storage-fa
 outcomes without emitting proof, digest, path, rejected identifier, filesystem, adapter,
 or host evidence. Configuration remains schema version 1 with the existing registry path;
 SQLite schema version 3 and all authentication, identity, provenance, submission, report,
-and diagnostic contracts remain unchanged. Slice 36 adds documentation only and performs
-no model execution or network access.
+and diagnostic contracts remain unchanged. Slice 36 added documentation only and
+performed no model execution or network access.
 
-The exact next implementation slice is **SLICE 37 — HUMAN-SCORER LOCAL REGISTRY
-INITIALIZATION IMPLEMENTATION**. Implement ADR-0040 end to end: add the canonical request,
-success, failure, outcome, and reason contracts; the application coordinator and narrow
-initializer port with argument-free seam markers; the filesystem adapter's stable proof
-read, SHA-256 calculation, exact canonical serialization, non-following destination
-inspection, direct exclusive-create write loop, file sync, close, and identity-checked
-best-effort rollback; deterministic doubles and complete unit/integration tests; the
-configuration/composition boundary that preserves the destination's final symlink
-identity and constructs no database or model graph; CLI command
-`smc benchmark initialize-human-scorer-registry` with deterministic sanitized human and
-JSON output; and dedicated exit code 14. Preserve every existing command, output,
-configuration value, database schema and document, and authentication/provenance
-contract. Do not add proof generation, registry mutation or administration, credential
-lifecycle, database access, model execution, or real network access.
+Slice 37 now implements ADR-0040 end to end. The canonical initialization request and
+sanitized result contracts, application coordinator, narrow argument-free port markers,
+stable bounded proof read, SHA-256 digesting, exact canonical registry serialization,
+non-following absence inspection, exclusive create and complete short-write loop, file
+sync, successful close, and identity-checked best-effort rollback are present. Composition
+preserves the destination's final path component and constructs no database or model
+graph. `smc benchmark initialize-human-scorer-registry` emits deterministic sanitized
+human or JSON output and uses exit code 14. Unit and acceptance coverage exercises the
+filesystem, application, configuration, composition, CLI, failure-precedence, rollback,
+and compatibility boundaries without model execution or real network access.
+
+ADR-0041 records the Phase 5 completion audit and empirical gate. The completed
+documentation tranche is:
+
+1. **Slice 38 — Phase 5 empirical completion-gate decision**: distinguish completed
+   local readiness from empirical phase completion and prohibit crossing into coding
+   execution without four-baseline evidence.
+2. **Slice 39 — Slice 37 and Phase 5 documentation reconciliation**: synchronize this
+   roadmap, the project glossary, benchmark architecture, README status, and ADR-0040.
+
+The next implementation tranche is intentionally decision-first and is not safely
+derivable from current contracts:
+
+1. **Slice 40 — AGENTS.md baseline input and evidence decision**: authority, discovery,
+   ordering, prompt placement, bounded loading, and closed failures.
+2. **Slice 41 — manually selected files baseline authority decision**: selection owner,
+   canonical task/repository binding, representation, ordering, bounds, and closure.
+3. **Slice 42 — SMC context-packet baseline lineage decision**: exact Phase 4 source
+   representation, task and repository continuity, persistence ownership, and closure.
+4. **Later implementation slices**: implement those accepted preparations and runners,
+   generalize immutable trace storage and CLI/report ownership without altering version 1
+   `user_prompt_only` evidence, then execute the empirical gate only with explicit model,
+   data, credential, network, and infrastructure authorization.
+
+Until Slices 40–42 are decided, no remaining implementation slice can be completed
+without inventing product or persistence policy. Registry or credential lifecycle,
+scorer profiles, immutable-evidence mutation, thresholds, judgments, rankings, and
+statistical significance remain excluded.
 
 Commands:
 

@@ -208,3 +208,13 @@ _Avoid_: Human-score report, scorer profile, credential report, combined benchma
 **Unattributed completed human scoring sheet**:
 An accepted completed sheet with no atomically created human scorer provenance binding.
 _Avoid_: Anonymous scorer identity, missing score evidence, attachable provenance
+
+**Phase 5 local benchmark readiness**:
+The deterministic local capability to create, retain, authenticate, and report canonical
+benchmark evidence for the accepted baseline boundaries without claiming empirical value.
+_Avoid_: Phase 5 completion, benchmark success, model-quality proof
+
+**Phase 5 empirical completion gate**:
+The evidence checkpoint requiring comparable real-work results from all four documented
+baselines before SMC may claim Phase 5 value or proceed toward coding execution.
+_Avoid_: Local test gate, contract completeness, single-baseline readiness

@@ -2,9 +2,9 @@
 
 ## Status
 
-Accepted for Phase 5 proof custody and initialization of one new local human-scorer
-authentication registry. Slice 37 is the exact implementation slice. Registry
-administration, credential lifecycle, and proof generation remain outside this decision.
+Accepted and implemented by Slice 37 for Phase 5 proof custody and initialization of one
+new local human-scorer authentication registry. Registry administration, credential
+lifecycle, and proof generation remain outside this decision.
 
 ## Context
 
@@ -151,8 +151,8 @@ The accepted logical setting `benchmark.human_scorer_authentication.registry_pat
 represented by the existing schema field
 `benchmark.human_scorer_authentication_registry_path`, remains the sole destination; no
 configuration field or schema version is added. The command resolves it against the
-explicit repository root through the workspace configuration boundary. Slice 37 must
-preserve the configured destination's final path component rather than resolving through
+explicit repository root through the workspace configuration boundary. Slice 37
+preserves the configured destination's final path component rather than resolving through
 it, because eager final-component symlink resolution would make refusal impossible.
 Existing authentication may continue to follow an explicitly configured registry
 symlink for stable reads; initialization may not follow one.

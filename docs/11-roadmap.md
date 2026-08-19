@@ -1840,11 +1840,15 @@ now complete:
    `canonical_smc_context_baseline_input_preparation` version 1 contract and deterministic
    seam accept only an identity-preserved within-budget Phase 4 JSON accounting result
    whose task and repository revision match, with unit and acceptance coverage.
+7. **Contextual run-specification implementation**: the additive
+   `canonical_contextual_baseline_run_specification` version 1 contract preserves each
+   B–D preparation lineage, the exact pinned checkpoint and generation configuration,
+   and exactly one system-context message followed by the unchanged user task, with unit
+   and acceptance coverage.
 
 The next local Phase 5 tranche is now implementation-first: define the canonical SMC
-context-plan document and loader accepted by ADR-0044; add separate B–D run
-specifications with system/user placement and the immutable checkpoint; generalize the
-OpenAI-compatible request mapping without changing `user_prompt_only`; add suite
+context-plan document and loader accepted by ADR-0044; generalize the OpenAI-compatible
+request mapping without changing `user_prompt_only`; add suite
 orchestration and runtime evidence; allocate additive immutable trace JSON and SQLite
 persistence (with an explicit schema migration decision); then add multi-baseline CLI,
 human-sheet, scoring, aggregation, comparison, and report ownership. Existing version 1

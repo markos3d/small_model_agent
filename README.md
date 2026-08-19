@@ -882,10 +882,14 @@ within-budget Phase 4 `RenderedContextJson.text` for the same task and repositor
 revision. None is a `user_prompt_only` compatibility mode, and existing version 1 traces,
 sheets, provenance, schema, commands, and output remain unchanged.
 
-Run specifications, production runner mapping, suite orchestration, additive immutable
-trace documents and persistence, multi-baseline CLI/report ownership, the explicit SMC
-context-plan loader/composition, and empirical model runs remain future Phase 5 work.
-No coding execution is authorized by local contract completeness alone.
+The additive `canonical_contextual_baseline_run_specification` version 1 is also
+implemented for baselines B–D. It retains each separate input lineage, reuses only the
+exact immutable checkpoint and deterministic generation configuration, and emits exactly
+one system message with the baseline input followed by one user message with the
+unchanged task. Production runner mapping, suite orchestration, additive immutable trace
+documents and persistence, multi-baseline CLI/report ownership, the explicit SMC
+context-plan loader/composition, and empirical model runs remain future Phase 5 work. No
+coding execution is authorized by local contract completeness alone.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

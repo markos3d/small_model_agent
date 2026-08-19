@@ -513,7 +513,10 @@ explicit canonical curator manifest and exact ordered bounded file contents; the
 uses only the exact successful within-budget Phase 4 JSON rendering for the same task and
 revision. They neither enter nor alter the version 1 `user_prompt_only` trace lineage.
 
-The other baselines are not executable yet. Separate run specifications, production
+The additive contextual run specification for baselines B–D is now implemented. It keeps
+each input lineage distinct, uses the exact immutable checkpoint and deterministic
+generation configuration, and fixes the message order to baseline input as `system` then
+unchanged task as `user`. The other baselines are still not executable: production
 adapter mapping, suite orchestration, additive trace documents and persistence,
 multi-baseline CLI/report ownership, and the SMC context-plan loader and composition
 remain local Phase 5 work. Empirical closure additionally requires authorized model runs,

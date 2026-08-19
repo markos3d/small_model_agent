@@ -67,6 +67,11 @@ The additive OpenAI-compatible adapter that invokes one exact contextual baselin
 specification without widening or reinterpreting the user-prompt-only runner seam.
 _Avoid_: Generalized legacy runner, user-prompt-only compatibility mode, model controller
 
+**Contextual baseline invocation result**:
+The shared additive success or sanitized failure of one B–D runner invocation, retaining
+the exact contextual run specification and its distinct baseline preparation lineage.
+_Avoid_: User-prompt-only result, baseline-erased response, runtime observation
+
 **Runner invocation evidence**:
 The adapter-captured quartet of runtime, elapsed-time, token-count, and
 termination evidence for the most recent runner invocation, taken exactly once

@@ -72,6 +72,11 @@ The shared additive success or sanitized failure of one B–D runner invocation,
 the exact contextual run specification and its distinct baseline preparation lineage.
 _Avoid_: User-prompt-only result, baseline-erased response, runtime observation
 
+**Contextual baseline runtime observation**:
+The additive immutable binding of one B–D task attempt to its exact API-observable runtime,
+elapsed-time, token-count, and termination evidence.
+_Avoid_: User-prompt-only observation, invocation result, inferred runtime evidence
+
 **Runner invocation evidence**:
 The adapter-captured quartet of runtime, elapsed-time, token-count, and
 termination evidence for the most recent runner invocation, taken exactly once

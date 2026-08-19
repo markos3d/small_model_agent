@@ -879,7 +879,10 @@ root `AGENTS.md` from the pinned repository; the canonical manual-selection mani
 curator order and exact bounded UTF-8 files; and
 `canonical_smc_context_baseline_input_preparation` version 1 accepts only the exact
 within-budget Phase 4 `RenderedContextJson.text` for the same task and repository
-revision. None is a `user_prompt_only` compatibility mode, and existing version 1 traces,
+revision. Its canonical caller-owned SMC context plan, byte-exact decoder, stable bounded
+explicit-path loader, whole-suite reconciliation, checkout/completed-scan binding, and
+composition into the unchanged Phase 4 JSON use case are implemented. None is a
+`user_prompt_only` compatibility mode, and existing version 1 traces,
 sheets, provenance, schema, commands, and output remain unchanged.
 
 The additive `canonical_contextual_baseline_run_specification` version 1 is also
@@ -888,7 +891,7 @@ exact immutable checkpoint and deterministic generation configuration, and emits
 one system message with the baseline input followed by one user message with the
 unchanged task. Production runner mapping, suite orchestration, additive immutable trace
 documents and persistence, multi-baseline CLI/report ownership, the explicit SMC
-context-plan loader/composition, and empirical model runs remain future Phase 5 work. No
+context production bootstrap wiring, and empirical model runs remain future Phase 5 work. No
 coding execution is authorized by local contract completeness alone.
 
 The `canonical_context_explanation` version 1 explainer now establishes the

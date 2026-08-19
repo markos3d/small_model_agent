@@ -1845,10 +1845,13 @@ now complete:
    B–D preparation lineage, the exact pinned checkpoint and generation configuration,
    and exactly one system-context message followed by the unchanged user task, with unit
    and acceptance coverage.
+8. **SMC context-plan implementation**: the canonical version 1 plan document and exact
+   decoder, stable bounded explicit-path loader, whole-suite/task/revision reconciliation,
+   completed-scan repository binding, and composition into the unchanged Phase 4 JSON use
+   case are complete with unit, integration, and acceptance coverage.
 
-The next local Phase 5 tranche is now implementation-first: define the canonical SMC
-context-plan document and loader accepted by ADR-0044; generalize the OpenAI-compatible
-request mapping without changing `user_prompt_only`; add suite
+The next local Phase 5 tranche is now decision-first where identity remains durable:
+generalize the OpenAI-compatible request mapping without changing `user_prompt_only`; add suite
 orchestration and runtime evidence; allocate additive immutable trace JSON and SQLite
 persistence (with an explicit schema migration decision); then add multi-baseline CLI,
 human-sheet, scoring, aggregation, comparison, and report ownership. Existing version 1

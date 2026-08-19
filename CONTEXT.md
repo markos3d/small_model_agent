@@ -233,3 +233,8 @@ _Avoid_: Benchmark ground truth, inferred selection, mutable curator profile
 The exact within-budget canonical Phase 4 JSON rendering for the same benchmark task and
 pinned repository revision, retained with its complete accounting lineage.
 _Avoid_: Stored context packet, re-rendered JSON, user-prompt-only compatibility mode
+
+**SMC context baseline plan**:
+The canonical caller-owned document that binds every suite task to the explicit inputs
+needed to reproduce its SMC context baseline without consulting expected evidence.
+_Avoid_: Runtime configuration, stored context packet, inferred context parameters

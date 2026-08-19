@@ -13,14 +13,10 @@ from smc.application.prepare_contextual_baseline_run_specification import (
 from smc.application.prepare_manual_files_baseline_input import (
     DeterministicManualFilesBaselineInputPreparer,
 )
-from smc.application.prepare_smc_context_baseline_input import (
-    DeterministicSmcContextBaselineInputPreparer,
-)
 from smc.domain.agents_md_baseline_input_preparation import (
     AgentsMdBaselineInputPreparationSuccess,
 )
 from smc.domain.benchmark_retrieval_aggregation_set import BenchmarkBaselineIdentity
-from smc.domain.context_json_accounting import ContextJsonTokenAccounting
 from smc.domain.contextual_baseline_run_specification import (
     ContextualBaselineRunSpecificationFailure,
     ContextualBaselineRunSpecificationFailureReason,
@@ -58,13 +54,10 @@ from tests.unit.test_prepare_agents_md_baseline_input import (
     _Source as AgentsSource,
 )
 from tests.unit.test_prepare_smc_context_baseline_input import (
-    REVISION as SMC_REVISION,
+    _evidence as smc_evidence,
 )
 from tests.unit.test_prepare_smc_context_baseline_input import (
-    _context,
-)
-from tests.unit.test_prepare_smc_context_baseline_input import (
-    _preparation as smc_task_preparation,
+    _preparer as smc_preparer,
 )
 
 
@@ -87,11 +80,7 @@ def _manual(tmp_path: Path) -> ManualFilesBaselineInputPreparationSuccess:
 
 
 def _smc(tmp_path: Path) -> SmcContextBaselineInputPreparationSuccess:
-    context = _context()
-    assert isinstance(context, ContextJsonTokenAccounting)
-    result = DeterministicSmcContextBaselineInputPreparer().prepare(
-        smc_task_preparation(tmp_path), context, SMC_REVISION
-    )
+    result = smc_preparer().prepare(*smc_evidence(tmp_path))
     assert isinstance(result, SmcContextBaselineInputPreparationSuccess)
     return result
 

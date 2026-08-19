@@ -511,7 +511,9 @@ evidence lineages, and their first preparation seams are implemented. The AGENTS
 uses only a bounded stable root file from the pinned revision; the manual path uses an
 explicit canonical curator manifest and exact ordered bounded file contents; the SMC path
 uses only the exact successful within-budget Phase 4 JSON rendering for the same task and
-revision. They neither enter nor alter the version 1 `user_prompt_only` trace lineage.
+revision. Its canonical plan, exact decoder, stable bounded loader, suite/task/repository
+reconciliation, and composition into the unchanged Phase 4 JSON use case are implemented.
+They neither enter nor alter the version 1 `user_prompt_only` trace lineage.
 
 The additive contextual run specification for baselines B–D is now implemented. It keeps
 each input lineage distinct, uses the exact immutable checkpoint and deterministic
@@ -519,7 +521,7 @@ generation configuration, and fixes the message order to baseline input as `syst
 unchanged task as `user`. The other baselines are still not executable: production
 adapter mapping, suite orchestration, additive trace documents and persistence,
 multi-baseline CLI/report ownership, and the SMC context-plan loader and composition
-remain local Phase 5 work. Empirical closure additionally requires authorized model runs,
+bootstrap wiring remain local Phase 5 work. Empirical closure additionally requires authorized model runs,
 an accepted real-work suite and pinned repository checkouts, the manual and SMC plans,
 the tokenizer artifact, and configured serving infrastructure.
 

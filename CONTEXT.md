@@ -62,6 +62,11 @@ runner port with exactly one non-streaming request per invocation against one
 explicitly configured endpoint serving the immutable checkpoint.
 _Avoid_: Model controller, orchestration loop, retrying client, streaming client
 
+**Contextual baseline production runner**:
+The additive OpenAI-compatible adapter that invokes one exact contextual baseline run
+specification without widening or reinterpreting the user-prompt-only runner seam.
+_Avoid_: Generalized legacy runner, user-prompt-only compatibility mode, model controller
+
 **Runner invocation evidence**:
 The adapter-captured quartet of runtime, elapsed-time, token-count, and
 termination evidence for the most recent runner invocation, taken exactly once

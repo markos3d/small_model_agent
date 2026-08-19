@@ -515,11 +515,14 @@ revision. Its canonical plan, exact decoder, stable bounded loader, suite/task/r
 reconciliation, and composition into the unchanged Phase 4 JSON use case are implemented.
 They neither enter nor alter the version 1 `user_prompt_only` trace lineage.
 
-The additive contextual run specification for baselines B–D is now implemented. It keeps
+The additive contextual run specification and ADR-0045 production runner mapping for
+baselines B–D are now implemented. The specification keeps
 each input lineage distinct, uses the exact immutable checkpoint and deterministic
 generation configuration, and fixes the message order to baseline input as `system` then
-unchanged task as `user`. The other baselines are still not executable: production
-adapter mapping, suite orchestration, additive trace documents and persistence,
+unchanged task as `user`. The sibling OpenAI-compatible adapter maps those messages while
+preserving the existing response, evidence-slot, and sanitized-failure semantics without
+widening `user_prompt_only`. The other baselines are still not suite-executable:
+contextual invocation results, suite orchestration, additive trace documents and persistence,
 multi-baseline CLI/report ownership, and the SMC context-plan loader and composition
 bootstrap wiring remain local Phase 5 work. Empirical closure additionally requires authorized model runs,
 an accepted real-work suite and pinned repository checkouts, the manual and SMC plans,

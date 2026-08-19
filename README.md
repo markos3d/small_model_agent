@@ -885,11 +885,15 @@ composition into the unchanged Phase 4 JSON use case are implemented. None is a
 `user_prompt_only` compatibility mode, and existing version 1 traces,
 sheets, provenance, schema, commands, and output remain unchanged.
 
-The additive `canonical_contextual_baseline_run_specification` version 1 is also
-implemented for baselines B–D. It retains each separate input lineage, reuses only the
+The additive `canonical_contextual_baseline_run_specification` version 1 and the
+ADR-0045 production contextual runner mapping are implemented for baselines B–D. The run
+specification retains each separate input lineage and reuses only the
 exact immutable checkpoint and deterministic generation configuration, and emits exactly
 one system message with the baseline input followed by one user message with the
-unchanged task. Production runner mapping, suite orchestration, additive immutable trace
+unchanged task. The sibling OpenAI-compatible adapter preserves those messages exactly
+while retaining the existing endpoint, response-admission, runtime-evidence, take-once,
+and sanitized-failure semantics without widening `user_prompt_only`. Contextual invocation
+results, suite orchestration, additive immutable trace
 documents and persistence, multi-baseline CLI/report ownership, the explicit SMC
 context production bootstrap wiring, and empirical model runs remain future Phase 5 work. No
 coding execution is authorized by local contract completeness alone.

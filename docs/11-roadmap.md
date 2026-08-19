@@ -1849,10 +1849,14 @@ now complete:
    decoder, stable bounded explicit-path loader, whole-suite/task/revision reconciliation,
    completed-scan repository binding, and composition into the unchanged Phase 4 JSON use
    case are complete with unit, integration, and acceptance coverage.
+9. **ADR-0045 and contextual runner implementation**: an additive sibling runner port,
+   response, evidence-taking capability, and OpenAI-compatible adapter preserve the exact
+   system-then-user messages while reusing the closed endpoint, admission, evidence-slot,
+   and sanitized-failure semantics without changing `user_prompt_only`.
 
 The next local Phase 5 tranche is now decision-first where identity remains durable:
-generalize the OpenAI-compatible request mapping without changing `user_prompt_only`; add suite
-orchestration and runtime evidence; allocate additive immutable trace JSON and SQLite
+define contextual invocation results, suite orchestration and runtime evidence; allocate
+additive immutable trace JSON and SQLite
 persistence (with an explicit schema migration decision); then add multi-baseline CLI,
 human-sheet, scoring, aggregation, comparison, and report ownership. Existing version 1
 `user_prompt_only` evidence remains closed and unchanged throughout.

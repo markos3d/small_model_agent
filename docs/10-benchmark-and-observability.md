@@ -521,8 +521,10 @@ each input lineage distinct, uses the exact immutable checkpoint and determinist
 generation configuration, and fixes the message order to baseline input as `system` then
 unchanged task as `user`. The sibling OpenAI-compatible adapter maps those messages while
 preserving the existing response, evidence-slot, and sanitized-failure semantics without
-widening `user_prompt_only`. The other baselines are still not suite-executable:
-contextual invocation results, suite orchestration, additive trace documents and persistence,
+widening `user_prompt_only`. ADR-0046 adds the shared additive contextual invocation result
+and executor with the same closed output and failure judgments while retaining each B–D
+source lineage. The other baselines are still not suite-executable: contextual attempts,
+runtime observations, suite orchestration, additive trace documents and persistence,
 multi-baseline CLI/report ownership, and the SMC context-plan loader and composition
 bootstrap wiring remain local Phase 5 work. Empirical closure additionally requires authorized model runs,
 an accepted real-work suite and pinned repository checkouts, the manual and SMC plans,

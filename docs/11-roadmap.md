@@ -1853,9 +1853,12 @@ now complete:
    response, evidence-taking capability, and OpenAI-compatible adapter preserve the exact
    system-then-user messages while reusing the closed endpoint, admission, evidence-slot,
    and sanitized-failure semantics without changing `user_prompt_only`.
+10. **ADR-0046 and contextual invocation-result implementation**: one shared additive B–D
+    result and executor preserve the exact contextual specification, output, and closed
+    failure reason without entering or widening user-prompt-only evidence.
 
 The next local Phase 5 tranche is now decision-first where identity remains durable:
-define contextual invocation results, suite orchestration and runtime evidence; allocate
+define contextual attempts, suite orchestration and runtime evidence; allocate
 additive immutable trace JSON and SQLite
 persistence (with an explicit schema migration decision); then add multi-baseline CLI,
 human-sheet, scoring, aggregation, comparison, and report ownership. Existing version 1

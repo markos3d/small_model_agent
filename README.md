@@ -892,8 +892,10 @@ exact immutable checkpoint and deterministic generation configuration, and emits
 one system message with the baseline input followed by one user message with the
 unchanged task. The sibling OpenAI-compatible adapter preserves those messages exactly
 while retaining the existing endpoint, response-admission, runtime-evidence, take-once,
-and sanitized-failure semantics without widening `user_prompt_only`. Contextual invocation
-results, suite orchestration, additive immutable trace
+and sanitized-failure semantics without widening `user_prompt_only`. ADR-0046 and
+`canonical_contextual_baseline_invocation_result` version 1 add one shared B–D executor
+and exact success or sanitized failure while retaining each distinct preparation lineage.
+Contextual attempt/observation sets, suite orchestration, additive immutable trace
 documents and persistence, multi-baseline CLI/report ownership, the explicit SMC
 context production bootstrap wiring, and empirical model runs remain future Phase 5 work. No
 coding execution is authorized by local contract completeness alone.

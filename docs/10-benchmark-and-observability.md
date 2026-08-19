@@ -523,8 +523,10 @@ unchanged task as `user`. The sibling OpenAI-compatible adapter maps those messa
 preserving the existing response, evidence-slot, and sanitized-failure semantics without
 widening `user_prompt_only`. ADR-0046 adds the shared additive contextual invocation result
 and executor with the same closed output and failure judgments while retaining each B–D
-source lineage. The other baselines are still not suite-executable: contextual attempts,
-runtime observations, suite orchestration, additive trace documents and persistence,
+source lineage. ADR-0047 implements separate canonical contextual attempts and runtime
+observations, including complete task-keyed sets and unchanged API-observable evidence,
+without widening user-prompt-only documents. The other baselines are still not
+suite-executable: suite orchestration, additive trace documents and persistence,
 multi-baseline CLI/report ownership, and the SMC context-plan loader and composition
 bootstrap wiring remain local Phase 5 work. Empirical closure additionally requires authorized model runs,
 an accepted real-work suite and pinned repository checkouts, the manual and SMC plans,

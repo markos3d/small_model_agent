@@ -895,7 +895,10 @@ while retaining the existing endpoint, response-admission, runtime-evidence, tak
 and sanitized-failure semantics without widening `user_prompt_only`. ADR-0046 and
 `canonical_contextual_baseline_invocation_result` version 1 add one shared B–D executor
 and exact success or sanitized failure while retaining each distinct preparation lineage.
-Contextual attempt/observation sets, suite orchestration, additive immutable trace
+ADR-0047 adds the separate canonical contextual task-attempt, attempt-set,
+runtime-observation, and observation-set lineage while reusing only neutral observed
+runtime value types; complete sets retain every suite task in canonical order. Contextual
+suite orchestration, additive immutable trace
 documents and persistence, multi-baseline CLI/report ownership, the explicit SMC
 context production bootstrap wiring, and empirical model runs remain future Phase 5 work. No
 coding execution is authorized by local contract completeness alone.

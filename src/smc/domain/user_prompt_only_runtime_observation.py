@@ -239,6 +239,29 @@ class UnavailableTerminationEvidence(BaseModel):
 type TerminationEvidence = AvailableTerminationEvidence | UnavailableTerminationEvidence
 
 
+def validate_canonical_openai_compatible_observation_evidence(
+    runtime: OpenAiCompatibleRuntimeEvidence,
+    elapsed: ElapsedTimeEvidence,
+    tokens: TokenCountEvidence,
+    termination: TerminationEvidence,
+) -> None:
+    """Validate the neutral four-part evidence shared by additive runtime lineages."""
+
+    _validate_runtime(runtime)
+    if isinstance(elapsed, AvailableElapsedTimeEvidence):
+        _validate_available_elapsed_time(elapsed)
+    else:
+        _validate_unavailable_elapsed_time(elapsed)
+    if isinstance(tokens, AvailableTokenCountEvidence):
+        _validate_available_token_counts(tokens)
+    else:
+        _validate_unavailable_token_counts(tokens)
+    if isinstance(termination, AvailableTerminationEvidence):
+        _validate_available_termination(termination)
+    else:
+        _validate_unavailable_termination(termination)
+
+
 def _validate_available_runtime_version(evidence: AvailableRuntimeVersionEvidence) -> None:
     if evidence.availability is not EvidenceAvailability.AVAILABLE:
         raise ValueError("available runtime-version evidence requires available status")

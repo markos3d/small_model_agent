@@ -533,8 +533,10 @@ implemented. Their decoders retain exact accepted bytes and typed immutable inpu
 invocation, and runtime evidence without inventing loader paths or reconstructing live
 preparation graphs. ADR-0050 now allocates schema version 4 as three additive immutable
 document tables and fixes the byte-document storage seam without changing existing rows or
-configuration. The other baselines are still not persistently runnable: its migration,
-adapter, coordinator, and diagnostics implementation, multi-baseline CLI/report ownership,
+configuration. Migration 4, the three-table exact-byte SQLite adapter, application storage
+coordination, packaging, and the existing diagnostic checks are implemented. Contextual
+lookups decode into typed persisted evidence and never reconstruct operational loaders. The
+other baselines are still not CLI-runnable or scoreable: multi-baseline CLI/report ownership
 and the SMC context-plan loader and composition bootstrap wiring remain local Phase 5 work.
 Empirical closure additionally requires authorized model runs,
 an accepted real-work suite and pinned repository checkouts, the manual and SMC plans,

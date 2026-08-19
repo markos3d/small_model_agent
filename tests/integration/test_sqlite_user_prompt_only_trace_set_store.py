@@ -71,7 +71,10 @@ def test_initialize_is_idempotent_and_applies_the_benchmark_lineage(tmp_path: Pa
             "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name"
         ).fetchall()
         assert [row[0] for row in tables] == [
+            "agents_md_trace_sets",
+            "manually_selected_files_trace_sets",
             "schema_version",
+            "smc_context_packet_trace_sets",
             "user_prompt_only_completed_human_scoring_sheets",
             "user_prompt_only_human_scorer_provenance",
             "user_prompt_only_trace_sets",

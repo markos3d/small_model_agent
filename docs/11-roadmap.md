@@ -1874,9 +1874,12 @@ now complete:
     adds one immutable two-column document table per B/C/D identity. A byte-document port
     and application-owned codec boundary preserve typed decoded evidence, baseline/run
     continuity, immutable conflicts, and sanitized failures without reconstructing loaders.
+16. **Contextual trace persistence implementation**: packaged migration 4, the closed
+    diagnostics table set, one fixed-table exact-byte SQLite adapter, and application-owned
+    storage coordination now provide immutable create/get semantics for B/C/D. Reads return
+    typed decoded evidence; conflicts never replace rows; failures expose no stored content.
 
-The next local Phase 5 tranche implements ADR-0050's schema-v4 migration, diagnostics,
-byte-document adapter, and contextual storage coordinator, then adds multi-baseline CLI,
+The next local Phase 5 tranche adds multi-baseline CLI,
 human-sheet, scoring, aggregation, comparison, and report ownership. Existing version 1
 `user_prompt_only` evidence remains closed and unchanged throughout.
 

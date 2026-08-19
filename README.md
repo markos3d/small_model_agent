@@ -907,9 +907,10 @@ UTF-8/LF JSON documents are now implemented with exact B/C/D input lineage, shar
 invocation/runtime evidence, typed path-free decoded projections, canonical byte
 round-trips, and sanitized failures. ADR-0050 allocates additive benchmark SQLite schema
 version 4, one immutable document table per contextual identity, and an application-owned
-byte-document storage seam; its implementation, multi-baseline CLI/report ownership, the
-explicit SMC
-context production bootstrap wiring, and empirical model runs remain future Phase 5 work. No
+byte-document storage seam. That migration, diagnostics extension, fixed-table SQLite
+adapter, and storage coordinator are now implemented with exact-byte idempotency and typed
+decoded lookup evidence. Multi-baseline CLI/report ownership, the explicit SMC context
+production bootstrap wiring, and empirical model runs remain future Phase 5 work. No
 coding execution is authorized by local contract completeness alone.
 
 The `canonical_context_explanation` version 1 explainer now establishes the

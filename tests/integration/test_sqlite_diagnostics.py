@@ -157,6 +157,7 @@ def test_benchmark_schema_missing_expected_table_is_rejected(tmp_path: Path) -> 
         connection.execute("INSERT INTO schema_version(version) VALUES (1)")
         connection.execute("INSERT INTO schema_version(version) VALUES (2)")
         connection.execute("INSERT INTO schema_version(version) VALUES (3)")
+        connection.execute("INSERT INTO schema_version(version) VALUES (4)")
 
     status, message = _benchmark_schema_check(database)
 
@@ -164,6 +165,7 @@ def test_benchmark_schema_missing_expected_table_is_rejected(tmp_path: Path) -> 
     assert "missing tables:" in message
     assert "user_prompt_only_completed_human_scoring_sheets" in message
     assert "user_prompt_only_trace_sets" in message
+    assert "agents_md_trace_sets" in message
 
 
 def test_benchmark_schema_discipline_is_independent_of_artifact_index(tmp_path: Path) -> None:

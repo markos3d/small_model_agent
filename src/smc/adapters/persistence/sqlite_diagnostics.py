@@ -23,7 +23,10 @@ _EXPECTED_TABLES = {
     "schema_version",
 }
 _EXPECTED_BENCHMARK_TABLES = {
+    "agents_md_trace_sets",
+    "manually_selected_files_trace_sets",
     "schema_version",
+    "smc_context_packet_trace_sets",
     "user_prompt_only_completed_human_scoring_sheets",
     "user_prompt_only_human_scorer_provenance",
     "user_prompt_only_trace_sets",

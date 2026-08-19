@@ -45,6 +45,7 @@ packages = ["src/smc"]
 "src/smc/adapters/persistence/benchmark_migrations/001_user_prompt_only_trace_sets.sql" = "smc/adapters/persistence/benchmark_migrations/001_user_prompt_only_trace_sets.sql"
 "src/smc/adapters/persistence/benchmark_migrations/002_user_prompt_only_completed_human_scoring_sheets.sql" = "smc/adapters/persistence/benchmark_migrations/002_user_prompt_only_completed_human_scoring_sheets.sql"
 "src/smc/adapters/persistence/benchmark_migrations/003_user_prompt_only_human_scorer_provenance.sql" = "smc/adapters/persistence/benchmark_migrations/003_user_prompt_only_human_scorer_provenance.sql"
+"src/smc/adapters/persistence/benchmark_migrations/004_contextual_trace_sets.sql" = "smc/adapters/persistence/benchmark_migrations/004_contextual_trace_sets.sql"
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers"

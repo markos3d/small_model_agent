@@ -74,6 +74,7 @@ from smc.adapters.runners.openai_compatible_user_prompt_only_runner import (
     UserPromptOnlyRunnerTransport,
     send_with_urllib,
 )
+from smc.application.aggregate_contextual_human_scores import ContextualHumanScoreAggregator
 from smc.application.aggregate_user_prompt_only_human_scores import (
     UserPromptOnlyHumanScoreAggregator,
 )
@@ -130,6 +131,9 @@ from smc.application.prepare_manual_files_baseline_input import (
 )
 from smc.application.prepare_smc_context_baseline_input import (
     DeterministicSmcContextBaselineInputPreparer,
+)
+from smc.application.produce_contextual_human_scoring_report import (
+    ContextualHumanScoringReportProducer,
 )
 from smc.application.produce_user_prompt_only_human_score_comparison_report import (
     UserPromptOnlyHumanScoreComparisonReportProducer,
@@ -707,6 +711,52 @@ def build_user_prompt_only_human_score_aggregation(
         UserPromptOnlyCompletedHumanScoringSheetStorageCoordinator(
             SQLiteUserPromptOnlyCompletedHumanScoringSheetStore(benchmark_traces_path),
             trace_storage,
+        )
+    )
+
+
+def build_contextual_human_scoring_report(
+    root: Path,
+) -> ContextualHumanScoringReportProducer:
+    """Compose score-only contextual reporting through verified storage."""
+
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    benchmark_traces_path = config.storage.benchmark_traces_path
+    if not benchmark_traces_path.is_file():
+        raise BenchmarkHumanScoringReportPreconditionError(
+            "missing_benchmark_trace_database",
+            "run smc init to create and migrate the configured benchmark trace database",
+        )
+    trace_storage = ContextualTraceSetStorageCoordinator(
+        SQLiteContextualTraceSetDocumentStore(benchmark_traces_path)
+    )
+    ingestor = ContextualHumanScoringSheetIngestor(trace_storage)
+    return ContextualHumanScoringReportProducer(
+        ContextualHumanScoringStorageCoordinator(
+            SQLiteContextualHumanScoringStore(benchmark_traces_path), ingestor
+        )
+    )
+
+
+def build_contextual_human_score_aggregation(root: Path) -> ContextualHumanScoreAggregator:
+    """Compose exact contextual aggregation through verified storage."""
+
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    benchmark_traces_path = config.storage.benchmark_traces_path
+    if not benchmark_traces_path.is_file():
+        raise BenchmarkHumanScoreAggregationPreconditionError(
+            "missing_benchmark_trace_database",
+            "run smc init to create and migrate the configured benchmark trace database",
+        )
+    trace_storage = ContextualTraceSetStorageCoordinator(
+        SQLiteContextualTraceSetDocumentStore(benchmark_traces_path)
+    )
+    ingestor = ContextualHumanScoringSheetIngestor(trace_storage)
+    return ContextualHumanScoreAggregator(
+        ContextualHumanScoringStorageCoordinator(
+            SQLiteContextualHumanScoringStore(benchmark_traces_path), ingestor
         )
     )
 

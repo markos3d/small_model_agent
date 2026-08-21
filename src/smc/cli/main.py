@@ -21,7 +21,9 @@ from smc.bootstrap import (
     build_completed_human_scoring_sheet_json_loader,
     build_contextual_authenticated_human_scoring_sheet_submission,
     build_contextual_benchmark_run,
+    build_contextual_human_score_aggregation,
     build_contextual_human_scorer_provenance_report,
+    build_contextual_human_scoring_report,
     build_contextual_human_scoring_sheet,
     build_contextual_human_scoring_sheet_json_loader,
     build_diagnose_project,
@@ -61,6 +63,8 @@ from smc.domain.context_json_accounting import (
 )
 from smc.domain.context_json_budget_response import ContextJsonBudgetExceededFailure
 from smc.domain.context_patterns import ProjectStackVersion
+from smc.domain.contextual_human_score_aggregation import ContextualHumanScoreAggregation
+from smc.domain.contextual_human_scoring_report import ContextualHumanScoringReport
 from smc.domain.contextual_human_scoring_sheet import ContextualHumanScoringSheetJsonDocument
 from smc.domain.contextual_human_scoring_storage import (
     ContextualAuthenticatedSubmissionSuccess,
@@ -1398,6 +1402,152 @@ def benchmark_report_command(
     raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORING_REPORT_FAILURE))
 
 
+@benchmark_app.command("report-human-scores-contextual")
+def benchmark_report_contextual_human_scores_command(
+    context: typer.Context,
+    baseline: Annotated[
+        BenchmarkBaselineIdentity,
+        typer.Option("--baseline", help="Contextual baseline B, C, or D."),
+    ],
+    run_id: Annotated[str, typer.Option("--run-id", help="Stored contextual run ID.")],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat, typer.Option("--format", help="Output format.")
+    ] = OutputFormat.HUMAN,
+) -> None:
+    """Report exact task-level human scores for one contextual completed sheet."""
+
+    command = "benchmark report-human-scores-contextual"
+    writer = OutputWriter(output_format)
+    try:
+        result = build_contextual_human_scoring_report(path).produce(baseline, run_id)
+    except (ConfigurationError, ValueError):
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "invalid_configuration"},
+            "Contextual human scoring report failed: invalid_configuration",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except BenchmarkHumanScoringReportPreconditionError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": command,
+                "status": "failed",
+                "code": error.code,
+                "corrective_action": str(error),
+            },
+            f"Contextual human scoring report failed [{error.code}]: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORING_REPORT_FAILURE)) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "unexpected_failure"},
+            "Contextual human scoring report failed: unexpected_failure",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+    if isinstance(result, ContextualHumanScoringReport):
+        writer.write(
+            {
+                "command": command,
+                "status": "reported",
+                "report": _contextual_human_scoring_report_payload(result),
+            },
+            _contextual_human_scoring_report_message(result),
+        )
+        return
+    contract, outcome, reason = _safe_contextual_human_failure_fields(result)
+    writer.write(
+        {
+            "command": command,
+            "status": "failed",
+            "baseline": baseline.value,
+            "contract": contract,
+            "outcome": outcome,
+            "reason": reason,
+        },
+        f"Contextual human scoring report failed [{contract}/{outcome}/{reason}].",
+    )
+    raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORING_REPORT_FAILURE))
+
+
+@benchmark_app.command("aggregate-human-scores-contextual")
+def benchmark_aggregate_contextual_human_scores_command(
+    context: typer.Context,
+    baseline: Annotated[
+        BenchmarkBaselineIdentity,
+        typer.Option("--baseline", help="Contextual baseline B, C, or D."),
+    ],
+    run_id: Annotated[str, typer.Option("--run-id", help="Stored contextual run ID.")],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat, typer.Option("--format", help="Output format.")
+    ] = OutputFormat.HUMAN,
+) -> None:
+    """Aggregate exact scores for one contextual completed sheet."""
+
+    command = "benchmark aggregate-human-scores-contextual"
+    writer = OutputWriter(output_format)
+    try:
+        result = build_contextual_human_score_aggregation(path).aggregate(baseline, run_id)
+    except (ConfigurationError, ValueError):
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "invalid_configuration"},
+            "Contextual human-score aggregation failed: invalid_configuration",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except BenchmarkHumanScoreAggregationPreconditionError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": command,
+                "status": "failed",
+                "code": error.code,
+                "corrective_action": str(error),
+            },
+            f"Contextual human-score aggregation failed [{error.code}]: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORE_AGGREGATION_FAILURE)) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "unexpected_failure"},
+            "Contextual human-score aggregation failed: unexpected_failure",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+    if isinstance(result, ContextualHumanScoreAggregation):
+        writer.write(
+            {
+                "command": command,
+                "status": "aggregated",
+                "aggregation": _contextual_human_score_aggregation_payload(result),
+            },
+            _contextual_human_score_aggregation_message(result),
+        )
+        return
+    contract, outcome, reason = _safe_contextual_human_failure_fields(result)
+    writer.write(
+        {
+            "command": command,
+            "status": "failed",
+            "baseline": baseline.value,
+            "contract": contract,
+            "outcome": outcome,
+            "reason": reason,
+        },
+        f"Contextual human-score aggregation failed [{contract}/{outcome}/{reason}].",
+    )
+    raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORE_AGGREGATION_FAILURE))
+
+
 @benchmark_app.command("aggregate-human-scores")
 def benchmark_aggregate_human_scores_command(
     context: typer.Context,
@@ -2343,6 +2493,45 @@ def _human_scoring_report_message(report: UserPromptOnlyHumanScoringReport) -> s
     return "\n".join(lines)
 
 
+def _contextual_human_scoring_report_payload(
+    report: ContextualHumanScoringReport,
+) -> dict[str, object]:
+    return {
+        "format_identity": report.format_identity.model_dump(mode="json"),
+        "baseline_identity": report.baseline_identity.value,
+        "run_id": report.run_id,
+        "suite_id": report.suite_id,
+        "model_checkpoint": report.model_checkpoint.model_dump(mode="json"),
+        "task_scores": [
+            {
+                "task_id": item.task_id,
+                "category": item.category.value,
+                "scores": item.scores.model_dump(mode="json"),
+            }
+            for item in report.task_scores
+        ],
+    }
+
+
+def _contextual_human_scoring_report_message(report: ContextualHumanScoringReport) -> str:
+    lines = [
+        "Contextual human-only scoring report",
+        f"Identity: {report.format_identity.name} v{report.format_identity.version}",
+        f"Baseline: {report.baseline_identity.value}",
+        f"Run: {report.run_id}",
+        f"Suite: {report.suite_id}",
+        f"Model repository: {report.model_checkpoint.repository_id}",
+        f"Model revision: {report.model_checkpoint.revision}",
+        "Task scores:",
+    ]
+    for item in report.task_scores:
+        lines.append(f"- {item.task_id} ({item.category.value})")
+        lines.extend(
+            f"  {name}={value}" for name, value in item.scores.model_dump(mode="json").items()
+        )
+    return "\n".join(lines)
+
+
 def _benchmark_human_score_aggregation_failure_fields(
     result: (
         UserPromptOnlyHumanScoreAggregationFailure
@@ -2381,6 +2570,46 @@ def _human_score_aggregation_message(
         f"Run: {aggregation.run_id}",
         f"Suite: {aggregation.suite_id}",
         f"Baseline: {aggregation.baseline_identity}",
+        f"Model repository: {aggregation.model_checkpoint.repository_id}",
+        f"Model revision: {aggregation.model_checkpoint.revision}",
+        f"Task count: {aggregation.task_count}",
+        "Rubric aggregations:",
+    ]
+    lines.extend(
+        f"- {item.rubric.value}={item.earned_score}/{item.possible_score}"
+        for item in aggregation.rubric_aggregations
+    )
+    cross = aggregation.cross_rubric_aggregation
+    lines.append(f"Cross-rubric aggregation: {cross.earned_score}/{cross.possible_score}")
+    return "\n".join(lines)
+
+
+def _contextual_human_score_aggregation_payload(
+    aggregation: ContextualHumanScoreAggregation,
+) -> dict[str, object]:
+    return {
+        "format_identity": aggregation.format_identity.model_dump(mode="json"),
+        "baseline_identity": aggregation.baseline_identity.value,
+        "run_id": aggregation.run_id,
+        "suite_id": aggregation.suite_id,
+        "model_checkpoint": aggregation.model_checkpoint.model_dump(mode="json"),
+        "task_count": aggregation.task_count,
+        "rubric_aggregations": [
+            item.model_dump(mode="json") for item in aggregation.rubric_aggregations
+        ],
+        "cross_rubric_aggregation": aggregation.cross_rubric_aggregation.model_dump(mode="json"),
+    }
+
+
+def _contextual_human_score_aggregation_message(
+    aggregation: ContextualHumanScoreAggregation,
+) -> str:
+    lines = [
+        "Contextual human-score aggregation",
+        f"Identity: {aggregation.format_identity.name} v{aggregation.format_identity.version}",
+        f"Baseline: {aggregation.baseline_identity.value}",
+        f"Run: {aggregation.run_id}",
+        f"Suite: {aggregation.suite_id}",
         f"Model repository: {aggregation.model_checkpoint.repository_id}",
         f"Model revision: {aggregation.model_checkpoint.revision}",
         f"Task count: {aggregation.task_count}",

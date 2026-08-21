@@ -1893,9 +1893,22 @@ now complete:
     projection and ingestion, stable bounded loading, atomic schema-5 persistence, existing
     local authentication, verified provenance lookup, composition, and additive path-safe
     CLI commands now make B-D human judgments locally durable and attributable.
+21. **ADR-0053 contextual score reporting and cross-baseline comparison decision**:
+    contextual reports and aggregations are additive baseline/run-owned read-only
+    projections; ordered comparison sources may share a run ID across distinct baseline
+    namespaces but must prove the same complete suite, pinned checkpoint, task order/count,
+    rubric order, and exact denominators. The unchanged user-prompt-only aggregation remains
+    authoritative when selected as one source, and provenance stays separate.
+22. **Contextual reporting and cross-baseline comparison implementation**: score-only B-D
+    reports, exact unreduced B-D aggregations, ordered four-baseline comparison, deterministic
+    comparison reporting, production composition, sanitized CLI commands, and unit and
+    acceptance coverage are complete without schema, model, network, or legacy-contract
+    changes.
 
-The next local Phase 5 slice generalizes aggregation, comparison, and report ownership.
+Local Phase 5 report, aggregation, and comparison ownership now covers all four baselines.
 Existing version 1 `user_prompt_only` evidence remains closed and unchanged throughout.
+The remaining Phase 5 gate is empirical execution under explicit model/network authority
+and the already documented real-work inputs; this work does not grant that authority.
 
 Empirical execution remains blocked on explicit model/network authorization, an accepted
 real-work suite and pinned repositories, completed manual and SMC plans, the tokenizer
@@ -1911,6 +1924,10 @@ smc benchmark run-contextual
 smc benchmark scoring-sheet-contextual
 smc benchmark submit-authenticated-scoring-sheet-contextual
 smc benchmark report-scorer-provenance-contextual
+smc benchmark report-human-scores-contextual
+smc benchmark aggregate-human-scores-contextual
+smc benchmark compare-human-scores-cross-baseline
+smc benchmark report-human-score-comparison-cross-baseline
 smc benchmark report
 ```
 

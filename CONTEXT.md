@@ -237,6 +237,26 @@ One fully scored contextual sheet owned immutably by `(baseline_identity, run_id
 retaining its exact submitted bytes and authoritative decoded trace document.
 _Avoid_: User-prompt-only completed sheet, draft sheet, post-hoc attribution
 
+**Contextual human-only scoring report**:
+The deterministic score-only presentation of one contextual completed sheet identified
+by its baseline namespace and run ID.
+_Avoid_: Contextual scoring sheet, scorer provenance report, aggregate report
+
+**Contextual human-score aggregation**:
+The exact six-rubric and cross-rubric earned/possible evidence derived from one contextual
+completed sheet identified by its baseline namespace and run ID.
+_Avoid_: User-prompt-only aggregation, percentage, grade, scorer attribution
+
+**Cross-baseline human-score source**:
+One human-score aggregation identified by the ordered pair of baseline namespace and run
+ID; equal run IDs in different baseline namespaces identify different sources.
+_Avoid_: Run ID alone, scoring sheet, baseline-erased aggregation
+
+**Cross-baseline human-score comparison**:
+The exact candidate-minus-reference difference between aggregations from two distinct
+baseline namespaces over the same complete benchmark suite and rubric scope.
+_Avoid_: Same-baseline comparison, ranking, winner, statistical significance
+
 **Contextual human scorer provenance**:
 The immutable baseline-and-run-owned binding created atomically with one contextual
 completed sheet from an authenticated human scorer identity.

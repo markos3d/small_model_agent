@@ -918,9 +918,15 @@ task/result sheets without copying contextual input evidence; authenticated-only
 atomically stores completed bytes and baseline/run-owned scorer provenance in additive
 benchmark schema version 5; and separate path-safe CLI commands generate sheets, submit
 them, and report provenance. Existing user-prompt-only documents, commands, unattributed
-rows, authentication, and registry behavior remain unchanged. Aggregation, comparison,
-human-score reporting, and empirical model runs remain Phase 5 work. No coding execution is
-authorized by local contract completeness alone.
+rows, authentication, and registry behavior remain unchanged. ADR-0053 adds score-only
+contextual reports and exact contextual aggregations keyed by baseline and run, then uses
+the unchanged user-prompt-only aggregation or a contextual aggregation as ordered sources
+for exact cross-baseline comparison. Complete-suite, checkpoint, task-count, rubric-order,
+and denominator equality are required; the same run ID remains valid across distinct
+baseline namespaces. Deterministic comparison reporting adds no calculation or persisted
+authority, and scorer provenance is never joined to score output. The four additive CLI
+commands reuse exit-code families 8 through 11. Empirical model runs remain Phase 5 work,
+and local contract completeness alone authorizes no coding execution.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

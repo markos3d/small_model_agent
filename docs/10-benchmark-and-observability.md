@@ -537,7 +537,14 @@ configuration. Migration 4, the three-table exact-byte SQLite adapter, applicati
 coordination, packaging, and the existing diagnostic checks are implemented. Contextual
 lookups decode into typed persisted evidence and never reconstruct operational loaders.
 The other baselines are now locally CLI-runnable and their authenticated human judgments
-can be stored; generalized human-score report ownership remains local Phase 5 work.
+can be stored. ADR-0053 and its implementation add baseline/run-owned score-only reports
+and exact unreduced aggregations for those contextual judgments. A separate ordered
+cross-baseline comparison consumes the unchanged `user_prompt_only` aggregation or one
+contextual aggregation per source, supports the same run ID in distinct namespaces, and
+requires the same complete suite, pinned checkpoint, task order/count, rubric order, and
+exact denominators. Its report retains one accepted comparison without recalculation.
+All four projections are read-only, add no schema beyond version 5, and never load or
+display scorer provenance.
 ADR-0051 now fixes the additive `benchmark run-contextual` interface, current-checkout
 continuity, baseline-specific local options, existing exit-code mapping, and path-free
 terminal projection. Its application coordinator, production B/C/D preparation bootstrap,
@@ -554,6 +561,13 @@ schema-5 migration and atomic SQLite adapter, authenticate-before-load submissio
 coordinator, verified provenance lookup, bootstrap composition, and three additive CLI
 commands are implemented. Success and failure projections omit operational paths, proof
 material, rejected bytes, contextual input evidence, stored evidence, and exception text.
+The additive `report-human-scores-contextual` and
+`aggregate-human-scores-contextual` commands expose only exact score evidence for B-D.
+`compare-human-scores-cross-baseline` and
+`report-human-score-comparison-cross-baseline` accept ordered baseline/run coordinates,
+reuse exit-code families 10 and 11, and fail closed without partial scores when source
+evidence is not comparable. Existing `user_prompt_only` report, aggregation, comparison,
+and comparison-report contracts and CLI output remain unchanged.
 Empirical closure additionally requires authorized model runs,
 an accepted real-work suite and pinned repository checkouts, the manual and SMC plans,
 the tokenizer artifact, and configured serving infrastructure.

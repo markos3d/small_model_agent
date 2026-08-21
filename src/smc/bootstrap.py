@@ -88,6 +88,9 @@ from smc.application.build_contextual_baseline_trace_set import (
 from smc.application.build_user_prompt_only_trace_set import (
     DeterministicUserPromptOnlyTraceSetBuilder,
 )
+from smc.application.compare_cross_baseline_human_scores import (
+    CrossBaselineHumanScoreComparator,
+)
 from smc.application.compare_user_prompt_only_human_scores import (
     UserPromptOnlyHumanScoreComparator,
 )
@@ -134,6 +137,9 @@ from smc.application.prepare_smc_context_baseline_input import (
 )
 from smc.application.produce_contextual_human_scoring_report import (
     ContextualHumanScoringReportProducer,
+)
+from smc.application.produce_cross_baseline_human_score_comparison_report import (
+    CrossBaselineHumanScoreComparisonReportProducer,
 )
 from smc.application.produce_user_prompt_only_human_score_comparison_report import (
     UserPromptOnlyHumanScoreComparisonReportProducer,
@@ -812,6 +818,54 @@ def build_user_prompt_only_human_score_comparison_report(
     return UserPromptOnlyHumanScoreComparisonReportProducer(
         UserPromptOnlyHumanScoreComparator(aggregator)
     )
+
+
+def build_cross_baseline_human_score_comparison(
+    root: Path,
+) -> CrossBaselineHumanScoreComparator:
+    """Compose exact comparison across distinct baseline namespaces."""
+
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    benchmark_traces_path = config.storage.benchmark_traces_path
+    if not benchmark_traces_path.is_file():
+        raise BenchmarkHumanScoreComparisonPreconditionError(
+            "missing_benchmark_trace_database",
+            "run smc init to create and migrate the configured benchmark trace database",
+        )
+    user_trace_storage = UserPromptOnlyTraceSetStorageCoordinator(
+        SQLiteUserPromptOnlyTraceSetStore(benchmark_traces_path)
+    )
+    contextual_trace_storage = ContextualTraceSetStorageCoordinator(
+        SQLiteContextualTraceSetDocumentStore(benchmark_traces_path)
+    )
+    contextual_ingestor = ContextualHumanScoringSheetIngestor(contextual_trace_storage)
+    return CrossBaselineHumanScoreComparator(
+        UserPromptOnlyHumanScoreAggregator(
+            UserPromptOnlyCompletedHumanScoringSheetStorageCoordinator(
+                SQLiteUserPromptOnlyCompletedHumanScoringSheetStore(benchmark_traces_path),
+                user_trace_storage,
+            )
+        ),
+        ContextualHumanScoreAggregator(
+            ContextualHumanScoringStorageCoordinator(
+                SQLiteContextualHumanScoringStore(benchmark_traces_path),
+                contextual_ingestor,
+            )
+        ),
+    )
+
+
+def build_cross_baseline_human_score_comparison_report(
+    root: Path,
+) -> CrossBaselineHumanScoreComparisonReportProducer:
+    """Compose deterministic reporting over cross-baseline comparison."""
+
+    try:
+        comparator = build_cross_baseline_human_score_comparison(root)
+    except BenchmarkHumanScoreComparisonPreconditionError as error:
+        raise BenchmarkHumanScoreComparisonReportPreconditionError(error.code, str(error)) from None
+    return CrossBaselineHumanScoreComparisonReportProducer(comparator)
 
 
 def run_context_json_use_case(

@@ -26,6 +26,8 @@ from smc.bootstrap import (
     build_contextual_human_scoring_report,
     build_contextual_human_scoring_sheet,
     build_contextual_human_scoring_sheet_json_loader,
+    build_cross_baseline_human_score_comparison,
+    build_cross_baseline_human_score_comparison_report,
     build_diagnose_project,
     build_human_scorer_provenance_report,
     build_initialize_project,
@@ -70,6 +72,12 @@ from smc.domain.contextual_human_scoring_storage import (
     ContextualAuthenticatedSubmissionSuccess,
 )
 from smc.domain.contextual_trace_storage import ContextualTraceSetStored
+from smc.domain.cross_baseline_human_score_comparison import (
+    CrossBaselineHumanScoreComparison,
+)
+from smc.domain.cross_baseline_human_score_comparison_report import (
+    CrossBaselineHumanScoreComparisonReport,
+)
 from smc.domain.errors import (
     BenchmarkAuthenticatedScoringSheetSubmissionPreconditionError,
     BenchmarkHumanScoreAggregationPreconditionError,
@@ -1630,6 +1638,164 @@ def benchmark_aggregate_human_scores_command(
     raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORE_AGGREGATION_FAILURE))
 
 
+@benchmark_app.command("compare-human-scores-cross-baseline")
+def benchmark_compare_cross_baseline_human_scores_command(
+    context: typer.Context,
+    reference_baseline: Annotated[BenchmarkBaselineIdentity, typer.Option("--reference-baseline")],
+    reference_run_id: Annotated[str, typer.Option("--reference-run-id")],
+    candidate_baseline: Annotated[BenchmarkBaselineIdentity, typer.Option("--candidate-baseline")],
+    candidate_run_id: Annotated[str, typer.Option("--candidate-run-id")],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat, typer.Option("--format", help="Output format.")
+    ] = OutputFormat.HUMAN,
+) -> None:
+    """Compare exact human scores across distinct baseline namespaces."""
+
+    command = "benchmark compare-human-scores-cross-baseline"
+    writer = OutputWriter(output_format)
+    try:
+        result = build_cross_baseline_human_score_comparison(path).compare(
+            reference_baseline,
+            reference_run_id,
+            candidate_baseline,
+            candidate_run_id,
+        )
+    except ConfigurationError:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "invalid_configuration"},
+            "Cross-baseline human-score comparison failed: invalid_configuration",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except BenchmarkHumanScoreComparisonPreconditionError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": command,
+                "status": "failed",
+                "code": error.code,
+                "corrective_action": str(error),
+            },
+            f"Cross-baseline human-score comparison failed [{error.code}]: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORE_COMPARISON_FAILURE)) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "unexpected_failure"},
+            "Cross-baseline human-score comparison failed: unexpected_failure",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+    if isinstance(result, CrossBaselineHumanScoreComparison):
+        writer.write(
+            {
+                "command": command,
+                "status": "compared",
+                "comparison": _cross_baseline_human_score_comparison_payload(result),
+            },
+            _cross_baseline_human_score_comparison_message(result),
+        )
+        return
+    contract, outcome, reason = _safe_contextual_human_failure_fields(result)
+    writer.write(
+        {
+            "command": command,
+            "status": "failed",
+            "reference_baseline": reference_baseline.value,
+            "candidate_baseline": candidate_baseline.value,
+            "contract": contract,
+            "outcome": outcome,
+            "reason": reason,
+        },
+        f"Cross-baseline human-score comparison failed [{contract}/{outcome}/{reason}].",
+    )
+    raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORE_COMPARISON_FAILURE))
+
+
+@benchmark_app.command("report-human-score-comparison-cross-baseline")
+def benchmark_report_cross_baseline_human_score_comparison_command(
+    context: typer.Context,
+    reference_baseline: Annotated[BenchmarkBaselineIdentity, typer.Option("--reference-baseline")],
+    reference_run_id: Annotated[str, typer.Option("--reference-run-id")],
+    candidate_baseline: Annotated[BenchmarkBaselineIdentity, typer.Option("--candidate-baseline")],
+    candidate_run_id: Annotated[str, typer.Option("--candidate-run-id")],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat, typer.Option("--format", help="Output format.")
+    ] = OutputFormat.HUMAN,
+) -> None:
+    """Report one exact comparison across distinct baseline namespaces."""
+
+    command = "benchmark report-human-score-comparison-cross-baseline"
+    writer = OutputWriter(output_format)
+    try:
+        result = build_cross_baseline_human_score_comparison_report(path).produce(
+            reference_baseline,
+            reference_run_id,
+            candidate_baseline,
+            candidate_run_id,
+        )
+    except ConfigurationError:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "invalid_configuration"},
+            "Cross-baseline comparison report failed: invalid_configuration",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except BenchmarkHumanScoreComparisonReportPreconditionError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": command,
+                "status": "failed",
+                "code": error.code,
+                "corrective_action": str(error),
+            },
+            f"Cross-baseline comparison report failed [{error.code}]: {error}",
+        )
+        raise typer.Exit(
+            code=int(ExitCode.BENCHMARK_HUMAN_SCORE_COMPARISON_REPORT_FAILURE)
+        ) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "unexpected_failure"},
+            "Cross-baseline comparison report failed: unexpected_failure",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+    if isinstance(result, CrossBaselineHumanScoreComparisonReport):
+        writer.write(
+            {
+                "command": command,
+                "status": "reported",
+                "report": _cross_baseline_human_score_comparison_report_payload(result),
+            },
+            _cross_baseline_human_score_comparison_report_message(result),
+        )
+        return
+    contract, outcome, reason = _safe_contextual_human_failure_fields(result)
+    writer.write(
+        {
+            "command": command,
+            "status": "failed",
+            "reference_baseline": reference_baseline.value,
+            "candidate_baseline": candidate_baseline.value,
+            "contract": contract,
+            "outcome": outcome,
+            "reason": reason,
+        },
+        f"Cross-baseline comparison report failed [{contract}/{outcome}/{reason}].",
+    )
+    raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORE_COMPARISON_REPORT_FAILURE))
+
+
 @benchmark_app.command("compare-human-scores")
 def benchmark_compare_human_scores_command(
     context: typer.Context,
@@ -2704,6 +2870,84 @@ def _human_score_comparison_report_message(
     return "\n".join(
         [
             "Human-score comparison report",
+            f"Identity: {report.format_identity.name} v{report.format_identity.version}",
+            f"Comparison identity: {report.comparison.format_identity.name} "
+            f"v{report.comparison.format_identity.version}",
+            *comparison_lines[2:],
+        ]
+    )
+
+
+def _cross_baseline_human_score_comparison_payload(
+    comparison: CrossBaselineHumanScoreComparison,
+) -> dict[str, object]:
+    return {
+        "format_identity": comparison.format_identity.model_dump(mode="json"),
+        "reference_source": comparison.reference_source.model_dump(mode="json"),
+        "candidate_source": comparison.candidate_source.model_dump(mode="json"),
+        "suite_id": comparison.suite_id,
+        "model_checkpoint": comparison.model_checkpoint.model_dump(mode="json"),
+        "task_count": comparison.task_count,
+        "rubric_comparisons": [
+            item.model_dump(mode="json") for item in comparison.rubric_comparisons
+        ],
+        "cross_rubric_comparison": comparison.cross_rubric_comparison.model_dump(mode="json"),
+    }
+
+
+def _cross_baseline_human_score_comparison_message(
+    comparison: CrossBaselineHumanScoreComparison,
+) -> str:
+    reference = comparison.reference_source
+    candidate = comparison.candidate_source
+    lines = [
+        "Cross-baseline human-score comparison",
+        f"Identity: {comparison.format_identity.name} v{comparison.format_identity.version}",
+        f"Reference: {reference.baseline_identity.value}/{reference.run_id}",
+        f"Candidate: {candidate.baseline_identity.value}/{candidate.run_id}",
+        f"Suite: {comparison.suite_id}",
+        f"Model repository: {comparison.model_checkpoint.repository_id}",
+        f"Model revision: {comparison.model_checkpoint.revision}",
+        f"Task count: {comparison.task_count}",
+        "Rubric comparisons:",
+    ]
+    lines.extend(
+        (
+            f"- {item.rubric.value}: "
+            f"reference={item.reference.earned_score}/{item.reference.possible_score} "
+            f"candidate={item.candidate.earned_score}/{item.candidate.possible_score} "
+            f"difference={item.difference.numerator:+d}/{item.difference.denominator}"
+        )
+        for item in comparison.rubric_comparisons
+    )
+    cross = comparison.cross_rubric_comparison
+    lines.append(
+        "Cross-rubric comparison: "
+        f"reference={cross.reference.earned_score}/{cross.reference.possible_score} "
+        f"candidate={cross.candidate.earned_score}/{cross.candidate.possible_score} "
+        f"difference={cross.difference.numerator:+d}/{cross.difference.denominator}"
+    )
+    return "\n".join(lines)
+
+
+def _cross_baseline_human_score_comparison_report_payload(
+    report: CrossBaselineHumanScoreComparisonReport,
+) -> dict[str, object]:
+    return {
+        "format_identity": report.format_identity.model_dump(mode="json"),
+        "comparison": _cross_baseline_human_score_comparison_payload(report.comparison),
+    }
+
+
+def _cross_baseline_human_score_comparison_report_message(
+    report: CrossBaselineHumanScoreComparisonReport,
+) -> str:
+    comparison_lines = _cross_baseline_human_score_comparison_message(
+        report.comparison
+    ).splitlines()
+    return "\n".join(
+        [
+            "Cross-baseline human-score comparison report",
             f"Identity: {report.format_identity.name} v{report.format_identity.version}",
             f"Comparison identity: {report.comparison.format_identity.name} "
             f"v{report.comparison.format_identity.version}",

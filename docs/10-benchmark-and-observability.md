@@ -538,6 +538,9 @@ coordination, packaging, and the existing diagnostic checks are implemented. Con
 lookups decode into typed persisted evidence and never reconstruct operational loaders. The
 other baselines are still not CLI-runnable or scoreable: multi-baseline CLI/report ownership
 and the SMC context-plan loader and composition bootstrap wiring remain local Phase 5 work.
+ADR-0051 now fixes the additive `benchmark run-contextual` interface, current-checkout
+continuity, baseline-specific local options, existing exit-code mapping, and path-free
+terminal projection; implementation is the next slice.
 Empirical closure additionally requires authorized model runs,
 an accepted real-work suite and pinned repository checkouts, the manual and SMC plans,
 the tokenizer artifact, and configured serving infrastructure.

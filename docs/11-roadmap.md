@@ -1878,8 +1878,12 @@ now complete:
     diagnostics table set, one fixed-table exact-byte SQLite adapter, and application-owned
     storage coordination now provide immutable create/get semantics for B/C/D. Reads return
     typed decoded evidence; conflicts never replace rows; failures expose no stored content.
+17. **ADR-0051 contextual benchmark CLI decision**: additive `benchmark run-contextual`
+    owns B–D through explicit baseline-specific local inputs, current-checkout continuity,
+    unchanged exit codes, path-free sanitized output, and no widening of `benchmark run`.
 
-The next local Phase 5 tranche adds multi-baseline CLI,
+The next local Phase 5 tranche implements ADR-0051's application composition, production
+bootstrap, and additive CLI, then generalizes
 human-sheet, scoring, aggregation, comparison, and report ownership. Existing version 1
 `user_prompt_only` evidence remains closed and unchanged throughout.
 

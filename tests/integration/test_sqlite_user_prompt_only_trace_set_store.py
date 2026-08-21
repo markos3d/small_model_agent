@@ -72,6 +72,8 @@ def test_initialize_is_idempotent_and_applies_the_benchmark_lineage(tmp_path: Pa
         ).fetchall()
         assert [row[0] for row in tables] == [
             "agents_md_trace_sets",
+            "contextual_completed_human_scoring_sheets",
+            "contextual_human_scorer_provenance",
             "manually_selected_files_trace_sets",
             "schema_version",
             "smc_context_packet_trace_sets",

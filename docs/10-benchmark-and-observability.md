@@ -536,8 +536,8 @@ document tables and fixes the byte-document storage seam without changing existi
 configuration. Migration 4, the three-table exact-byte SQLite adapter, application storage
 coordination, packaging, and the existing diagnostic checks are implemented. Contextual
 lookups decode into typed persisted evidence and never reconstruct operational loaders.
-The other baselines are now locally CLI-runnable but are not yet scoreable: generalized
-human-sheet and report ownership remains local Phase 5 work.
+The other baselines are now locally CLI-runnable and their authenticated human judgments
+can be stored; generalized human-score report ownership remains local Phase 5 work.
 ADR-0051 now fixes the additive `benchmark run-contextual` interface, current-checkout
 continuity, baseline-specific local options, existing exit-code mapping, and path-free
 terminal projection. Its application coordinator, production B/C/D preparation bootstrap,
@@ -549,7 +549,11 @@ sheet retains its authoritative trace document. Contextual submission is authent
 and atomically stores completed bytes with baseline/run-owned immutable scorer provenance in
 additive benchmark schema version 5. Existing user-prompt-only sheets, unattributed rows,
 provenance, authentication, registry behavior, and CLI contracts remain unchanged.
-Implementation remains the next local slice.
+The strict sheet codec and bounded stable-file loader, baseline-aware trace lookup,
+schema-5 migration and atomic SQLite adapter, authenticate-before-load submission
+coordinator, verified provenance lookup, bootstrap composition, and three additive CLI
+commands are implemented. Success and failure projections omit operational paths, proof
+material, rejected bytes, contextual input evidence, stored evidence, and exception text.
 Empirical closure additionally requires authorized model runs,
 an accepted real-work suite and pinned repository checkouts, the manual and SMC plans,
 the tokenizer artifact, and configured serving infrastructure.

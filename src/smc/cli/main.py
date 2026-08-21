@@ -11,12 +11,19 @@ from smc.application.execute_and_store_contextual_baseline_suite import (
 )
 from smc.application.execute_user_prompt_only_suite import UserPromptOnlySuiteExecutionResult
 from smc.application.propose_pattern import ProposePatternRequest
+from smc.application.store_contextual_human_scoring import (
+    GetContextualCompletedHumanScoringSheetRequest,
+)
 from smc.bootstrap import (
     build_analyze_repository,
     build_authenticated_human_scoring_sheet_submission,
     build_benchmark_suite_json_loader,
     build_completed_human_scoring_sheet_json_loader,
+    build_contextual_authenticated_human_scoring_sheet_submission,
     build_contextual_benchmark_run,
+    build_contextual_human_scorer_provenance_report,
+    build_contextual_human_scoring_sheet,
+    build_contextual_human_scoring_sheet_json_loader,
     build_diagnose_project,
     build_human_scorer_provenance_report,
     build_initialize_project,
@@ -54,6 +61,10 @@ from smc.domain.context_json_accounting import (
 )
 from smc.domain.context_json_budget_response import ContextJsonBudgetExceededFailure
 from smc.domain.context_patterns import ProjectStackVersion
+from smc.domain.contextual_human_scoring_sheet import ContextualHumanScoringSheetJsonDocument
+from smc.domain.contextual_human_scoring_storage import (
+    ContextualAuthenticatedSubmissionSuccess,
+)
 from smc.domain.contextual_trace_storage import ContextualTraceSetStored
 from smc.domain.errors import (
     BenchmarkAuthenticatedScoringSheetSubmissionPreconditionError,
@@ -794,6 +805,47 @@ def benchmark_submit_scoring_sheet_command(
     raise typer.Exit(code=int(ExitCode.BENCHMARK_SCORING_SHEET_SUBMISSION_FAILURE))
 
 
+@benchmark_app.command("scoring-sheet-contextual")
+def benchmark_contextual_scoring_sheet_command(
+    context: typer.Context,
+    baseline: Annotated[
+        BenchmarkBaselineIdentity,
+        typer.Option("--baseline", help="Contextual baseline B, C, or D."),
+    ],
+    run_id: Annotated[str, typer.Option("--run-id", help="Stored contextual run ID.")],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+) -> None:
+    """Emit an exact editable human sheet from one contextual trace document."""
+
+    try:
+        result = build_contextual_human_scoring_sheet(path).produce(baseline, run_id)
+    except (ConfigurationError, ValueError):
+        if context.obj and context.obj.get("debug"):
+            raise
+        typer.echo("Contextual human scoring sheet failed: invalid_configuration", err=True)
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except BenchmarkScoringSheetPreconditionError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        typer.echo(f"Contextual human scoring sheet failed [{error.code}].", err=True)
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_SCORING_SHEET_FAILURE)) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        typer.echo("Contextual human scoring sheet failed: unexpected_failure", err=True)
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+    if isinstance(result, ContextualHumanScoringSheetJsonDocument):
+        typer.echo(result.text, nl=False)
+        return
+    contract, outcome, reason = _safe_contextual_human_failure_fields(result)
+    typer.echo(
+        f"Contextual human scoring sheet failed [{contract}/{outcome}/{reason}] "
+        f"for {baseline.value} run {run_id}.",
+        err=True,
+    )
+    raise typer.Exit(code=int(ExitCode.BENCHMARK_SCORING_SHEET_FAILURE))
+
+
 @benchmark_app.command("initialize-human-scorer-registry")
 def benchmark_initialize_human_scorer_registry_command(
     context: typer.Context,
@@ -1086,6 +1138,182 @@ def benchmark_report_scorer_provenance_command(
         )
         raise typer.Exit(code=int(ExitCode.BENCHMARK_SCORER_PROVENANCE_REPORT_FAILURE))
     raise RuntimeError("scorer provenance report returned an unsupported result")
+
+
+@benchmark_app.command("submit-authenticated-scoring-sheet-contextual")
+def benchmark_submit_authenticated_contextual_scoring_sheet_command(
+    context: typer.Context,
+    baseline: Annotated[
+        BenchmarkBaselineIdentity,
+        typer.Option("--baseline", help="Contextual baseline B, C, or D."),
+    ],
+    sheet: Annotated[Path, typer.Option("--sheet", help="Completed contextual sheet.")],
+    authentication_proof: Annotated[
+        Path,
+        typer.Option("--authentication-proof", help="Local authentication proof path."),
+    ],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat, typer.Option("--format", help="Output format.")
+    ] = OutputFormat.HUMAN,
+) -> None:
+    """Authenticate and atomically store one contextual sheet and provenance."""
+
+    command = "benchmark submit-authenticated-scoring-sheet-contextual"
+    writer = OutputWriter(output_format)
+    try:
+        root = path.resolve(strict=True)
+        sheet_path = sheet if sheet.is_absolute() else root / sheet
+        proof_path = (
+            authentication_proof
+            if authentication_proof.is_absolute()
+            else (root / authentication_proof)
+        )
+        coordinator = build_contextual_authenticated_human_scoring_sheet_submission(root)
+        result = coordinator.submit(
+            baseline,
+            proof_path,
+            lambda: build_contextual_human_scoring_sheet_json_loader().load(sheet_path),
+        )
+    except (ConfigurationError, ValueError):
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "invalid_configuration"},
+            "Contextual authenticated scoring submission failed: invalid_configuration",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except BenchmarkAuthenticatedScoringSheetSubmissionPreconditionError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "code": error.code},
+            f"Contextual authenticated scoring submission failed [{error.code}].",
+        )
+        raise typer.Exit(
+            code=int(ExitCode.BENCHMARK_AUTHENTICATED_SCORING_SHEET_SUBMISSION_FAILURE)
+        ) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "unexpected_failure"},
+            "Contextual authenticated scoring submission failed: unexpected_failure",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+    if isinstance(result, ContextualAuthenticatedSubmissionSuccess):
+        completed = result.stored_result.completed_sheet
+        writer.write(
+            {
+                "command": command,
+                "status": "stored",
+                "baseline": completed.baseline_identity.value,
+                "run_id": completed.source_trace_document.evidence.run_id,
+                "task_count": len(completed.task_scores),
+            },
+            (
+                f"Contextual authenticated sheet stored for {completed.baseline_identity.value} "
+                f"run {completed.source_trace_document.evidence.run_id} with "
+                f"{len(completed.task_scores)} task score(s)."
+            ),
+        )
+        return
+    contract, outcome, reason = _safe_contextual_human_failure_fields(result)
+    writer.write(
+        {
+            "command": command,
+            "status": "failed",
+            "baseline": baseline.value,
+            "contract": contract,
+            "outcome": outcome,
+            "reason": reason,
+        },
+        f"Contextual authenticated scoring submission failed [{contract}/{reason}].",
+    )
+    raise typer.Exit(code=int(ExitCode.BENCHMARK_AUTHENTICATED_SCORING_SHEET_SUBMISSION_FAILURE))
+
+
+@benchmark_app.command("report-scorer-provenance-contextual")
+def benchmark_report_contextual_scorer_provenance_command(
+    context: typer.Context,
+    baseline: Annotated[
+        BenchmarkBaselineIdentity,
+        typer.Option("--baseline", help="Contextual baseline B, C, or D."),
+    ],
+    run_id: Annotated[str, typer.Option("--run-id", help="Stored contextual run ID.")],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat, typer.Option("--format", help="Output format.")
+    ] = OutputFormat.HUMAN,
+) -> None:
+    """Report baseline-aware immutable contextual scorer provenance."""
+
+    command = "benchmark report-scorer-provenance-contextual"
+    writer = OutputWriter(output_format)
+    try:
+        request = GetContextualCompletedHumanScoringSheetRequest(
+            baseline_identity=baseline, run_id=run_id
+        )
+        result = build_contextual_human_scorer_provenance_report(path).get_provenance(request)
+    except (ConfigurationError, ValueError):
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "invalid_configuration"},
+            "Contextual scorer provenance report failed: invalid_configuration",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except BenchmarkScorerProvenanceReportPreconditionError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "code": error.code},
+            f"Contextual scorer provenance report failed [{error.code}].",
+        )
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_SCORER_PROVENANCE_REPORT_FAILURE)) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "unexpected_failure"},
+            "Contextual scorer provenance report failed: unexpected_failure",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+    if isinstance(result, tuple):
+        _, provenance = result
+        scorer = provenance.scorer_identity
+        writer.write(
+            {
+                "command": command,
+                "status": "reported",
+                "provenance": {
+                    "format_identity": provenance.format_identity.model_dump(mode="json"),
+                    "baseline_identity": provenance.baseline_identity.value,
+                    "run_id": provenance.run_id,
+                    "scorer_identity": scorer.model_dump(mode="json"),
+                },
+            },
+            (
+                f"Contextual scorer provenance for {provenance.baseline_identity.value} "
+                f"run {provenance.run_id}: issuer {scorer.issuer_id}, "
+                f"principal {scorer.principal_id}."
+            ),
+        )
+        return
+    contract, outcome, reason = _safe_contextual_human_failure_fields(result)
+    writer.write(
+        {
+            "command": command,
+            "status": "failed",
+            "baseline": baseline.value,
+            "run_id": run_id,
+            "contract": contract,
+            "outcome": outcome,
+            "reason": reason,
+        },
+        f"Contextual scorer provenance report failed [{contract}/{reason}].",
+    )
+    raise typer.Exit(code=int(ExitCode.BENCHMARK_SCORER_PROVENANCE_REPORT_FAILURE))
 
 
 @benchmark_app.command("report")
@@ -2046,6 +2274,22 @@ def _benchmark_scoring_sheet_submission_failure_fields(
         result.reason.value,
         result.run_id,
     )
+
+
+def _safe_contextual_human_failure_fields(result: object) -> tuple[str, str, str]:
+    """Project only closed identities from a contextual human-evaluation failure."""
+
+    identity = getattr(result, "format_identity", None)
+    if identity is None:
+        identity = getattr(result, "decoder_identity", None)
+    if identity is None:
+        identity = getattr(result, "loader_identity", None)
+    contract = getattr(identity, "name", type(result).__name__)
+    outcome_value = getattr(result, "outcome", "failed")
+    outcome = getattr(outcome_value, "value", str(outcome_value))
+    reason_value = getattr(result, "reason", outcome)
+    reason = getattr(reason_value, "value", str(reason_value))
+    return str(contract), outcome, reason
 
 
 def _benchmark_human_scoring_report_failure_fields(

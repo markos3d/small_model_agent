@@ -19,6 +19,9 @@ from smc.adapters.filesystem.benchmark_suite_json_loader import (
 from smc.adapters.filesystem.completed_human_scoring_sheet_json_loader import (
     ExplicitPathCompletedHumanScoringSheetJsonLoader,
 )
+from smc.adapters.filesystem.contextual_human_scoring_sheet_json_loader import (
+    ExplicitPathContextualHumanScoringSheetJsonLoader,
+)
 from smc.adapters.filesystem.manual_file_selection_manifest_loader import (
     ExplicitPathManualFileSelectionManifestLoader,
 )
@@ -40,6 +43,9 @@ from smc.adapters.parsers.typescript_parser import TypeScriptAngularParser
 from smc.adapters.patterns.proposal_support import FilesystemPatternProposalSupport
 from smc.adapters.patterns.yaml_source import YamlPatternSource
 from smc.adapters.persistence.sqlite_artifact_index import SQLiteArtifactIndex
+from smc.adapters.persistence.sqlite_contextual_human_scoring_store import (
+    SQLiteContextualHumanScoringStore,
+)
 from smc.adapters.persistence.sqlite_contextual_trace_set_document_store import (
     SQLiteContextualTraceSetDocumentStore,
 )
@@ -89,6 +95,10 @@ from smc.application.contextual_baseline_input_providers import (
     ManualFilesBaselineInputProvider,
     SmcContextBaselineInputProvider,
 )
+from smc.application.contextual_human_scoring import (
+    ContextualHumanScoringSheetIngestor,
+    ContextualHumanScoringSheetProducer,
+)
 from smc.application.diagnose_project import DiagnoseProject
 from smc.application.execute_and_store_contextual_baseline_suite import (
     ContextualBaselineRunCoordinator,
@@ -136,6 +146,9 @@ from smc.application.run_context_json_use_case import (
     DeterministicContextJsonUseCase,
     RunContextJsonUseCaseRequest,
 )
+from smc.application.store_contextual_human_scoring import (
+    ContextualHumanScoringStorageCoordinator,
+)
 from smc.application.store_contextual_trace_set import (
     ContextualTraceSetStorageCoordinator,
 )
@@ -152,6 +165,9 @@ from smc.application.store_user_prompt_only_trace_set import (
 from smc.application.submit_authenticated_human_scoring_sheet import (
     AtomicAuthenticatedHumanScoringSheetSubmissionCoordinator,
     AuthenticatedHumanScoringSheetSubmissionCoordinator,
+)
+from smc.application.submit_contextual_human_scoring_sheet import (
+    ContextualAuthenticatedHumanScoringSheetSubmissionCoordinator,
 )
 from smc.application.submit_user_prompt_only_completed_human_scoring_sheet import (
     UserPromptOnlyCompletedHumanScoringSheetSubmissionCoordinator,
@@ -459,12 +475,38 @@ def build_user_prompt_only_human_scoring_sheet(
     )
 
 
+def build_contextual_human_scoring_sheet(
+    root: Path,
+) -> ContextualHumanScoringSheetProducer:
+    """Compose read-only B-D human-sheet production from contextual traces."""
+
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    benchmark_traces_path = config.storage.benchmark_traces_path
+    if not benchmark_traces_path.is_file():
+        raise BenchmarkScoringSheetPreconditionError(
+            "missing_benchmark_trace_database",
+            "run smc init to create and migrate the configured benchmark trace database",
+        )
+    return ContextualHumanScoringSheetProducer(
+        ContextualTraceSetStorageCoordinator(
+            SQLiteContextualTraceSetDocumentStore(benchmark_traces_path)
+        )
+    )
+
+
 def build_completed_human_scoring_sheet_json_loader() -> (
     ExplicitPathCompletedHumanScoringSheetJsonLoader
 ):
     """Build the explicit-path completed human scoring sheet loader."""
 
     return ExplicitPathCompletedHumanScoringSheetJsonLoader()
+
+
+def build_contextual_human_scoring_sheet_json_loader() -> (
+    ExplicitPathContextualHumanScoringSheetJsonLoader
+):
+    return ExplicitPathContextualHumanScoringSheetJsonLoader()
 
 
 def build_user_prompt_only_completed_human_scoring_sheet_submission(
@@ -530,6 +572,37 @@ def build_authenticated_human_scoring_sheet_submission(
     )
 
 
+def build_contextual_authenticated_human_scoring_sheet_submission(
+    root: Path,
+) -> ContextualAuthenticatedHumanScoringSheetSubmissionCoordinator:
+    """Compose authenticated atomic B-D completed-sheet submission."""
+
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    registry_path = config.benchmark.human_scorer_authentication_registry_path
+    if not registry_path.is_file():
+        raise BenchmarkAuthenticatedScoringSheetSubmissionPreconditionError(
+            "missing_human_scorer_authentication_registry",
+            "configure a provisioned local human-scorer authentication registry",
+        )
+    benchmark_traces_path = config.storage.benchmark_traces_path
+    if not benchmark_traces_path.is_file():
+        raise BenchmarkAuthenticatedScoringSheetSubmissionPreconditionError(
+            "missing_benchmark_trace_database",
+            "run smc init to create and migrate the configured benchmark trace database",
+        )
+    trace_storage = ContextualTraceSetStorageCoordinator(
+        SQLiteContextualTraceSetDocumentStore(benchmark_traces_path)
+    )
+    ingestor = ContextualHumanScoringSheetIngestor(trace_storage)
+    storage = ContextualHumanScoringStorageCoordinator(
+        SQLiteContextualHumanScoringStore(benchmark_traces_path), ingestor
+    )
+    return ContextualAuthenticatedHumanScoringSheetSubmissionCoordinator(
+        LocalRegistryHumanScorerAuthenticator(registry_path), ingestor, storage
+    )
+
+
 def build_local_human_scorer_authentication_registry_initialization(
     root: Path,
 ) -> InitializeLocalHumanScorerAuthenticationRegistry:
@@ -565,6 +638,28 @@ def build_human_scorer_provenance_report(
             SQLiteUserPromptOnlyCompletedHumanScoringSheetStore(benchmark_traces_path),
             trace_storage,
         ),
+    )
+
+
+def build_contextual_human_scorer_provenance_report(
+    root: Path,
+) -> ContextualHumanScoringStorageCoordinator:
+    """Compose verified baseline-aware contextual provenance lookup."""
+
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    benchmark_traces_path = config.storage.benchmark_traces_path
+    if not benchmark_traces_path.is_file():
+        raise BenchmarkScorerProvenanceReportPreconditionError(
+            "missing_benchmark_trace_database",
+            "run smc init to create and migrate the configured benchmark trace database",
+        )
+    trace_storage = ContextualTraceSetStorageCoordinator(
+        SQLiteContextualTraceSetDocumentStore(benchmark_traces_path)
+    )
+    return ContextualHumanScoringStorageCoordinator(
+        SQLiteContextualHumanScoringStore(benchmark_traces_path),
+        ContextualHumanScoringSheetIngestor(trace_storage),
     )
 
 

@@ -1889,10 +1889,13 @@ now complete:
     sheet lineage retains task and model-result evidence from exact decoded B-D traces,
     while authenticated-only submission atomically creates immutable completed bytes and
     baseline/run-owned scorer provenance in additive schema version 5.
+20. **Contextual human-scoring and provenance implementation**: strict editable-sheet
+    projection and ingestion, stable bounded loading, atomic schema-5 persistence, existing
+    local authentication, verified provenance lookup, composition, and additive path-safe
+    CLI commands now make B-D human judgments locally durable and attributable.
 
-The next local Phase 5 slice implements ADR-0052, after which aggregation, comparison,
-and report ownership can be generalized. Existing version 1 `user_prompt_only` evidence
-remains closed and unchanged throughout.
+The next local Phase 5 slice generalizes aggregation, comparison, and report ownership.
+Existing version 1 `user_prompt_only` evidence remains closed and unchanged throughout.
 
 Empirical execution remains blocked on explicit model/network authorization, an accepted
 real-work suite and pinned repositories, completed manual and SMC plans, the tokenizer
@@ -1905,6 +1908,9 @@ Commands:
 ```bash
 smc benchmark run
 smc benchmark run-contextual
+smc benchmark scoring-sheet-contextual
+smc benchmark submit-authenticated-scoring-sheet-contextual
+smc benchmark report-scorer-provenance-contextual
 smc benchmark report
 ```
 

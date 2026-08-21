@@ -24,6 +24,8 @@ _EXPECTED_TABLES = {
 }
 _EXPECTED_BENCHMARK_TABLES = {
     "agents_md_trace_sets",
+    "contextual_completed_human_scoring_sheets",
+    "contextual_human_scorer_provenance",
     "manually_selected_files_trace_sets",
     "schema_version",
     "smc_context_packet_trace_sets",

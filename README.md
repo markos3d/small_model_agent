@@ -909,12 +909,18 @@ round-trips, and sanitized failures. ADR-0050 allocates additive benchmark SQLit
 version 4, one immutable document table per contextual identity, and an application-owned
 byte-document storage seam. That migration, diagnostics extension, fixed-table SQLite
 adapter, and storage coordinator are now implemented with exact-byte idempotency and typed
-decoded lookup evidence. Multi-baseline CLI/report ownership, the explicit SMC context
-production bootstrap wiring, and empirical model runs remain future Phase 5 work. ADR-0051's
+decoded lookup evidence. ADR-0051's
 additive path-free `benchmark run-contextual` B–D interface is now implemented with exact
 manifest/plan/tokenizer ownership, current-checkout continuity, complete trace persistence,
-and unchanged `benchmark run` behavior. No coding execution is authorized by local contract
-completeness alone.
+and unchanged `benchmark run` behavior. ADR-0052 is also implemented as a separate
+baseline-aware contextual human-scoring lineage: exact decoded traces produce editable
+task/result sheets without copying contextual input evidence; authenticated-only submission
+atomically stores completed bytes and baseline/run-owned scorer provenance in additive
+benchmark schema version 5; and separate path-safe CLI commands generate sheets, submit
+them, and report provenance. Existing user-prompt-only documents, commands, unattributed
+rows, authentication, and registry behavior remain unchanged. Aggregation, comparison,
+human-score reporting, and empirical model runs remain Phase 5 work. No coding execution is
+authorized by local contract completeness alone.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

@@ -1883,12 +1883,16 @@ now complete:
     unchanged exit codes, path-free sanitized output, and no widening of `benchmark run`.
 18. **Contextual benchmark CLI implementation**: one pre-validating execute/build/store
     coordinator, three bound preparation providers, production manual and SMC composition,
-    and the additive path-free command now make B–D locally runnable without checkout or
+    and the additive path-free command now make B-D locally runnable without checkout or
     legacy-command ownership.
+19. **ADR-0052 contextual human-scoring and provenance decision**: one new baseline-aware
+    sheet lineage retains task and model-result evidence from exact decoded B-D traces,
+    while authenticated-only submission atomically creates immutable completed bytes and
+    baseline/run-owned scorer provenance in additive schema version 5.
 
-The next local Phase 5 tranche generalizes human-sheet, scoring, aggregation, comparison,
-and report ownership. Existing version 1
-`user_prompt_only` evidence remains closed and unchanged throughout.
+The next local Phase 5 slice implements ADR-0052, after which aggregation, comparison,
+and report ownership can be generalized. Existing version 1 `user_prompt_only` evidence
+remains closed and unchanged throughout.
 
 Empirical execution remains blocked on explicit model/network authorization, an accepted
 real-work suite and pinned repositories, completed manual and SMC plans, the tokenizer

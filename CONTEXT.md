@@ -226,6 +226,22 @@ The immutable run-owned binding stating which human scorer identity is responsib
 the complete accepted scoring sheet and all six rubric judgments for every task.
 _Avoid_: Scoring-sheet field, authentication proof, mutable attribution, scorer profile
 
+**Contextual human scoring sheet**:
+The editable baseline-aware projection of one immutable B-D contextual trace document,
+containing task and model-result evidence plus six rubric fields but no contextual input
+or runtime evidence.
+_Avoid_: User-prompt-only scoring sheet, contextual trace document, context export
+
+**Contextual completed human scoring sheet**:
+One fully scored contextual sheet owned immutably by `(baseline_identity, run_id)` and
+retaining its exact submitted bytes and authoritative decoded trace document.
+_Avoid_: User-prompt-only completed sheet, draft sheet, post-hoc attribution
+
+**Contextual human scorer provenance**:
+The immutable baseline-and-run-owned binding created atomically with one contextual
+completed sheet from an authenticated human scorer identity.
+_Avoid_: User-prompt-only provenance, authentication proof, mutable attribution
+
 **Authenticated completed human scoring-sheet submission**:
 The operation that first authenticates one human scorer and then accepts a completed
 sheet only when that sheet and its human scorer provenance can be created together.

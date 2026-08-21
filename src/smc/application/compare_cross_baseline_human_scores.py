@@ -193,9 +193,14 @@ def _comparable(
 ) -> bool:
     if source_suite(reference) != source_suite(candidate):
         return False
-    if reference.model_checkpoint != candidate.model_checkpoint:
+    if (
+        reference.model_checkpoint != QWEN38_27B_NVFP4_CHECKPOINT
+        or candidate.model_checkpoint != QWEN38_27B_NVFP4_CHECKPOINT
+    ):
         return False
     if reference.task_count != candidate.task_count:
+        return False
+    if reference.task_count != len(source_suite(reference).tasks):
         return False
     if tuple(item.rubric.value for item in reference.rubric_aggregations) != tuple(
         item.value for item in CANONICAL_CROSS_BASELINE_HUMAN_RUBRIC_ORDER
@@ -211,12 +216,19 @@ def _comparable(
     candidate_rubrics = cast(
         tuple[HumanRubricAggregationSource, ...], candidate.rubric_aggregations
     )
+    expected_rubric_denominator = 4 * reference.task_count
+    if any(
+        item.possible_score != expected_rubric_denominator
+        for item in (*reference_rubrics, *candidate_rubrics)
+    ):
+        return False
     if any(
         left.possible_score != right.possible_score
         for left, right in zip(reference_rubrics, candidate_rubrics, strict=True)
     ):
         return False
+    expected_cross_denominator = 24 * reference.task_count
     return (
-        reference.cross_rubric_aggregation.possible_score
-        == candidate.cross_rubric_aggregation.possible_score
+        reference.cross_rubric_aggregation.possible_score == expected_cross_denominator
+        and candidate.cross_rubric_aggregation.possible_score == expected_cross_denominator
     )

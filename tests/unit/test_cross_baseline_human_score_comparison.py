@@ -33,6 +33,7 @@ from smc.domain.user_prompt_only_human_score_aggregation import (
 )
 from smc.domain.user_prompt_only_run_specification import (
     QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
+    ModelCheckpointIdentity,
 )
 from smc.domain.user_prompt_only_trace_storage import UserPromptOnlyTraceSetStored
 from tests.unit.test_aggregate_user_prompt_only_human_scores import (
@@ -188,6 +189,51 @@ def test_task_count_or_denominator_mismatch_fails_without_partial_scores(
         "reference_baseline_identity",
         "candidate_baseline_identity",
     }
+
+
+def test_unpinned_source_checkpoint_is_incomparable(tmp_path: Path) -> None:
+    comparator, _, contextual, run_id = _comparator(tmp_path)
+    assert isinstance(contextual.result, ContextualHumanScoreAggregation)
+    contextual.result = contextual.result.model_copy(
+        update={
+            "model_checkpoint": ModelCheckpointIdentity(
+                repository_id="unsloth/Qwen3.8-27B-NVFP4",
+                revision="0" * 40,
+            )
+        }
+    )
+
+    result = comparator.compare(
+        BenchmarkBaselineIdentity.USER_PROMPT_ONLY,
+        run_id,
+        BenchmarkBaselineIdentity.AGENTS_MD,
+        run_id,
+    )
+
+    assert isinstance(result, CrossBaselineHumanScoreComparisonFailure)
+    assert result.reason is (
+        CrossBaselineHumanScoreComparisonFailureReason.INCOMPARABLE_SOURCE_EVIDENCE
+    )
+
+
+def test_noncanonical_rubric_denominator_is_incomparable(tmp_path: Path) -> None:
+    comparator, _, contextual, run_id = _comparator(tmp_path)
+    assert isinstance(contextual.result, ContextualHumanScoreAggregation)
+    rubrics = list(contextual.result.rubric_aggregations)
+    rubrics[0] = rubrics[0].model_copy(update={"possible_score": 7})
+    contextual.result = contextual.result.model_copy(update={"rubric_aggregations": tuple(rubrics)})
+
+    result = comparator.compare(
+        BenchmarkBaselineIdentity.USER_PROMPT_ONLY,
+        run_id,
+        BenchmarkBaselineIdentity.AGENTS_MD,
+        run_id,
+    )
+
+    assert isinstance(result, CrossBaselineHumanScoreComparisonFailure)
+    assert result.reason is (
+        CrossBaselineHumanScoreComparisonFailureReason.INCOMPARABLE_SOURCE_EVIDENCE
+    )
 
 
 def test_comparison_report_retains_one_exact_comparison(tmp_path: Path) -> None:

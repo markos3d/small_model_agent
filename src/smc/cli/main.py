@@ -6,6 +6,9 @@ import typer
 
 from smc import __version__
 from smc.application.dto import DiagnosticFailureKind, DiagnosticStatus
+from smc.application.execute_and_store_contextual_baseline_suite import (
+    ContextualBaselineRunResult,
+)
 from smc.application.execute_user_prompt_only_suite import UserPromptOnlySuiteExecutionResult
 from smc.application.propose_pattern import ProposePatternRequest
 from smc.bootstrap import (
@@ -13,6 +16,7 @@ from smc.bootstrap import (
     build_authenticated_human_scoring_sheet_submission,
     build_benchmark_suite_json_loader,
     build_completed_human_scoring_sheet_json_loader,
+    build_contextual_benchmark_run,
     build_diagnose_project,
     build_human_scorer_provenance_report,
     build_initialize_project,
@@ -33,6 +37,7 @@ from smc.bootstrap import (
 )
 from smc.cli.errors import ExitCode
 from smc.cli.output import OutputFormat, OutputWriter
+from smc.domain.benchmark_retrieval_aggregation_set import BenchmarkBaselineIdentity
 from smc.domain.benchmark_suite_json_decoding import BenchmarkSuiteJsonDecodingFailure
 from smc.domain.benchmark_suite_json_loading import (
     BenchmarkSuiteJsonLoadFailure,
@@ -49,6 +54,7 @@ from smc.domain.context_json_accounting import (
 )
 from smc.domain.context_json_budget_response import ContextJsonBudgetExceededFailure
 from smc.domain.context_patterns import ProjectStackVersion
+from smc.domain.contextual_trace_storage import ContextualTraceSetStored
 from smc.domain.errors import (
     BenchmarkAuthenticatedScoringSheetSubmissionPreconditionError,
     BenchmarkHumanScoreAggregationPreconditionError,
@@ -515,6 +521,133 @@ def benchmark_run_command(
             "task_id": task_id,
         },
         f"Benchmark run failed [{contract}/{reason}]"
+        + (f" at task {task_id}." if task_id else "."),
+    )
+    raise typer.Exit(code=int(ExitCode.BENCHMARK_RUN_FAILURE))
+
+
+@benchmark_app.command("run-contextual")
+def benchmark_run_contextual_command(
+    context: typer.Context,
+    run_id: Annotated[
+        str,
+        typer.Option("--run-id", help="Explicit contextual benchmark suite run ID."),
+    ],
+    suite: Annotated[
+        Path,
+        typer.Option("--suite", help="Canonical benchmark-suite JSON path."),
+    ],
+    baseline: Annotated[
+        BenchmarkBaselineIdentity,
+        typer.Option("--baseline", help="Contextual baseline B, C, or D."),
+    ],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    manifest: Annotated[
+        Path | None,
+        typer.Option("--manifest", help="Manual-selection manifest path."),
+    ] = None,
+    plan: Annotated[
+        Path | None,
+        typer.Option("--plan", help="SMC context baseline plan path."),
+    ] = None,
+    tokenizer: Annotated[
+        Path | None,
+        typer.Option("--tokenizer", help="Pinned tokenizer.json path for SMC context."),
+    ] = None,
+    output_format: Annotated[
+        OutputFormat,
+        typer.Option("--format", help="Output format."),
+    ] = OutputFormat.HUMAN,
+) -> None:
+    """Execute one complete suite run under contextual baseline B, C, or D."""
+
+    command = "benchmark run-contextual"
+    writer = OutputWriter(output_format)
+    try:
+        root = path.resolve(strict=True)
+        suite_path = _project_relative_option(root, suite)
+        manifest_path = _project_relative_optional_option(root, manifest)
+        plan_path = _project_relative_optional_option(root, plan)
+        tokenizer_path = _project_relative_optional_option(root, tokenizer)
+        coordinator = build_contextual_benchmark_run(
+            root,
+            baseline,
+            manifest_path=manifest_path,
+            plan_path=plan_path,
+            tokenizer_path=tokenizer_path,
+        )
+        load_result = build_benchmark_suite_json_loader().load(suite_path)
+        result: BenchmarkSuiteJsonLoadFailure | ContextualBaselineRunResult
+        if isinstance(load_result, BenchmarkSuiteJsonLoadSuccess):
+            result = coordinator.execute(
+                run_id,
+                load_result,
+                baseline,
+                QWEN38_27B_NVFP4_USER_PROMPT_ONLY_RUNNER_CONFIGURATION,
+            )
+        else:
+            result = load_result
+    except (ConfigurationError, ValueError):
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "error": "invalid configuration"},
+            "Contextual benchmark run failed: invalid configuration.",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except BenchmarkRunPreconditionError as error:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {
+                "command": command,
+                "status": "failed",
+                "code": error.code,
+                "error": str(error),
+            },
+            f"Contextual benchmark run failed [{error.code}]: {error}",
+        )
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_RUN_FAILURE)) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "error": "execution unavailable"},
+            "Contextual benchmark run failed: execution unavailable.",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+
+    if isinstance(result, ContextualTraceSetStored):
+        trace_set = result.source_trace_set
+        writer.write(
+            {
+                "command": command,
+                "status": "stored",
+                "baseline": trace_set.baseline_identity.value,
+                "run_id": trace_set.run_id,
+                "task_count": len(trace_set.traces),
+            },
+            (
+                f"Contextual benchmark run {trace_set.run_id} stored "
+                f"{len(trace_set.traces)} task trace(s) for "
+                f"{trace_set.baseline_identity.value}."
+            ),
+        )
+        return
+
+    contract, outcome, reason, task_id = _contextual_benchmark_run_failure_fields(result)
+    writer.write(
+        {
+            "command": command,
+            "status": "failed",
+            "baseline": baseline.value,
+            "run_id": run_id,
+            "contract": contract,
+            "outcome": outcome,
+            "reason": reason,
+            "task_id": task_id,
+        },
+        f"Contextual benchmark run failed [{contract}/{reason}]"
         + (f" at task {task_id}." if task_id else "."),
     )
     raise typer.Exit(code=int(ExitCode.BENCHMARK_RUN_FAILURE))
@@ -1802,6 +1935,37 @@ def _parse_project_stack_version(value: str) -> ProjectStackVersion:
         raise ValueError("--stack-version must use NAME=VERSION, for example angular=21")
     stack, version = value.split("=", maxsplit=1)
     return ProjectStackVersion(stack=stack, version=version)
+
+
+def _project_relative_option(root: Path, value: Path) -> Path:
+    return value if value.is_absolute() else root / value
+
+
+def _project_relative_optional_option(root: Path, value: Path | None) -> Path | None:
+    return None if value is None else _project_relative_option(root, value)
+
+
+def _contextual_benchmark_run_failure_fields(
+    result: object,
+) -> tuple[str, str, str, str | None]:
+    """Read only closed reporting vocabulary; never project retained source evidence."""
+
+    contract = "canonical_contextual_benchmark_run"
+    for attribute in ("format_identity", "loader_identity", "decoder_identity"):
+        identity = getattr(result, attribute, None)
+        name = getattr(identity, "name", None)
+        if isinstance(name, str):
+            contract = name
+            break
+    outcome_value = getattr(getattr(result, "outcome", None), "value", None)
+    outcome = outcome_value if isinstance(outcome_value, str) else "failed"
+    reason_value = getattr(getattr(result, "reason", None), "value", None)
+    reason = reason_value if isinstance(reason_value, str) else "failed"
+    task_id_value = getattr(result, "task_id", None)
+    if not isinstance(task_id_value, str):
+        task_id_value = getattr(result, "requested_task_id", None)
+    task_id = task_id_value if isinstance(task_id_value, str) else None
+    return contract, outcome, reason, task_id
 
 
 def _benchmark_run_failure_fields(

@@ -1881,10 +1881,13 @@ now complete:
 17. **ADR-0051 contextual benchmark CLI decision**: additive `benchmark run-contextual`
     owns B–D through explicit baseline-specific local inputs, current-checkout continuity,
     unchanged exit codes, path-free sanitized output, and no widening of `benchmark run`.
+18. **Contextual benchmark CLI implementation**: one pre-validating execute/build/store
+    coordinator, three bound preparation providers, production manual and SMC composition,
+    and the additive path-free command now make B–D locally runnable without checkout or
+    legacy-command ownership.
 
-The next local Phase 5 tranche implements ADR-0051's application composition, production
-bootstrap, and additive CLI, then generalizes
-human-sheet, scoring, aggregation, comparison, and report ownership. Existing version 1
+The next local Phase 5 tranche generalizes human-sheet, scoring, aggregation, comparison,
+and report ownership. Existing version 1
 `user_prompt_only` evidence remains closed and unchanged throughout.
 
 Empirical execution remains blocked on explicit model/network authorization, an accepted
@@ -1897,6 +1900,7 @@ Commands:
 
 ```bash
 smc benchmark run
+smc benchmark run-contextual
 smc benchmark report
 ```
 

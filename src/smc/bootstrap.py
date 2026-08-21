@@ -12,17 +12,27 @@ from smc.adapters.configuration.diagnostics import YamlConfigurationProbe
 from smc.adapters.configuration.yaml_loader import YamlConfigLoader
 from smc.adapters.diagnostics.local_environment import LocalEnvironmentProbe
 from smc.adapters.export.json_manifest_exporter import JsonManifestExporter
+from smc.adapters.filesystem.agents_md_source import FilesystemAgentsMdSource
 from smc.adapters.filesystem.benchmark_suite_json_loader import (
     ExplicitPathBenchmarkSuiteJsonLoader,
 )
 from smc.adapters.filesystem.completed_human_scoring_sheet_json_loader import (
     ExplicitPathCompletedHumanScoringSheetJsonLoader,
 )
+from smc.adapters.filesystem.manual_file_selection_manifest_loader import (
+    ExplicitPathManualFileSelectionManifestLoader,
+)
+from smc.adapters.filesystem.manual_selected_file_source import (
+    FilesystemManualSelectedFileSource,
+)
 from smc.adapters.filesystem.project_workspace import FilesystemProjectWorkspace
 from smc.adapters.filesystem.repository_context_content import (
     FilesystemRepositoryContextContentReader,
 )
 from smc.adapters.filesystem.repository_source import FilesystemSourceRepository
+from smc.adapters.filesystem.smc_context_baseline_plan_loader import (
+    ExplicitPathSmcContextBaselinePlanLoader,
+)
 from smc.adapters.git.repository_metadata import GitRepositoryMetadata
 from smc.adapters.knowledge.markdown_source import MarkdownKnowledgeSource
 from smc.adapters.parsers.java_parser import JavaSpringParser
@@ -30,6 +40,9 @@ from smc.adapters.parsers.typescript_parser import TypeScriptAngularParser
 from smc.adapters.patterns.proposal_support import FilesystemPatternProposalSupport
 from smc.adapters.patterns.yaml_source import YamlPatternSource
 from smc.adapters.persistence.sqlite_artifact_index import SQLiteArtifactIndex
+from smc.adapters.persistence.sqlite_contextual_trace_set_document_store import (
+    SQLiteContextualTraceSetDocumentStore,
+)
 from smc.adapters.persistence.sqlite_diagnostics import SQLiteDiagnosticProbe
 from smc.adapters.persistence.sqlite_human_scorer_provenance_store import (
     SQLiteHumanScorerProvenanceStore,
@@ -46,6 +59,10 @@ from smc.adapters.qwen35_context_json_token_estimator import (
 from smc.adapters.repository_context_token_estimator import (
     Utf8BytesRepositoryContextTokenEstimator,
 )
+from smc.adapters.runners.openai_compatible_contextual_baseline_runner import (
+    ContextualBaselineRunnerTransport,
+    OpenAiCompatibleContextualBaselineRunner,
+)
 from smc.adapters.runners.openai_compatible_user_prompt_only_runner import (
     OpenAiCompatibleUserPromptOnlyRunner,
     UserPromptOnlyRunnerTransport,
@@ -58,13 +75,27 @@ from smc.application.analyze_repository import AnalyzeRepository
 from smc.application.build_and_store_user_prompt_only_trace_set import (
     UserPromptOnlyTraceSetBuildAndStoreCoordinator,
 )
+from smc.application.build_contextual_baseline_trace_set import (
+    DeterministicContextualBaselineTraceSetBuilder,
+)
 from smc.application.build_user_prompt_only_trace_set import (
     DeterministicUserPromptOnlyTraceSetBuilder,
 )
 from smc.application.compare_user_prompt_only_human_scores import (
     UserPromptOnlyHumanScoreComparator,
 )
+from smc.application.contextual_baseline_input_providers import (
+    AgentsMdBaselineInputProvider,
+    ManualFilesBaselineInputProvider,
+    SmcContextBaselineInputProvider,
+)
 from smc.application.diagnose_project import DiagnoseProject
+from smc.application.execute_and_store_contextual_baseline_suite import (
+    ContextualBaselineRunCoordinator,
+)
+from smc.application.execute_contextual_baseline_suite import (
+    ContextualBaselineSuiteExecutionCoordinator,
+)
 from smc.application.execute_user_prompt_only_suite import (
     UserPromptOnlySuiteExecutionCoordinator,
 )
@@ -77,7 +108,19 @@ from smc.application.initialize_human_scorer_registry import (
 from smc.application.initialize_project import InitializeProject
 from smc.application.list_knowledge import ListKnowledge
 from smc.application.list_patterns import ListPatterns
+from smc.application.ports.contextual_baseline_input_preparation import (
+    ContextualBaselineInputPreparationPort,
+)
 from smc.application.ports.source_parser import SourceParserPort
+from smc.application.prepare_agents_md_baseline_input import (
+    DeterministicAgentsMdBaselineInputPreparer,
+)
+from smc.application.prepare_manual_files_baseline_input import (
+    DeterministicManualFilesBaselineInputPreparer,
+)
+from smc.application.prepare_smc_context_baseline_input import (
+    DeterministicSmcContextBaselineInputPreparer,
+)
 from smc.application.produce_user_prompt_only_human_score_comparison_report import (
     UserPromptOnlyHumanScoreComparisonReportProducer,
 )
@@ -92,6 +135,9 @@ from smc.application.respond_to_context_json_budget import ContextJsonBudgetResp
 from smc.application.run_context_json_use_case import (
     DeterministicContextJsonUseCase,
     RunContextJsonUseCaseRequest,
+)
+from smc.application.store_contextual_trace_set import (
+    ContextualTraceSetStorageCoordinator,
 )
 from smc.application.store_human_scorer_provenance import (
     AtomicHumanScorerProvenanceStorageCoordinator,
@@ -112,6 +158,7 @@ from smc.application.submit_user_prompt_only_completed_human_scoring_sheet impor
 )
 from smc.application.validate_knowledge import ValidateKnowledge
 from smc.application.validate_patterns import ValidatePatterns
+from smc.domain.benchmark_retrieval_aggregation_set import BenchmarkBaselineIdentity
 from smc.domain.context_patterns import ProjectStackVersion
 from smc.domain.errors import (
     BenchmarkAuthenticatedScoringSheetSubmissionPreconditionError,
@@ -283,6 +330,111 @@ def build_user_prompt_only_benchmark_run(
             UserPromptOnlyTraceSetStorageCoordinator(
                 SQLiteUserPromptOnlyTraceSetStore(benchmark_traces_path)
             ),
+        ),
+    )
+
+
+def build_contextual_benchmark_run(
+    root: Path,
+    baseline_identity: BenchmarkBaselineIdentity,
+    *,
+    manifest_path: Path | None = None,
+    plan_path: Path | None = None,
+    tokenizer_path: Path | None = None,
+    transport: ContextualBaselineRunnerTransport = send_with_urllib,
+) -> ContextualBaselineRunCoordinator:
+    """Compose one production B–D suite run from explicit local authorities."""
+
+    contextual = {
+        BenchmarkBaselineIdentity.AGENTS_MD,
+        BenchmarkBaselineIdentity.MANUALLY_SELECTED_FILES,
+        BenchmarkBaselineIdentity.SMC_CONTEXT_PACKET,
+    }
+    if baseline_identity not in contextual:
+        raise ValueError("contextual benchmark run requires baseline B, C, or D")
+    if baseline_identity is BenchmarkBaselineIdentity.AGENTS_MD and any(
+        value is not None for value in (manifest_path, plan_path, tokenizer_path)
+    ):
+        raise ValueError("agents_md accepts no manifest, plan, or tokenizer option")
+    if baseline_identity is BenchmarkBaselineIdentity.MANUALLY_SELECTED_FILES and (
+        manifest_path is None or plan_path is not None or tokenizer_path is not None
+    ):
+        raise ValueError("manually_selected_files requires only one manifest option")
+    if baseline_identity is BenchmarkBaselineIdentity.SMC_CONTEXT_PACKET and (
+        manifest_path is not None or plan_path is None or tokenizer_path is None
+    ):
+        raise ValueError("smc_context_packet requires only plan and tokenizer options")
+
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    benchmark_traces_path = config.storage.benchmark_traces_path
+    if not benchmark_traces_path.is_file():
+        raise BenchmarkRunPreconditionError(
+            "missing_benchmark_trace_database",
+            "run smc init to create and migrate the configured benchmark trace database",
+        )
+    repository = GitRepositoryMetadata().describe(config.project.root)
+    revision = repository.commit_sha or ""
+    input_preparer: ContextualBaselineInputPreparationPort
+    if baseline_identity is BenchmarkBaselineIdentity.AGENTS_MD:
+        input_preparer = AgentsMdBaselineInputProvider(
+            DeterministicAgentsMdBaselineInputPreparer(
+                FilesystemAgentsMdSource(config.project.root)
+            ),
+            revision,
+        )
+    elif baseline_identity is BenchmarkBaselineIdentity.MANUALLY_SELECTED_FILES:
+        assert manifest_path is not None
+        input_preparer = ManualFilesBaselineInputProvider(
+            DeterministicManualFilesBaselineInputPreparer(
+                FilesystemManualSelectedFileSource(config.project.root)
+            ),
+            ExplicitPathManualFileSelectionManifestLoader().load(manifest_path),
+            revision,
+        )
+    else:
+        assert plan_path is not None
+        assert tokenizer_path is not None
+        snapshot = SQLiteArtifactIndex(config.storage.path).load_latest_completed_scan(
+            repository.id
+        )
+        if snapshot is None:
+            raise BenchmarkRunPreconditionError(
+                "missing_repository_scan",
+                "run smc analyze for the current repository before the contextual benchmark",
+            )
+        knowledge_inventory = MarkdownKnowledgeSource(
+            project_root=config.project.root,
+            locations={
+                KnowledgeOrigin.COMPANY: config.knowledge.company,
+                KnowledgeOrigin.PROJECT: config.knowledge.project,
+                KnowledgeOrigin.STACK: config.knowledge.stack,
+            },
+        ).load()
+        pattern_inventory = YamlPatternSource(
+            project_root=config.project.root,
+            location=config.patterns,
+        ).load()
+        context_use_case = DeterministicContextJsonUseCase(
+            FilesystemRepositoryContextContentReader(config.project.root),
+            Utf8BytesRepositoryContextTokenEstimator(),
+            Qwen35ContextJsonTokenEstimator(tokenizer_path),
+        )
+        input_preparer = SmcContextBaselineInputProvider(
+            DeterministicSmcContextBaselineInputPreparer(context_use_case),
+            ExplicitPathSmcContextBaselinePlanLoader().load(plan_path),
+            repository,
+            snapshot,
+            knowledge_inventory,
+            pattern_inventory,
+        )
+
+    runner = OpenAiCompatibleContextualBaselineRunner(config.benchmark.runner, transport)
+    return ContextualBaselineRunCoordinator(
+        ContextualBaselineSuiteExecutionCoordinator(input_preparer, runner),
+        DeterministicContextualBaselineTraceSetBuilder(),
+        ContextualTraceSetStorageCoordinator(
+            SQLiteContextualTraceSetDocumentStore(benchmark_traces_path)
         ),
     )
 

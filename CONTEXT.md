@@ -129,6 +129,12 @@ closed exit code.
 _Avoid_: Run-ID generator, database initializer, retry loop, report
 generation
 
+**Contextual benchmark run command**:
+The additive CLI boundary that executes one complete suite under exactly one contextual
+baseline using its explicit local authority while leaving the user-prompt-only command
+unchanged.
+_Avoid_: Baseline switch on benchmark run, checkout manager, empirical comparison
+
 **Benchmark run precondition failure**:
 The closed fail-closed refusal, before any model work, of a benchmark run
 whose configured benchmark trace database file does not exist; the

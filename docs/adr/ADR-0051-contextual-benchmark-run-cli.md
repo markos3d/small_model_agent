@@ -71,7 +71,7 @@ output never contains a suite/manifest/plan/tokenizer/database/repository path, 
 prompt, model output, context, selected file, scan, adapter, host, or exception detail.
 
 The command returns existing success code 0, invalid-configuration code 2, general-failure
-code 1, or benchmark-run-failure code 14. No exit code is allocated. The current
+code 1, or benchmark-run-failure code 5. No exit code is allocated. The current
 `benchmark run` function, help, output fields (including its legacy suite path), bootstrap,
 tests, and `user_prompt_only` storage remain unchanged.
 

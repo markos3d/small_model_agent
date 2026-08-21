@@ -910,11 +910,11 @@ version 4, one immutable document table per contextual identity, and an applicat
 byte-document storage seam. That migration, diagnostics extension, fixed-table SQLite
 adapter, and storage coordinator are now implemented with exact-byte idempotency and typed
 decoded lookup evidence. Multi-baseline CLI/report ownership, the explicit SMC context
-production bootstrap wiring, and empirical model runs remain future Phase 5 work. ADR-0051
-allocates the additive path-free `benchmark run-contextual` B–D interface and its explicit
-manifest/plan/tokenizer ownership without changing `benchmark run`; implementation remains.
-No
-coding execution is authorized by local contract completeness alone.
+production bootstrap wiring, and empirical model runs remain future Phase 5 work. ADR-0051's
+additive path-free `benchmark run-contextual` B–D interface is now implemented with exact
+manifest/plan/tokenizer ownership, current-checkout continuity, complete trace persistence,
+and unchanged `benchmark run` behavior. No coding execution is authorized by local contract
+completeness alone.
 
 The `canonical_context_explanation` version 1 explainer now establishes the
 smallest closed, immutable structured explanation boundary over that exact

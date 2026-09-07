@@ -1,6 +1,6 @@
 """Application composition root."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from uuid import uuid4
 
@@ -28,6 +28,7 @@ from smc.adapters.filesystem.manual_file_selection_manifest_loader import (
 from smc.adapters.filesystem.manual_selected_file_source import (
     FilesystemManualSelectedFileSource,
 )
+from smc.adapters.filesystem.planning_source import IndexedPlanningSource
 from smc.adapters.filesystem.project_workspace import FilesystemProjectWorkspace
 from smc.adapters.filesystem.repository_context_content import (
     FilesystemRepositoryContextContentReader,
@@ -36,6 +37,7 @@ from smc.adapters.filesystem.repository_source import FilesystemSourceRepository
 from smc.adapters.filesystem.smc_context_baseline_plan_loader import (
     ExplicitPathSmcContextBaselinePlanLoader,
 )
+from smc.adapters.git.patch_workspace import GitPatchWorkspace
 from smc.adapters.git.repository_metadata import GitRepositoryMetadata
 from smc.adapters.knowledge.markdown_source import MarkdownKnowledgeSource
 from smc.adapters.parsers.java_parser import JavaSpringParser
@@ -53,6 +55,7 @@ from smc.adapters.persistence.sqlite_diagnostics import SQLiteDiagnosticProbe
 from smc.adapters.persistence.sqlite_human_scorer_provenance_store import (
     SQLiteHumanScorerProvenanceStore,
 )
+from smc.adapters.persistence.sqlite_runtime_sessions import SQLiteRuntimeSessions
 from smc.adapters.persistence.sqlite_user_prompt_only_completed_human_scoring_sheet_store import (
     SQLiteUserPromptOnlyCompletedHumanScoringSheetStore,
 )
@@ -65,6 +68,7 @@ from smc.adapters.qwen35_context_json_token_estimator import (
 from smc.adapters.repository_context_token_estimator import (
     Utf8BytesRepositoryContextTokenEstimator,
 )
+from smc.adapters.runners.mcp_read_tools import McpReadTool
 from smc.adapters.runners.openai_compatible_contextual_baseline_runner import (
     ContextualBaselineRunnerTransport,
     OpenAiCompatibleContextualBaselineRunner,
@@ -74,6 +78,9 @@ from smc.adapters.runners.openai_compatible_user_prompt_only_runner import (
     UserPromptOnlyRunnerTransport,
     send_with_urllib,
 )
+from smc.adapters.runners.scoring_models import VllmEmbeddings, VllmReranker
+from smc.adapters.runners.vllm_patch_model import VllmPatchModel
+from smc.adapters.runners.vllm_planning_model import VllmPlanningModel
 from smc.application.aggregate_contextual_human_scores import ContextualHumanScoreAggregator
 from smc.application.aggregate_user_prompt_only_human_scores import (
     UserPromptOnlyHumanScoreAggregator,
@@ -88,6 +95,7 @@ from smc.application.build_contextual_baseline_trace_set import (
 from smc.application.build_user_prompt_only_trace_set import (
     DeterministicUserPromptOnlyTraceSetBuilder,
 )
+from smc.application.compare_benchmark_metrics import BenchmarkMetricsComparer
 from smc.application.compare_cross_baseline_human_scores import (
     CrossBaselineHumanScoreComparator,
 )
@@ -103,6 +111,11 @@ from smc.application.contextual_human_scoring import (
     ContextualHumanScoringSheetIngestor,
     ContextualHumanScoringSheetProducer,
 )
+from smc.application.controlled_execution import (
+    ControlledExecution,
+    PatchFailure,
+    prepare_controlled_patch,
+)
 from smc.application.diagnose_project import DiagnoseProject
 from smc.application.execute_and_store_contextual_baseline_suite import (
     ContextualBaselineRunCoordinator,
@@ -113,6 +126,8 @@ from smc.application.execute_contextual_baseline_suite import (
 from smc.application.execute_user_prompt_only_suite import (
     UserPromptOnlySuiteExecutionCoordinator,
 )
+from smc.application.generate_controlled_patch import generate_controlled_patch
+from smc.application.hybrid_planning_search import HybridPlanningSearch
 from smc.application.ingest_user_prompt_only_human_scoring_sheet import (
     UserPromptOnlyHumanScoringSheetIngestor,
 )
@@ -122,6 +137,8 @@ from smc.application.initialize_human_scorer_registry import (
 from smc.application.initialize_project import InitializeProject
 from smc.application.list_knowledge import ListKnowledge
 from smc.application.list_patterns import ListPatterns
+from smc.application.plan_repository_task import ReadOnlyRepositoryPlanner
+from smc.application.planning_knowledge import planning_knowledge
 from smc.application.ports.contextual_baseline_input_preparation import (
     ContextualBaselineInputPreparationPort,
 )
@@ -135,6 +152,7 @@ from smc.application.prepare_manual_files_baseline_input import (
 from smc.application.prepare_smc_context_baseline_input import (
     DeterministicSmcContextBaselineInputPreparer,
 )
+from smc.application.produce_benchmark_metrics_report import BenchmarkMetricsReportProducer
 from smc.application.produce_contextual_human_scoring_report import (
     ContextualHumanScoringReportProducer,
 )
@@ -151,11 +169,13 @@ from smc.application.produce_user_prompt_only_human_scoring_sheet import (
     UserPromptOnlyHumanScoringSheetProducer,
 )
 from smc.application.propose_pattern import ProposePattern
+from smc.application.repository_tools import RepositoryTools
 from smc.application.respond_to_context_json_budget import ContextJsonBudgetResponseResult
 from smc.application.run_context_json_use_case import (
     DeterministicContextJsonUseCase,
     RunContextJsonUseCaseRequest,
 )
+from smc.application.runtime_sessions import RuntimeSession, save_planning_session
 from smc.application.store_contextual_human_scoring import (
     ContextualHumanScoringStorageCoordinator,
 )
@@ -182,10 +202,12 @@ from smc.application.submit_contextual_human_scoring_sheet import (
 from smc.application.submit_user_prompt_only_completed_human_scoring_sheet import (
     UserPromptOnlyCompletedHumanScoringSheetSubmissionCoordinator,
 )
+from smc.application.tool_governor import ToolGovernor
 from smc.application.validate_knowledge import ValidateKnowledge
 from smc.application.validate_patterns import ValidatePatterns
 from smc.domain.benchmark_retrieval_aggregation_set import BenchmarkBaselineIdentity
 from smc.domain.context_patterns import ProjectStackVersion
+from smc.domain.controlled_patch import ModelPatchProposal
 from smc.domain.errors import (
     BenchmarkAuthenticatedScoringSheetSubmissionPreconditionError,
     BenchmarkHumanScoreAggregationPreconditionError,
@@ -199,6 +221,7 @@ from smc.domain.errors import (
     PatternProposalRepositoryError,
 )
 from smc.domain.knowledge import KnowledgeOrigin
+from smc.domain.tool_policy import ToolPhase
 
 
 def build_initialize_project() -> InitializeProject:
@@ -670,6 +693,218 @@ def build_contextual_human_scorer_provenance_report(
     return ContextualHumanScoringStorageCoordinator(
         SQLiteContextualHumanScoringStore(benchmark_traces_path),
         ContextualHumanScoringSheetIngestor(trace_storage),
+    )
+
+
+def run_read_only_plan(
+    root: Path,
+    task: str,
+    maximum_tokens: int,
+    maximum_output: int,
+    *,
+    prepare_only: bool = False,
+    enable_thinking: bool = True,
+    evidence_rounds: int = 2,
+    repair_attempts: int | None = None,
+) -> dict[str, object]:
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    repository = GitRepositoryMetadata().describe(config.project.root)
+    snapshot = SQLiteArtifactIndex(config.storage.path).load_latest_completed_scan(repository.id)
+    if snapshot is None:
+        raise ValueError("run smc analyze before planning")
+    endpoint = config.benchmark.runner
+    planning = config.planning
+    knowledge = MarkdownKnowledgeSource(
+        project_root=config.project.root,
+        locations={
+            KnowledgeOrigin.COMPANY: config.knowledge.company,
+            KnowledgeOrigin.PROJECT: config.knowledge.project,
+            KnowledgeOrigin.STACK: config.knowledge.stack,
+        },
+    ).load()
+    patterns = YamlPatternSource(project_root=config.project.root, location=config.patterns).load()
+    embeddings = planning.embeddings if not prepare_only else None
+    reranker = planning.reranker if not prepare_only else None
+    planner = ReadOnlyRepositoryPlanner(
+        IndexedPlanningSource(config.project.root, snapshot.fingerprints),
+        VllmPlanningModel(
+            endpoint.base_url,
+            endpoint.served_model_id,
+            endpoint.request_timeout_ms / 1000,
+            enable_thinking=enable_thinking,
+        ),
+        snapshot.artifacts,
+        search=HybridPlanningSearch(
+            snapshot.artifacts,
+            snapshot.relationships,
+            embeddings=VllmEmbeddings(
+                embeddings.base_url,
+                embeddings.served_model_id,
+                embeddings.request_timeout_ms / 1000,
+            )
+            if embeddings
+            else None,
+            reranker=VllmReranker(
+                reranker.base_url, reranker.served_model_id, reranker.request_timeout_ms / 1000
+            )
+            if reranker
+            else None,
+        )
+        if planning.retrieval == "hybrid"
+        else None,
+        knowledge=planning_knowledge(
+            task,
+            knowledge,
+            patterns,
+            task_intents=planning.task_intents,
+            stack_versions=planning.stack_versions,
+            as_of=date.today(),
+        ),
+        tool_limits=planning.tool_limits,
+    )
+    result = planner.plan(
+        task,
+        maximum_tokens,
+        maximum_output,
+        prepare_only=prepare_only,
+        evidence_rounds=evidence_rounds,
+        repair_attempts=planning.repair_attempts if repair_attempts is None else repair_attempts,
+    )
+    result.update(
+        {
+            "repository_id": repository.id,
+            "scan_id": snapshot.scan.id,
+            "served_model": endpoint.served_model_id,
+            "enable_thinking": enable_thinking,
+        }
+    )
+    if planning.persist_sessions and not prepare_only:
+        result["session_id"] = save_planning_session(
+            SQLiteRuntimeSessions(config.project.root),
+            task,
+            result,
+        )
+    return result
+
+
+def build_runtime_sessions(root: Path) -> SQLiteRuntimeSessions:
+    config = YamlConfigLoader().load(root.resolve(strict=True) / ".smc/config.yaml")
+    return SQLiteRuntimeSessions(config.project.root)
+
+
+def build_controlled_execution(root: Path) -> ControlledExecution:
+    config = YamlConfigLoader().load(root.resolve(strict=True) / ".smc/config.yaml")
+    return ControlledExecution(
+        GitPatchWorkspace(config.project.root, config.execution),
+        SQLiteRuntimeSessions(config.project.root),
+        enabled=config.execution.enabled,
+    )
+
+
+def prepare_execution(
+    root: Path,
+    task: str,
+    paths: tuple[str, ...],
+    *,
+    proposal_path: Path | None = None,
+    maximum_tokens: int = 32768,
+    maximum_output: int = 8192,
+) -> RuntimeSession:
+    config = YamlConfigLoader().load(root.resolve(strict=True) / ".smc/config.yaml")
+    workspace = GitPatchWorkspace(config.project.root, config.execution)
+    if not 1 <= len(paths) <= 8 or len(set(path.casefold() for path in paths)) != len(paths):
+        raise PatchFailure("invalid_patch_scope")
+    with workspace.exclusive():
+        workspace.identity()
+        if GitRepositoryMetadata.working_tree_is_clean(config.project.root) is not True:
+            raise PatchFailure("clean_worktree_required")
+        originals = {path: workspace.read(path) for path in paths}
+    if proposal_path is not None:
+        with proposal_path.open("rb") as stream:
+            data = stream.read(8_000_001)
+        if len(data) > 8_000_000:
+            raise PatchFailure("patch_proposal_too_large")
+        proposal = ModelPatchProposal.model_validate_json(data)
+        patch = prepare_controlled_patch(workspace, task, originals, proposal)
+        generation: dict[str, object] = {"kind": "imported"}
+    else:
+        source = IndexedPlanningSource(config.project.root, ())
+        instructions = source.instructions(paths)
+        endpoint = config.benchmark.runner
+        patch, generation = generate_controlled_patch(
+            workspace,
+            VllmPatchModel(
+                endpoint.base_url, endpoint.served_model_id, endpoint.request_timeout_ms / 1000
+            ),
+            task,
+            originals,
+            instructions,
+            maximum_tokens=maximum_tokens,
+            maximum_output=maximum_output,
+        )
+        if source.instructions(paths) != instructions:
+            raise PatchFailure("project_instructions_changed")
+        generation["served_model"] = endpoint.served_model_id
+        generation["schema_constraints"] = "string_lengths_validated_locally"
+    return ControlledExecution(
+        workspace,
+        SQLiteRuntimeSessions(config.project.root),
+        enabled=config.execution.enabled,
+    ).prepare(patch, generation=generation)
+
+
+def build_runtime_tools(root: Path, phase: ToolPhase) -> ToolGovernor:
+    config = YamlConfigLoader().load(root.resolve(strict=True) / ".smc/config.yaml")
+    repository = GitRepositoryMetadata().describe(config.project.root)
+    snapshot = SQLiteArtifactIndex(config.storage.path).load_latest_completed_scan(repository.id)
+    if snapshot is None:
+        raise ValueError("scan_required")
+    knowledge = MarkdownKnowledgeSource(
+        project_root=config.project.root,
+        locations={
+            KnowledgeOrigin.COMPANY: config.knowledge.company,
+            KnowledgeOrigin.PROJECT: config.knowledge.project,
+            KnowledgeOrigin.STACK: config.knowledge.stack,
+        },
+    ).load()
+    patterns = YamlPatternSource(project_root=config.project.root, location=config.patterns).load()
+    tools = RepositoryTools(
+        IndexedPlanningSource(config.project.root, snapshot.fingerprints),
+        snapshot.artifacts,
+        snapshot.relationships,
+        knowledge,
+        patterns,
+    )
+    external = tuple(
+        McpReadTool(
+            item.endpoint, item.remote_name, timeout_seconds=item.timeout_seconds
+        ).definition(item.local_name)
+        for item in config.planning.mcp_read_tools
+    )
+    return ToolGovernor(
+        (*tools.definitions(), *external), phase=phase, limits=config.planning.tool_limits
+    )
+
+
+def build_benchmark_metrics_comparison(root: Path) -> BenchmarkMetricsComparer:
+    return BenchmarkMetricsComparer(build_benchmark_metrics_report(root))
+
+
+def build_benchmark_metrics_report(root: Path) -> BenchmarkMetricsReportProducer:
+    """Compose read-only automated metrics without opening a model connection."""
+
+    requested_root = root.resolve(strict=True)
+    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
+    database = config.storage.benchmark_traces_path
+    if not database.is_file():
+        raise BenchmarkHumanScoringReportPreconditionError(
+            "missing_benchmark_trace_database",
+            "run smc init to create and migrate the configured benchmark trace database",
+        )
+    return BenchmarkMetricsReportProducer(
+        UserPromptOnlyTraceSetStorageCoordinator(SQLiteUserPromptOnlyTraceSetStore(database)),
+        ContextualTraceSetStorageCoordinator(SQLiteContextualTraceSetDocumentStore(database)),
     )
 
 

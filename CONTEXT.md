@@ -283,7 +283,8 @@ _Avoid_: Phase 5 completion, benchmark success, model-quality proof
 
 **Phase 5 empirical completion gate**:
 The evidence checkpoint requiring comparable real-work results from all four documented
-baselines before SMC may claim Phase 5 value or proceed toward coding execution.
+baselines before SMC may claim Phase 5 value or general readiness for autonomous coding.
+Experimental disabled-by-default execution development is permitted by ADR-0054.
 _Avoid_: Local test gate, contract completeness, single-baseline readiness
 
 **Static AGENTS.md baseline input**:
@@ -305,3 +306,19 @@ _Avoid_: Stored context packet, re-rendered JSON, user-prompt-only compatibility
 The canonical caller-owned document that binds every suite task to the explicit inputs
 needed to reproduce its SMC context baseline without consulting expected evidence.
 _Avoid_: Runtime configuration, stored context packet, inferred context parameters
+
+**Controlled patch**:
+A bounded proposal over operator-selected existing Git files, bound to repository identity,
+HEAD, exact original and replacement contents, and host-computed digests.
+_Avoid_: Approved change, arbitrary shell command, generated benchmark evidence
+
+**Patch recovery journal**:
+A retained runtime session containing the exact bytes and state needed to restore a
+controlled patch after partial application or verification failure. Active recovery
+evidence is exempt from normal session expiry.
+_Avoid_: Git commit, temporary diff, canonical benchmark trace
+
+**Patch finalization**:
+The explicit acceptance of an applied patch that releases recovery retention without
+creating a Git commit or establishing semantic correctness.
+_Avoid_: Automatic approval, verified model quality, rollback

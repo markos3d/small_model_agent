@@ -1,11 +1,14 @@
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from smc.adapters.runners.openai_compatible_user_prompt_only_runner import (
     OpenAiCompatibleRunnerEndpointConfiguration,
 )
+from smc.domain.context_patterns import ProjectStackVersion
+from smc.domain.tool_policy import ToolLimits
 
 DEFAULT_BENCHMARK_RUNNER_ENDPOINT = OpenAiCompatibleRunnerEndpointConfiguration(
     base_url="http://localhost:8000",
@@ -46,6 +49,61 @@ class BenchmarkConfig(StrictModel):
     human_scorer_authentication_registry_path: Path = Path(".smc/human-scorer-authentication.json")
 
 
+class McpReadToolConfig(StrictModel):
+    local_name: str = Field(pattern=r"^mcp_[a-z][a-z0-9_]{0,60}$")
+    remote_name: str = Field(min_length=1, max_length=100)
+    endpoint: str
+    read_only: Literal[True]
+    timeout_seconds: int = Field(default=30, ge=1, le=180, strict=True)
+
+    @field_validator("endpoint")
+    @classmethod
+    def validate_endpoint(cls, value: str) -> str:
+        url = urlsplit(value)
+        if url.scheme not in ("http", "https") or not url.hostname or url.username or url.password:
+            raise ValueError("MCP endpoint requires HTTP(S) without embedded credentials")
+        if url.query or url.fragment:
+            raise ValueError("MCP endpoint cannot contain query parameters or fragments")
+        return value
+
+
+class PlanningConfig(StrictModel):
+    retrieval: Literal["lexical", "hybrid"] = "hybrid"
+    embeddings: OpenAiCompatibleRunnerEndpointConfiguration | None = None
+    reranker: OpenAiCompatibleRunnerEndpointConfiguration | None = None
+    task_intents: tuple[str, ...] = ()
+    stack_versions: tuple[ProjectStackVersion, ...] = ()
+    repair_attempts: int = Field(default=0, ge=0, le=1, strict=True)
+    persist_sessions: bool = True
+    tool_limits: ToolLimits = ToolLimits()
+    mcp_read_tools: tuple[McpReadToolConfig, ...] = ()
+
+
+class ExecutionConfig(StrictModel):
+    enabled: bool = Field(default=False, strict=True)
+    test_commands: dict[str, tuple[str, ...]] = Field(default_factory=dict, max_length=8)
+    test_timeout_seconds: int = Field(default=120, ge=1, le=600, strict=True)
+    test_output_bytes: int = Field(default=65536, ge=1024, le=262144, strict=True)
+
+    @field_validator("test_commands")
+    @classmethod
+    def validate_commands(cls, value: dict[str, tuple[str, ...]]) -> dict[str, tuple[str, ...]]:
+        for name, argv in value.items():
+            if (
+                not name
+                or len(name) > 100
+                or not argv
+                or len(argv) > 64
+                or any(
+                    not argument or "\x00" in argument or len(argument) > 4096 for argument in argv
+                )
+            ):
+                raise ValueError("invalid_test_command")
+            if argv[0].lower().endswith((".cmd", ".bat")):
+                raise ValueError("test_command_requires_executable")
+        return value
+
+
 class SmcConfig(StrictModel):
     schema_version: Literal[1] = 1
     project: ProjectConfig = ProjectConfig()
@@ -54,3 +112,5 @@ class SmcConfig(StrictModel):
     knowledge: KnowledgeConfig = KnowledgeConfig()
     patterns: Path = Path("patterns")
     benchmark: BenchmarkConfig = BenchmarkConfig()
+    planning: PlanningConfig = PlanningConfig()
+    execution: ExecutionConfig = ExecutionConfig()

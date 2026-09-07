@@ -106,6 +106,7 @@ class YamlConfigLoader:
                 "stack": "knowledge/stack",
             },
             "patterns": "patterns",
+            "execution": {"enabled": False, "test_commands": {}},
             "benchmark": {
                 "runner": {
                     "base_url": "http://localhost:8000",

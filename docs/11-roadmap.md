@@ -1907,6 +1907,14 @@ now complete:
 
 Local Phase 5 report, aggregation, and comparison ownership now covers all four baselines.
 Existing version 1 `user_prompt_only` evidence remains closed and unchanged throughout.
+Automated measurement reporting is now also available through `benchmark report-metrics`
+and `benchmark compare-metrics`: stored runtime observations, context bytes, separately
+identified SMC token estimates, and available exact retrieval ratios are projected without
+model calls or human-score dependencies. Comparison checks the complete suite and reports
+unavailable measurements explicitly. The document canonicalization utility and
+[`first benchmark guide`](14-first-benchmark.md) support preparing the experiment locally.
+These additions do not measure human correction time or irrelevant-context reduction,
+and do not evaluate or open the empirical gate.
 The remaining Phase 5 gate is empirical execution under explicit model/network authority
 and the already documented real-work inputs; this work does not grant that authority.
 
@@ -1933,9 +1941,28 @@ smc benchmark report
 
 Decision gate:
 
-Do not implement coding execution unless Phase 5 demonstrates value.
+Do not claim empirical value or enable autonomous coding by default unless Phase 5
+demonstrates value. [ADR-0054](adr/ADR-0054-experimental-controlled-execution.md), following
+the user's request to continue implementation, permits experimental execution development
+before that acceptance. Source application remains disabled by default and requires an
+explicit command.
 
 ## Phase 6 — LLM integration
+
+An initial additive read-only `smc plan` path is implemented: fingerprint-checked source
+excerpts, symbol-grounded lexical selection, root and ancestor-directory instructions
+scoped to selected source paths, live Qwen chat
+tokenization, bounded generation, explicit failures, offline preparation, and durable UTF-8
+output. It is independent of canonical benchmark lineages and introduces no coding
+execution. Structured answer-schema and exact source-citation validation are implemented,
+with at most one missing-evidence follow-up, per-round evidence and token accounting,
+and an explicit one-round CLI option. Live planning now integrates applicable knowledge,
+approved-pattern selection, scoped referenced instructions, hybrid lexical/graph retrieval
+with optional semantic/reranker services, a single opt-in answer repair, and durable runtime
+sessions. vLLM receives a structured output schema; prose nonblank checks remain local to
+avoid constrained-decoder substring-regex incompatibility. The empirical Phase 5 gate
+remains open. See
+[the planning guide](15-read-only-planning.md).
 
 Deliverables:
 
@@ -1959,6 +1986,13 @@ Exit criteria:
 
 ## Phase 7 — Tool Governor
 
+The task-local registry, phase visibility, call/failure/time/output limits, identical and
+alternating loop detection, and bounded repository tools are implemented. Planning source
+search passes through the governor. Additional tools are callable through `smc tools`, and
+operator-bound MCP read tools use pinned HTTP JSON transport. The planner does not expose
+an unrestricted model tool loop. See [remaining implementation](16-remaining-implementation.md)
+for the implemented scope and external dependencies.
+
 Deliverables:
 
 - tool registry
@@ -1976,6 +2010,13 @@ Exit criteria:
 
 ## Phase 8 — Controlled execution
 
+An experimental implementation now generates a bounded patch over explicitly selected
+tracked files, stores a diff and exact recovery evidence, and offers separate apply,
+rollback and finalization commands. Application is disabled by default. Configured test
+argv have time/output limits and failure triggers guarded rollback. Sessions with pending
+recovery cannot expire. No commits are automatic. The empirical gate remains unmet;
+see [controlled execution](18-controlled-execution.md) for exact scope and limitations.
+
 Deliverables:
 
 - patch generation
@@ -1990,6 +2031,9 @@ Commands:
 ```bash
 smc execute "task"
 smc review <session-id>
+smc patches apply <session-id>
+smc patches rollback <session-id>
+smc patches finalize <session-id>
 ```
 
 Exit criteria:

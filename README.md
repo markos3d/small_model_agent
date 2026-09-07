@@ -41,7 +41,37 @@ SMC attempts to make model behavior more reliable by controlling those inputs.
 
 ## Project status
 
-This repository currently contains the architecture and MVP implementation plan.
+The read-only repository/context runtime and four-baseline benchmark infrastructure are
+implemented. Phase 5 empirical validation is still open; model-serving infrastructure and
+real-work benchmark data are not included. See the [first benchmark guide](docs/14-first-benchmark.md)
+for document preparation, execution, automated measurements, and remaining evaluation work.
+
+`smc benchmark report-metrics` reports runtime, context-size, and retrieval measurements
+from stored runs for all four baselines. `smc benchmark compare-metrics` compares two runs
+over the same complete suite, with exact differences and explicit missing measurements.
+Both commands work without a model connection or completed human-scoring sheets.
+
+`smc plan "task" --project PATH` now gathers indexed production-source excerpts and asks
+the configured local model for a read-only proposal. Qwen3.8 planning uses the server's
+own chat tokenizer. `--prepare-only` works offline, and `--output FILE` saves a new UTF-8
+artifact. See [read-only planning](docs/15-read-only-planning.md) for the initial retrieval
+scope, configuration, token budgets and limitations. This does not open coding execution
+or change canonical benchmark evidence.
+
+Planning validates structured proposals and checks citations against the exact supplied
+source lines. It can gather missing source evidence for one bounded follow-up; use
+`--evidence-rounds 1` for a single model call. JSON results preserve each round and reject
+invalid answers as incomplete. Citation validity does not prove a model's conclusions.
+
+Live planning also integrates indexed graph evidence, optional embedding/reranker services,
+scoped knowledge and instructions, a bounded opt-in repair, and task-local tool governance.
+`smc sessions list`, `smc review <session-id>` and `smc sessions clean` manage retained
+planning results. Experimental `smc execute "task" --allow-path FILE` now prepares a patch
+preview; separate `smc patches apply`, `rollback` and `finalize` commands manage application
+and recovery. Source application is disabled by default. See
+[controlled execution](docs/18-controlled-execution.md) and
+[remaining implementation](docs/16-remaining-implementation.md) for the supported scope
+and the still-open empirical benchmark.
 
 Start with:
 

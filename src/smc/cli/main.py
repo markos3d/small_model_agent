@@ -10,6 +10,7 @@ from smc.application.execute_and_store_contextual_baseline_suite import (
     ContextualBaselineRunResult,
 )
 from smc.application.execute_user_prompt_only_suite import UserPromptOnlySuiteExecutionResult
+from smc.application.plan_repository_task import PlanningFailure
 from smc.application.propose_pattern import ProposePatternRequest
 from smc.application.store_contextual_human_scoring import (
     GetContextualCompletedHumanScoringSheetRequest,
@@ -17,6 +18,8 @@ from smc.application.store_contextual_human_scoring import (
 from smc.bootstrap import (
     build_analyze_repository,
     build_authenticated_human_scoring_sheet_submission,
+    build_benchmark_metrics_comparison,
+    build_benchmark_metrics_report,
     build_benchmark_suite_json_loader,
     build_completed_human_scoring_sheet_json_loader,
     build_contextual_authenticated_human_scoring_sheet_submission,
@@ -45,9 +48,14 @@ from smc.bootstrap import (
     build_validate_knowledge,
     build_validate_patterns,
     run_context_json_use_case,
+    run_read_only_plan,
 )
 from smc.cli.errors import ExitCode
+from smc.cli.execution import execute_task, patches_app
 from smc.cli.output import OutputFormat, OutputWriter
+from smc.cli.runtime import review_session, sessions_app, tools_app
+from smc.domain.benchmark_metrics_comparison import BenchmarkMetricsComparisonFailure
+from smc.domain.benchmark_metrics_report import BenchmarkMetricsReportFailure
 from smc.domain.benchmark_retrieval_aggregation_set import BenchmarkBaselineIdentity
 from smc.domain.benchmark_suite_json_decoding import BenchmarkSuiteJsonDecodingFailure
 from smc.domain.benchmark_suite_json_loading import (
@@ -169,6 +177,11 @@ benchmark_app = typer.Typer(help="Run benchmark suites.", no_args_is_help=True)
 app.add_typer(knowledge_app, name="knowledge")
 app.add_typer(patterns_app, name="patterns")
 app.add_typer(benchmark_app, name="benchmark")
+app.add_typer(sessions_app, name="sessions")
+app.add_typer(tools_app, name="tools")
+app.add_typer(patches_app, name="patches")
+app.command("execute")(execute_task)
+app.command("review")(review_session)
 
 
 def _version_callback(value: bool) -> None:
@@ -369,6 +382,140 @@ def analyze_command(
         for item in result.skipped_sources
     )
     writer.write(payload, "\n".join(lines))
+
+
+@app.command("plan")
+def plan_command(
+    context: typer.Context,
+    task: Annotated[
+        str, typer.Argument(help="Read-only repository investigation or planning task.")
+    ],
+    project: Annotated[Path, typer.Option("--project")] = Path("."),
+    maximum_tokens: Annotated[int, typer.Option("--maximum-tokens", min=2)] = 32768,
+    maximum_output: Annotated[int, typer.Option("--maximum-output", min=1)] = 8192,
+    evidence_rounds: Annotated[
+        int,
+        typer.Option(
+            "--evidence-rounds",
+            min=1,
+            max=2,
+            help="Maximum model rounds, including one optional missing-evidence follow-up.",
+        ),
+    ] = 2,
+    repair_attempts: Annotated[
+        int | None,
+        typer.Option(
+            "--repair-attempts",
+            min=0,
+            max=1,
+            help="Maximum answer repairs; defaults to project configuration.",
+        ),
+    ] = None,
+    thinking: Annotated[
+        bool,
+        typer.Option(
+            "--thinking/--no-thinking", help="Enable or disable the served model's thinking mode."
+        ),
+    ] = True,
+    prepare_only: Annotated[
+        bool,
+        typer.Option("--prepare-only", help="Prepare source context without contacting the model."),
+    ] = False,
+    output: Annotated[
+        Path | None,
+        typer.Option("--output", help="Write the complete result to a new UTF-8 JSON file."),
+    ] = None,
+    output_format: Annotated[OutputFormat, typer.Option("--format")] = OutputFormat.HUMAN,
+) -> None:
+    """Gather indexed source evidence and ask the configured local model for a read-only plan."""
+    writer = OutputWriter(output_format)
+    if output is not None and (output.exists() or output.is_symlink()):
+        writer.write(
+            {"command": "plan", "status": "failed", "reason": "output_exists"},
+            "Output already exists; choose a new filename.",
+        )
+        raise typer.Exit(code=2)
+    try:
+        result = run_read_only_plan(
+            project,
+            task,
+            maximum_tokens,
+            maximum_output,
+            prepare_only=prepare_only,
+            enable_thinking=thinking,
+            evidence_rounds=evidence_rounds,
+            repair_attempts=repair_attempts,
+        )
+    except PlanningFailure as error:
+        actions = {
+            "invalid_request": "Provide a task; reserve fewer output tokens than the window.",
+            "no_source_evidence": "Include code identifiers and check the repository scan.",
+            "context_budget_exceeded": "Increase the context budget or reduce the output reserve.",
+            "server_unavailable": "Check the Qwen server address, process and network/VPN.",
+            "invalid_server_response": "Check vLLM tokenization and chat-completion support.",
+            "source_changed": "Run smc analyze again; indexed source content has changed.",
+            "source_unavailable": "Check source access, UTF-8 encoding and path boundaries.",
+            "retrieval_failed": "Check retrieval service configuration and tool-call limits.",
+        }
+        writer.write(
+            {
+                "command": "plan",
+                "status": "failed",
+                "reason": error.reason,
+                "corrective_action": actions[error.reason],
+            },
+            actions[error.reason],
+        )
+        raise typer.Exit(code=1) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": "plan", "status": "failed", "reason": "planning_failed"},
+            "Planning failed. Check the scan, configured server and token budget; "
+            "use --debug for local diagnostics.",
+        )
+        raise typer.Exit(code=1) from None
+    status = "prepared" if prepare_only else "completed" if result["complete"] else "incomplete"
+    payload = {"command": "plan", "status": status, "plan": result}
+    if output is not None:
+        import json
+
+        try:
+            with output.open("x", encoding="utf-8", newline="\n") as destination:
+                destination.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+        except OSError:
+            writer.write(
+                {**payload, "output_error": "output_unavailable"},
+                "The result could not be saved. The JSON output retains the result.",
+                literal=True,
+            )
+            raise typer.Exit(code=1) from None
+    selected_evidence = result["selected_evidence"]
+    assert isinstance(selected_evidence, list)
+    message = (
+        f"Prepared {len(selected_evidence)} source files. "
+        "Model not contacted; token budget not yet checked."
+        if prepare_only
+        else str(result["answer"])
+        + ("\n[This plan is incomplete.]" if not result["complete"] else "")
+    )
+    if not prepare_only and result.get("incomplete_reason") == "answer_validation_failed":
+        message = (
+            "The model answer failed schema or source-citation validation. "
+            "Inspect raw_answer and answer_validation in the JSON result; "
+            "no validated plan is available."
+        )
+    if not prepare_only and result.get("incomplete_reason") == "output_truncated":
+        message = "The model answer reached the output limit; this plan is incomplete."
+    if not prepare_only and result.get("incomplete_reason") == "generation_budget_exhausted":
+        message = (
+            "Qwen exhausted the output budget before producing a final answer. "
+            "Increase --maximum-output and the total window, or use --no-thinking."
+        )
+    writer.write(payload, message, literal=True)
+    if not prepare_only and not result["complete"]:
+        raise typer.Exit(code=1)
 
 
 @app.command("context")
@@ -1794,6 +1941,162 @@ def benchmark_report_cross_baseline_human_score_comparison_command(
         f"Cross-baseline comparison report failed [{contract}/{outcome}/{reason}].",
     )
     raise typer.Exit(code=int(ExitCode.BENCHMARK_HUMAN_SCORE_COMPARISON_REPORT_FAILURE))
+
+
+@benchmark_app.command("compare-metrics")
+def benchmark_compare_metrics_command(
+    context: typer.Context,
+    reference_baseline: Annotated[BenchmarkBaselineIdentity, typer.Option("--reference-baseline")],
+    reference_run_id: Annotated[str, typer.Option("--reference-run-id")],
+    candidate_baseline: Annotated[BenchmarkBaselineIdentity, typer.Option("--candidate-baseline")],
+    candidate_run_id: Annotated[str, typer.Option("--candidate-run-id")],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat, typer.Option("--format", help="Output format.")
+    ] = OutputFormat.HUMAN,
+) -> None:
+    """Compare exact automated measurements over the same complete benchmark suite."""
+
+    writer = OutputWriter(output_format)
+    command = "benchmark compare-metrics"
+    try:
+        result = build_benchmark_metrics_comparison(path).compare(
+            reference_baseline, reference_run_id, candidate_baseline, candidate_run_id
+        )
+    except ConfigurationError:
+        writer.write(
+            {"command": command, "status": "failed", "reason": "invalid_configuration"},
+            "Benchmark metrics comparison failed: invalid_configuration",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except BenchmarkHumanScoringReportPreconditionError as error:
+        writer.write(
+            {"command": command, "status": "failed", "reason": error.code},
+            f"Benchmark metrics comparison failed: {error.code}",
+        )
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_METRICS_REPORT_FAILURE)) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "unexpected_failure"},
+            "Benchmark metrics comparison failed: unexpected_failure",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+    if isinstance(result, BenchmarkMetricsComparisonFailure):
+        writer.write(
+            {"command": command, "status": "failed", **result.model_dump(mode="json")},
+            f"Benchmark metrics comparison failed: {result.reason}",
+        )
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_METRICS_REPORT_FAILURE))
+    lines = [
+        "Benchmark measurement comparison (candidate minus reference)",
+        f"Reference: {result.reference.baseline_identity.value}/{result.reference.run_id}",
+        f"Candidate: {result.candidate.baseline_identity.value}/{result.candidate.run_id}",
+        f"Additional context UTF-8 bytes: {result.additional_context_utf8_bytes}",
+    ]
+    payload = result.model_dump(mode="json")
+    for name in (
+        "elapsed_time_ms",
+        "prompt_tokens",
+        "generated_tokens",
+        "total_tokens",
+        "context_estimated_tokens",
+    ):
+        difference = payload[name]
+        value = difference["candidate_minus_reference"]
+        lines.append(f"{name}: {value if value is not None else difference['unavailable_reason']}")
+    for name in (
+        "selected_file_precision",
+        "required_artifact_recall",
+        "forbidden_artifact_inclusion",
+        "required_knowledge_inclusion",
+        "approved_pattern_inclusion",
+    ):
+        ratio = payload[name]
+        value = (
+            f"{ratio['numerator']}/{ratio['denominator']}"
+            if ratio["numerator"] is not None
+            else ratio["unavailable_reason"]
+        )
+        lines.append(f"{name}: {value}")
+    writer.write(
+        {"command": command, "status": "compared", "comparison": payload}, "\n".join(lines)
+    )
+
+
+@benchmark_app.command("report-metrics")
+def benchmark_report_metrics_command(
+    context: typer.Context,
+    baseline: Annotated[BenchmarkBaselineIdentity, typer.Option("--baseline")],
+    run_id: Annotated[str, typer.Option("--run-id")],
+    path: Annotated[Path, typer.Argument(help="Repository root.")] = Path("."),
+    output_format: Annotated[
+        OutputFormat, typer.Option("--format", help="Output format.")
+    ] = OutputFormat.HUMAN,
+) -> None:
+    """Report stored runtime, context-size, and retrieval measurements for any baseline."""
+
+    writer = OutputWriter(output_format)
+    command = "benchmark report-metrics"
+    try:
+        result = build_benchmark_metrics_report(path).produce(baseline, run_id)
+    except ConfigurationError:
+        writer.write(
+            {"command": command, "status": "failed", "reason": "invalid_configuration"},
+            "Benchmark metrics report failed: invalid_configuration",
+        )
+        raise typer.Exit(code=int(ExitCode.INVALID_CONFIGURATION)) from None
+    except BenchmarkHumanScoringReportPreconditionError as error:
+        writer.write(
+            {"command": command, "status": "failed", "reason": error.code},
+            f"Benchmark metrics report failed: {error.code}",
+        )
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_METRICS_REPORT_FAILURE)) from None
+    except Exception:
+        if context.obj and context.obj.get("debug"):
+            raise
+        writer.write(
+            {"command": command, "status": "failed", "reason": "unexpected_failure"},
+            "Benchmark metrics report failed: unexpected_failure",
+        )
+        raise typer.Exit(code=int(ExitCode.GENERAL_FAILURE)) from None
+    if isinstance(result, BenchmarkMetricsReportFailure):
+        writer.write(
+            {"command": command, "status": "failed", "reason": result.reason},
+            f"Benchmark metrics report failed: {result.reason}",
+        )
+        raise typer.Exit(code=int(ExitCode.BENCHMARK_METRICS_REPORT_FAILURE))
+    summary = result.summary
+    lines = [
+        "Benchmark measurements",
+        f"Baseline: {result.baseline_identity.value}",
+        f"Run: {result.run_id}",
+        f"Suite: {result.suite_id}",
+        f"Tasks: {summary.task_count}; succeeded: {summary.succeeded_task_count}; "
+        f"failed: {summary.failed_task_count}",
+        f"Additional context UTF-8 bytes: {summary.additional_context_utf8_bytes}",
+    ]
+    for label, measurement in (
+        ("Elapsed milliseconds", summary.elapsed_time_ms),
+        ("API prompt tokens", summary.prompt_tokens),
+        ("API generated tokens", summary.generated_tokens),
+        ("API total tokens", summary.total_tokens),
+        ("Estimated context tokens", summary.context_estimated_tokens),
+    ):
+        value = str(measurement.total) if measurement.total is not None else "unavailable"
+        lines.append(
+            f"{label}: {value} ({measurement.observed_task_count}/{summary.task_count} tasks)"
+        )
+    if summary.retrieval is None:
+        lines.append("Retrieval measurements: unavailable (unstructured instruction input)")
+    else:
+        for name, ratio in summary.retrieval.model_dump().items():
+            lines.append(f"{name}: {ratio['numerator_count']}/{ratio['denominator_count']}")
+    writer.write(
+        {"command": command, "status": "reported", "report": result.model_dump(mode="json")},
+        "\n".join(lines),
+    )
 
 
 @benchmark_app.command("compare-human-scores")

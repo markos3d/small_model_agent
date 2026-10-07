@@ -428,6 +428,27 @@ def test_model_budget_and_truncation_fail_closed(repository, model, reason):
     assert (repository / "first.py").read_bytes() == b"value = 1\r\n"
 
 
+def test_truncated_patch_reports_budget_without_exposing_source(repository):
+    workspace = GitPatchWorkspace(repository)
+    with pytest.raises(PatchFailure) as failure:
+        generate_controlled_patch(
+            workspace,
+            Model(finish="length"),
+            "Update the value",
+            {"first.py": workspace.read("first.py")},
+            "",
+            maximum_tokens=1000,
+            maximum_output=100,
+        )
+    message = str(failure.value)
+    assert "incomplete_patch_proposal" in message
+    assert "finish_reason=length" in message
+    assert "generated_tokens=50" in message
+    assert "maximum_output=100" in message
+    assert "value =" not in message
+    assert (repository / "first.py").read_bytes() == b"value = 1\r\n"
+
+
 def test_cli_offline_preview_explicit_apply_review_and_rollback(repository):
     proposal = repository / ".smc/proposal.json"
     proposal.write_text(

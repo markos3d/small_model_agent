@@ -7,6 +7,12 @@ from smc.application.plan_repository_task import PlanningAnswer
 
 
 class VllmPatchModel(VllmPlanningModel):
+    def __init__(
+        self, base_url: str, model: str, timeout_seconds: float, enable_thinking: bool = False
+    ) -> None:
+        # Whole-file proposals need output space; reasoning can exhaust it before any JSON.
+        super().__init__(base_url, model, timeout_seconds, enable_thinking)
+
     def structured_answer(
         self,
         messages: list[dict[str, str]],

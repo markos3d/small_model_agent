@@ -147,3 +147,24 @@ def test_patch_transport_keeps_shape_but_validates_string_lengths_locally(monkey
     invalid["files"][0]["content"] = "x" * 200001
     with pytest.raises(ValueError):
         ModelPatchProposal.model_validate(invalid)
+
+
+def test_patch_default_reserves_output_for_content_in_both_requests(monkeypatch):
+    model = VllmPatchModel("http://localhost:8080", "model", 10)
+    calls = []
+
+    def post(path, body):
+        calls.append(body)
+        if path == "/tokenize":
+            return {"count": 20, "max_model_len": 1000}
+        return {
+            "model": "model",
+            "choices": [{"message": {"content": "{}"}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 20, "completion_tokens": 2, "total_tokens": 22},
+        }
+
+    monkeypatch.setattr(model, "_post", post)
+    assert model.count([]) == (20, 1000)
+    model.structured_answer([], 100, "controlled_patch_proposal_v1", {})
+    assert len(calls) == 2
+    assert all(body["chat_template_kwargs"] == {"enable_thinking": False} for body in calls)

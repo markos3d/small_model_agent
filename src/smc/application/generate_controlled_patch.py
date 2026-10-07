@@ -81,7 +81,11 @@ def generate_controlled_patch(
         ModelPatchProposal.model_json_schema(),
     )
     if answer.finish_reason != "stop":
-        raise PatchFailure("incomplete_patch_proposal")
+        raise PatchFailure(
+            "incomplete_patch_proposal: "
+            f"finish_reason={answer.finish_reason}, "
+            f"generated_tokens={answer.generated_tokens}, maximum_output={maximum_output}"
+        )
     try:
         proposal = ModelPatchProposal.model_validate_json(answer.text)
     except ValidationError as error:

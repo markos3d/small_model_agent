@@ -221,3 +221,49 @@ def _create_symlink_or_skip(link: Path, target: Path) -> None:
         os.symlink(target, link, target_is_directory=target.is_dir())
     except (NotImplementedError, OSError) as exc:
         pytest.skip(f"symlinks are unavailable in this environment: {exc}")
+
+
+@pytest.mark.skipif(os.name != "nt", reason="junctions are Windows-specific")
+@pytest.mark.parametrize("enabled", [False, True])
+def test_internal_junction_obeys_link_policy(tmp_path: Path, enabled: bool) -> None:
+    import _winapi
+
+    target = tmp_path / "src"
+    _write(target / "source.ts")
+    link = tmp_path / "alias"
+    _winapi.CreateJunction(str(target), str(link))
+    try:
+        result = FilesystemSourceRepository(tmp_path, allow_internal_symlinks=enabled).scan()
+
+        expected = ["alias/source.ts", "src/source.ts"] if enabled else ["src/source.ts"]
+        assert [document.relative_path for document in result.documents] == expected
+        if not enabled:
+            assert result.skipped[0].relative_path == "alias"
+            assert result.skipped[0].reason is SourceSkipReason.SYMLINK_DISABLED
+    finally:
+        link.rmdir()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="junctions are Windows-specific")
+def test_junction_to_ancestor_is_skipped_before_traversal(tmp_path: Path, monkeypatch) -> None:
+    import _winapi
+
+    _write(tmp_path / "source.ts")
+    link = tmp_path / "loop"
+    _winapi.CreateJunction(str(tmp_path), str(link))
+    original_iterdir = Path.iterdir
+
+    def guard_cycle(path):
+        if path == link:
+            pytest.fail("the scanner must detect the cycle before entering the junction")
+        return original_iterdir(path)
+
+    monkeypatch.setattr(Path, "iterdir", guard_cycle)
+    try:
+        result = FilesystemSourceRepository(tmp_path).scan()
+
+        assert [document.relative_path for document in result.documents] == ["source.ts"]
+        assert result.skipped[0].relative_path == "loop"
+        assert result.skipped[0].reason is SourceSkipReason.SYMLINK_CYCLE
+    finally:
+        link.rmdir()

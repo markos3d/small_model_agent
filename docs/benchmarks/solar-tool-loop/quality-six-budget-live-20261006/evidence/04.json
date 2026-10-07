@@ -1,0 +1,160 @@
+{
+  "attempt": 4,
+  "max_http_requests": 1,
+  "mode": "control",
+  "output": "runs/04-availability-window-audit-control",
+  "task_id": "availability-window-audit",
+  "trace_audit": {
+    "status": "offline_trace_verified",
+    "termination": "completed",
+    "governor_attempts": 0,
+    "governor_successes": 0,
+    "skipped_calls": 0,
+    "tool_results": 0,
+    "model_requests": 1,
+    "finalization_requested": false,
+    "finalization_requests_sent": 0,
+    "all_sent_requests_preserve_prior_tool_results": true
+  },
+  "termination": "completed",
+  "answer_sha256": "3438b7c66a18e933f1ddb73e5dc23bbb116b0ae23f6eb0bb64c3b69d2b048a36",
+  "answer_characters": 22688,
+  "steps": 1,
+  "calls": 0,
+  "elapsed_seconds": 123.46900000004098,
+  "total_api_tokens": 49077,
+  "usage_complete": true,
+  "total_request_bytes": 126831,
+  "http_responses": 1,
+  "models": [
+    "unsloth/Qwen3.8-27B-NVFP4"
+  ],
+  "fingerprints": [
+    "vllm-0.29.0-tp2-fd783108"
+  ],
+  "files_sha256": {
+    "run.json": "b44879c7c85ba67056abc35e8ea9636722a5ab8f1f6ce9cb5db36403a37e5db8",
+    "events.jsonl": "249f34543a7d910e2eba9b44df73d4f4a5ec375ed0b61dbf6347fc36425359be",
+    "result.json": "141238c47ca96749ff9cc2e4f8291a37035f4b2256b0049bc38e55c8de968f74"
+  },
+  "initial_source_paths": [
+    "src/main/java/com/synsoft/service/DashboardService.java",
+    "src/main/java/com/synsoft/repository/CompanyRepository.java",
+    "src/main/java/com/synsoft/repository/dashboard/FleetSummaryRepository.java",
+    "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+    "src/main/java/com/synsoft/service/dto/dashboard/PlantsOverviewDTO.java",
+    "src/main/java/com/synsoft/repository/forecast/ExpectedGenerationRepository.java",
+    "src/main/java/com/synsoft/repository/SmartLoggerReadingRepository.java",
+    "src/main/java/com/synsoft/repository/revenue/RevenueRepository.java",
+    "src/main/java/com/synsoft/domain/views/TimeSeriesPointView.java",
+    "src/main/java/com/synsoft/repository/weather/WeatherReadingRepository.java"
+  ],
+  "tool_source_ranges": {},
+  "new_source_lines": 0,
+  "calls_summary": [],
+  "delivered_tool_results": 0,
+  "undelivered_tool_results": 0,
+  "fact_evidence_coverage": {
+    "A1": [
+      {
+        "end_line": 494,
+        "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+        "start_line": 437,
+        "initial_lines": [
+          [
+            437,
+            494
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ],
+    "A2": [
+      {
+        "end_line": 482,
+        "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+        "start_line": 450,
+        "initial_lines": [
+          [
+            450,
+            482
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ],
+    "A3": [
+      {
+        "end_line": 469,
+        "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+        "start_line": 450,
+        "initial_lines": [
+          [
+            450,
+            469
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ],
+    "A4": [
+      {
+        "end_line": 487,
+        "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+        "start_line": 444,
+        "initial_lines": [
+          [
+            444,
+            487
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      },
+      {
+        "end_line": 428,
+        "path": "src/main/java/com/synsoft/service/DashboardService.java",
+        "start_line": 414,
+        "initial_lines": [
+          [
+            414,
+            428
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ],
+    "A5": [
+      {
+        "end_line": 428,
+        "path": "src/main/java/com/synsoft/service/DashboardService.java",
+        "start_line": 419,
+        "initial_lines": [
+          [
+            419,
+            428
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      },
+      {
+        "end_line": 481,
+        "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+        "start_line": 462,
+        "initial_lines": [
+          [
+            462,
+            481
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ]
+  }
+}

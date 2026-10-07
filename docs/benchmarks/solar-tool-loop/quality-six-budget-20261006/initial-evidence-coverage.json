@@ -1,0 +1,824 @@
+[
+  {
+    "task_id": "threshold-inheritance-audit",
+    "facts": [
+      {
+        "id": "I1",
+        "sources": [
+          {
+            "end_line": 109,
+            "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+            "start_line": 53,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "I2",
+        "sources": [
+          {
+            "end_line": 109,
+            "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+            "start_line": 68,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 149,
+            "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+            "start_line": 144,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "I3",
+        "sources": [
+          {
+            "end_line": 92,
+            "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+            "start_line": 62,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 268,
+            "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+            "start_line": 247,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 50,
+            "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+            "start_line": 36,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "I4",
+        "sources": [
+          {
+            "end_line": 55,
+            "path": "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+            "start_line": 19,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 27,
+            "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+            "start_line": 23,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "I5",
+        "sources": [
+          {
+            "end_line": 100,
+            "path": "src/test/java/com/synsoft/service/alarm/ThresholdRuleResolverTest.java",
+            "start_line": 39,
+            "initial_context": false,
+            "tool_eligible": false
+          }
+        ]
+      },
+      {
+        "id": "I6",
+        "sources": [
+          {
+            "end_line": 319,
+            "path": "src/main/java/com/synsoft/service/alarm/AlarmScanService.java",
+            "start_line": 233,
+            "initial_context": false,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 414,
+            "path": "src/main/java/com/synsoft/service/alarm/AlarmScanService.java",
+            "start_line": 378,
+            "initial_context": false,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 46,
+            "path": "src/main/java/com/synsoft/service/alarm/ThresholdEvaluator.java",
+            "start_line": 34,
+            "initial_context": false,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 547,
+            "path": "src/main/java/com/synsoft/service/alarm/AlarmScanService.java",
+            "start_line": 528,
+            "initial_context": false,
+            "tool_eligible": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "task_id": "availability-window-audit",
+    "facts": [
+      {
+        "id": "A1",
+        "sources": [
+          {
+            "end_line": 494,
+            "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+            "start_line": 437,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "A2",
+        "sources": [
+          {
+            "end_line": 482,
+            "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+            "start_line": 450,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "A3",
+        "sources": [
+          {
+            "end_line": 469,
+            "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+            "start_line": 450,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "A4",
+        "sources": [
+          {
+            "end_line": 487,
+            "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+            "start_line": 444,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 428,
+            "path": "src/main/java/com/synsoft/service/DashboardService.java",
+            "start_line": 414,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "A5",
+        "sources": [
+          {
+            "end_line": 428,
+            "path": "src/main/java/com/synsoft/service/DashboardService.java",
+            "start_line": 419,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 481,
+            "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+            "start_line": 462,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "task_id": "threshold-write-failure-state",
+    "facts": [
+      {
+        "id": "W1",
+        "sources": [
+          {
+            "end_line": 460,
+            "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+            "start_line": 452,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 72,
+            "path": "src/main/webapp/app/entities/alarms/store/alarms.events.ts",
+            "start_line": 59,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "W2",
+        "sources": [
+          {
+            "end_line": 640,
+            "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+            "start_line": 552,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "W3",
+        "sources": [
+          {
+            "end_line": 436,
+            "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+            "start_line": 431,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 568,
+            "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+            "start_line": 552,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "W4",
+        "sources": [
+          {
+            "end_line": 93,
+            "path": "src/main/webapp/app/entities/alarms/model/alarms-page.model.ts",
+            "start_line": 78,
+            "initial_context": false,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 125,
+            "path": "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.ts",
+            "start_line": 118,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 55,
+            "path": "src/main/webapp/app/entities/alarms/alarms.component.html",
+            "start_line": 45,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "W5",
+        "sources": [
+          {
+            "end_line": 220,
+            "path": "src/main/webapp/app/entities/alarms/store/alarms.store.spec.ts",
+            "start_line": 150,
+            "initial_context": false,
+            "tool_eligible": false
+          },
+          {
+            "end_line": 640,
+            "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+            "start_line": 570,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "task_id": "weather-forecast-history-audit",
+    "facts": [
+      {
+        "id": "weather-entry",
+        "sources": [
+          {
+            "end_line": 40,
+            "path": "src/main/java/com/synsoft/camel/route/weather/WeatherFetchRoute.java",
+            "start_line": 31,
+            "initial_context": false,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 38,
+            "path": "src/main/java/com/synsoft/web/rest/WeatherResource.java",
+            "start_line": 34,
+            "initial_context": false,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "weather-window",
+        "sources": [
+          {
+            "end_line": 48,
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 44,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 130,
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 106,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 22,
+            "path": "src/main/java/com/synsoft/service/util/TrailingWindow.java",
+            "start_line": 20,
+            "initial_context": false,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "weather-slot",
+        "sources": [
+          {
+            "end_line": 168,
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 143,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 12,
+            "path": "src/main/java/com/synsoft/service/util/SlotGrid.java",
+            "start_line": 6,
+            "initial_context": false,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "weather-freeze",
+        "sources": [
+          {
+            "end_line": 172,
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 147,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 137,
+            "path": "src/main/java/com/synsoft/repository/forecast/ExpectedGenerationRepository.java",
+            "start_line": 130,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "weather-count",
+        "sources": [
+          {
+            "end_line": 174,
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 171,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "weather-calibration",
+        "sources": [
+          {
+            "end_line": 67,
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 50,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 172,
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 143,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 245,
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 222,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "weather-recovery",
+        "sources": [
+          {
+            "end_line": 121,
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 113,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 168,
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 163,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 309,
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 299,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "task_id": "role-privilege-refresh-audit",
+    "facts": [
+      {
+        "id": "role-access",
+        "sources": [
+          {
+            "end_line": 66,
+            "path": "src/main/java/com/synsoft/web/rest/RoleResource.java",
+            "start_line": 36,
+            "initial_context": false,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 18,
+            "path": "src/main/java/com/synsoft/security/Access.java",
+            "start_line": 15,
+            "initial_context": false,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 48,
+            "path": "src/main/java/com/synsoft/security/Access.java",
+            "start_line": 47,
+            "initial_context": false,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "role-replacement",
+        "sources": [
+          {
+            "end_line": 96,
+            "path": "src/main/java/com/synsoft/service/RoleService.java",
+            "start_line": 80,
+            "initial_context": false,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 140,
+            "path": "src/main/java/com/synsoft/service/RoleService.java",
+            "start_line": 111,
+            "initial_context": false,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "role-cache",
+        "sources": [
+          {
+            "end_line": 96,
+            "path": "src/main/java/com/synsoft/service/RoleService.java",
+            "start_line": 80,
+            "initial_context": false,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 157,
+            "path": "src/main/java/com/synsoft/service/RoleService.java",
+            "start_line": 155,
+            "initial_context": false,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 33,
+            "path": "src/main/java/com/synsoft/repository/UserRepository.java",
+            "start_line": 17,
+            "initial_context": false,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "role-login",
+        "sources": [
+          {
+            "end_line": 84,
+            "path": "src/main/java/com/synsoft/security/DomainUserDetailsService.java",
+            "start_line": 41,
+            "initial_context": false,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "role-token",
+        "sources": [
+          {
+            "end_line": 104,
+            "path": "src/main/java/com/synsoft/security/jwt/TokenProvider.java",
+            "start_line": 74,
+            "initial_context": false,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 37,
+            "path": "src/main/java/com/synsoft/security/jwt/JWTFilter.java",
+            "start_line": 28,
+            "initial_context": false,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "role-revocation",
+        "sources": [
+          {
+            "end_line": 32,
+            "path": "src/main/java/com/synsoft/config/SecurityConfiguration.java",
+            "start_line": 29,
+            "initial_context": false,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 60,
+            "path": "src/main/java/com/synsoft/config/SecurityConfiguration.java",
+            "start_line": 60,
+            "initial_context": false,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 88,
+            "path": "src/main/java/com/synsoft/config/SecurityConfiguration.java",
+            "start_line": 86,
+            "initial_context": false,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 24,
+            "path": "src/main/java/com/synsoft/security/DomainUserDetailsService.java",
+            "start_line": 23,
+            "initial_context": false,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 111,
+            "path": "src/main/java/com/synsoft/security/jwt/TokenProvider.java",
+            "start_line": 94,
+            "initial_context": false,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "role-delete",
+        "sources": [
+          {
+            "end_line": 112,
+            "path": "src/main/java/com/synsoft/service/RoleService.java",
+            "start_line": 99,
+            "initial_context": false,
+            "tool_eligible": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "task_id": "route-pause-lifecycle-audit",
+    "facts": [
+      {
+        "id": "route-stop-start",
+        "sources": [
+          {
+            "end_line": 65,
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 48,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 210,
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 191,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "route-status",
+        "sources": [
+          {
+            "end_line": 80,
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 48,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 265,
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 260,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 123,
+            "path": "src/main/java/com/synsoft/web/rest/RouteControlResource.java",
+            "start_line": 115,
+            "initial_context": false,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "route-manual",
+        "sources": [
+          {
+            "end_line": 58,
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 55,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 112,
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 104,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 65,
+            "path": "src/main/java/com/synsoft/camel/route/tmplbuilder/SmartLoggerDynamicRouteBuilder.java",
+            "start_line": 49,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "route-suspend",
+        "sources": [
+          {
+            "end_line": 75,
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 66,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 257,
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 254,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "route-startup",
+        "sources": [
+          {
+            "end_line": 64,
+            "path": "src/main/java/com/synsoft/camel/route/tmplbuilder/CronRouteBuilder.java",
+            "start_line": 50,
+            "initial_context": false,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 95,
+            "path": "src/main/java/com/synsoft/camel/route/tmplbuilder/CronRouteBuilder.java",
+            "start_line": 72,
+            "initial_context": false,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 56,
+            "path": "src/main/java/com/synsoft/camel/route/tmplbuilder/SmartLoggerDynamicRouteBuilder.java",
+            "start_line": 36,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "route-reschedule",
+        "sources": [
+          {
+            "end_line": 101,
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 83,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 95,
+            "path": "src/main/java/com/synsoft/service/SchedulerService.java",
+            "start_line": 88,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 42,
+            "path": "src/main/java/com/synsoft/camel/route/tmplbuilder/DynamcRouteBuilder.java",
+            "start_line": 26,
+            "initial_context": false,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "route-failures",
+        "sources": [
+          {
+            "end_line": 27,
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 26,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 64,
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 54,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 101,
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 90,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 66,
+            "path": "src/main/java/com/synsoft/web/rest/RouteControlResource.java",
+            "start_line": 63,
+            "initial_context": false,
+            "tool_eligible": true
+          }
+        ]
+      },
+      {
+        "id": "route-missing",
+        "sources": [
+          {
+            "end_line": 210,
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 199,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 245,
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 240,
+            "initial_context": true,
+            "tool_eligible": true
+          },
+          {
+            "end_line": 176,
+            "path": "src/main/java/com/synsoft/service/SchedulerService.java",
+            "start_line": 167,
+            "initial_context": true,
+            "tool_eligible": true
+          }
+        ]
+      }
+    ]
+  }
+]

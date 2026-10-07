@@ -1,0 +1,453 @@
+{
+  "format_identity": {
+    "name": "canonical_benchmark_suite",
+    "version": 1
+  },
+  "suite_id": "solar-expansion-candidates-20260908",
+  "tasks": [
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "active-alarm-ack-failure",
+      "category": "ngrx_change",
+      "prompt": "Plan explicit acknowledgement failure feedback in the shared active-alarm store. Preserve one owner for the active snapshot, avoid fabricating a list from null state, and account for a company switch during the write. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/webapp/app/shared/alarms/active-alarms.store.ts"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "availability-window-audit",
+      "category": "repository_query",
+      "prompt": "Investigate the dashboard communication availability calculation for plants commissioned during a selected date range. Explain the denominator, duplicate polling, plants without collectors, collectors that never report, company isolation, and future time handling. Propose a bounded regression-test plan and identify whether a production change is needed. Cite actual repository symbols and state missing evidence; do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+          "src/main/java/com/synsoft/service/DashboardService.java"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "device-host-validation-boundaries",
+      "category": "angular_form",
+      "prompt": "Review device host form validation for blank input, whitespace, IPv4 octet boundaries, hostname labels and numeric-only hostnames. Separate the optional-field rule from host syntax, and identify what backend evidence is needed for parity. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/webapp/app/entities/monitoring/util/host-validator.util.ts"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "energy-price-company-switch",
+      "category": "ngrx_change",
+      "prompt": "Audit an energy-price save or import that completes after the selected company changes. Plan state/event guards while preserving confirmation dialogs, server reloads and double-submit protection. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/webapp/app/entities/energy-price/store/energy-price.store.ts"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "forecast-calibration-sparse-slots",
+      "category": "repository_query",
+      "prompt": "Audit plant forecast slot calibration for missing adjacent readings, weak irradiance and a sparse calibration history. Explain which slots survive SQL filtering and what the service does with the result. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "forecast-resolution-contract",
+      "category": "cross_stack_feature",
+      "prompt": "Plan consistent handling of unsupported generation-forecast resolutions from the dashboard widget through the API. Preserve the distinction between kW slots and kWh days and the forecast coverage count. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/java/com/synsoft/service/DashboardService.java",
+          "src/main/webapp/app/entities/dashboard/store/dashboard.store.ts"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "period-series-budget-dst",
+      "category": "cross_stack_feature",
+      "prompt": "Review the mapping from an inclusive UI date window and resolution to a bounded dense backend series around daylight-saving transitions. Compare the point-count guard with actual slot generation and propose boundary tests. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/java/com/synsoft/service/util/TimeSeriesUtil.java",
+          "src/main/webapp/app/shared/period/utils/period-api.util.ts"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "power-curve-live-tail",
+      "category": "service_layer_modification",
+      "prompt": "Review PowerCurveService live-tail filling for current and historical windows. Preserve a measured closed bucket, avoid inserting a live sample outside the window and keep kWh output independent from the instantaneous live tail. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/java/com/synsoft/service/PowerCurveService.java"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "price-csv-dst-offsets",
+      "category": "bug_investigation",
+      "prompt": "Investigate price CSV imports on daylight-saving transition days. Distinguish duplicate instants from repeated local-clock labels, missing offsets, invalid slot alignment and partial validation failures. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/java/com/synsoft/service/price/EnergyPriceCsvParser.java",
+          "src/main/java/com/synsoft/service/EnergyPriceService.java"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "price-entry-range-validation",
+      "category": "angular_form",
+      "prompt": "Review price entry validation for an empty end date, end before start, zero price, one absent price component and a successful save. Plan focused form tests without treating zero as missing. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/webapp/app/entities/energy-price/components/price-entry/price-entry.component.ts"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "price-import-keyboard-focus",
+      "category": "scss_change",
+      "prompt": "Plan visible keyboard focus styling for the price-import sample link and clear-file control. Reuse the existing theme variables and check light/dark modes, disabled state and keyboard navigation. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.scss"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "price-import-retry-file",
+      "category": "angular_component_modification",
+      "prompt": "Plan retaining the selected energy-price CSV after an unsuccessful import so the user can retry or replace it. Preserve selecting the same file again and existing rejection details. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.ts"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "price-open-tail-correction",
+      "category": "service_layer_modification",
+      "prompt": "Audit correcting a bounded historical price range that intersects an open-ended tariff. Explain materialization, closure and revenue recomputation, and propose tests that preserve unaffected slots. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/java/com/synsoft/service/EnergyPriceService.java"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "price-open-tail-migration",
+      "category": "postgresql_migration",
+      "prompt": "Assess an additive database constraint allowing at most one open-ended energy price per plant. Check existing key/slot constraints, audit duplicates and service write ordering, and propose a rollout without deleting historical data. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/resources/config/liquibase/sql/004-market-and-weather.sql",
+          "src/main/java/com/synsoft/service/EnergyPriceService.java"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "report-mapping-refactor",
+      "category": "refactoring_plan",
+      "prompt": "Plan a small refactor of plant/company production and consumption report builders to reduce repeated mapping while keeping scope-specific semantics, nulls, units and public interfaces intact. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/webapp/app/entities/reports/store/series-report.util.ts"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "report-series-alignment",
+      "category": "bug_investigation",
+      "prompt": "Investigate production report assembly when energy and revenue responses have missing, shifted or differently sized timestamp arrays. Distinguish guaranteed API alignment from index-based assumptions and propose minimal tests or a correction. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/webapp/app/entities/reports/store/series-report.util.ts"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "revenue-chart-null-gaps",
+      "category": "angular_component_modification",
+      "prompt": "Plan a clearer unavailable state for the plant revenue chart. Preserve real zero values and gaps for unpriced slots, and handle both touch and desktop readouts. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/revenue-chart.util.ts"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "revenue-query-company-scope",
+      "category": "repository_query",
+      "prompt": "Review revenue series queries for company-wide versus one-plant requests, soft-deleted plants and daily versus sub-daily resolution. Plan isolation tests and identify database-function evidence needed. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/java/com/synsoft/repository/revenue/RevenueRepository.java"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "threshold-endpoint-scope",
+      "category": "spring_endpoint",
+      "prompt": "Audit threshold create/update/delete API behavior for a rule belonging to another company, missing company and insufficient permission. Preserve current DTOs and status semantics; propose tests before any change. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/java/com/synsoft/web/rest/AlarmThresholdResource.java",
+          "src/main/java/com/synsoft/service/AlarmThresholdService.java"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "threshold-inheritance-audit",
+      "category": "service_layer_modification",
+      "prompt": "Review alarm threshold inheritance when a device override disables a metric but leaves its numeric threshold null, while plant and company overrides both define numbers. Explain effective enabled state, numeric value, and rule provenance, then propose regression tests for deletion and fallback to code defaults. Check how the backend supplies the inherited display value. Identify concrete files and any missing evidence; produce a plan only.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+          "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+          "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "threshold-scope-migration",
+      "category": "postgresql_migration",
+      "prompt": "Plan an additive migration enforcing canonical threshold scope shape if both plant_id and device_id can currently be populated. Preserve the three existing uniqueness rules, audit legacy rows first and describe rollback and deployment checks. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/resources/config/liquibase/sql/002-domain-tables.sql",
+          "src/main/java/com/synsoft/service/AlarmThresholdService.java"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "threshold-write-failure-state",
+      "category": "ngrx_change",
+      "prompt": "Plan explicit failure feedback for alarm threshold edits in the Angular SignalStore. Preserve reloading server truth after both successful and failed writes, and keep unavailable data distinct from an empty thresholds list. Address company changes while requests are in flight and retry behavior. Identify the state, events, view bindings and regression tests to change, following the existing architecture. Cite concrete repository symbols, mark uncertainties, and do not implement the change.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.ts",
+          "src/main/webapp/app/entities/alarms/store/alarms.events.ts",
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "thresholds-responsive-focus",
+      "category": "scss_change",
+      "prompt": "Review focused alarm-threshold rows across desktop table and mobile cards. Plan a small styling change only if needed to keep focus visible without replacing severity colors or causing overflow. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.scss"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "weather-backfill-endpoint-validation",
+      "category": "spring_endpoint",
+      "prompt": "Review the weather backfill endpoint for invalid day counts, missing plants and insufficient write permission. Plan endpoint regression checks and preserve historical issued forecasts. Produce a bounded plan with concrete files, regression checks and explicit missing evidence. Do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/java/com/synsoft/web/rest/WeatherResource.java",
+          "src/main/java/com/synsoft/service/weather/WeatherFetchService.java"
+        ],
+        "forbidden_artifact_paths": [],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    }
+  ]
+}

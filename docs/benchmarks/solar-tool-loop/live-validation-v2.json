@@ -1,0 +1,40 @@
+{
+  "format_identity": "tool_loop_live_v2_validation_v1",
+  "freeze_sha256": "e9e766b853772cfaab0facb45bacc237e55b9c0583ce993890ca244c3a5e5d62",
+  "new_live_http_requests": 8,
+  "new_live_tool_calls": 14,
+  "completed_pairs": 1,
+  "other_tasks_run": false,
+  "retry_performed": false,
+  "solar_write_or_verification": false,
+  "repository_state": {
+    "root": "C:\\workspace\\qwen-worktree",
+    "revision": "6574cd7c7bc06782aca6427982f6bccce65df740",
+    "snapshot_sha256": "efdfe11354aceb67d4d066b0992b71bb6b9e20a2d6c551841dcf26f1d140cbc9",
+    "source_manifest_sha256": "c2645848669d1660c7110d2eebe7a7e0a42aa02097fb5abea4f443811c71d319",
+    "eligible_files": 865,
+    "config_sha256": "4aa4b47f38adebf7fe95275912c0329e1e779b9f21a09f47a6dffb2f42d08eec"
+  },
+  "implementation_and_test_hashes_unchanged": true,
+  "previous_complete_check": {
+    "document": "validation-v2.json",
+    "sha256": "9c44da1a44290c8fbcecc93c298efbeac4f0ae737180cf0fea6aff398d2b7f24",
+    "passed": 1753,
+    "skipped": 15,
+    "rerun_for_documentation": false
+  },
+  "historical_files_verified_unchanged": 441,
+  "historical_hash_manifest": {
+    "path": ".smc/tool-loop-v2-live-before.json",
+    "sha256": "63a92a5e5ffacb6cedc10635189ea93f6d010bf9000213f6b2bc272ac54c08d8"
+  },
+  "authorization_sha256": "135b64cd29709b73e8f6b985d88f9a7355689ffc22fe1beba8ba24a91677d8ba",
+  "authorization_provenance_sha256": "6f5f0a1733826a47807dd9211655f4fdc6ac17af5c234d1df6ac6d3cd0e9413f",
+  "documents_sha256": {
+    "live-v2-evaluation-protocol.md": "2aa05af98ccfd42b05b1cd7188332f7aef49b2989d2ce2d70c57329832bd6034",
+    "live-comparison-v2.json": "dfa92303d032c7732b9e056a899c98488a3e685013638cd5d197ed599064ff4d",
+    "live-v2-source-validation.json": "348f7c212b33a64fe69fe555262805a5b1e98d79f1d13b3564aa0be9802033eb",
+    "live-results-v2.md": "0f4a68ce0c392e51b59d4277e3817b5d7e6101ea86b2050fc6740e5d03856a2c",
+    "live-ai-scores-v2.json": "206172e8558702eaf50fe9b84220262b3716923c87869054f0043a635565ff54"
+  }
+}

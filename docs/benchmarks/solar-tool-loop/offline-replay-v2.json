@@ -1,0 +1,264 @@
+{
+  "format_identity": "offline_repository_call_replay_v2",
+  "model_called": false,
+  "transport_simulated": false,
+  "call_selection": "fixed sequence from historical live run; not a new model decision",
+  "repository": {
+    "root": "C:\\workspace\\qwen-worktree",
+    "revision": "6574cd7c7bc06782aca6427982f6bccce65df740",
+    "snapshot_sha256": "efdfe11354aceb67d4d066b0992b71bb6b9e20a2d6c551841dcf26f1d140cbc9",
+    "source_manifest_sha256": "c2645848669d1660c7110d2eebe7a7e0a42aa02097fb5abea4f443811c71d319",
+    "eligible_files": 865,
+    "config_sha256": "4aa4b47f38adebf7fe95275912c0329e1e779b9f21a09f47a6dffb2f42d08eec"
+  },
+  "freeze_sha256": "e9e766b853772cfaab0facb45bacc237e55b9c0583ce993890ca244c3a5e5d62",
+  "calls": [
+    {
+      "ordinal": 1,
+      "name": "find_symbol",
+      "arguments": {
+        "query": "AlarmScanService"
+      },
+      "original_evidence_preserved": true,
+      "before_bytes": 221,
+      "after_bytes": 221,
+      "before": "b8a1a6e0629e4c9c66b5fdc778a5687562ce36a6f2b92dbe715e8ae2abf8ba4f",
+      "after": "b8a1a6e0629e4c9c66b5fdc778a5687562ce36a6f2b92dbe715e8ae2abf8ba4f"
+    },
+    {
+      "ordinal": 2,
+      "name": "find_symbol",
+      "arguments": {
+        "query": "ThresholdConfigDTO"
+      },
+      "original_evidence_preserved": true,
+      "before_bytes": 125,
+      "after_bytes": 125,
+      "before": "ac0d6e1309541f347642cd472353d0c1b27c72bfbac12fb60b24d81a4c99bd02",
+      "after": "ac0d6e1309541f347642cd472353d0c1b27c72bfbac12fb60b24d81a4c99bd02"
+    },
+    {
+      "ordinal": 3,
+      "name": "search_code",
+      "arguments": {
+        "query": "inheritedThreshold"
+      },
+      "original_evidence_preserved": true,
+      "before_bytes": 7185,
+      "after_bytes": 7185,
+      "before": "2d639770bb280b2b71223615670f5e1ee459dbe152baa27dc6a9b347790b860a",
+      "after": "2d639770bb280b2b71223615670f5e1ee459dbe152baa27dc6a9b347790b860a"
+    },
+    {
+      "ordinal": 4,
+      "name": "find_files",
+      "arguments": {
+        "pattern": "*Threshold*Test*.java"
+      },
+      "original_evidence_preserved": true,
+      "before_bytes": 30,
+      "after_bytes": 367,
+      "before": {
+        "paths": [],
+        "truncated": false
+      },
+      "after": {
+        "empty_result_reason": "no_matches_in_admitted_index",
+        "note": "No matching paths in the admitted index. This does not establish repository absence. Tests and other excluded or unindexed files are unavailable; changing the pattern cannot expose them.",
+        "paths": [],
+        "scope": {
+          "eligible_path_count": 865,
+          "kind": "admitted_index",
+          "repository_complete": false
+        },
+        "truncated": false
+      }
+    },
+    {
+      "ordinal": 5,
+      "name": "find_files",
+      "arguments": {
+        "pattern": "*002-domain-tables.sql"
+      },
+      "original_evidence_preserved": true,
+      "before_bytes": 30,
+      "after_bytes": 367,
+      "before": {
+        "paths": [],
+        "truncated": false
+      },
+      "after": {
+        "empty_result_reason": "no_matches_in_admitted_index",
+        "note": "No matching paths in the admitted index. This does not establish repository absence. Tests and other excluded or unindexed files are unavailable; changing the pattern cannot expose them.",
+        "paths": [],
+        "scope": {
+          "eligible_path_count": 865,
+          "kind": "admitted_index",
+          "repository_complete": false
+        },
+        "truncated": false
+      }
+    },
+    {
+      "ordinal": 6,
+      "name": "find_files",
+      "arguments": {
+        "pattern": "src/test/**/*.java"
+      },
+      "original_evidence_preserved": true,
+      "before_bytes": 30,
+      "after_bytes": 367,
+      "before": {
+        "paths": [],
+        "truncated": false
+      },
+      "after": {
+        "empty_result_reason": "no_matches_in_admitted_index",
+        "note": "No matching paths in the admitted index. This does not establish repository absence. Tests and other excluded or unindexed files are unavailable; changing the pattern cannot expose them.",
+        "paths": [],
+        "scope": {
+          "eligible_path_count": 865,
+          "kind": "admitted_index",
+          "repository_complete": false
+        },
+        "truncated": false
+      }
+    },
+    {
+      "ordinal": 7,
+      "name": "find_files",
+      "arguments": {
+        "pattern": "**/*.sql"
+      },
+      "original_evidence_preserved": true,
+      "before_bytes": 30,
+      "after_bytes": 367,
+      "before": {
+        "paths": [],
+        "truncated": false
+      },
+      "after": {
+        "empty_result_reason": "no_matches_in_admitted_index",
+        "note": "No matching paths in the admitted index. This does not establish repository absence. Tests and other excluded or unindexed files are unavailable; changing the pattern cannot expose them.",
+        "paths": [],
+        "scope": {
+          "eligible_path_count": 865,
+          "kind": "admitted_index",
+          "repository_complete": false
+        },
+        "truncated": false
+      }
+    },
+    {
+      "ordinal": 8,
+      "name": "read_file",
+      "arguments": {
+        "path": "src/main/java/com/synsoft/service/dto/alarm/ThresholdConfigDTO.java"
+      },
+      "original_evidence_preserved": true,
+      "before_bytes": 992,
+      "after_bytes": 992,
+      "before": "78d2141c91c4979967812b4344661abb18652aec964666989452427ccf9379ea",
+      "after": "78d2141c91c4979967812b4344661abb18652aec964666989452427ccf9379ea"
+    },
+    {
+      "ordinal": 9,
+      "name": "read_file",
+      "arguments": {
+        "maximum_lines": 120,
+        "path": "src/main/java/com/synsoft/service/alarm/AlarmScanService.java"
+      },
+      "original_evidence_preserved": true,
+      "before_bytes": 6231,
+      "after_bytes": 6231,
+      "before": "1517bb22c7c70d6c6b8d1c86b8fe0f158425aaf394a5aeaa30650803d96604af",
+      "after": "1517bb22c7c70d6c6b8d1c86b8fe0f158425aaf394a5aeaa30650803d96604af"
+    },
+    {
+      "ordinal": 10,
+      "name": "search_code",
+      "arguments": {
+        "query": "resolveForDevice"
+      },
+      "original_evidence_preserved": true,
+      "before_bytes": 10497,
+      "after_bytes": 10497,
+      "before": "5927ed4cc59e54963730cceb22a1697e689bbf3cff42e782dd740a3aa45d2a62",
+      "after": "5927ed4cc59e54963730cceb22a1697e689bbf3cff42e782dd740a3aa45d2a62"
+    },
+    {
+      "ordinal": 11,
+      "name": "find_files",
+      "arguments": {
+        "pattern": "*Test.java"
+      },
+      "original_evidence_preserved": true,
+      "before_bytes": 30,
+      "after_bytes": 367,
+      "before": {
+        "paths": [],
+        "truncated": false
+      },
+      "after": {
+        "empty_result_reason": "no_matches_in_admitted_index",
+        "note": "No matching paths in the admitted index. This does not establish repository absence. Tests and other excluded or unindexed files are unavailable; changing the pattern cannot expose them.",
+        "paths": [],
+        "scope": {
+          "eligible_path_count": 865,
+          "kind": "admitted_index",
+          "repository_complete": false
+        },
+        "truncated": false
+      }
+    },
+    {
+      "ordinal": 12,
+      "name": "search_code",
+      "arguments": {
+        "query": "EffectiveThreshold"
+      },
+      "original_evidence_preserved": true,
+      "before_bytes": 19345,
+      "after_bytes": 19345,
+      "before": "e939da57fb9b86fe74a5683fd42c2c8115df45c946cdcb2b268f4fbfb1a6ed07",
+      "after": "e939da57fb9b86fe74a5683fd42c2c8115df45c946cdcb2b268f4fbfb1a6ed07"
+    },
+    {
+      "ordinal": 13,
+      "name": "find_files",
+      "arguments": {
+        "pattern": "*test*"
+      },
+      "original_evidence_preserved": true,
+      "before_bytes": 30,
+      "after_bytes": 367,
+      "before": {
+        "paths": [],
+        "truncated": false
+      },
+      "after": {
+        "empty_result_reason": "no_matches_in_admitted_index",
+        "note": "No matching paths in the admitted index. This does not establish repository absence. Tests and other excluded or unindexed files are unavailable; changing the pattern cannot expose them.",
+        "paths": [],
+        "scope": {
+          "eligible_path_count": 865,
+          "kind": "admitted_index",
+          "repository_complete": false
+        },
+        "truncated": false
+      }
+    },
+    {
+      "ordinal": 14,
+      "name": "search_code",
+      "arguments": {
+        "query": "displayName"
+      },
+      "original_evidence_preserved": true,
+      "before_bytes": 9562,
+      "after_bytes": 9562,
+      "before": "623f939fecf6d0662a85c151f5cf57f32e3009345d67e7d3f93c712a36a366d5",
+      "after": "623f939fecf6d0662a85c151f5cf57f32e3009345d67e7d3f93c712a36a366d5"
+    }
+  ]
+}

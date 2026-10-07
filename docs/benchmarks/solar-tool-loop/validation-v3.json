@@ -1,0 +1,60 @@
+{
+  "format_identity": "read_context_reuse_validation_v3",
+  "freeze_sha256": "f1803b60cd807227647e50ebbedde14fdaa3324e7773bfd39af2585fa4ba11de",
+  "new_live_model_calls": 0,
+  "scope": "optional read-result projection only; default disabled",
+  "solar_repository": {
+    "root": "C:\\workspace\\qwen-worktree",
+    "revision": "6574cd7c7bc06782aca6427982f6bccce65df740",
+    "snapshot_sha256": "efdfe11354aceb67d4d066b0992b71bb6b9e20a2d6c551841dcf26f1d140cbc9",
+    "source_manifest_sha256": "c2645848669d1660c7110d2eebe7a7e0a42aa02097fb5abea4f443811c71d319",
+    "eligible_files": 865,
+    "config_sha256": "4aa4b47f38adebf7fe95275912c0329e1e779b9f21a09f47a6dffb2f42d08eec"
+  },
+  "historical_artifacts_verified_unchanged": 456,
+  "historical_manifest": {
+    "path": ".smc/tool-loop-v3-before.json",
+    "sha256": "41dc0849a347e6ed22345b3cf594e3bb1806b5ce6b5fb122f1fefb8d16ca2504"
+  },
+  "all_six_initial_requests_identical_to_v2": true,
+  "regression_before": {
+    "failed": 3,
+    "passed": 6
+  },
+  "targeted": {
+    "passed": 149,
+    "skipped": 1
+  },
+  "complete_check": {
+    "command": "uv run --no-sync python scripts/check.py",
+    "exit_code": 0,
+    "passed": 1768,
+    "skipped": 15,
+    "pytest_seconds": 180.63,
+    "ruff_lint": "passed",
+    "ruff_format": "passed",
+    "mypy": "passed",
+    "import_contracts_kept": 2
+  },
+  "logs_sha256": {
+    ".smc/tool-loop-v3-before-test.log": "0695bc3da800443bfbde8fd94d946962c4675076a2358095e25a193a3a5ab98b",
+    ".smc/tool-loop-v3-targeted.log": "35921ab2231e8fc08d6afc368e5af22fb61e4fb27f9c97e253b9b447960d112c",
+    ".smc/tool-loop-v3-check.log": "a1ef470d634d1b3a2fc85119d0d31e4e11350f4ec7acb47cb60e165d420398b4"
+  },
+  "implementation_and_test_sha256": {
+    "src/smc/application/experimental_tool_runner.py": "e7adbc803efbf18200c247ebcdc62a8a14d834d3b0eac35f487b46c14ab9e96c",
+    "scripts/experimental_tool_loop.py": "c999b3bdaa91519de6806847c665c941398461320835b13b900495493a2ddb51",
+    "tests/unit/test_read_context_reuse.py": "707de8847f56621032d749d7b24fe2f83bfd03550524749da76e8f2603c01ae5",
+    "tests/unit/test_experimental_tool_experiment.py": "f84fa4b0fbbb2d3533cf96473699587d6f4b3d7756d6896aa9b968beb67507b7"
+  },
+  "documents_sha256": {
+    "read-reuse-v3.md": "c06a6c3976565ebe7c051424408816bd5f5c2c585136e2027c5ae6024a387d79",
+    "offline-read-reuse-v3.json": "20bd9a0ad73139730f68b0be7cde7225e690f33dc0ecc17b824261c219f349b9",
+    "freeze-v3.json": "f1803b60cd807227647e50ebbedde14fdaa3324e7773bfd39af2585fa4ba11de",
+    "live-approval-request-v3.md": "1589c5d62f5ebd02e2c78c56afe3164d6dd77ff8589d7dbf9f53aeafe8ea4e75"
+  },
+  "replay_script": {
+    "path": ".smc/tool_loop_v3_replay.py",
+    "sha256": "d778bb930979ffd9b51895e008e83fe5b4ba6c08acc79d55760c9fcfd144eaa2"
+  }
+}

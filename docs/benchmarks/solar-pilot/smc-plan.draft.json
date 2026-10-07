@@ -1,0 +1,60 @@
+{
+  "format_identity": {
+    "name": "canonical_smc_context_baseline_plan",
+    "version": 1
+  },
+  "suite_id": "solar-technical-pilot-20260907-v2",
+  "tasks": [
+    {
+      "task_id": "availability-window-audit",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "spring",
+          "version": "3.3.9"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "threshold-inheritance-audit",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "testing"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "spring",
+          "version": "3.3.9"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "threshold-write-failure-state",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "error_handling"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "angular",
+          "version": "21"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    }
+  ]
+}

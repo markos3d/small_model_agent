@@ -1,0 +1,282 @@
+{
+  "attempt": 9,
+  "max_http_requests": 1,
+  "mode": "control",
+  "output": "runs/09-role-privilege-refresh-audit-control",
+  "task_id": "role-privilege-refresh-audit",
+  "termination": "completed",
+  "answer_sha256": "ccad00c7e8fad601b55b381ffe31bac37be93eec0e5b5096a8188c6e96e850cb",
+  "answer_characters": 28151,
+  "steps": 1,
+  "calls": 0,
+  "elapsed_seconds": 89.14099999994505,
+  "total_api_tokens": 30894,
+  "usage_complete": true,
+  "total_request_bytes": 68537,
+  "http_responses": 1,
+  "models": [
+    "unsloth/Qwen3.8-27B-NVFP4"
+  ],
+  "fingerprints": [
+    "vllm-0.29.0-127f7e9e"
+  ],
+  "files_sha256": {
+    "run.json": "e2762604431b0e1eefdb5f2441e773ba1fd3f25c09ee0cfd69369c2dc8ee38d4",
+    "events.jsonl": "9f0c96024dd91809b642ac1f783a5aa58b2ca9ccef0d471130a9b96539eb31d2",
+    "result.json": "6d7c69399e5a08c93ce80855acbd87eb519d4c6ab7eb81b6b723293c8f6b2998"
+  },
+  "initial_source_paths": [
+    "src/main/webapp/app/entities/administrator/store/administrator.helper.ts",
+    "src/main/webapp/app/entities/administrator/store/administrator.store.ts",
+    "src/main/webapp/app/entities/administrator/model/administrator.model.ts",
+    "src/main/webapp/app/entities/administrator/dialogs/user-dialog/user-dialog.ts",
+    "src/main/webapp/app/entities/administrator/dialogs/user-dialog/user-dialog.scss",
+    "src/main/webapp/app/entities/administrator/dialogs/user-dialog/user-dialog.html",
+    "src/main/webapp/app/entities/administrator/dialogs/role-dialog/role-dialog.ts",
+    "src/main/webapp/app/entities/administrator/dialogs/role-dialog/role-dialog.html",
+    "src/main/webapp/app/entities/administrator/dialogs/role-dialog/role-dialog.scss",
+    "src/main/webapp/app/entities/administrator/store/administrator.events.ts"
+  ],
+  "tool_source_ranges": {},
+  "new_source_lines": 0,
+  "calls_summary": [],
+  "delivered_tool_results": 0,
+  "undelivered_tool_results": 0,
+  "fact_evidence_coverage": {
+    "role-access": [
+      {
+        "end_line": 66,
+        "path": "src/main/java/com/synsoft/web/rest/RoleResource.java",
+        "start_line": 36,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            36,
+            66
+          ]
+        ]
+      },
+      {
+        "end_line": 18,
+        "path": "src/main/java/com/synsoft/security/Access.java",
+        "start_line": 15,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            15,
+            18
+          ]
+        ]
+      },
+      {
+        "end_line": 48,
+        "path": "src/main/java/com/synsoft/security/Access.java",
+        "start_line": 47,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            47,
+            48
+          ]
+        ]
+      }
+    ],
+    "role-replacement": [
+      {
+        "end_line": 96,
+        "path": "src/main/java/com/synsoft/service/RoleService.java",
+        "start_line": 80,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            80,
+            96
+          ]
+        ]
+      },
+      {
+        "end_line": 140,
+        "path": "src/main/java/com/synsoft/service/RoleService.java",
+        "start_line": 111,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            111,
+            140
+          ]
+        ]
+      }
+    ],
+    "role-cache": [
+      {
+        "end_line": 96,
+        "path": "src/main/java/com/synsoft/service/RoleService.java",
+        "start_line": 80,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            80,
+            96
+          ]
+        ]
+      },
+      {
+        "end_line": 157,
+        "path": "src/main/java/com/synsoft/service/RoleService.java",
+        "start_line": 155,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            155,
+            157
+          ]
+        ]
+      },
+      {
+        "end_line": 33,
+        "path": "src/main/java/com/synsoft/repository/UserRepository.java",
+        "start_line": 17,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            17,
+            33
+          ]
+        ]
+      }
+    ],
+    "role-login": [
+      {
+        "end_line": 84,
+        "path": "src/main/java/com/synsoft/security/DomainUserDetailsService.java",
+        "start_line": 41,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            41,
+            84
+          ]
+        ]
+      }
+    ],
+    "role-token": [
+      {
+        "end_line": 104,
+        "path": "src/main/java/com/synsoft/security/jwt/TokenProvider.java",
+        "start_line": 74,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            74,
+            104
+          ]
+        ]
+      },
+      {
+        "end_line": 37,
+        "path": "src/main/java/com/synsoft/security/jwt/JWTFilter.java",
+        "start_line": 28,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            28,
+            37
+          ]
+        ]
+      }
+    ],
+    "role-revocation": [
+      {
+        "end_line": 32,
+        "path": "src/main/java/com/synsoft/config/SecurityConfiguration.java",
+        "start_line": 29,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            29,
+            32
+          ]
+        ]
+      },
+      {
+        "end_line": 60,
+        "path": "src/main/java/com/synsoft/config/SecurityConfiguration.java",
+        "start_line": 60,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            60,
+            60
+          ]
+        ]
+      },
+      {
+        "end_line": 88,
+        "path": "src/main/java/com/synsoft/config/SecurityConfiguration.java",
+        "start_line": 86,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            86,
+            88
+          ]
+        ]
+      },
+      {
+        "end_line": 24,
+        "path": "src/main/java/com/synsoft/security/DomainUserDetailsService.java",
+        "start_line": 23,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            23,
+            24
+          ]
+        ]
+      },
+      {
+        "end_line": 111,
+        "path": "src/main/java/com/synsoft/security/jwt/TokenProvider.java",
+        "start_line": 94,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            94,
+            111
+          ]
+        ]
+      }
+    ],
+    "role-delete": [
+      {
+        "end_line": 112,
+        "path": "src/main/java/com/synsoft/service/RoleService.java",
+        "start_line": 99,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            99,
+            112
+          ]
+        ]
+      }
+    ]
+  }
+}

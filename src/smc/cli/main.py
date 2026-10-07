@@ -50,6 +50,7 @@ from smc.bootstrap import (
     run_context_json_use_case,
     run_read_only_plan,
 )
+from smc.cli.benchmark_preflight import benchmark_preflight_command
 from smc.cli.errors import ExitCode
 from smc.cli.execution import execute_task, patches_app
 from smc.cli.output import OutputFormat, OutputWriter
@@ -174,6 +175,7 @@ app = typer.Typer(
 knowledge_app = typer.Typer(help="Validate repository knowledge.", no_args_is_help=True)
 patterns_app = typer.Typer(help="Inspect and validate repository patterns.", no_args_is_help=True)
 benchmark_app = typer.Typer(help="Run benchmark suites.", no_args_is_help=True)
+benchmark_app.command("preflight")(benchmark_preflight_command)
 app.add_typer(knowledge_app, name="knowledge")
 app.add_typer(patterns_app, name="patterns")
 app.add_typer(benchmark_app, name="benchmark")

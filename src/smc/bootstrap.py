@@ -9,6 +9,7 @@ from smc.adapters.authentication.local_registry_initializer import (
     FilesystemLocalHumanScorerAuthenticationRegistryInitializer,
 )
 from smc.adapters.configuration.diagnostics import YamlConfigurationProbe
+from smc.adapters.configuration.model import SmcConfig
 from smc.adapters.configuration.yaml_loader import YamlConfigLoader
 from smc.adapters.diagnostics.local_environment import LocalEnvironmentProbe
 from smc.adapters.export.json_manifest_exporter import JsonManifestExporter
@@ -64,6 +65,7 @@ from smc.adapters.persistence.sqlite_user_prompt_only_trace_set_store import (
 )
 from smc.adapters.qwen35_context_json_token_estimator import (
     Qwen35ContextJsonTokenEstimator,
+    Qwen35ContextJsonTokenEstimatorInitializationError,
 )
 from smc.adapters.repository_context_token_estimator import (
     Utf8BytesRepositoryContextTokenEstimator,
@@ -143,6 +145,7 @@ from smc.application.ports.contextual_baseline_input_preparation import (
     ContextualBaselineInputPreparationPort,
 )
 from smc.application.ports.source_parser import SourceParserPort
+from smc.application.preflight_benchmark import BenchmarkPreflight, PreflightInputUnavailable
 from smc.application.prepare_agents_md_baseline_input import (
     DeterministicAgentsMdBaselineInputPreparer,
 )
@@ -221,7 +224,7 @@ from smc.domain.errors import (
     PatternProposalRepositoryError,
 )
 from smc.domain.knowledge import KnowledgeOrigin
-from smc.domain.tool_policy import ToolPhase
+from smc.domain.tool_policy import ToolLimits, ToolPhase
 
 
 def build_initialize_project() -> InitializeProject:
@@ -357,6 +360,51 @@ def build_benchmark_suite_json_loader() -> ExplicitPathBenchmarkSuiteJsonLoader:
     return ExplicitPathBenchmarkSuiteJsonLoader()
 
 
+def build_benchmark_preflight(
+    root: Path,
+    *,
+    manifest_path: Path,
+    plan_path: Path,
+    tokenizer_path: Path | None,
+) -> BenchmarkPreflight:
+    """Reuse production preparers without creating runners or benchmark databases."""
+    config = YamlConfigLoader().load(root.resolve(strict=True) / ".smc/config.yaml")
+
+    def inputs(
+        baseline: BenchmarkBaselineIdentity,
+    ) -> ContextualBaselineInputPreparationPort | PreflightInputUnavailable:
+        if baseline is BenchmarkBaselineIdentity.SMC_CONTEXT_PACKET and tokenizer_path is None:
+            return PreflightInputUnavailable("tokenizer_required")
+        try:
+            return build_contextual_baseline_input_preparer(
+                config,
+                baseline,
+                manifest_path=(
+                    manifest_path
+                    if baseline is BenchmarkBaselineIdentity.MANUALLY_SELECTED_FILES
+                    else None
+                ),
+                plan_path=plan_path
+                if baseline is BenchmarkBaselineIdentity.SMC_CONTEXT_PACKET
+                else None,
+                tokenizer_path=(
+                    tokenizer_path
+                    if baseline is BenchmarkBaselineIdentity.SMC_CONTEXT_PACKET
+                    else None
+                ),
+            )
+        except Qwen35ContextJsonTokenEstimatorInitializationError as error:
+            return PreflightInputUnavailable("tokenizer_" + error.reason.value)
+        except BenchmarkRunPreconditionError:
+            return PreflightInputUnavailable("missing_repository_scan")
+
+    return BenchmarkPreflight(
+        inputs,
+        lambda: GitRepositoryMetadata().describe(config.project.root).commit_sha or "",
+        lambda: GitRepositoryMetadata.working_tree_is_clean(config.project.root),
+    )
+
+
 def build_user_prompt_only_benchmark_run(
     root: Path,
     transport: UserPromptOnlyRunnerTransport = send_with_urllib,
@@ -394,6 +442,39 @@ def build_contextual_benchmark_run(
 ) -> ContextualBaselineRunCoordinator:
     """Compose one production B–D suite run from explicit local authorities."""
 
+    _validate_contextual_baseline_options(
+        baseline_identity, manifest_path, plan_path, tokenizer_path
+    )
+    config = YamlConfigLoader().load(root.resolve(strict=True) / ".smc/config.yaml")
+    benchmark_traces_path = config.storage.benchmark_traces_path
+    if not benchmark_traces_path.is_file():
+        raise BenchmarkRunPreconditionError(
+            "missing_benchmark_trace_database",
+            "run smc init to create and migrate the configured benchmark trace database",
+        )
+    input_preparer = build_contextual_baseline_input_preparer(
+        config,
+        baseline_identity,
+        manifest_path=manifest_path,
+        plan_path=plan_path,
+        tokenizer_path=tokenizer_path,
+    )
+    runner = OpenAiCompatibleContextualBaselineRunner(config.benchmark.runner, transport)
+    return ContextualBaselineRunCoordinator(
+        ContextualBaselineSuiteExecutionCoordinator(input_preparer, runner),
+        DeterministicContextualBaselineTraceSetBuilder(),
+        ContextualTraceSetStorageCoordinator(
+            SQLiteContextualTraceSetDocumentStore(benchmark_traces_path)
+        ),
+    )
+
+
+def _validate_contextual_baseline_options(
+    baseline_identity: BenchmarkBaselineIdentity,
+    manifest_path: Path | None,
+    plan_path: Path | None,
+    tokenizer_path: Path | None,
+) -> None:
     contextual = {
         BenchmarkBaselineIdentity.AGENTS_MD,
         BenchmarkBaselineIdentity.MANUALLY_SELECTED_FILES,
@@ -414,14 +495,19 @@ def build_contextual_benchmark_run(
     ):
         raise ValueError("smc_context_packet requires only plan and tokenizer options")
 
-    requested_root = root.resolve(strict=True)
-    config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
-    benchmark_traces_path = config.storage.benchmark_traces_path
-    if not benchmark_traces_path.is_file():
-        raise BenchmarkRunPreconditionError(
-            "missing_benchmark_trace_database",
-            "run smc init to create and migrate the configured benchmark trace database",
-        )
+
+def build_contextual_baseline_input_preparer(
+    config: SmcConfig,
+    baseline_identity: BenchmarkBaselineIdentity,
+    *,
+    manifest_path: Path | None = None,
+    plan_path: Path | None = None,
+    tokenizer_path: Path | None = None,
+) -> ContextualBaselineInputPreparationPort:
+    """Compose the same offline input preparation for runs and preflight checks."""
+    _validate_contextual_baseline_options(
+        baseline_identity, manifest_path, plan_path, tokenizer_path
+    )
     repository = GitRepositoryMetadata().describe(config.project.root)
     revision = repository.commit_sha or ""
     input_preparer: ContextualBaselineInputPreparationPort
@@ -478,14 +564,7 @@ def build_contextual_benchmark_run(
             pattern_inventory,
         )
 
-    runner = OpenAiCompatibleContextualBaselineRunner(config.benchmark.runner, transport)
-    return ContextualBaselineRunCoordinator(
-        ContextualBaselineSuiteExecutionCoordinator(input_preparer, runner),
-        DeterministicContextualBaselineTraceSetBuilder(),
-        ContextualTraceSetStorageCoordinator(
-            SQLiteContextualTraceSetDocumentStore(benchmark_traces_path)
-        ),
-    )
+    return input_preparer
 
 
 def build_user_prompt_only_human_scoring_sheet(
@@ -854,8 +933,17 @@ def prepare_execution(
     ).prepare(patch, generation=generation)
 
 
-def build_runtime_tools(root: Path, phase: ToolPhase) -> ToolGovernor:
+def build_runtime_tools(
+    root: Path,
+    phase: ToolPhase,
+    *,
+    repository_only: bool = False,
+    limits: ToolLimits | None = None,
+    verification_workspace: Path | None = None,
+) -> ToolGovernor:
     config = YamlConfigLoader().load(root.resolve(strict=True) / ".smc/config.yaml")
+    if repository_only and config.project.root.resolve() != root.resolve(strict=True):
+        raise ValueError("approved_repository_root_mismatch")
     repository = GitRepositoryMetadata().describe(config.project.root)
     snapshot = SQLiteArtifactIndex(config.storage.path).load_latest_completed_scan(repository.id)
     if snapshot is None:
@@ -869,21 +957,50 @@ def build_runtime_tools(root: Path, phase: ToolPhase) -> ToolGovernor:
         },
     ).load()
     patterns = YamlPatternSource(project_root=config.project.root, location=config.patterns).load()
+    from smc.adapters.filesystem.guarded_planning_source import GuardedPlanningSource
+
     tools = RepositoryTools(
-        IndexedPlanningSource(config.project.root, snapshot.fingerprints),
+        (GuardedPlanningSource if repository_only else IndexedPlanningSource)(
+            config.project.root, snapshot.fingerprints
+        ),
         snapshot.artifacts,
         snapshot.relationships,
         knowledge,
         patterns,
+        verify_metadata=repository_only,
     )
     external = tuple(
         McpReadTool(
             item.endpoint, item.remote_name, timeout_seconds=item.timeout_seconds
         ).definition(item.local_name)
         for item in config.planning.mcp_read_tools
+        if not repository_only
     )
+    definitions = tools.definitions()
+    if repository_only:
+        definitions = tuple(
+            t
+            for t in definitions
+            if t.name in {"find_files", "search_code", "read_file", "find_symbol", "inspect_graph"}
+        )
+    if verification_workspace is not None:
+        if not repository_only:
+            raise ValueError("verification_requires_experimental_repository_tools")
+        from smc.adapters.runners.experimental_verification_tool import verification_tool
+
+        verification_config = YamlConfigLoader().load(
+            verification_workspace.resolve(strict=True) / ".smc/config.yaml"
+        )
+        if verification_config.project.root.resolve() != verification_workspace.resolve(
+            strict=True
+        ):
+            raise ValueError("verification_workspace_root_mismatch")
+        definitions = (
+            *definitions,
+            verification_tool(verification_workspace, verification_config.execution),
+        )
     return ToolGovernor(
-        (*tools.definitions(), *external), phase=phase, limits=config.planning.tool_limits
+        (*definitions, *external), phase=phase, limits=limits or config.planning.tool_limits
     )
 
 

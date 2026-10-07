@@ -1918,9 +1918,24 @@ and do not evaluate or open the empirical gate.
 The remaining Phase 5 gate is empirical execution under explicit model/network authority
 and the already documented real-work inputs; this work does not grant that authority.
 
-Empirical execution remains blocked on explicit model/network authorization, an accepted
-real-work suite and pinned repositories, completed manual and SMC plans, the tokenizer
-artifact, and available local serving infrastructure. Registry or credential lifecycle,
+The 2026-09-07 user request authorizes selected source/instruction transmission from the
+named Solar checkout to its Qwen endpoint. Offline `benchmark preflight` now reuses all
+four production preparations and checks repeated message hashes before model calls. Three
+assistant-authored pilot tasks and explicit manual/SMC drafts are available; all 15 distinct
+paths were verified as tracked. Exact legacy tokenizer provisioning and revised pilot
+budgets resolved the initial D blockers. All 24 A–D preparation checks now pass with
+identical messages across two repetitions; budget failures include numeric diagnostics.
+The subsequent technical pilot completed 24 actual attempts: 20 answers and four timeouts,
+with all six B answers emitting unavailable-tool markup. Two separate 360-second timeout
+diagnostics completed. Assistant-reviewed C selections remain explicitly non-human-curated.
+A 24-task expansion across all eleven categories now passes 192 offline preparation checks;
+no expansion generations or human scores have been collected. See
+[pilot results](22-solar-technical-pilot-results.md) and
+[the pilot workflow](20-benchmark-preflight-and-pilot.md).
+
+Empirical acceptance still needs an accepted real-work suite, human-curated
+manual selections, attributable human measurements and broader comparable runs with verified
+serving provenance. Registry or credential lifecycle,
 scorer profiles, immutable-evidence mutation, thresholds, judgments, rankings, and
 statistical significance remain excluded.
 

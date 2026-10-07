@@ -1,0 +1,269 @@
+{
+  "attempt": 8,
+  "max_http_requests": 1,
+  "mode": "control",
+  "output": "runs/08-weather-forecast-history-audit-control",
+  "task_id": "weather-forecast-history-audit",
+  "termination": "completed",
+  "answer_sha256": "840a549d0add30a799a370d2c7dde3bcec488ed50613eefcefd7959a6bbb5473",
+  "answer_characters": 16151,
+  "steps": 1,
+  "calls": 0,
+  "elapsed_seconds": 100.68799999996554,
+  "total_api_tokens": 32559,
+  "usage_complete": true,
+  "total_request_bytes": 81352,
+  "http_responses": 1,
+  "models": [
+    "unsloth/Qwen3.8-27B-NVFP4"
+  ],
+  "fingerprints": [
+    "vllm-0.29.0-127f7e9e"
+  ],
+  "files_sha256": {
+    "run.json": "042d46f974b7bf96e0789291d9f48986468c39a017e91f17b394401f85f6309e",
+    "events.jsonl": "7a8d15083e70ecc018aebb362d850a70548f88abacfe7eccf535dfbcb84344a7",
+    "result.json": "3f212545255f83e09efbd8e46eb1ce24873ba78d423683ad933349f089ac0b0c"
+  },
+  "initial_source_paths": [
+    "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+    "src/main/java/com/synsoft/domain/views/PlantForecastSlotCalibrationView.java",
+    "src/main/java/com/synsoft/domain/views/PlantForecastCalibrationView.java",
+    "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+    "src/main/java/com/synsoft/domain/views/PlantCurrentView.java",
+    "src/main/java/com/synsoft/domain/forecast/ExpectedGeneration.java",
+    "src/main/java/com/synsoft/repository/forecast/ExpectedGenerationRepository.java",
+    "src/main/java/com/synsoft/domain/views/PlantForecastAccuracyView.java",
+    "src/main/java/com/synsoft/domain/forecast/ExpectedGenerationId.java",
+    "src/main/java/com/synsoft/service/weather/OpenMeteoClient.java"
+  ],
+  "tool_source_ranges": {},
+  "new_source_lines": 0,
+  "calls_summary": [],
+  "delivered_tool_results": 0,
+  "undelivered_tool_results": 0,
+  "fact_evidence_coverage": {
+    "weather-entry": [
+      {
+        "end_line": 40,
+        "path": "src/main/java/com/synsoft/camel/route/weather/WeatherFetchRoute.java",
+        "start_line": 31,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            31,
+            40
+          ]
+        ]
+      },
+      {
+        "end_line": 38,
+        "path": "src/main/java/com/synsoft/web/rest/WeatherResource.java",
+        "start_line": 34,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            34,
+            38
+          ]
+        ]
+      }
+    ],
+    "weather-window": [
+      {
+        "end_line": 48,
+        "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+        "start_line": 44,
+        "initial_lines": [
+          [
+            44,
+            48
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      },
+      {
+        "end_line": 130,
+        "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+        "start_line": 106,
+        "initial_lines": [
+          [
+            106,
+            130
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      },
+      {
+        "end_line": 22,
+        "path": "src/main/java/com/synsoft/service/util/TrailingWindow.java",
+        "start_line": 20,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            20,
+            22
+          ]
+        ]
+      }
+    ],
+    "weather-slot": [
+      {
+        "end_line": 168,
+        "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+        "start_line": 143,
+        "initial_lines": [
+          [
+            143,
+            168
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      },
+      {
+        "end_line": 12,
+        "path": "src/main/java/com/synsoft/service/util/SlotGrid.java",
+        "start_line": 6,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            6,
+            12
+          ]
+        ]
+      }
+    ],
+    "weather-freeze": [
+      {
+        "end_line": 172,
+        "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+        "start_line": 147,
+        "initial_lines": [
+          [
+            147,
+            172
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      },
+      {
+        "end_line": 137,
+        "path": "src/main/java/com/synsoft/repository/forecast/ExpectedGenerationRepository.java",
+        "start_line": 130,
+        "initial_lines": [
+          [
+            130,
+            137
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ],
+    "weather-count": [
+      {
+        "end_line": 174,
+        "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+        "start_line": 171,
+        "initial_lines": [
+          [
+            171,
+            174
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ],
+    "weather-calibration": [
+      {
+        "end_line": 67,
+        "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+        "start_line": 50,
+        "initial_lines": [
+          [
+            50,
+            67
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      },
+      {
+        "end_line": 172,
+        "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+        "start_line": 143,
+        "initial_lines": [
+          [
+            143,
+            172
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      },
+      {
+        "end_line": 245,
+        "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+        "start_line": 222,
+        "initial_lines": [
+          [
+            222,
+            245
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ],
+    "weather-recovery": [
+      {
+        "end_line": 121,
+        "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+        "start_line": 113,
+        "initial_lines": [
+          [
+            113,
+            121
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      },
+      {
+        "end_line": 168,
+        "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+        "start_line": 163,
+        "initial_lines": [
+          [
+            163,
+            168
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      },
+      {
+        "end_line": 309,
+        "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+        "start_line": 299,
+        "initial_lines": [
+          [
+            299,
+            309
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ]
+  }
+}

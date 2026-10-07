@@ -1,0 +1,57 @@
+{
+  "format_identity": "tool_loop_scope_followup_validation_v2",
+  "new_live_model_calls": 0,
+  "freeze_sha256": "e9e766b853772cfaab0facb45bacc237e55b9c0583ce993890ca244c3a5e5d62",
+  "source_manifest_byte_sha256": "85693e96442bbd333ac39584b657702ae3d98d19e06707cdc412c85d2d4c2a02",
+  "historical_files_verified_unchanged": 420,
+  "historical_hash_manifest": {
+    "path": ".smc/tool-loop-v2-historical-hashes.json",
+    "sha256": "1d1f11c683e9f2d3f5843ce540a09f62a382e30128e3e2a343a77583379f5755"
+  },
+  "solar_revision": "6574cd7c7bc06782aca6427982f6bccce65df740",
+  "solar_working_tree_clean_excluding_smc_state": true,
+  "solar_unfiltered_git_status": "?? .smc/ (preexisting runtime configuration and index)",
+  "regression_before": {
+    "failed": 4,
+    "reason": "KeyError: scope"
+  },
+  "targeted": {
+    "passed": 82,
+    "skipped": 1
+  },
+  "canonical_runners": {
+    "passed": 52
+  },
+  "complete_check": {
+    "command": "uv run --no-sync python scripts/check.py",
+    "exit_code": 0,
+    "pytest_passed": 1753,
+    "pytest_skipped": 15,
+    "pytest_seconds": 145.71,
+    "ruff_lint": "passed",
+    "ruff_format": "passed",
+    "mypy": "passed",
+    "import_contracts_kept": 2
+  },
+  "logs_sha256": {
+    ".smc/tool-loop-v2-regression-before.log": "d25ed1715f406fc5a6e4b03b872bae31af8871d6921712288cb6b3893f121f56",
+    ".smc/tool-loop-v2-targeted.log": "b56f524a25e474fc8390d69530db6dff93080a9ebd15a22888cf4268dcac5c29",
+    ".smc/tool-loop-v2-canonical.log": "8282dc3c7f4a4123f6d2ee94a86e7f514b9dc06f873f8894677938a043218e69",
+    ".smc/tool-loop-v2-check.log": "bed3b0847d02d188ca8ea21adf244801ba0ebbd851c05eb835c058510aec9b45"
+  },
+  "changed_implementation_and_test_sha256": {
+    "src/smc/application/repository_tools.py": "4ab34c824ffd1d8ba3aa9d9784f4a574b989c0b5fa5f124ab50d711820e812ff",
+    "tests/unit/test_guarded_planning_source.py": "47eef8986aab7e548b9db96a8d324f15e55ec6bdc788fefdfbf7fc4125422006",
+    "tests/unit/test_experimental_tool_runner.py": "7d03c73433a321d42cecd7ca7491f6f392f6cc3c716c4a37d70b7be3b027de5f"
+  },
+  "evidence_sha256": {
+    "ai-evaluation-protocol-v2.md": "0f2ab54f7f58e95580b22decec3270b26451896b45ba469c882155d5664c4b07",
+    "ai-evaluation-v2.md": "bd965c0470d5f50e4046edfa352529d2100bac754efc7182b625203fa170f762",
+    "ai-evaluation-provenance-v2.json": "979571727b20ffacdb896c47b8201846a5e12bbb6810fb64e98264d3b926343d",
+    "ai-scores-v2.json": "c4d34fee6b15ba20ed7314a25463bb5076eb7d959318e8cd924933f03d19f69e",
+    "offline-replay-v2.json": "623e975f65cc112f030d79e881c1fed996d3334c1ee417084cfa3d2c5e7721fb",
+    "freeze-v2.json": "e9e766b853772cfaab0facb45bacc237e55b9c0583ce993890ca244c3a5e5d62",
+    "follow-up-v2.md": "15b19c3ce7964c07b4a556d92cdf3ffeb8f8651e6a311dc86beb3561f6b0823d",
+    "live-approval-request-v2.md": "ea242ef07967edd98ffb9edc8b6841f7e68a1de1c71e26ec4ff5d6dd08e94d6c"
+  }
+}

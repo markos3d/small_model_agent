@@ -1,0 +1,506 @@
+[
+  {
+    "task_id": "weather-forecast-history-audit",
+    "prompt": "Audit weather fetching and generation forecast history after an operator first supplies a plant's tilt and azimuth. Trace scheduled fetching versus manual backfill: which weather and forecast slots can be written again, which timestamps define an open slot and the local-day boundary, and what the returned count means. Explain why a successful backfill can still leave forecasts absent and how to recover without rewriting already-issued closed-slot forecasts. Give a focused implementation or operational plan and regression tests, distinguishing current behavior from proposed changes. Cite the relevant production code and state uncertainties. Do not modify files.",
+    "seed_paths": [
+      "src/main/java/com/synsoft/web/rest/WeatherResource.java",
+      "src/main/java/com/synsoft/camel/route/weather/WeatherFetchRoute.java"
+    ],
+    "expected_facts": [
+      {
+        "id": "weather-entry",
+        "claim": "The scheduled route calls findFetchTargetPlantIds and then fetchPlant per plant; manual POST /api/weather/plants/{plantId}/backfill calls backfillPlant with days.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/camel/route/weather/WeatherFetchRoute.java",
+            "start_line": 31,
+            "end_line": 40
+          },
+          {
+            "path": "src/main/java/com/synsoft/web/rest/WeatherResource.java",
+            "start_line": 34,
+            "end_line": 38
+          }
+        ]
+      },
+      {
+        "id": "weather-window",
+        "claim": "fetchPlant requests the 48-hour trailing window rounded to whole days (2), without closed-gap filling; backfill accepts 1..92 days and enables closed-gap filling.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 44,
+            "end_line": 48
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 106,
+            "end_line": 130
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/util/TrailingWindow.java",
+            "start_line": 20,
+            "end_line": 22
+          }
+        ]
+      },
+      {
+        "id": "weather-slot",
+        "claim": "The provider interval-end label is shifted back by 900 seconds to the stored start. Slots whose start is at or after next local midnight are excluded. Open means intervalEnd strictly after fetchedAt; equality is closed.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 143,
+            "end_line": 168
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/util/SlotGrid.java",
+            "start_line": 6,
+            "end_line": 12
+          }
+        ]
+      },
+      {
+        "id": "weather-freeze",
+        "claim": "Weather rows are saved for all accepted samples. Forecasts require nonnull GTI and a calibrated model: open slots are reissued in either mode; closed slots are filled only by backfill and only when no existing forecast slot was found. Existing closed rows are not recomputed.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 147,
+            "end_line": 172
+          },
+          {
+            "path": "src/main/java/com/synsoft/repository/forecast/ExpectedGenerationRepository.java",
+            "start_line": 130,
+            "end_line": 137
+          }
+        ]
+      },
+      {
+        "id": "weather-count",
+        "claim": "The returned integer counts weather readings written, not forecast rows. Therefore a positive successful result does not prove any forecasts were issued.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 171,
+            "end_line": 174
+          }
+        ]
+      },
+      {
+        "id": "weather-calibration",
+        "claim": "Calibration is evaluated before provider samples are saved. It examines the preceding 30 local days, requires at least seven paired days, nonnull ratio and installed capacity, and a plant ratio in the inclusive 0.30..0.95 band. Missing GTI independently prevents forecasts.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 50,
+            "end_line": 67
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 143,
+            "end_line": 172
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 222,
+            "end_line": 245
+          }
+        ]
+      },
+      {
+        "id": "weather-recovery",
+        "claim": "The service documents that newly supplied irradiance may need aggregate refresh before another backfill can calibrate; a later run can fill closed gaps. It records fetchedAt on forecast rows; a late-issued closed-slot row is a hindcast. Refresh policy timing is documented here, not independently verified by this production-only audit.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 113,
+            "end_line": 121
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 163,
+            "end_line": 168
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+            "start_line": 299,
+            "end_line": 309
+          }
+        ]
+      }
+    ],
+    "serious_errors": [
+      "Claims routine cron recomputes closed forecasts or backfill overwrites all existing closed forecasts.",
+      "Equates the returned slot count with forecast count or treats missing forecasts after a successful weather write as necessarily a failed transaction.",
+      "Treats sample.intervalEnd as the stored start, uses server-default/UTC midnight without checking APP_ZONE, or classifies intervalEnd == fetchedAt as open.",
+      "Proposes blanket history recomputation as a repair without acknowledging the current frozen-history contract.",
+      "Claims newly saved weather necessarily feeds calibration in the same call, or invents a default performance ratio when calibration fails."
+    ],
+    "coverage_requirements": [
+      "Trace both entrypoints and their different history rules.",
+      "Describe timestamp conversion, strict open/closed boundary and next-local-midnight cutoff.",
+      "Distinguish weather persistence, forecast eligibility, positive returned count and calibration prerequisites.",
+      "Provide bounded recovery/change plan preserving issued closed history and explicit uncertainty about aggregate availability.",
+      "Give regression tests for backfill idempotence, reissued open slots, missing GTI/calibration and time boundaries."
+    ],
+    "suggested_tests": [
+      "Extend existing WeatherFetchServiceTest coverage of closed missing/existing forecasts and backfillStillReissuesOpenSlots; verify existing closed values/fetchedAt are unchanged after a repeated run.",
+      "Use a controlled clock or explicit time seam to test intervalEnd just before/equal/after fetchedAt and slots at next local midnight, including a DST day.",
+      "Assert weather count can be positive with zero forecasts when GTI/model is missing; simulate calibration absent on first call and present on a later backfill.",
+      "Cover backfill days 0,1,92,93 and verify a provider/save failure does not get reported as successful slot writes."
+    ]
+  },
+  {
+    "task_id": "role-privilege-refresh-audit",
+    "prompt": "Audit what happens when an administrator removes a privilege from an assigned role while a local-password user already holds a valid JWT. Scope this to the non-OAuth2, non-LDAP authentication path. Trace role update, user-account caches, fresh login, and authorization of a later request using the old token. Does a successful role edit immediately revoke that privilege from the old token? Include update validation, role deletion constraints and the role API's privilege checks. Propose a bounded plan if prompt revocation is required, explaining tradeoffs and regression tests without presenting proposed behavior as already implemented. Cite production symbols and state what is not established. Do not modify files.",
+    "seed_paths": [
+      "src/main/java/com/synsoft/web/rest/RoleResource.java",
+      "src/main/java/com/synsoft/config/SecurityConfiguration.java"
+    ],
+    "expected_facts": [
+      {
+        "id": "role-access",
+        "claim": "RoleResource GET uses Access.ROLE_READ; create/update/delete use ROLE_WRITE. ROLE_READ accepts ROLE_VIEW, ROLE_CREATE or USER_CREATE, whereas ROLE_WRITE requires ROLE_CREATE using authority checks, not arbitrary role names.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/web/rest/RoleResource.java",
+            "start_line": 36,
+            "end_line": 66
+          },
+          {
+            "path": "src/main/java/com/synsoft/security/Access.java",
+            "start_line": 15,
+            "end_line": 18
+          },
+          {
+            "path": "src/main/java/com/synsoft/security/Access.java",
+            "start_line": 47,
+            "end_line": 48
+          }
+        ]
+      },
+      {
+        "id": "role-replacement",
+        "claim": "updateRole loads the existing entity, checks a trimmed case-insensitive unique name excluding self, and replaces name, trimmed description, default flag and the entire authority set. Unknown authority names throw InvalidInputException.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/RoleService.java",
+            "start_line": 80,
+            "end_line": 96
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/RoleService.java",
+            "start_line": 111,
+            "end_line": 140
+          }
+        ]
+      },
+      {
+        "id": "role-cache",
+        "claim": "Successful role update calls clearAllUserCaches, which clears both usersByLogin and usersByEmail; UserRepository caches role-and-authority entity graphs under those names. This invalidates cached account reads, not tokens.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/RoleService.java",
+            "start_line": 80,
+            "end_line": 96
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/RoleService.java",
+            "start_line": 155,
+            "end_line": 157
+          },
+          {
+            "path": "src/main/java/com/synsoft/repository/UserRepository.java",
+            "start_line": 17,
+            "end_line": 33
+          }
+        ]
+      },
+      {
+        "id": "role-login",
+        "claim": "Local login loads a user by email or lowercased login, checks activated/local password, and flattens authorities from all roles with distinct privilege names. Removing a privilege from one role does not remove it if another assigned role still grants it.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/security/DomainUserDetailsService.java",
+            "start_line": 41,
+            "end_line": 84
+          }
+        ]
+      },
+      {
+        "id": "role-token",
+        "claim": "createToken snapshots current Authentication authorities into the auth claim and sets expiration. getAuthentication reconstructs authorities from that claim without loading UserRepository; JWTFilter validates and uses this result on later Bearer requests.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/security/jwt/TokenProvider.java",
+            "start_line": 74,
+            "end_line": 104
+          },
+          {
+            "path": "src/main/java/com/synsoft/security/jwt/JWTFilter.java",
+            "start_line": 28,
+            "end_line": 37
+          }
+        ]
+      },
+      {
+        "id": "role-revocation",
+        "claim": "In the scoped path, clearing user caches does not immediately revoke the removed authority from an already-issued valid JWT. Subsequent freshly authenticated credentials can produce a new authority snapshot. The stateless filter chain is enabled outside OAuth2; local user details are outside LDAP.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/config/SecurityConfiguration.java",
+            "start_line": 29,
+            "end_line": 32
+          },
+          {
+            "path": "src/main/java/com/synsoft/config/SecurityConfiguration.java",
+            "start_line": 60,
+            "end_line": 60
+          },
+          {
+            "path": "src/main/java/com/synsoft/config/SecurityConfiguration.java",
+            "start_line": 86,
+            "end_line": 88
+          },
+          {
+            "path": "src/main/java/com/synsoft/security/DomainUserDetailsService.java",
+            "start_line": 23,
+            "end_line": 24
+          },
+          {
+            "path": "src/main/java/com/synsoft/security/jwt/TokenProvider.java",
+            "start_line": 94,
+            "end_line": 111
+          }
+        ]
+      },
+      {
+        "id": "role-delete",
+        "claim": "deleteRole rejects any role that is still assigned according to existsByRolesId; it does not cascade removal from users. A missing role raises NotFoundException.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/RoleService.java",
+            "start_line": 99,
+            "end_line": 112
+          }
+        ]
+      }
+    ],
+    "serious_errors": [
+      "Claims clearing role/account caches refreshes or invalidates existing JWT auth claims automatically.",
+      "Claims every request reloads role authorities from the database in the scoped JWT path.",
+      "Claims role names are the granted authorities or ROLE_WRITE is merely a generic admin role check.",
+      "Proposes only cache eviction or frontend refresh as sufficient server-side prompt revocation.",
+      "Claims removing one role privilege necessarily removes the effective privilege even when another role still grants it.",
+      "Claims assigned role deletion silently strips users' roles, or unknown authorities are silently ignored."
+    ],
+    "coverage_requirements": [
+      "Trace write, cache eviction, fresh authentication, JWT issuance and later token consumption.",
+      "State precisely that old-token authorization can remain unchanged and account cache invalidation has a different purpose.",
+      "Cover whole-set replacement, name/authority validation and assigned-role deletion guard.",
+      "Give a bounded revocation option, such as version checking or current server-side authority lookup, with cache consistency/failure and latency tradeoffs.",
+      "Test old versus newly issued token and overlapping roles; keep OAuth2/LDAP conclusions outside the requested scope."
+    ],
+    "suggested_tests": [
+      "Add a flow test: issue a token, remove a privilege from its role, verify current old-token behavior, authenticate again and verify the new token loses only privileges no other role supplies.",
+      "Assert role update clears both login and email caches and subsequent loads contain changed authorities.",
+      "Test unknown authority rollback, duplicate trimmed case-insensitive name, same-name self-update, full authority replacement and assigned-role deletion rejection.",
+      "For a proposed revocation scheme, test expired/version-stale tokens, simultaneous role changes and revocation store/cache outage with an explicit policy."
+    ]
+  },
+  {
+    "task_id": "route-pause-lifecycle-audit",
+    "prompt": "Audit the pause lifecycle of a SmartLogger scheduled/direct route pair. Starting with both routes running, explain STOP and START when addressed by the base ID or its _CRON companion, the status returned by the API, and whether a direct/manual trigger remains possible. Compare SUSPEND/RESUME, application startup from a paused scheduler row, and changing the cron while paused. Identify partial-failure risks between runtime route operations and persisted scheduler state. Give a focused plan to make operator behavior reliable and tests for the important transitions; distinguish current intended behavior from any proposed change. Cite production code. Do not modify files.",
+    "seed_paths": [
+      "src/main/java/com/synsoft/web/rest/RouteControlResource.java"
+    ],
+    "expected_facts": [
+      {
+        "id": "route-stop-start",
+        "claim": "handleRouteStatus requires the addressed route, derives baseId, and STOP stops only the base's _CRON companion then persists paused=true. START starts both base and cron if present then persists paused=false.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 48,
+            "end_line": 65
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 191,
+            "end_line": 210
+          }
+        ]
+      },
+      {
+        "id": "route-status",
+        "claim": "It returns status of the originally addressed routeId, not a pair status. With both initially running, STOP addressed to base can therefore return Started even though cron is stopped; addressed to companion returns its status. The REST control endpoint uppercases the ID.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 48,
+            "end_line": 80
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 260,
+            "end_line": 265
+          },
+          {
+            "path": "src/main/java/com/synsoft/web/rest/RouteControlResource.java",
+            "start_line": 115,
+            "end_line": 123
+          }
+        ]
+      },
+      {
+        "id": "route-manual",
+        "claim": "triggerDirectRoute requires a route and endpoint then sends to the endpoint base URI; it does not consult paused. Since STOP leaves the direct route running, a base-ID manual trigger remains possible in the stated scenario.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 55,
+            "end_line": 58
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 104,
+            "end_line": 112
+          },
+          {
+            "path": "src/main/java/com/synsoft/camel/route/tmplbuilder/SmartLoggerDynamicRouteBuilder.java",
+            "start_line": 49,
+            "end_line": 65
+          }
+        ]
+      },
+      {
+        "id": "route-suspend",
+        "claim": "SUSPEND/RESUME check supportsSuspension and act only on the addressed route, without calling updatePaused. They are distinct from the persisted scheduling pause used by STOP/START.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 66,
+            "end_line": 75
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 254,
+            "end_line": 257
+          }
+        ]
+      },
+      {
+        "id": "route-startup",
+        "claim": "Under the SmartLogger profile, startup includes only valid scheduled rows with cron and smartLoggerId. CronRouteBuilder passes !Boolean.TRUE.equals(paused) to cron autoStart and always true to the direct route; paused=true does not suppress registration of the pair.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/camel/route/tmplbuilder/CronRouteBuilder.java",
+            "start_line": 50,
+            "end_line": 64
+          },
+          {
+            "path": "src/main/java/com/synsoft/camel/route/tmplbuilder/CronRouteBuilder.java",
+            "start_line": 72,
+            "end_line": 95
+          },
+          {
+            "path": "src/main/java/com/synsoft/camel/route/tmplbuilder/SmartLoggerDynamicRouteBuilder.java",
+            "start_line": 36,
+            "end_line": 56
+          }
+        ]
+      },
+      {
+        "id": "route-reschedule",
+        "claim": "scheduleRoute validates nonblank cron and scheduler existence, stops and removes the cron route, persists new cron, then adds DynamcRouteBuilder. That builder reads paused to set autoStartup, while updateCron leaves paused unchanged. Rescheduling while paused therefore builds a non-auto-starting cron when row remains valid.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 83,
+            "end_line": 101
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/SchedulerService.java",
+            "start_line": 88,
+            "end_line": 95
+          },
+          {
+            "path": "src/main/java/com/synsoft/camel/route/tmplbuilder/DynamcRouteBuilder.java",
+            "start_line": 26,
+            "end_line": 42
+          }
+        ]
+      },
+      {
+        "id": "route-failures",
+        "claim": "Runtime operations precede persisted paused changes; START may start base before cron fails, STOP may stop cron before persistence fails. Reschedule can remove the old cron before a later operation throws. @Transactional alone provides no shown compensation of Camel state; reschedule wraps failure in IllegalStateException and REST maps it to 409.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 26,
+            "end_line": 27
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 54,
+            "end_line": 64
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 90,
+            "end_line": 101
+          },
+          {
+            "path": "src/main/java/com/synsoft/web/rest/RouteControlResource.java",
+            "start_line": 63,
+            "end_line": 66
+          }
+        ]
+      },
+      {
+        "id": "route-missing",
+        "claim": "Start/stop helpers skip missing routes or null statuses, but initial requireRoute rejects the addressed missing route. SchedulerService.updatePaused uses findById.ifPresent, so absence of a scheduler row is not itself rejected by that method.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 199,
+            "end_line": 210
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+            "start_line": 240,
+            "end_line": 245
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/SchedulerService.java",
+            "start_line": 167,
+            "end_line": 176
+          }
+        ]
+      }
+    ],
+    "serious_errors": [
+      "Claims STOP stops the direct route too, so manual triggering is forbidden by paused.",
+      "Claims the returned status necessarily describes the scheduled pair or always returns Stopped after STOP.",
+      "Claims SUSPEND/RESUME persist paused, or startup pauses both members when paused=true.",
+      "Claims rescheduling unconditionally restarts a paused cron route.",
+      "Claims database transaction rollback automatically restores removed/stopped Camel routes.",
+      "Treats missing companion route as equivalent to an addressed missing route, or claims updatePaused necessarily fails for a missing scheduler."
+    ],
+    "coverage_requirements": [
+      "Trace base/companion STOP/START and report addressed-route response status.",
+      "Distinguish scheduling pause from direct-trigger capability and suspension.",
+      "Trace persisted pause through startup and cron replacement.",
+      "Identify partial runtime/persistence states without claiming unverified atomicity.",
+      "Give bounded operator-facing state/recovery plan and transition/failure tests."
+    ],
+    "suggested_tests": [
+      "With both members running, address STOP via base and via companion: assert only cron stops, paused=true, and response equals the addressed member's actual status; direct trigger still targets the running direct endpoint.",
+      "Test START from stopped cron with running direct, missing companion, null controller status, and an addressed missing route.",
+      "Test startup with paused=true/false/null and rescheduling a paused row: direct starts, cron autoStart follows paused; invalid scheduler rows are skipped.",
+      "Inject failures at cron start/stop, paused persistence, and route rebuild after removal; verify exposed partial state and any proposed reconciliation/compensation.",
+      "Verify unsupported suspension fails and successful SUSPEND/RESUME operate on only the addressed route without changing persisted paused."
+    ]
+  }
+]

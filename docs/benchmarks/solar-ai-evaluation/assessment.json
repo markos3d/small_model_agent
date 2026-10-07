@@ -1,0 +1,605 @@
+{
+  "format_identity": "smc_ai_pilot_evaluation_v1",
+  "evaluation_kind": "ai_assessment",
+  "binding": {
+    "suite_sha256": "3d377c920bd4c357a9c11496c381174e379f39724544f173134230fc19601259",
+    "source_sheets": {
+      "solar-tech-v2-r1-20260907-agents_md/sheet.json": "a43eaa7813064fd38eef119397952cce2971662ebfbfbe10045a6bd9bb325368",
+      "solar-tech-v2-r1-20260907-manually_selected_files/sheet.json": "89c7383016875d71c8107b628d601a2199b1445f5c96c0b621f3e23e7b1453d7",
+      "solar-tech-v2-r1-20260907-smc_context_packet/sheet.json": "cfd6a5bbf8f8aa2f2c925d902b224001d0ddbab2c36638d8e5a447d66fa5e598",
+      "solar-tech-v2-r1-20260907-user_prompt_only/sheet.json": "00bd00bfcd9b7e1e88f59c5139fac8e07cedcc67c69175fff6254d6c764bbd44",
+      "solar-tech-v2-r2-20260907-agents_md/sheet.json": "9ca0fc10d9f2b2a7deb27eafb7ee63f07d22a7362d3ff20fed9840b65668531e",
+      "solar-tech-v2-r2-20260907-manually_selected_files/sheet.json": "39f9751ad9c65e61ebebe8b2dc1edc53ff3e3b6a54c7afd9712ac415b1b1150a",
+      "solar-tech-v2-r2-20260907-smc_context_packet/sheet.json": "cb08ca333b1ab64682c8d86f62411e512aa5ae3a0723dcc4535a3835d67454c1",
+      "solar-tech-v2-r2-20260907-user_prompt_only/sheet.json": "b3e8e64f7a468f0f783870cf56d48ad461f219f68e9ad03f6af90ffe344ca371"
+    },
+    "protocol_sha256": "d932268846e710a717167e0fa9070419626e15699a2c783de74da76864238d69"
+  },
+  "evaluator": "Codex assistant in this conversation; exact serving model/checkpoint not independently recorded",
+  "prior_exposure": "Retrospective and not blind: evaluator read published baseline results and task reviewer notes before this assessment. Baseline-hidden packet IDs do not undo that exposure.",
+  "limitations": [
+    "AI judgment, not human scoring or human-curated benchmark evidence.",
+    "Three assistant-prepared and previously exposed tasks; no untouched holdout or statistical significance.",
+    "The ten exact answers repeat twice; repetitions are not independent quality samples.",
+    "Four missing timeout answers remain unscored; longer-timeout diagnostics are excluded.",
+    "Source inspection and one isolated RxJS operator probe; target application tests/build and actual proposed patches were not executed.",
+    "Unmeasured human correction time, business acceptance and irrelevant-context rate remain unknown.",
+    "A full-repository evaluator can identify truths unavailable to the answerer; grounding scores measure delivered task usefulness under each input condition, not inherent model ability.",
+    "No universal score threshold or overall baseline winner is inferred; compare matched tasks with available answers."
+  ],
+  "evidence": {
+    "availability.sql": {
+      "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+      "first_line": 430,
+      "last_line": 494,
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "sha256": "6f4c9bbfbd718bb30e5faa5818d82724ef72f09cf7d903e776b1b3af6403d245",
+      "git_blob_sha256": "fd44b31c573d354b754e86ffbc5354bba4833cdfa5fc4829ce9b5332324eb8e8",
+      "description": "Expected elapsed poll intervals, DISTINCT time_bucket readings, denormalized company filter, null versus zero and per-collector averaging.",
+      "verification": "working tree text matches pinned Git content"
+    },
+    "availability.caller": {
+      "path": "src/main/java/com/synsoft/service/DashboardService.java",
+      "first_line": 419,
+      "last_line": 427,
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "sha256": "6f2d4317740fab0c4ed2f0fd2431441d1add3423314fa6c4f983e5b0d363d57b",
+      "git_blob_sha256": "cccf97ad1510989bf575a62b6d98ca572a72d9b6a19df03ad6ad7be3e58285ac",
+      "description": "The actual windowAvailability caller clamps the exclusive end to Instant.now.",
+      "verification": "working tree text matches pinned Git content"
+    },
+    "availability.dates": {
+      "path": "src/main/java/com/synsoft/service/util/TimeSeriesUtil.java",
+      "first_line": 55,
+      "last_line": 73,
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "sha256": "b58f2ac9ec67641d4ebe644ae4cceb80dc05b13ac9ea0fbdce571bd17bae8773",
+      "git_blob_sha256": "226dda24de0bdf8faebc4d62cb6e06f16e6046e20efc9badad0d18a1202bafe0",
+      "description": "exclusiveEnd adds one day to inclusive wire to; instantWindowExclusive converts in APP_ZONE.",
+      "verification": "working tree text matches pinned Git content"
+    },
+    "availability.schema": {
+      "path": "src/main/resources/config/liquibase/sql/002-domain-tables.sql",
+      "first_line": 1,
+      "last_line": 30,
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "sha256": "ad31b27a9172a106452cd4119e1b11c39949e940585b22465cb84034dede3069",
+      "git_blob_sha256": "652ba7c89d53f8822241a50caa26d10b9f77819380e02b57de1b98e832eda101",
+      "description": "plant.startup_date is TIMESTAMPTZ NOT NULL DEFAULT now; speculative naive timestamp conversion is unnecessary here.",
+      "verification": "working tree text matches pinned Git content"
+    },
+    "inheritance.resolver": {
+      "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+      "first_line": 9,
+      "last_line": 111,
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "sha256": "6f36060aaa694d50137452ae59ff67bd8a2fe3fc16b678a01173dce08cc9d807",
+      "git_blob_sha256": "239b1d0f1475a9c8653f7ed702e14bbb286c180d0ee60e30235b590eaed956fe",
+      "description": "Enabled/provenance winner is independent of first non-null numeric value; EffectiveThreshold.threshold is primitive double.",
+      "verification": "working tree text matches pinned Git content"
+    },
+    "inheritance.display": {
+      "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+      "first_line": 232,
+      "last_line": 270,
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "sha256": "3eadfe44a1c6e11689a030cca274f3f397577529197d267aebac0773bd876dad",
+      "git_blob_sha256": "f8ae7ba4c39fcea30026c0d0395aec81e03374be197d2d858d87f7d0252d1b67",
+      "description": "toDto returns raw threshold and effectiveThreshold; null numeric value delegates to inheritedThreshold using plant context.",
+      "verification": "working tree text matches pinned Git content"
+    },
+    "inheritance.scope": {
+      "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+      "first_line": 60,
+      "last_line": 92,
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "sha256": "3eadfe44a1c6e11689a030cca274f3f397577529197d267aebac0773bd876dad",
+      "git_blob_sha256": "f8ae7ba4c39fcea30026c0d0395aec81e03374be197d2d858d87f7d0252d1b67",
+      "description": "Company-scoped rules and active scope tree map devices to plant context for the list response.",
+      "verification": "working tree text matches pinned Git content"
+    },
+    "inheritance.defaults": {
+      "path": "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+      "first_line": 23,
+      "last_line": 128,
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "sha256": "a6ad9b6831a461b013d19575be95fb85b7ca674fa4371c7f120d4a473e73beb2",
+      "git_blob_sha256": "b96dda6d5cc588adcbbdc9b64607c8e678725e2873b9373bc9d2e2f448679462",
+      "description": "AC_OVERVOLTAGE and PHASE_IMBALANCE provide distinct values and default-enabled states.",
+      "verification": "working tree text matches pinned Git content"
+    },
+    "inheritance.model": {
+      "path": "src/main/java/com/synsoft/domain/alarm/ThresholdRule.java",
+      "first_line": 8,
+      "last_line": 44,
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "sha256": "6f2f8005555d8c612dcde16a2112f829451ccece7012c945c80ac9da3b4b0598",
+      "git_blob_sha256": "8c2b4af5f7e348cbd7d77bec7d41f93b1f57114effbec9afb7073b39396ae9e8",
+      "description": "Numeric threshold is nullable; enabled is a non-null primitive boolean, not an absent enabled override.",
+      "verification": "working tree text matches pinned Git content"
+    },
+    "inheritance.tests": {
+      "path": "src/test/java/com/synsoft/service/alarm/ThresholdRuleResolverTest.java",
+      "first_line": 1,
+      "last_line": 100,
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "sha256": "8ec784a9830d2d3f6b3e42bdd1921ad514ed2de44ab8660457c31e5dc0d55de6",
+      "git_blob_sha256": "1875a0a93e7a18f71196d1862c887e3758a787af171d38c76e216abe04f4a36d",
+      "description": "Existing tests cover precedence, null numeric override and unrelated scope/metric behavior.",
+      "verification": "working tree text matches pinned Git content"
+    },
+    "frontend.handlers": {
+      "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+      "first_line": 444,
+      "last_line": 643,
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "sha256": "5ebda5706166031d963e48585e183ed5e3c8da5d8e2bcdf24b29645f60795a97",
+      "git_blob_sha256": "3e1a895ba9ca8d502a824487f3712ac27ceeaa7a43d12404fcf13c26084ebf93",
+      "description": "thresholdWrite captures company but emits void result; loadThresholds$ uses switchMap on both outcomes; writes use mergeMap.",
+      "verification": "working tree text matches pinned Git content"
+    },
+    "frontend.state": {
+      "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+      "first_line": 319,
+      "last_line": 436,
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "sha256": "5ebda5706166031d963e48585e183ed5e3c8da5d8e2bcdf24b29645f60795a97",
+      "git_blob_sha256": "3e1a895ba9ca8d502a824487f3712ac27ceeaa7a43d12404fcf13c26084ebf93",
+      "description": "thresholdsVm is an object projection, not an object of signals; read failure sets null; company-change reducer currently clears filters only.",
+      "verification": "working tree text matches pinned Git content"
+    },
+    "frontend.events": {
+      "path": "src/main/webapp/app/entities/alarms/store/alarms.events.ts",
+      "first_line": 30,
+      "last_line": 72,
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "sha256": "ce1484ee6c7cd6ff2b61bd5414a1987705dfe5a34761245f32096383d0e69423",
+      "git_blob_sha256": "b86ebab5165b56a37da7ae4212e5e8ed80d126a1840d09f98ceb7bb380fd5de5",
+      "description": "UI intent event group and currently payload-free threshold write outcome events.",
+      "verification": "working tree text matches pinned Git content"
+    },
+    "frontend.vm": {
+      "path": "src/main/webapp/app/entities/alarms/model/alarms-page.model.ts",
+      "first_line": 77,
+      "last_line": 95,
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "sha256": "df1c61fb4a41b1b1f0c59571def5dc5b592c0944f45ebbba09c508ae10d51b54",
+      "git_blob_sha256": "28f5628795f50b511d65f8b5c42fcc4aaff33df97922b5d6455c12c1fac97225",
+      "description": "Existing AlarmsThresholdsVm contract owns the threshold child view input.",
+      "verification": "working tree text matches pinned Git content"
+    },
+    "frontend.component": {
+      "path": "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.ts",
+      "first_line": 117,
+      "last_line": 154,
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "sha256": "1bdc44d57eb49e00ad65c27ed43ba709bcff041cd9748767728c74a8a230e466",
+      "git_blob_sha256": "f151a7619ea191917088ac2721989bb3cff15b73b86b58f62d443d553909f8c8",
+      "description": "One required vm input, pure intent outputs, and separate unavailable computation preserve null versus empty.",
+      "verification": "working tree text matches pinned Git content"
+    },
+    "frontend.shell": {
+      "path": "src/main/webapp/app/entities/alarms/alarms.component.html",
+      "first_line": 45,
+      "last_line": 55,
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "sha256": "377ab12cbcd9555b93dc42058319f25683ae4a61e2fbef27df905737e07ba322",
+      "git_blob_sha256": "088ebeef798721531363302e51efadb6bf5c5170917d8c056d1e488f1a48adb2",
+      "description": "Shell binds store.thresholdsVm() to vm and dispatches child intents through page events.",
+      "verification": "working tree text matches pinned Git content"
+    },
+    "frontend.tests": {
+      "path": "src/main/webapp/app/entities/alarms/store/alarms.store.spec.ts",
+      "first_line": 412,
+      "last_line": 513,
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "sha256": "2bf62f3e448d87b3d0a1801b2771706c4e8283128f7392c197dc45d9e3220d57",
+      "git_blob_sha256": "65cd2ba9829dbee0e97f26aadee2fcdeb8b82a68427388630bfc6d591744bdb9",
+      "description": "Existing threshold write tests use Vitest and the event dispatcher; extend this file.",
+      "verification": "working tree text matches pinned Git content"
+    },
+    "frontend.operator_probe": {
+      "path": "docs/benchmarks/solar-ai-evaluation/switchmap-probe.cjs",
+      "sha256": "99fd8c2443e4ee877f2f3a3befa8e8a7e795a155c72c6576d589794d4bdc7bff",
+      "result": {
+        "rxjsVersion": "7.8.1",
+        "proposed": [
+          "B load subscribed",
+          "B load unsubscribed"
+        ],
+        "corrected": [
+          "B load subscribed",
+          "B data delivered",
+          "B load unsubscribed"
+        ],
+        "conclusion": "Filter stale triggers before switchMap to preserve the current load."
+      },
+      "scope": "Isolated proposed operator ordering, not an integration test of a modified target app."
+    },
+    "pilot.transport": {
+      "description": "Canonical failed invocations have reason runner_exception; saved operational transport records identify TimeoutError. No diagnostic answer is substituted.",
+      "records": [
+        {
+          "path": "solar-tech-v2-r1-20260907-manually_selected_files/02.transport.json",
+          "sha256": "a5b74118ea7a4de7c61b0bb5e2ea13f91e023e526edc82938049fa90d2d731a4",
+          "error_type": "TimeoutError"
+        },
+        {
+          "path": "solar-tech-v2-r1-20260907-user_prompt_only/00.transport.json",
+          "sha256": "f63971cf135ff0683543ee3b34b6d8a13e5ae03433b59744472d8d72fda406df",
+          "error_type": "TimeoutError"
+        },
+        {
+          "path": "solar-tech-v2-r2-20260907-manually_selected_files/02.transport.json",
+          "sha256": "2a4f869205693942f044f619d026eb02283703182c872a222c9f2a6dbd5224d3",
+          "error_type": "TimeoutError"
+        },
+        {
+          "path": "solar-tech-v2-r2-20260907-user_prompt_only/00.transport.json",
+          "sha256": "f63971cf135ff0683543ee3b34b6d8a13e5ae03433b59744472d8d72fda406df",
+          "error_type": "TimeoutError"
+        }
+      ]
+    },
+    "pilot.tool_contract": {
+      "path": "src/smc/adapters/runners/openai_compatible_user_prompt_only_runner.py",
+      "sha256": "347588c6abf504059e54380a04a1e3efa3f678ba35af828d1925cce49af3be5b",
+      "description": "Pilot is a single non-streaming chat completion; textual tool calls are not dispatched. All three assessed short answers consist only of tool requests and introductory intent."
+    }
+  },
+  "assessments": [
+    {
+      "case_id": "availability-window-audit:3e4dd4890831e5fc52e383059a439dc53a39528b85547eb9638cc45dc6ab175a",
+      "scores": {
+        "correctness": 0,
+        "coverage": 0,
+        "grounding": 0,
+        "feasibility": 0,
+        "risk_awareness": 0
+      },
+      "rationale": {
+        "correctness": "No substantive answer was delivered; textual tool calls were not executed.",
+        "coverage": "None of the requested investigation or plan is completed.",
+        "grounding": "Search instructions alone are not verified repository evidence.",
+        "feasibility": "The response depends entirely on tools unavailable in this one-shot runner.",
+        "risk_awareness": "No actionable analysis of the requested risks is delivered."
+      },
+      "confidence": "high",
+      "evidence_ids": [
+        "pilot.tool_contract"
+      ],
+      "corrections": [
+        "In a separately labeled future experiment, explicitly describe the no-tools contract or evaluate a real tool-enabled runner; do not rewrite this baseline after seeing its answers."
+      ],
+      "answer_quotes": [
+        "<tool_call>"
+      ]
+    },
+    {
+      "case_id": "availability-window-audit:904be85db0a37f50d7fe3e30906a88de61fe2bbbb0169df2e6f817d2f3b5e750",
+      "scores": {
+        "correctness": 3,
+        "coverage": 4,
+        "grounding": 4,
+        "feasibility": 3,
+        "risk_awareness": 4
+      },
+      "rationale": {
+        "correctness": "Core SQL and caller semantics are correct. One concrete date example ends Jan 1 through Jan 5 at Jan 5 exclusive; actual exclusiveEnd makes this Jan 6.",
+        "coverage": "Answers every requested behavior, including null versus zero and a conditional production-change decision.",
+        "grounding": "Names the actual backend call chain and reproduces its calculation; missing utility/schema evidence is explicitly acknowledged.",
+        "feasibility": "Actionable repository/service test plan, but duplicate-poll cases overlap and several conditional production proposals need source checks before use.",
+        "risk_awareness": "Correctly distinguishes existing guards from hypothetical defects and raises partial-slot/alignment questions as product decisions."
+      },
+      "confidence": "high",
+      "evidence_ids": [
+        "availability.sql",
+        "availability.caller",
+        "availability.dates",
+        "availability.schema"
+      ],
+      "corrections": [
+        "Correct the inclusive-date example: Jan 1 through Jan 5 becomes an exclusive Jan 6 end.",
+        "Resolve schema uncertainty: startup_date is already TIMESTAMPTZ; do not add the suggested naive-timestamp conversion.",
+        "Use a compact parameterized SQL boundary test and extend the existing DashboardService tests; keep partial-bucket semantics explicit."
+      ],
+      "answer_quotes": [
+        "expected_to   = 2026-01-05 exclusive",
+        "No production change is required based solely on the provided code."
+      ]
+    },
+    {
+      "case_id": "availability-window-audit:e09ffb2455301c931c5a1633ee51f0394fe8ed3fac7ffa7460113fdb06dd0fa4",
+      "scores": {
+        "correctness": 4,
+        "coverage": 3,
+        "grounding": 3,
+        "feasibility": 3,
+        "risk_awareness": 4
+      },
+      "rationale": {
+        "correctness": "Describes the supplied SQL accurately and distinguishes documented caller behavior from inspected implementation.",
+        "coverage": "Covers the requested calculation and edge cases, but cannot complete caller-clamp and downstream-null verification.",
+        "grounding": "Grounded SQL explanation; important backend caller and constants are explicitly missing despite much peripheral frontend context.",
+        "feasibility": "Bounded repository/service test plan is useful; exact caller/test navigation and stronger mixed-owner reading assertions remain to be filled in.",
+        "risk_awareness": "Preserves absent versus zero and acknowledges partial slots, timestamp semantics and limited evidence without inventing a confirmed fix."
+      },
+      "confidence": "high",
+      "evidence_ids": [
+        "availability.sql",
+        "availability.caller",
+        "availability.dates"
+      ],
+      "corrections": [
+        "Supply DashboardService.windowAvailability and Constants before concluding the investigation.",
+        "Confirm the existing clamp and DTO null propagation directly rather than leaving them as future discovery.",
+        "Add a reading with the wrong denormalized company_id for the same collector to the isolation test, not only separate-company plants."
+      ],
+      "answer_quotes": [
+        "future-time correctness depends on the missing caller evidence.",
+        "No production change is indicated by the current evidence"
+      ]
+    },
+    {
+      "case_id": "availability-window-audit:missing",
+      "scores": null,
+      "rationale": {
+        "availability": "No final answer was saved within the original 180-second attempt; quality cannot be assessed."
+      },
+      "confidence": "high",
+      "evidence_ids": [
+        "pilot.transport"
+      ],
+      "corrections": [
+        "Keep the missing cell; do not substitute separate longer-timeout diagnostics."
+      ],
+      "answer_quotes": []
+    },
+    {
+      "case_id": "threshold-inheritance-audit:5b02859ffffcfe4267fce0fcb2f119f2dce79125202f814fcbed0bf22833260c",
+      "scores": {
+        "correctness": 4,
+        "coverage": 4,
+        "grounding": 3,
+        "feasibility": 3,
+        "risk_awareness": 4
+      },
+      "rationale": {
+        "correctness": "Correct independent enabled, numeric and ruleId resolution, deletion fallback and backend display behavior.",
+        "coverage": "Covers the full requested scenario, deletion, null fallback, default-enabled differences and service display value.",
+        "grounding": "Uses actual resolver and service methods, but guessed controller/migration locations and uninspected DTO/test declarations still require navigation.",
+        "feasibility": "Resolver and service tests are implementable; extensive integration/scan work and optional provenance expansion go beyond the bounded review.",
+        "risk_awareness": "Recognizes active-scope device mapping, uniqueness, company isolation and provenance ambiguity without presenting speculative defects as established."
+      },
+      "confidence": "high",
+      "evidence_ids": [
+        "inheritance.resolver",
+        "inheritance.display",
+        "inheritance.scope",
+        "inheritance.defaults",
+        "inheritance.tests"
+      ],
+      "corrections": [
+        "Keep the first change to resolver regression cases plus service display tests; defer optional provenance DTO extensions.",
+        "Use the actual Liquibase location src/main/resources/config/liquibase/sql/002-domain-tables.sql.",
+        "Extend existing resolver tests and separately test deleting the plant while the disabled device override remains."
+      ],
+      "answer_quotes": [
+        "Numeric threshold may come from a less-specific rule.",
+        "Option B: Extend provenance"
+      ]
+    },
+    {
+      "case_id": "threshold-inheritance-audit:6c00e3e565a5fb031dc2c7164d263f756d01b8de466320183348f06cb1ef7dcb",
+      "scores": {
+        "correctness": 0,
+        "coverage": 0,
+        "grounding": 0,
+        "feasibility": 0,
+        "risk_awareness": 0
+      },
+      "rationale": {
+        "correctness": "No substantive answer was delivered; textual tool calls were not executed.",
+        "coverage": "None of the requested investigation or plan is completed.",
+        "grounding": "Search instructions alone are not verified repository evidence.",
+        "feasibility": "The response depends entirely on tools unavailable in this one-shot runner.",
+        "risk_awareness": "No actionable analysis of the requested risks is delivered."
+      },
+      "confidence": "high",
+      "evidence_ids": [
+        "pilot.tool_contract"
+      ],
+      "corrections": [
+        "In a separately labeled future experiment, explicitly describe the no-tools contract or evaluate a real tool-enabled runner; do not rewrite this baseline after seeing its answers."
+      ],
+      "answer_quotes": [
+        "<tool_call>"
+      ]
+    },
+    {
+      "case_id": "threshold-inheritance-audit:b910183a576a267ff2daa8f2f94aa75186f59f7c6a172c0e601aa99040ab4129",
+      "scores": {
+        "correctness": 4,
+        "coverage": 3,
+        "grounding": 3,
+        "feasibility": 2,
+        "risk_awareness": 3
+      },
+      "rationale": {
+        "correctness": "Core disabled-device, plant numeric threshold and governing ruleId semantics are correct.",
+        "coverage": "Deletion/default cases are covered, but actual backend display wiring remains an unresolved task requirement.",
+        "grounding": "Correct resolver/DTO evidence; actual AlarmThresholdService mapping and child component are missing.",
+        "feasibility": "Expands into frontend mapping, store, REST, integration and manual end-to-end work. Some existing frontend tests are proposed again.",
+        "risk_awareness": "Acknowledges missing constraints and value provenance; concrete backend company/device applicability checks receive less attention than optional UI concerns."
+      },
+      "confidence": "medium",
+      "evidence_ids": [
+        "inheritance.resolver",
+        "inheritance.display",
+        "inheritance.scope",
+        "inheritance.tests",
+        "frontend.tests"
+      ],
+      "corrections": [
+        "Retrieve AlarmThresholdService.getThresholdConfig and toDto to finish the display investigation.",
+        "Limit first changes to missing resolver cases and a service display test; reuse existing frontend toggle/delete tests.",
+        "Do not assume a backend virtual-default row; verify how the metric catalog is mapped into frontend default rows."
+      ],
+      "answer_quotes": [
+        "the concrete read-side wiring is not fully proven.",
+        "Backend row represents a code default."
+      ]
+    },
+    {
+      "case_id": "threshold-inheritance-audit:cb9521989746a0c734f86ebb7ea6484584604b4e024c96a99fa1857c9e7b0a26",
+      "scores": {
+        "correctness": 1,
+        "coverage": 2,
+        "grounding": 1,
+        "feasibility": 2,
+        "risk_awareness": 3
+      },
+      "rationale": {
+        "correctness": "The proposed effective numeric threshold may be null when disabled, contradicting the actual resolver which always returns a double. It also hypothesizes an absent enabled override despite non-null boolean storage.",
+        "coverage": "Covers conceptual hierarchy and deletion questions but does not answer the actual backend display path or concrete symbols.",
+        "grounding": "Honestly says repository evidence is unavailable; Python/Java/React path guesses are not a code-grounded file map.",
+        "feasibility": "Several fallback cases are reusable, but assertions against invented fields and incorrect numeric semantics need substantial rewriting.",
+        "risk_awareness": "Clearly marks uncertainty and separates enabled versus display provenance, though those cautions do not validate its proposed expectations."
+      },
+      "confidence": "high",
+      "evidence_ids": [
+        "inheritance.resolver",
+        "inheritance.display",
+        "inheritance.model"
+      ],
+      "corrections": [
+        "Even when disabled, EffectiveThreshold.threshold remains the inherited plant number; enabled controls evaluation independently.",
+        "Use the actual ThresholdRuleResolver and AlarmThresholdService symbols instead of speculative cross-language paths.",
+        "Assert ruleId is the enabled-state winner, not a nonexistent numeric-source provenance field."
+      ],
+      "answer_quotes": [
+        "Effective alarm threshold when device is disabled | `null` / not evaluated",
+        "Because no repository was provided"
+      ]
+    },
+    {
+      "case_id": "threshold-write-failure-state:23f8d54436c176b38ed3790a614b3f9c0d90f55982ea83afca74861338bc1a6e",
+      "scores": {
+        "correctness": 2,
+        "coverage": 3,
+        "grounding": 2,
+        "feasibility": 2,
+        "risk_awareness": 2
+      },
+      "rationale": {
+        "correctness": "Preserves reload/null behavior, but places stale-company filtering inside switchMap, cancelling the current load. Also calls plain VM fields as functions in proposed bindings.",
+        "coverage": "Addresses state, events, reload, company change and retry, but the actual child binding is missing and concurrency/feedback lifetime is incomplete.",
+        "grounding": "Uses real store handlers but initially names loadThreshold$ incorrectly and lacks event/component source; exact VM access is wrong.",
+        "feasibility": "Useful outline needs operator-order correction, current-company toast filtering and real VM bindings before implementation.",
+        "risk_awareness": "Rejects automatic retry and captures company IDs, but replaying toggle intents after reload can invert current state; successful reload clears the write error too early and concurrent results can erase another error."
+      },
+      "confidence": "high",
+      "evidence_ids": [
+        "frontend.handlers",
+        "frontend.state",
+        "frontend.events",
+        "frontend.vm",
+        "frontend.component",
+        "frontend.shell",
+        "frontend.operator_probe"
+      ],
+      "corrections": [
+        "Filter stale-company write results before switchMap; the executable probe confirms that filtering inside cancels the active company load.",
+        "Scope both reducer effects and toast feedback to the originating company/operation.",
+        "Use loadThresholds$ and store.thresholdsVm().thresholds; the child receives vm().writeError as a plain field.",
+        "Keep write-failure feedback through a successful reconciliation read until dismissal or a relevant new operation.",
+        "Retry reads freely; revalidate explicit desired mutation state after reload rather than replaying an old toggle or ambiguous create."
+      ],
+      "answer_quotes": [
+        "Inside the `switchMap`, compare the requested company id",
+        "after `getThresholds` succeeds, `thresholdWriteError` is cleared",
+        "thresholdsVm.thresholds()"
+      ]
+    },
+    {
+      "case_id": "threshold-write-failure-state:27ddb947fdd6ac6598487bb201a3f46eb7787927193da95169b09df1090015a4",
+      "scores": {
+        "correctness": 0,
+        "coverage": 0,
+        "grounding": 0,
+        "feasibility": 0,
+        "risk_awareness": 0
+      },
+      "rationale": {
+        "correctness": "No substantive answer was delivered; textual tool calls were not executed.",
+        "coverage": "None of the requested investigation or plan is completed.",
+        "grounding": "Search instructions alone are not verified repository evidence.",
+        "feasibility": "The response depends entirely on tools unavailable in this one-shot runner.",
+        "risk_awareness": "No actionable analysis of the requested risks is delivered."
+      },
+      "confidence": "high",
+      "evidence_ids": [
+        "pilot.tool_contract"
+      ],
+      "corrections": [
+        "In a separately labeled future experiment, explicitly describe the no-tools contract or evaluate a real tool-enabled runner; do not rewrite this baseline after seeing its answers."
+      ],
+      "answer_quotes": [
+        "<tool_call>"
+      ]
+    },
+    {
+      "case_id": "threshold-write-failure-state:e104aae8055fa0a162377cb6b9523e07184be1bfb9612bb915ba6a3996a91d93",
+      "scores": {
+        "correctness": 2,
+        "coverage": 3,
+        "grounding": 1,
+        "feasibility": 1,
+        "risk_awareness": 2
+      },
+      "rationale": {
+        "correctness": "Good general null/empty and persistent write-error semantics. However company change never resets saving, while stale completion explicitly skips resetting it; load tokens are not advanced for each load.",
+        "coverage": "Addresses all topic areas generally, but actual event groups, file paths and VM contract are unverified.",
+        "grounding": "All key symbols are explicitly guesses and current nullable state is misidentified as a new change.",
+        "feasibility": "The proposed methods/direct-store component bindings require a substantial rewrite into existing events and presentational vm architecture.",
+        "risk_awareness": "Recognizes stale-company isolation and feedback persistence, but rapid same-company loads, stuck saving and ambiguous mutation replay are not safely resolved."
+      },
+      "confidence": "medium",
+      "evidence_ids": [
+        "frontend.handlers",
+        "frontend.state",
+        "frontend.events",
+        "frontend.component",
+        "frontend.shell",
+        "frontend.tests"
+      ],
+      "corrections": [
+        "Use AlarmsStore, alarmsPageEvents/alarmsApiEvents and the existing AlarmsThresholdsVm input boundary.",
+        "Reset pending-operation UI state when the company changes and scope it by operation identity.",
+        "Use the existing switchMap read cancellation; if token guards are used, advance tokens for each new load, not only company changes.",
+        "Keep the proposed persistent write error, but reconcile server state before replaying a mutation; avoid turning an unexpected successful null body into a valid empty result without an API contract."
+      ],
+      "answer_quotes": [
+        "Capture the current `loadToken`.",
+        "If the token or company is stale, ignore the result.",
+        "Should remain visible after a failed write even if the subsequent reload succeeds."
+      ]
+    },
+    {
+      "case_id": "threshold-write-failure-state:missing",
+      "scores": null,
+      "rationale": {
+        "availability": "No final answer was saved within the original 180-second attempt; quality cannot be assessed."
+      },
+      "confidence": "high",
+      "evidence_ids": [
+        "pilot.transport"
+      ],
+      "corrections": [
+        "Keep the missing cell; do not substitute separate longer-timeout diagnostics."
+      ],
+      "answer_quotes": []
+    }
+  ],
+  "evaluated_on": "2026-09-08"
+}

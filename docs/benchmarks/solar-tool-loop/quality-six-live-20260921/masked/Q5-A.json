@@ -1,0 +1,5 @@
+{
+  "label": "Q5-A",
+  "prompt": "Audit what happens when an administrator removes a privilege from an assigned role while a local-password user already holds a valid JWT. Scope this to the non-OAuth2, non-LDAP authentication path. Trace role update, user-account caches, fresh login, and authorization of a later request using the old token. Does a successful role edit immediately revoke that privilege from the old token? Include update validation, role deletion constraints and the role API's privilege checks. Propose a bounded plan if prompt revocation is required, explaining tradeoffs and regression tests without presenting proposed behavior as already implemented. Cite production symbols and state what is not established. Do not modify files.",
+  "answer": null
+}

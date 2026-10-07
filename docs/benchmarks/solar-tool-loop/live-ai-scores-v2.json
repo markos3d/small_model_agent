@@ -1,0 +1,45 @@
+{
+  "format_identity": "tool_loop_live_v2_ai_scores_v1",
+  "task_id": "threshold-inheritance-audit",
+  "evaluator": "Codex assistant, labels and v1 results known",
+  "human_scoring": false,
+  "blind_evaluation": false,
+  "protocol_sha256": "2aa05af98ccfd42b05b1cd7188332f7aef49b2989d2ce2d70c57329832bd6034",
+  "rationale_sha256": "0f4a68ce0c392e51b59d4277e3817b5d7e6101ea86b2050fc6740e5d03856a2c",
+  "transport_sha256": "dfa92303d032c7732b9e056a899c98488a3e685013638cd5d197ed599064ff4d",
+  "source_validation_sha256": "348f7c212b33a64fe69fe555262805a5b1e98d79f1d13b3564aa0be9802033eb",
+  "control_scores_reused_after_exact_model_answer_comparison": true,
+  "previous_scores_sha256": "c4d34fee6b15ba20ed7314a25463bb5076eb7d959318e8cd924933f03d19f69e",
+  "runs": {
+    "tools": {
+      "scores": {
+        "correctness": 2,
+        "coverage": 4,
+        "grounding": 3,
+        "feasibility": 3,
+        "risk_awareness": 3
+      },
+      "descriptive_total": 15,
+      "possible_total": 20,
+      "confidence": "medium",
+      "answer_file_sha256": "6127a7c27d8bba25da57f9e0db151e77fbbd492abaf719e132aaaabb0ac82f92",
+      "model_answer_utf8_sha256": "a9aecbe9e08041044af50ab1df7d236671b325874e69beca8c17ddb4d5330fea",
+      "rationale_document": "live-results-v2.md"
+    },
+    "control": {
+      "scores": {
+        "correctness": 3,
+        "coverage": 4,
+        "grounding": 3,
+        "feasibility": 3,
+        "risk_awareness": 3
+      },
+      "descriptive_total": 16,
+      "possible_total": 20,
+      "confidence": "medium",
+      "answer_file_sha256": "b3e22c2449389470b9dddf12ea3a5f35abb970e8ab22c2d6b55d4ade547ee99c",
+      "model_answer_utf8_sha256": "6c1404da618c387f0c763435a620560a1e7969fa159e239926299dad5395cc33",
+      "rationale_document": "live-results-v2.md"
+    }
+  }
+}

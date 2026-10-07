@@ -1,0 +1,46 @@
+{
+  "evidence_kind": "simulated_transport_real_solar_sources",
+  "termination": "completed",
+  "steps": 6,
+  "calls": 5,
+  "elapsed_seconds": 4.813000000081956,
+  "tools": [
+    {
+      "name": "find_files",
+      "tool_call_id": "offline-1",
+      "reason": "completed",
+      "result_kind": "paths",
+      "result_count": 1
+    },
+    {
+      "name": "search_code",
+      "tool_call_id": "offline-2",
+      "reason": "completed",
+      "result_kind": "matches",
+      "result_count": 3
+    },
+    {
+      "name": "read_file",
+      "tool_call_id": "offline-3",
+      "reason": "completed",
+      "result_kind": "lines",
+      "result_count": 30
+    },
+    {
+      "name": "find_symbol",
+      "tool_call_id": "offline-4",
+      "reason": "completed",
+      "result_kind": "matches",
+      "result_count": 2
+    },
+    {
+      "name": "inspect_graph",
+      "tool_call_id": "offline-5",
+      "reason": "completed",
+      "result_kind": "relationships",
+      "result_count": 13
+    }
+  ],
+  "result_sha256": "4db8e16f530cf08dae67a00c5639665eac17883e50615eb6a9b45b543c7d00e6",
+  "events_sha256": "be51b3dac66a8d0d650b0f66186bf40e142d4891b7218b85008da446e1bb07c2"
+}

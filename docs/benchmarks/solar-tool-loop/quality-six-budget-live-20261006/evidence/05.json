@@ -1,0 +1,199 @@
+{
+  "attempt": 5,
+  "max_http_requests": 1,
+  "mode": "control",
+  "output": "runs/05-threshold-write-failure-state-control",
+  "task_id": "threshold-write-failure-state",
+  "trace_audit": {
+    "status": "offline_trace_verified",
+    "termination": "completed",
+    "governor_attempts": 0,
+    "governor_successes": 0,
+    "skipped_calls": 0,
+    "tool_results": 0,
+    "model_requests": 1,
+    "finalization_requested": false,
+    "finalization_requests_sent": 0,
+    "all_sent_requests_preserve_prior_tool_results": true
+  },
+  "termination": "completed",
+  "answer_sha256": "c0811b6011c2cfd2ebc291e4eb477ce741a5496b332e23ffec4c3d75777b9d9c",
+  "answer_characters": 16171,
+  "steps": 1,
+  "calls": 0,
+  "elapsed_seconds": 106.06200000015087,
+  "total_api_tokens": 67000,
+  "usage_complete": true,
+  "total_request_bytes": 168260,
+  "http_responses": 1,
+  "models": [
+    "unsloth/Qwen3.8-27B-NVFP4"
+  ],
+  "fingerprints": [
+    "vllm-0.29.0-tp2-fd783108"
+  ],
+  "files_sha256": {
+    "run.json": "f62e2fc7e79aa086aadbe8a759486deb6e05b4e30a2ba3d473c9f470b88baf44",
+    "events.jsonl": "545f2544f648cfea449f3b40bb69f619423b889483d80be792b395ba5bbc5c8a",
+    "result.json": "e8bcff65c77415bbde926ab4e928b027ccfc769cfabb806787472020668aece3"
+  },
+  "initial_source_paths": [
+    "src/main/webapp/app/entities/alarms/store/alarms.events.ts",
+    "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+    "src/main/webapp/app/entities/alarms/alarms.component.ts",
+    "src/main/webapp/app/entities/alarms/alarms.component.html",
+    "src/main/webapp/app/entities/alarms/alarms.component.scss",
+    "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.ts",
+    "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.html",
+    "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.scss",
+    "src/main/webapp/app/entities/alarms/components/alarms-analysis/alarms-analysis.component.ts",
+    "src/main/webapp/app/entities/alarms/components/alarms-analysis/alarms-analysis.component.html"
+  ],
+  "tool_source_ranges": {},
+  "new_source_lines": 0,
+  "calls_summary": [],
+  "delivered_tool_results": 0,
+  "undelivered_tool_results": 0,
+  "fact_evidence_coverage": {
+    "W1": [
+      {
+        "end_line": 460,
+        "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+        "start_line": 452,
+        "initial_lines": [
+          [
+            452,
+            460
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      },
+      {
+        "end_line": 72,
+        "path": "src/main/webapp/app/entities/alarms/store/alarms.events.ts",
+        "start_line": 59,
+        "initial_lines": [
+          [
+            59,
+            72
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ],
+    "W2": [
+      {
+        "end_line": 640,
+        "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+        "start_line": 552,
+        "initial_lines": [
+          [
+            552,
+            640
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ],
+    "W3": [
+      {
+        "end_line": 436,
+        "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+        "start_line": 431,
+        "initial_lines": [
+          [
+            431,
+            436
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      },
+      {
+        "end_line": 568,
+        "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+        "start_line": 552,
+        "initial_lines": [
+          [
+            552,
+            568
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ],
+    "W4": [
+      {
+        "end_line": 93,
+        "path": "src/main/webapp/app/entities/alarms/model/alarms-page.model.ts",
+        "start_line": 78,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            78,
+            93
+          ]
+        ]
+      },
+      {
+        "end_line": 125,
+        "path": "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.ts",
+        "start_line": 118,
+        "initial_lines": [
+          [
+            118,
+            125
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      },
+      {
+        "end_line": 55,
+        "path": "src/main/webapp/app/entities/alarms/alarms.component.html",
+        "start_line": 45,
+        "initial_lines": [
+          [
+            45,
+            55
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ],
+    "W5": [
+      {
+        "end_line": 220,
+        "path": "src/main/webapp/app/entities/alarms/store/alarms.store.spec.ts",
+        "start_line": 150,
+        "initial_lines": [],
+        "tool_only_lines": [],
+        "evaluator_only_lines": [
+          [
+            150,
+            220
+          ]
+        ]
+      },
+      {
+        "end_line": 640,
+        "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+        "start_line": 570,
+        "initial_lines": [
+          [
+            570,
+            640
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ]
+  }
+}

@@ -12,7 +12,7 @@ uv run smc plan "Investigate POLL_INTERVAL_SECONDS and plant availability" --pro
 The command currently uses the existing `benchmark.runner` endpoint settings in the
 target project's `.smc/config.yaml`. It uses the configured served-model ID, including
 `unsloth/Qwen3.8-27B-NVFP4`, without claiming that the server proves a weight revision.
-Configure `base_url` as the server root, for example `http://192.168.30.64:8080`, without
+Configure `base_url` as the server root, for example `http://192.168.30.62:8080`, without
 `/v1` or `/v1/models`.
 
 ## Source selection

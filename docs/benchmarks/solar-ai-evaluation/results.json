@@ -1,0 +1,336 @@
+{
+  "format_identity": "smc_ai_pilot_evaluation_v1",
+  "evaluation_kind": "ai_assessment",
+  "assessment_sha256": "49148e13fd9815f75f0c5daeb75a07f13716dc49e5c6aaa0ffa086de7b4b165b",
+  "binding": {
+    "suite_sha256": "3d377c920bd4c357a9c11496c381174e379f39724544f173134230fc19601259",
+    "source_sheets": {
+      "solar-tech-v2-r1-20260907-agents_md/sheet.json": "a43eaa7813064fd38eef119397952cce2971662ebfbfbe10045a6bd9bb325368",
+      "solar-tech-v2-r1-20260907-manually_selected_files/sheet.json": "89c7383016875d71c8107b628d601a2199b1445f5c96c0b621f3e23e7b1453d7",
+      "solar-tech-v2-r1-20260907-smc_context_packet/sheet.json": "cfd6a5bbf8f8aa2f2c925d902b224001d0ddbab2c36638d8e5a447d66fa5e598",
+      "solar-tech-v2-r1-20260907-user_prompt_only/sheet.json": "00bd00bfcd9b7e1e88f59c5139fac8e07cedcc67c69175fff6254d6c764bbd44",
+      "solar-tech-v2-r2-20260907-agents_md/sheet.json": "9ca0fc10d9f2b2a7deb27eafb7ee63f07d22a7362d3ff20fed9840b65668531e",
+      "solar-tech-v2-r2-20260907-manually_selected_files/sheet.json": "39f9751ad9c65e61ebebe8b2dc1edc53ff3e3b6a54c7afd9712ac415b1b1150a",
+      "solar-tech-v2-r2-20260907-smc_context_packet/sheet.json": "cb08ca333b1ab64682c8d86f62411e512aa5ae3a0723dcc4535a3835d67454c1",
+      "solar-tech-v2-r2-20260907-user_prompt_only/sheet.json": "b3e8e64f7a468f0f783870cf56d48ad461f219f68e9ad03f6af90ffe344ca371"
+    },
+    "protocol_sha256": "d932268846e710a717167e0fa9070419626e15699a2c783de74da76864238d69"
+  },
+  "evaluator": "Codex assistant in this conversation; exact serving model/checkpoint not independently recorded",
+  "prior_exposure": "Retrospective and not blind: evaluator read published baseline results and task reviewer notes before this assessment. Baseline-hidden packet IDs do not undo that exposure.",
+  "limitations": [
+    "AI judgment, not human scoring or human-curated benchmark evidence.",
+    "Three assistant-prepared and previously exposed tasks; no untouched holdout or statistical significance.",
+    "The ten exact answers repeat twice; repetitions are not independent quality samples.",
+    "Four missing timeout answers remain unscored; longer-timeout diagnostics are excluded.",
+    "Source inspection and one isolated RxJS operator probe; target application tests/build and actual proposed patches were not executed.",
+    "Unmeasured human correction time, business acceptance and irrelevant-context rate remain unknown.",
+    "A full-repository evaluator can identify truths unavailable to the answerer; grounding scores measure delivered task usefulness under each input condition, not inherent model ability.",
+    "No universal score threshold or overall baseline winner is inferred; compare matched tasks with available answers."
+  ],
+  "attempts": 24,
+  "distinct_answers": 10,
+  "missing_attempts": 4,
+  "results": [
+    {
+      "case_id": "availability-window-audit:3e4dd4890831e5fc52e383059a439dc53a39528b85547eb9638cc45dc6ab175a",
+      "task_id": "availability-window-audit",
+      "scores": {
+        "correctness": 0,
+        "coverage": 0,
+        "grounding": 0,
+        "feasibility": 0,
+        "risk_awareness": 0
+      },
+      "total": 0,
+      "maximum": 20,
+      "confidence": "high",
+      "occurrences": [
+        {
+          "baseline": "agents_md",
+          "run_id": "solar-tech-v2-r1-20260907",
+          "sheet": "solar-tech-v2-r1-20260907-agents_md/sheet.json"
+        },
+        {
+          "baseline": "agents_md",
+          "run_id": "solar-tech-v2-r2-20260907",
+          "sheet": "solar-tech-v2-r2-20260907-agents_md/sheet.json"
+        }
+      ]
+    },
+    {
+      "case_id": "availability-window-audit:904be85db0a37f50d7fe3e30906a88de61fe2bbbb0169df2e6f817d2f3b5e750",
+      "task_id": "availability-window-audit",
+      "scores": {
+        "correctness": 3,
+        "coverage": 4,
+        "grounding": 4,
+        "feasibility": 3,
+        "risk_awareness": 4
+      },
+      "total": 18,
+      "maximum": 20,
+      "confidence": "high",
+      "occurrences": [
+        {
+          "baseline": "manually_selected_files",
+          "run_id": "solar-tech-v2-r1-20260907",
+          "sheet": "solar-tech-v2-r1-20260907-manually_selected_files/sheet.json"
+        },
+        {
+          "baseline": "manually_selected_files",
+          "run_id": "solar-tech-v2-r2-20260907",
+          "sheet": "solar-tech-v2-r2-20260907-manually_selected_files/sheet.json"
+        }
+      ]
+    },
+    {
+      "case_id": "availability-window-audit:e09ffb2455301c931c5a1633ee51f0394fe8ed3fac7ffa7460113fdb06dd0fa4",
+      "task_id": "availability-window-audit",
+      "scores": {
+        "correctness": 4,
+        "coverage": 3,
+        "grounding": 3,
+        "feasibility": 3,
+        "risk_awareness": 4
+      },
+      "total": 17,
+      "maximum": 20,
+      "confidence": "high",
+      "occurrences": [
+        {
+          "baseline": "smc_context_packet",
+          "run_id": "solar-tech-v2-r1-20260907",
+          "sheet": "solar-tech-v2-r1-20260907-smc_context_packet/sheet.json"
+        },
+        {
+          "baseline": "smc_context_packet",
+          "run_id": "solar-tech-v2-r2-20260907",
+          "sheet": "solar-tech-v2-r2-20260907-smc_context_packet/sheet.json"
+        }
+      ]
+    },
+    {
+      "case_id": "availability-window-audit:missing",
+      "task_id": "availability-window-audit",
+      "scores": null,
+      "total": null,
+      "maximum": null,
+      "confidence": "high",
+      "occurrences": [
+        {
+          "baseline": "user_prompt_only",
+          "run_id": "solar-tech-v2-r1-20260907",
+          "sheet": "solar-tech-v2-r1-20260907-user_prompt_only/sheet.json"
+        },
+        {
+          "baseline": "user_prompt_only",
+          "run_id": "solar-tech-v2-r2-20260907",
+          "sheet": "solar-tech-v2-r2-20260907-user_prompt_only/sheet.json"
+        }
+      ]
+    },
+    {
+      "case_id": "threshold-inheritance-audit:5b02859ffffcfe4267fce0fcb2f119f2dce79125202f814fcbed0bf22833260c",
+      "task_id": "threshold-inheritance-audit",
+      "scores": {
+        "correctness": 4,
+        "coverage": 4,
+        "grounding": 3,
+        "feasibility": 3,
+        "risk_awareness": 4
+      },
+      "total": 18,
+      "maximum": 20,
+      "confidence": "high",
+      "occurrences": [
+        {
+          "baseline": "manually_selected_files",
+          "run_id": "solar-tech-v2-r1-20260907",
+          "sheet": "solar-tech-v2-r1-20260907-manually_selected_files/sheet.json"
+        },
+        {
+          "baseline": "manually_selected_files",
+          "run_id": "solar-tech-v2-r2-20260907",
+          "sheet": "solar-tech-v2-r2-20260907-manually_selected_files/sheet.json"
+        }
+      ]
+    },
+    {
+      "case_id": "threshold-inheritance-audit:6c00e3e565a5fb031dc2c7164d263f756d01b8de466320183348f06cb1ef7dcb",
+      "task_id": "threshold-inheritance-audit",
+      "scores": {
+        "correctness": 0,
+        "coverage": 0,
+        "grounding": 0,
+        "feasibility": 0,
+        "risk_awareness": 0
+      },
+      "total": 0,
+      "maximum": 20,
+      "confidence": "high",
+      "occurrences": [
+        {
+          "baseline": "agents_md",
+          "run_id": "solar-tech-v2-r1-20260907",
+          "sheet": "solar-tech-v2-r1-20260907-agents_md/sheet.json"
+        },
+        {
+          "baseline": "agents_md",
+          "run_id": "solar-tech-v2-r2-20260907",
+          "sheet": "solar-tech-v2-r2-20260907-agents_md/sheet.json"
+        }
+      ]
+    },
+    {
+      "case_id": "threshold-inheritance-audit:b910183a576a267ff2daa8f2f94aa75186f59f7c6a172c0e601aa99040ab4129",
+      "task_id": "threshold-inheritance-audit",
+      "scores": {
+        "correctness": 4,
+        "coverage": 3,
+        "grounding": 3,
+        "feasibility": 2,
+        "risk_awareness": 3
+      },
+      "total": 15,
+      "maximum": 20,
+      "confidence": "medium",
+      "occurrences": [
+        {
+          "baseline": "smc_context_packet",
+          "run_id": "solar-tech-v2-r1-20260907",
+          "sheet": "solar-tech-v2-r1-20260907-smc_context_packet/sheet.json"
+        },
+        {
+          "baseline": "smc_context_packet",
+          "run_id": "solar-tech-v2-r2-20260907",
+          "sheet": "solar-tech-v2-r2-20260907-smc_context_packet/sheet.json"
+        }
+      ]
+    },
+    {
+      "case_id": "threshold-inheritance-audit:cb9521989746a0c734f86ebb7ea6484584604b4e024c96a99fa1857c9e7b0a26",
+      "task_id": "threshold-inheritance-audit",
+      "scores": {
+        "correctness": 1,
+        "coverage": 2,
+        "grounding": 1,
+        "feasibility": 2,
+        "risk_awareness": 3
+      },
+      "total": 9,
+      "maximum": 20,
+      "confidence": "high",
+      "occurrences": [
+        {
+          "baseline": "user_prompt_only",
+          "run_id": "solar-tech-v2-r1-20260907",
+          "sheet": "solar-tech-v2-r1-20260907-user_prompt_only/sheet.json"
+        },
+        {
+          "baseline": "user_prompt_only",
+          "run_id": "solar-tech-v2-r2-20260907",
+          "sheet": "solar-tech-v2-r2-20260907-user_prompt_only/sheet.json"
+        }
+      ]
+    },
+    {
+      "case_id": "threshold-write-failure-state:23f8d54436c176b38ed3790a614b3f9c0d90f55982ea83afca74861338bc1a6e",
+      "task_id": "threshold-write-failure-state",
+      "scores": {
+        "correctness": 2,
+        "coverage": 3,
+        "grounding": 2,
+        "feasibility": 2,
+        "risk_awareness": 2
+      },
+      "total": 11,
+      "maximum": 20,
+      "confidence": "high",
+      "occurrences": [
+        {
+          "baseline": "smc_context_packet",
+          "run_id": "solar-tech-v2-r1-20260907",
+          "sheet": "solar-tech-v2-r1-20260907-smc_context_packet/sheet.json"
+        },
+        {
+          "baseline": "smc_context_packet",
+          "run_id": "solar-tech-v2-r2-20260907",
+          "sheet": "solar-tech-v2-r2-20260907-smc_context_packet/sheet.json"
+        }
+      ]
+    },
+    {
+      "case_id": "threshold-write-failure-state:27ddb947fdd6ac6598487bb201a3f46eb7787927193da95169b09df1090015a4",
+      "task_id": "threshold-write-failure-state",
+      "scores": {
+        "correctness": 0,
+        "coverage": 0,
+        "grounding": 0,
+        "feasibility": 0,
+        "risk_awareness": 0
+      },
+      "total": 0,
+      "maximum": 20,
+      "confidence": "high",
+      "occurrences": [
+        {
+          "baseline": "agents_md",
+          "run_id": "solar-tech-v2-r1-20260907",
+          "sheet": "solar-tech-v2-r1-20260907-agents_md/sheet.json"
+        },
+        {
+          "baseline": "agents_md",
+          "run_id": "solar-tech-v2-r2-20260907",
+          "sheet": "solar-tech-v2-r2-20260907-agents_md/sheet.json"
+        }
+      ]
+    },
+    {
+      "case_id": "threshold-write-failure-state:e104aae8055fa0a162377cb6b9523e07184be1bfb9612bb915ba6a3996a91d93",
+      "task_id": "threshold-write-failure-state",
+      "scores": {
+        "correctness": 2,
+        "coverage": 3,
+        "grounding": 1,
+        "feasibility": 1,
+        "risk_awareness": 2
+      },
+      "total": 9,
+      "maximum": 20,
+      "confidence": "medium",
+      "occurrences": [
+        {
+          "baseline": "user_prompt_only",
+          "run_id": "solar-tech-v2-r1-20260907",
+          "sheet": "solar-tech-v2-r1-20260907-user_prompt_only/sheet.json"
+        },
+        {
+          "baseline": "user_prompt_only",
+          "run_id": "solar-tech-v2-r2-20260907",
+          "sheet": "solar-tech-v2-r2-20260907-user_prompt_only/sheet.json"
+        }
+      ]
+    },
+    {
+      "case_id": "threshold-write-failure-state:missing",
+      "task_id": "threshold-write-failure-state",
+      "scores": null,
+      "total": null,
+      "maximum": null,
+      "confidence": "high",
+      "occurrences": [
+        {
+          "baseline": "manually_selected_files",
+          "run_id": "solar-tech-v2-r1-20260907",
+          "sheet": "solar-tech-v2-r1-20260907-manually_selected_files/sheet.json"
+        },
+        {
+          "baseline": "manually_selected_files",
+          "run_id": "solar-tech-v2-r2-20260907",
+          "sheet": "solar-tech-v2-r2-20260907-manually_selected_files/sheet.json"
+        }
+      ]
+    }
+  ]
+}

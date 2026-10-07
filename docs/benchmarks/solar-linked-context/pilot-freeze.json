@@ -1,0 +1,73 @@
+{
+  "documents": {
+    "smc-plan.json": "1199b78fb31de816387d8734dd0dff1a0675210321d309d2668696fae70d882e",
+    "suite.json": "3d377c920bd4c357a9c11496c381174e379f39724544f173134230fc19601259"
+  },
+  "endpoint": {
+    "base_url": "http://192.168.30.64:8080",
+    "request_timeout_ms": 360000,
+    "served_model_id": "unsloth/Qwen3.8-27B-NVFP4"
+  },
+  "format_identity": "experimental_tool_free_freeze_v1",
+  "generation": {
+    "generation": {
+      "enable_thinking": true,
+      "max_new_tokens": 32768,
+      "strategy": "greedy"
+    },
+    "model_checkpoint": {
+      "repository_id": "unsloth/Qwen3.8-27B-NVFP4",
+      "revision": "7d6f8d4d72f56b92b3cdbf22f156b90e1bab0108"
+    }
+  },
+  "implementation_sha256": {
+    "scripts/compare_linked_context.py": "131c7102eb81c07a0f846996a92bb2e16454f1ecc2315dd323d5ce5ae7a5c179",
+    "src/smc/application/java_import_relationships.py": "6c0064784bf248435886731f39da50ccc35176548e922a2f53debf001b4fefad",
+    "src/smc/application/parse_sources.py": "16f9b3b692d2ce56f247f69d17bbdf78f540ebf29925309075db03e0d68e445d",
+    "src/smc/application/prepare_linked_repository_context.py": "5debc9656214eb8cb8124e0341711a7070ba4da309d9a6d02a61cec7f8f27991"
+  },
+  "recombined_links_sha256": "00f7083441fdcb65c2781b6aa84834a67a8531bed41594ed83ba70e410e76de1",
+  "repository_revision": "6574cd7c7bc06782aca6427982f6bccce65df740",
+  "requests": {
+    "canonical-availability-window-audit.json": "3fc2391e1fcddb278487fcb2a9b076fae9ebbd4575b5860a31ee932b0479bd29",
+    "canonical-threshold-inheritance-audit.json": "4ab9145d185eab4f1a8e33de9ca6237e5b221104956e6b2254ffd03552852d0b",
+    "canonical-threshold-write-failure-state.json": "6da5a3e575c24a568ca5bc9b2c61bf18b304b33eddeb4c2be296339abe283791",
+    "linked-availability-window-audit.json": "269ec60ef1ec9d9a62ef8ac1a39bbcbf380bbbd82142dec78ff42fed55f36283",
+    "linked-no-tools-availability-window-audit.json": "4c5328cc72f0de3eb2da421822e03d49e5dce611b0c6dffe08ec39e81ceadd61",
+    "linked-no-tools-threshold-inheritance-audit.json": "b4082cb9a4d4d880a1e7b77ee6f6593c707baa2c206568c7e4b0fd62ae5418f0",
+    "linked-no-tools-threshold-write-failure-state.json": "1b858b242b41c88235c1ef8ec3f4d674b34a96bbc5f4229a7623e448fcae7124",
+    "linked-threshold-inheritance-audit.json": "dc517ddc995aaa230f60c55a5997928b4c14cf8eb6b0456882d7c36946e95b50",
+    "linked-threshold-write-failure-state.json": "3a173804632685cfdc353cd7093fb99c773b7b1d1f735d4d7a93fda1898ac4c9",
+    "original-agents_md-no-tools-availability-window-audit.json": "670c672b1d49346529dd3ca77208e290b28c239475608abd44912520639d9857",
+    "original-agents_md-no-tools-threshold-inheritance-audit.json": "998d7e6098bd302f0a0dae4c25f9e41bb9194359f933434bd420a398ec01abe8",
+    "original-agents_md-no-tools-threshold-write-failure-state.json": "9664cd38ea066244cd7c1ac24df665c2d900255e1816493234ce9bebd3ab0411",
+    "original-manually_selected_files-no-tools-availability-window-audit.json": "102afc9f2a3a4ebe1c739edc1ed8f1187eb108a4ffff757b1f5019969f50eb2b",
+    "original-manually_selected_files-no-tools-threshold-inheritance-audit.json": "f55ccc1ead83899835c014b48a3077fd1d87d12f3a9e5077ac92a2a5f8e0b520",
+    "original-manually_selected_files-no-tools-threshold-write-failure-state.json": "823b1d83adea070a095ea21ad3f5a554a08e2e310230ebd080edd0a42313fe6e",
+    "original-smc_context_packet-no-tools-availability-window-audit.json": "e882ab74739c785a49f85e7e3fe5f1f7235e0c06fde9e293c544f35b4471b771",
+    "original-smc_context_packet-no-tools-threshold-inheritance-audit.json": "b42175bf8603d1e0d9dc7ecc840ffbffb6649ca68106a47fac62676b85e4ebdd",
+    "original-smc_context_packet-no-tools-threshold-write-failure-state.json": "11a3384ba74d1fa0f4b27c15b7b63561a9c5e28af251e2ce2bd4e6f27c0baf9a",
+    "original-user_prompt_only-no-tools-availability-window-audit.json": "a2ace925acb3377cfe525b9db8e57745830e383cb8d8c6092807e7d60bf6781e",
+    "original-user_prompt_only-no-tools-threshold-inheritance-audit.json": "5e327e53aff4017f4d34283dc7ce79b11408760b83b938d88b860950763ba45b",
+    "original-user_prompt_only-no-tools-threshold-write-failure-state.json": "ead58fec481339967425d8423fa8df2de200d9d227e7851cd1561d828e12493a"
+  },
+  "run_id_prefix": "solar-linked-context-20260909-v1",
+  "snapshot_sha256": "efdfe11354aceb67d4d066b0992b71bb6b9e20a2d6c551841dcf26f1d140cbc9",
+  "source_requests": {
+    "requests/agents_md-03.json": "47b1b1ecc775d777be070d7c5efc305d1b855caeacf90226c9fdd5c13c006aef",
+    "requests/agents_md-04.json": "160106f61277c455cd9ab6d4e6fbfef1d1c5522c11e69bbf89426d28bbcb8bbc",
+    "requests/agents_md-05.json": "d3667f800f5dc927e98f2a068bef25175839ec8ea75702593332a78b724e3278",
+    "requests/manually_selected_files-06.json": "b69a86f46935776ef7629d5de29a06d64a0a45f64a616cb60d03d6ed8e68976f",
+    "requests/manually_selected_files-07.json": "380deb9cea87a762e2104be6f5ea0ba2d9ae2bfa92e5c412ae3bc0beb5416025",
+    "requests/manually_selected_files-08.json": "3d55be8e299e8dcb440a4817ae8957710f7585b8652276d7963108d2c2c2e36c",
+    "requests/smc_context_packet-09.json": "3fc2391e1fcddb278487fcb2a9b076fae9ebbd4575b5860a31ee932b0479bd29",
+    "requests/smc_context_packet-10.json": "4ab9145d185eab4f1a8e33de9ca6237e5b221104956e6b2254ffd03552852d0b",
+    "requests/smc_context_packet-11.json": "6da5a3e575c24a568ca5bc9b2c61bf18b304b33eddeb4c2be296339abe283791",
+    "requests/user_prompt_only-00.json": "33006d7be4ae911300dff2cc73058b905c17fbab35f2cf5be1f6880757e03f80",
+    "requests/user_prompt_only-01.json": "a55b92580a0fcf5f613b1ca54b06416a12bdbae46e9662fbb72fe63bad57e02b",
+    "requests/user_prompt_only-02.json": "fa20bb8bc4a9de69c001685a709ceaef563e079b36c3f6f85be61747f8a3bce8"
+  },
+  "status": "offline_not_run",
+  "token_accounting": "legacy Qwen3.5 content only; serving chat template fit unverified",
+  "tokenizer_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
+}

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from collections.abc import Sequence
+from contextlib import closing
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -26,7 +27,7 @@ class SQLiteArtifactIndex:
 
     def initialize(self) -> None:
         self._path.parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(self._path) as connection:
+        with closing(sqlite3.connect(self._path)) as connection, connection:
             connection.execute("PRAGMA foreign_keys = ON")
             apply_packaged_migrations(
                 connection,
@@ -52,7 +53,9 @@ class SQLiteArtifactIndex:
         )
 
     def load_latest_completed_scan(self, repository_id: str) -> RepositoryScanSnapshot | None:
-        with self._connect() as connection:
+        # A lookup must not create a missing database or acquire write capability.
+        uri = f"{self._path.resolve().as_uri()}?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True)) as connection:
             row = connection.execute(
                 """
                 SELECT id

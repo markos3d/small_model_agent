@@ -1,0 +1,5 @@
+{
+  "label": "Q4-A",
+  "prompt": "Audit weather fetching and generation forecast history after an operator first supplies a plant's tilt and azimuth. Trace scheduled fetching versus manual backfill: which weather and forecast slots can be written again, which timestamps define an open slot and the local-day boundary, and what the returned count means. Explain why a successful backfill can still leave forecasts absent and how to recover without rewriting already-issued closed-slot forecasts. Give a focused implementation or operational plan and regression tests, distinguishing current behavior from proposed changes. Cite the relevant production code and state uncertainties. Do not modify files.",
+  "answer": null
+}

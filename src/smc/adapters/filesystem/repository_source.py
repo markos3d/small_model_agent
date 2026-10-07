@@ -79,7 +79,7 @@ class FilesystemSourceRepository:
 
         for child in children:
             relative_path = self._relative_path(child)
-            is_symlink = child.is_symlink()
+            is_symlink = child.is_symlink() or child.is_junction()
             try:
                 resolved = child.resolve(strict=True)
             except RuntimeError:

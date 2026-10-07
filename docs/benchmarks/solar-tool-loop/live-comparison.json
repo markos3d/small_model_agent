@@ -1,0 +1,236 @@
+{
+  "format_identity": "experimental_tool_loop_live_pair_v1",
+  "task_id": "threshold-inheritance-audit",
+  "freeze_sha256": "944c15a6484834a53e96f517340894a6ff959254b08a4e34c7411a77f9a99aef",
+  "endpoint": {
+    "base_url": "http://192.168.30.64:8080",
+    "request_timeout_ms": 360000,
+    "served_model_id": "unsloth/Qwen3.8-27B-NVFP4"
+  },
+  "order": [
+    "tools",
+    "control"
+  ],
+  "verification_enabled": false,
+  "runs": {
+    "tools": {
+      "termination": "completed",
+      "steps": 5,
+      "tool_calls": 14,
+      "elapsed_seconds": 93.6569999998901,
+      "total_api_tokens": 117267,
+      "prompt_tokens": 109930,
+      "completion_tokens": 7337,
+      "maximum_prompt_tokens": 31489,
+      "total_request_bytes": 422949,
+      "usage_complete": true,
+      "tool_counts": {
+        "find_symbol": 2,
+        "search_code": 4,
+        "find_files": 6,
+        "read_file": 2
+      },
+      "empty_tool_results": 6,
+      "failed_tool_results": 0,
+      "answer_characters": 8306,
+      "observed_models": [
+        "unsloth/Qwen3.8-27B-NVFP4"
+      ],
+      "observed_system_fingerprints": [
+        "vllm-0.23.0-15be9ce2"
+      ],
+      "calls": [
+        {
+          "tool_call_id": "chatcmpl-tool-a711b76698264ccd",
+          "name": "find_symbol",
+          "arguments": {
+            "query": "AlarmScanService"
+          },
+          "reason": "completed",
+          "result_kind": "matches",
+          "result_count": 2
+        },
+        {
+          "tool_call_id": "chatcmpl-tool-a5575dbebf65ccf5",
+          "name": "find_symbol",
+          "arguments": {
+            "query": "ThresholdConfigDTO"
+          },
+          "reason": "completed",
+          "result_kind": "matches",
+          "result_count": 1
+        },
+        {
+          "tool_call_id": "chatcmpl-tool-a1f14f679790a02b",
+          "name": "search_code",
+          "arguments": {
+            "query": "inheritedThreshold"
+          },
+          "reason": "completed",
+          "result_kind": "matches",
+          "result_count": 2
+        },
+        {
+          "tool_call_id": "chatcmpl-tool-be84022bb2aaf84c",
+          "name": "find_files",
+          "arguments": {
+            "pattern": "*Threshold*Test*.java"
+          },
+          "reason": "completed",
+          "result_kind": "paths",
+          "result_count": 0
+        },
+        {
+          "tool_call_id": "chatcmpl-tool-bd600ed4c93181af",
+          "name": "find_files",
+          "arguments": {
+            "pattern": "*002-domain-tables.sql"
+          },
+          "reason": "completed",
+          "result_kind": "paths",
+          "result_count": 0
+        },
+        {
+          "tool_call_id": "chatcmpl-tool-85cfc68314a26506",
+          "name": "find_files",
+          "arguments": {
+            "pattern": "src/test/**/*.java"
+          },
+          "reason": "completed",
+          "result_kind": "paths",
+          "result_count": 0
+        },
+        {
+          "tool_call_id": "chatcmpl-tool-925f974c8476608a",
+          "name": "find_files",
+          "arguments": {
+            "pattern": "**/*.sql"
+          },
+          "reason": "completed",
+          "result_kind": "paths",
+          "result_count": 0
+        },
+        {
+          "tool_call_id": "chatcmpl-tool-b985674cd0253341",
+          "name": "read_file",
+          "arguments": {
+            "path": "src/main/java/com/synsoft/service/dto/alarm/ThresholdConfigDTO.java"
+          },
+          "reason": "completed",
+          "result_kind": "lines",
+          "result_count": 17
+        },
+        {
+          "tool_call_id": "chatcmpl-tool-9d6717d0ba0dea04",
+          "name": "read_file",
+          "arguments": {
+            "maximum_lines": 120,
+            "path": "src/main/java/com/synsoft/service/alarm/AlarmScanService.java"
+          },
+          "reason": "completed",
+          "result_kind": "lines",
+          "result_count": 120
+        },
+        {
+          "tool_call_id": "chatcmpl-tool-acdb107294fb64a2",
+          "name": "search_code",
+          "arguments": {
+            "query": "resolveForDevice"
+          },
+          "reason": "completed",
+          "result_kind": "matches",
+          "result_count": 2
+        },
+        {
+          "tool_call_id": "chatcmpl-tool-80696dab3c34bb56",
+          "name": "find_files",
+          "arguments": {
+            "pattern": "*Test.java"
+          },
+          "reason": "completed",
+          "result_kind": "paths",
+          "result_count": 0
+        },
+        {
+          "tool_call_id": "chatcmpl-tool-a113456ef2cb0207",
+          "name": "search_code",
+          "arguments": {
+            "query": "EffectiveThreshold"
+          },
+          "reason": "completed",
+          "result_kind": "matches",
+          "result_count": 6
+        },
+        {
+          "tool_call_id": "chatcmpl-tool-89e68ccf2fe5cf75",
+          "name": "find_files",
+          "arguments": {
+            "pattern": "*test*"
+          },
+          "reason": "completed",
+          "result_kind": "paths",
+          "result_count": 0
+        },
+        {
+          "tool_call_id": "chatcmpl-tool-9ac666fa256f087e",
+          "name": "search_code",
+          "arguments": {
+            "query": "displayName"
+          },
+          "reason": "completed",
+          "result_kind": "matches",
+          "result_count": 2
+        }
+      ],
+      "artifacts": {
+        "run.json": "2a7c28d495f858e433916c1afa17c24e1f8482d6cb20f4c5c704d47948c1dc3f",
+        "result.json": "36f901a3bfd7c520a63c0177d6bbe7d4a6913d1c3c833311e2f96b8a67d92a57",
+        "events.jsonl": "3d3d3679402c2258f6529fc139d56f8bb9a88dacce16a864b59c5f79aafadd8e",
+        "answer.md": "a52b986ec1020536e99b1a1680a146d48d6df3f9f5587b166485693a5f561ec5"
+      },
+      "initial_wire_bytes_match_freeze": true,
+      "all_tool_results_forwarded_with_exact_ids": true
+    },
+    "control": {
+      "termination": "completed",
+      "steps": 1,
+      "tool_calls": 0,
+      "elapsed_seconds": 75.51499999989755,
+      "total_api_tokens": 21648,
+      "prompt_tokens": 12779,
+      "completion_tokens": 8869,
+      "maximum_prompt_tokens": 12779,
+      "total_request_bytes": 50106,
+      "usage_complete": true,
+      "tool_counts": {},
+      "empty_tool_results": 0,
+      "failed_tool_results": 0,
+      "answer_characters": 9818,
+      "observed_models": [
+        "unsloth/Qwen3.8-27B-NVFP4"
+      ],
+      "observed_system_fingerprints": [
+        "vllm-0.23.0-15be9ce2"
+      ],
+      "calls": [],
+      "artifacts": {
+        "run.json": "a8126e5beec77faffcb6d2b48d65014b9bd86b4904f08e44566873c18f11a14f",
+        "result.json": "96fa2318c9fbb4793171c0dd5961522e9766ca9f66af6b411cbd59396d608547",
+        "events.jsonl": "aaa54018617d23fed42c530ecc80a1ed0d4013d20f6ccdeed0c328ad55ad2aac",
+        "answer.md": "6c1404da618c387f0c763435a620560a1e7969fa159e239926299dad5395cc33"
+      },
+      "initial_wire_bytes_match_freeze": true,
+      "all_tool_results_forwarded_with_exact_ids": true
+    }
+  },
+  "validation": {
+    "repository_and_source_manifest_unchanged": true,
+    "implementation_hashes_unchanged": true,
+    "all_six_frozen_requests_unchanged": true,
+    "unchanged_legacy_request_counts": {
+      "solar-technical-pilot-20260907-v2": 12,
+      "solar-linked-context-20260909-v1": 21
+    }
+  },
+  "scoring": "not_scored; transport and loop evidence only"
+}

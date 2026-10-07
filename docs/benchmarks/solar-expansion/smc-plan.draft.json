@@ -1,0 +1,433 @@
+{
+  "format_identity": {
+    "name": "canonical_smc_context_baseline_plan",
+    "version": 1
+  },
+  "suite_id": "solar-expansion-candidates-20260908",
+  "tasks": [
+    {
+      "task_id": "active-alarm-ack-failure",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "angular",
+          "version": "21"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "availability-window-audit",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "spring",
+          "version": "3.3.9"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "device-host-validation-boundaries",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "angular",
+          "version": "21"
+        },
+        {
+          "stack": "spring",
+          "version": "3.3.9"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "energy-price-company-switch",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "angular",
+          "version": "21"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "forecast-calibration-sparse-slots",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "spring",
+          "version": "3.3.9"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "forecast-resolution-contract",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "angular",
+          "version": "21"
+        },
+        {
+          "stack": "spring",
+          "version": "3.3.9"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "period-series-budget-dst",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "angular",
+          "version": "21"
+        },
+        {
+          "stack": "spring",
+          "version": "3.3.9"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "power-curve-live-tail",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "spring",
+          "version": "3.3.9"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "price-csv-dst-offsets",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "spring",
+          "version": "3.3.9"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "price-entry-range-validation",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "angular",
+          "version": "21"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "price-import-keyboard-focus",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "angular",
+          "version": "21"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "price-import-retry-file",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "angular",
+          "version": "21"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "price-open-tail-correction",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "spring",
+          "version": "3.3.9"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "price-open-tail-migration",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "spring",
+          "version": "3.3.9"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "report-mapping-refactor",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "angular",
+          "version": "21"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "report-series-alignment",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "angular",
+          "version": "21"
+        },
+        {
+          "stack": "spring",
+          "version": "3.3.9"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "revenue-chart-null-gaps",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "angular",
+          "version": "21"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "revenue-query-company-scope",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "spring",
+          "version": "3.3.9"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "threshold-endpoint-scope",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "spring",
+          "version": "3.3.9"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "threshold-inheritance-audit",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "spring",
+          "version": "3.3.9"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "threshold-scope-migration",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "spring",
+          "version": "3.3.9"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "threshold-write-failure-state",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "angular",
+          "version": "21"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "thresholds-responsive-focus",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "angular",
+          "version": "21"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    },
+    {
+      "task_id": "weather-backfill-endpoint-validation",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "task_intents": [
+        "investigate"
+      ],
+      "project_stack_versions": [
+        {
+          "stack": "spring",
+          "version": "3.3.9"
+        }
+      ],
+      "known_feature_modules": [],
+      "maximum_included_candidates": 10,
+      "maximum_tokens": 131072,
+      "model_output_reserve_tokens": 32768
+    }
+  ]
+}

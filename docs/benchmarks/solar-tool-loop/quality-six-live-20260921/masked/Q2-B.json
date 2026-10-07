@@ -1,0 +1,5 @@
+{
+  "label": "Q2-B",
+  "prompt": "Investigate the dashboard communication availability calculation for plants commissioned during a selected date range. Explain the denominator, duplicate polling, plants without collectors, collectors that never report, company isolation, and future time handling. Propose a bounded regression-test plan and identify whether a production change is needed. Cite actual repository symbols and state missing evidence; do not edit files.",
+  "answer": null
+}

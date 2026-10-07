@@ -1,0 +1,74 @@
+{
+  "format_identity": {
+    "name": "canonical_benchmark_suite",
+    "version": 1
+  },
+  "suite_id": "solar-technical-pilot-20260907-v2",
+  "tasks": [
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "availability-window-audit",
+      "category": "repository_query",
+      "prompt": "Investigate the dashboard communication availability calculation for plants commissioned during a selected date range. Explain the denominator, duplicate polling, plants without collectors, collectors that never report, company isolation, and future time handling. Propose a bounded regression-test plan and identify whether a production change is needed. Cite actual repository symbols and state missing evidence; do not edit files.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+          "src/main/java/com/synsoft/service/DashboardService.java"
+        ],
+        "forbidden_artifact_paths": [
+          "src/main/webapp/app/shared/plants-overview/plants-overview.mock.ts"
+        ],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "threshold-inheritance-audit",
+      "category": "service_layer_modification",
+      "prompt": "Review alarm threshold inheritance when a device override disables a metric but leaves its numeric threshold null, while plant and company overrides both define numbers. Explain effective enabled state, numeric value, and rule provenance, then propose regression tests for deletion and fallback to code defaults. Check how the backend supplies the inherited display value. Identify concrete files and any missing evidence; produce a plan only.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+          "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+          "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java"
+        ],
+        "forbidden_artifact_paths": [
+          "src/main/webapp/app/shared/alarms/alarms-demo.mock.ts"
+        ],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    },
+    {
+      "format_identity": {
+        "name": "canonical_benchmark_task",
+        "version": 1
+      },
+      "task_id": "threshold-write-failure-state",
+      "category": "ngrx_change",
+      "prompt": "Plan explicit failure feedback for alarm threshold edits in the Angular SignalStore. Preserve reloading server truth after both successful and failed writes, and keep unavailable data distinct from an empty thresholds list. Address company changes while requests are in flight and retry behavior. Identify the state, events, view bindings and regression tests to change, following the existing architecture. Cite concrete repository symbols, mark uncertainties, and do not implement the change.",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "expected_evidence": {
+        "required_artifact_paths": [
+          "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.ts",
+          "src/main/webapp/app/entities/alarms/store/alarms.events.ts",
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts"
+        ],
+        "forbidden_artifact_paths": [
+          "src/main/webapp/app/shared/alarms/alarms-demo.mock.ts"
+        ],
+        "required_knowledge_ids": [],
+        "required_pattern_ids": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "attempt": 4,
+  "max_http_requests": 1,
+  "mode": "control",
+  "output": "runs/04-availability-window-audit-control",
+  "task_id": "availability-window-audit",
+  "termination": "completed",
+  "answer_sha256": "faf4391331b1714f3259aa2d898293876a037a293c275c2283b8da0873304d25",
+  "answer_characters": 21554,
+  "steps": 1,
+  "calls": 0,
+  "elapsed_seconds": 182.34400000004098,
+  "total_api_tokens": 51954,
+  "usage_complete": true,
+  "total_request_bytes": 126831,
+  "http_responses": 1,
+  "models": [
+    "unsloth/Qwen3.8-27B-NVFP4"
+  ],
+  "fingerprints": [
+    "vllm-0.29.0-127f7e9e"
+  ],
+  "files_sha256": {
+    "run.json": "161f5bcf79df20812bd0b0c59df7eead6614da8daffb5f003c893b237404e0ae",
+    "events.jsonl": "315bfd20a7911e815e8b3196a27bde99f0eb660faada87cfdd3cd656782a5f5a",
+    "result.json": "f765f6c4043edfc017ec033efed46ee99212cc85768c65eb064df521ddad64d7"
+  },
+  "initial_source_paths": [
+    "src/main/java/com/synsoft/service/DashboardService.java",
+    "src/main/java/com/synsoft/repository/CompanyRepository.java",
+    "src/main/java/com/synsoft/repository/dashboard/FleetSummaryRepository.java",
+    "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+    "src/main/java/com/synsoft/service/dto/dashboard/PlantsOverviewDTO.java",
+    "src/main/java/com/synsoft/repository/forecast/ExpectedGenerationRepository.java",
+    "src/main/java/com/synsoft/repository/SmartLoggerReadingRepository.java",
+    "src/main/java/com/synsoft/repository/revenue/RevenueRepository.java",
+    "src/main/java/com/synsoft/domain/views/TimeSeriesPointView.java",
+    "src/main/java/com/synsoft/repository/weather/WeatherReadingRepository.java"
+  ],
+  "tool_source_ranges": {},
+  "new_source_lines": 0,
+  "calls_summary": [],
+  "delivered_tool_results": 0,
+  "undelivered_tool_results": 0,
+  "fact_evidence_coverage": {
+    "A1": [
+      {
+        "end_line": 494,
+        "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+        "start_line": 437,
+        "initial_lines": [
+          [
+            437,
+            494
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ],
+    "A2": [
+      {
+        "end_line": 482,
+        "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+        "start_line": 450,
+        "initial_lines": [
+          [
+            450,
+            482
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ],
+    "A3": [
+      {
+        "end_line": 469,
+        "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+        "start_line": 450,
+        "initial_lines": [
+          [
+            450,
+            469
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ],
+    "A4": [
+      {
+        "end_line": 487,
+        "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+        "start_line": 444,
+        "initial_lines": [
+          [
+            444,
+            487
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      },
+      {
+        "end_line": 428,
+        "path": "src/main/java/com/synsoft/service/DashboardService.java",
+        "start_line": 414,
+        "initial_lines": [
+          [
+            414,
+            428
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ],
+    "A5": [
+      {
+        "end_line": 428,
+        "path": "src/main/java/com/synsoft/service/DashboardService.java",
+        "start_line": 419,
+        "initial_lines": [
+          [
+            419,
+            428
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      },
+      {
+        "end_line": 481,
+        "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+        "start_line": 462,
+        "initial_lines": [
+          [
+            462,
+            481
+          ]
+        ],
+        "tool_only_lines": [],
+        "evaluator_only_lines": []
+      }
+    ]
+  }
+}

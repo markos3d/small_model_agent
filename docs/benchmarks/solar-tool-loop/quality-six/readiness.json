@@ -1,0 +1,39 @@
+{
+  "status": "ready_for_explicit_live_approval",
+  "verified_date": "2026-09-11",
+  "new_model_requests": 0,
+  "new_model_answers": 0,
+  "quality_improvement_demonstrated": false,
+  "checks": {
+    "command": "uv run --no-sync python scripts/check.py",
+    "exit_code": 0,
+    "passed": 1773,
+    "skipped": 15,
+    "pytest_seconds": 84.25,
+    "test_date": "2026-09-10",
+    "skip_reason": "Windows symlink permissions",
+    "targeted_passed": 29,
+    "ruff_lint": true,
+    "ruff_format": true,
+    "mypy": true,
+    "import_contracts": true,
+    "earlier_format_check_failure_retained": true
+  },
+  "source_files_verified": 865,
+  "previous_artifacts_unchanged": 476,
+  "package_files_verified": 32,
+  "implementation_files_verified": 346,
+  "solar_git_status": "?? .smc/",
+  "files_sha256": {
+    "docs/benchmarks/solar-tool-loop/quality-six/package.json": "afb1a32336d2564ac7e5b3883026510a05ee7afe01b7fb59c30a66ede15957f7",
+    "docs/benchmarks/solar-tool-loop/quality-six/README.md": "9027814711e1d90ea6c412a1546fb588c09ce7188b95d60d3f02177fb8dd5282",
+    "docs/benchmarks/solar-tool-loop/quality-six/initial-evidence-coverage.json": "42612b878a62314f2204b5af7b6e6f84f29406fcfd0eac8ed2ed05dfe9ef4988",
+    "docs/benchmarks/solar-tool-loop/quality-audit-20260910.md": "d31aefc909979858d70c054978fa5906620df3f409335c9f77863501df46ddcd",
+    "docs/benchmarks/solar-tool-loop/quality-audit-20260910.json": "45febf48278f487b308f6b2c816120d1ac8dbfcbbb22f2ff5f4f55c564454914",
+    ".smc/quality-six-check-20260910-final.log": "cfc41b1b6a5e327e6085d5995773a1a4f4ab718df365f999832c4bb72d5a39d7",
+    ".smc/quality-six-check-20260910.log": "425affc45e24862b2e22667decd393dec9d70a6dce52c8948175313b58141a74",
+    "tests/unit/test_prepare_tool_quality_experiment.py": "72d1f676b666841d7efa93e2d8c3ead362de9fd4ed9e916356b15c1a9deea47d"
+  },
+  "freeze_sha256": "e1bb2a55b68706ffb9f2c557ef219c1f2b96adc4cf5f1a658763a97902c7e331",
+  "live_authorization_present": false
+}

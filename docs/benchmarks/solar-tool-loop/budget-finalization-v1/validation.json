@@ -1,0 +1,39 @@
+{
+  "status": "offline_only_not_live_measured",
+  "format_identity": "experimental_repository_tool_loop_v2",
+  "new_model_requests": 0,
+  "quality_improvement_demonstrated": false,
+  "archived_package_implementation_files_verified": 346,
+  "unchanged_package_files_verified": 32,
+  "unchanged_live_trace_files_verified": 36,
+  "old_preflight_rejection": "frozen_file_changed: src/smc/application/experimental_tool_runner.py",
+  "candidate_files_sha256": {
+    "src/smc/application/experimental_tool_runner.py": "c4873e4905355793a348d8b1e5432a459af853b0dbf49e51c4e8be2a9dcc25ed",
+    "src/smc/application/tool_governor.py": "7bff86b8af80a8247454a9a21585bb2605057df8d2f724880808165c7288fbcf",
+    "tests/unit/test_experimental_tool_experiment.py": "20863831e8d6a9811b56437888e31708f3913c2d7923661b658b99c5956ece2f",
+    "tests/unit/test_experimental_tool_runner.py": "3d88a392127572811896b3cc5f219b9fd9fb05e83aaa4fb542a0becf8bf544c0",
+    "tests/unit/test_read_context_reuse.py": "801237d225a50acf1a4171eb4d07075ef64a16bf5c6ac41b4379ef06deae155c",
+    "tests/unit/test_tool_governor.py": "bd51d79fd3a72f36e40681fb5a80d8cd9e93866b3b07d10ca0738109c52ac676",
+    "tests/unit/test_tool_budget_finalization.py": "eb9f1f5a87290f4cb48032d81d296959fcb4f72ed809d0c0f5902e75df7b960a"
+  },
+  "checks": {
+    "command": "uv run --no-sync python scripts/check.py",
+    "exit_code": 0,
+    "passed": 1827,
+    "skipped": 15,
+    "pytest_seconds": 114.32,
+    "new_regression_cases": 25,
+    "skip_reason": "Windows symlink permissions",
+    "ruff_lint": true,
+    "ruff_format": true,
+    "mypy": true,
+    "import_contracts": true,
+    "log": ".smc/budget-finalization-check-20260922.log",
+    "log_sha256": "348aa7b121e98f2575f5f30654f8c59bd1e9ed9d281e87f2c79c9b6e0d2aa29d"
+  },
+  "solar": {
+    "revision": "6574cd7c7bc06782aca6427982f6bccce65df740",
+    "status": "?? .smc/",
+    "source_edits_builds_tests": false
+  }
+}

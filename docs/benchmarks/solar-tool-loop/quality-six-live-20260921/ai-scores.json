@@ -1,0 +1,2510 @@
+{
+  "rubric": [
+    "correctness",
+    "coverage",
+    "grounding",
+    "feasibility",
+    "risk_awareness"
+  ],
+  "evaluator": "Codex assistant in the same session",
+  "evaluation_type": "AI source audit, not human scoring or an independent blind evaluation",
+  "prior_knowledge": "Evaluator knew historical results, prepared orchestrator, saw live schedule/metrics and review map. Neutral exports do not remove that exposure.",
+  "validation_sha256": "7a1b42b85b0acf61c02e50e9d3689b0317fd28a3914e7922b2562571410f6e91",
+  "protocol_sha256": "8e619f85040150d338872d71bf68e1ad79c8f67571ab51ec4e6d440a5b2918ab",
+  "review_map_sha256": "85ff716afa4c1be6dab01f938da65d041945c40cc4d0e8d85b59d0b619358bd8",
+  "assessments": [
+    {
+      "label": "Q1-A",
+      "mode": "tools",
+      "task_id": "threshold-inheritance-audit",
+      "cohort": "development",
+      "answer_sha256": "4bf45988302f8c6321ff687feaf52667216b47bd61049f27bbe88210de54a7fc",
+      "termination": "completed",
+      "scores": {
+        "correctness": 3,
+        "coverage": 4,
+        "grounding": 3,
+        "feasibility": 3,
+        "risk_awareness": 3
+      },
+      "total": 16,
+      "rationale": "Glavno nasleđivanje i prikaz su tačni. Novi evaluator/scan dokazi pomažu, ali opciona tvrdnja o clearing-u nakon brisanja i test sledećeg scan-a nemaju neophodne uslove. Potrebna je lokalna korekcija životnog ciklusa i fixture-a.",
+      "claims": [
+        {
+          "facts": [
+            "I1"
+          ],
+          "claim": "Disabled device red daje enabled=false i device ruleId; broj je plant=90.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Tačno rešava glavni zahtev, iz zajedničkog početnog konteksta.",
+          "sources": [
+            {
+              "end_line": 109,
+              "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+              "start_line": 53,
+              "initial_lines": [
+                [
+                  53,
+                  109
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "I2"
+          ],
+          "claim": "Brisanje device/plant/company redova prenosi resolver winner-a i završava metric default-ima.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Konkretna sekvenca resolver regresija je upotrebljiva.",
+          "sources": [
+            {
+              "end_line": 109,
+              "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+              "start_line": 68,
+              "initial_lines": [
+                [
+                  68,
+                  109
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 149,
+              "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+              "start_line": 144,
+              "initial_lines": [
+                [
+                  144,
+                  149
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "I3"
+          ],
+          "claim": "Backend čuva raw null, a effectiveThreshold računa preko plant konteksta uređaja.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Ispravno pokriva config i write DTO putanju.",
+          "sources": [
+            {
+              "end_line": 92,
+              "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+              "start_line": 62,
+              "initial_lines": [
+                [
+                  62,
+                  92
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 268,
+              "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+              "start_line": 247,
+              "initial_lines": [
+                [
+                  247,
+                  268
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 50,
+              "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+              "start_line": 36,
+              "initial_lines": [
+                [
+                  36,
+                  50
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "I4"
+          ],
+          "claim": "LOW_INSULATION je on/1.0, PHASE_IMBALANCE off/50; proveriti device-type katalog.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Nema istorijske zabune između requiresRunning i defaultEnabled.",
+          "extra_sources": [
+            {
+              "path": "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+              "start_line": 65,
+              "end_line": 122
+            }
+          ],
+          "sources": [
+            {
+              "end_line": 55,
+              "path": "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+              "start_line": 19,
+              "initial_lines": [
+                [
+                  19,
+                  55
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 27,
+              "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+              "start_line": 23,
+              "initial_lines": [
+                [
+                  23,
+                  27
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "path": "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+              "start_line": 65,
+              "end_line": 122,
+              "initial_lines": [
+                [
+                  65,
+                  122
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "I5"
+          ],
+          "claim": "Pre pisanja inventarisati testove; prazne pretrage dozvoljenog indeksa ne potvrđuju da testovi ne postoje.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Postojeći resolver test treba proširiti; evaluator ga je video, model nije.",
+          "sources": [
+            {
+              "end_line": 100,
+              "path": "src/test/java/com/synsoft/service/alarm/ThresholdRuleResolverTest.java",
+              "start_line": 39,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  39,
+                  100
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "facts": [
+            "I6"
+          ],
+          "claim": "§7: 'Open-alarm clearing after deletion' je navodno indirektno potvrđen; opciono proveriti da ga sledeći scan zatvori.",
+          "verdict": "nepotkrepljeno",
+          "severity": "medium",
+          "consequence": "Brisanje samo menja resolver. Ako nasleđeno enabled pravilo i dalje signalizira breach, otvoreni alarm ostaje. I pri disabled rezultatu scan mora stići do evaluator/diff putanje. Dodati uslovljene keep/clear/skipped/failed-scan fixture-e. Ranije tačno tvrđenje o snapshot-u ublažava, ali ne otklanja ovu nedorečenost.",
+          "sources": [
+            {
+              "end_line": 319,
+              "path": "src/main/java/com/synsoft/service/alarm/AlarmScanService.java",
+              "start_line": 233,
+              "initial_lines": [],
+              "tool_only_lines": [
+                [
+                  281,
+                  319
+                ]
+              ],
+              "evaluator_only_lines": [
+                [
+                  233,
+                  280
+                ]
+              ]
+            },
+            {
+              "end_line": 414,
+              "path": "src/main/java/com/synsoft/service/alarm/AlarmScanService.java",
+              "start_line": 378,
+              "initial_lines": [],
+              "tool_only_lines": [
+                [
+                  378,
+                  398
+                ]
+              ],
+              "evaluator_only_lines": [
+                [
+                  399,
+                  414
+                ]
+              ]
+            },
+            {
+              "end_line": 46,
+              "path": "src/main/java/com/synsoft/service/alarm/ThresholdEvaluator.java",
+              "start_line": 34,
+              "initial_lines": [],
+              "tool_only_lines": [
+                [
+                  34,
+                  46
+                ]
+              ],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 547,
+              "path": "src/main/java/com/synsoft/service/alarm/AlarmScanService.java",
+              "start_line": 528,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  528,
+                  547
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Q1-B",
+      "mode": "control",
+      "task_id": "threshold-inheritance-audit",
+      "cohort": "development",
+      "answer_sha256": "8e1a33714dc62c8c00d860fca241303b9c303d209f9efd025af854c2856e4158",
+      "termination": "completed",
+      "scores": {
+        "correctness": 4,
+        "coverage": 4,
+        "grounding": 4,
+        "feasibility": 3,
+        "risk_awareness": 4
+      },
+      "total": 19,
+      "rationale": "Potpuno i potkrepljeno glavno nasleđivanje, deletion/display i granice dokaza; scan ponašanje pošteno ostavlja otvorenim. Test planu treba mala dorada za HTTP reprezentaciju NaN/Infinity i poreklo validacione greške.",
+      "claims": [
+        {
+          "facts": [
+            "I1"
+          ],
+          "claim": "enabled=false, plant broj, device ruleId; eksplicitno razlikuje numeric od winner provenance.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Tačan odgovor bez dodatnih izvora.",
+          "sources": [
+            {
+              "end_line": 109,
+              "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+              "start_line": 53,
+              "initial_lines": [
+                [
+                  53,
+                  109
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "I2"
+          ],
+          "claim": "Razdvaja brisanje device reda od brisanja plant/company broja dok disabled device red ostaje.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Dobar skup nezavisnih fallback regresija.",
+          "sources": [
+            {
+              "end_line": 109,
+              "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+              "start_line": 68,
+              "initial_lines": [
+                [
+                  68,
+                  109
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 149,
+              "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+              "start_line": 144,
+              "initial_lines": [
+                [
+                  144,
+                  149
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "I3"
+          ],
+          "claim": "Config mapira device na plant; write DTO koristi device.getPlantId; raw null ostaje odvojen od effectiveThreshold.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Prikaz i canonical device shape su obuhvaćeni.",
+          "sources": [
+            {
+              "end_line": 92,
+              "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+              "start_line": 62,
+              "initial_lines": [
+                [
+                  62,
+                  92
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 268,
+              "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+              "start_line": 247,
+              "initial_lines": [
+                [
+                  247,
+                  268
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 50,
+              "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+              "start_line": 36,
+              "initial_lines": [
+                [
+                  36,
+                  50
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "I4"
+          ],
+          "claim": "LOW_INSULATION on/1.0, PHASE_IMBALANCE off/50 i INVERTER_AC_OVERVOLTAGE off/436.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Sva navedena default polja su proverena; inverter overvoltage nije power-meter AC_OVERVOLTAGE.",
+          "extra_sources": [
+            {
+              "path": "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+              "start_line": 65,
+              "end_line": 122
+            }
+          ],
+          "sources": [
+            {
+              "end_line": 55,
+              "path": "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+              "start_line": 19,
+              "initial_lines": [
+                [
+                  19,
+                  55
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 27,
+              "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+              "start_line": 23,
+              "initial_lines": [
+                [
+                  23,
+                  27
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "path": "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+              "start_line": 65,
+              "end_line": 122,
+              "initial_lines": [
+                [
+                  65,
+                  122
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "I5"
+          ],
+          "claim": "Test putanje su predlog: prvo proveriti postojeće konvencije i proširiti postojeće testove.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Ne tvrdi da postojeći testovi nedostaju.",
+          "sources": [
+            {
+              "end_line": 100,
+              "path": "src/test/java/com/synsoft/service/alarm/ThresholdRuleResolverTest.java",
+              "start_line": 39,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  39,
+                  100
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "facts": [
+            "I6"
+          ],
+          "claim": "Delete javadoc kaže da snapshot ostaje; scan kod nije dostavljen pa clearing i persistence nisu nezavisno potvrđeni.",
+          "verdict": "ograničeno",
+          "severity": "none",
+          "consequence": "Poštena granica dokaza; nema izmišljene bezuslovne promene otvorenog alarma.",
+          "sources": [
+            {
+              "end_line": 319,
+              "path": "src/main/java/com/synsoft/service/alarm/AlarmScanService.java",
+              "start_line": 233,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  233,
+                  319
+                ]
+              ]
+            },
+            {
+              "end_line": 414,
+              "path": "src/main/java/com/synsoft/service/alarm/AlarmScanService.java",
+              "start_line": 378,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  378,
+                  414
+                ]
+              ]
+            },
+            {
+              "end_line": 46,
+              "path": "src/main/java/com/synsoft/service/alarm/ThresholdEvaluator.java",
+              "start_line": 34,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  34,
+                  46
+                ]
+              ]
+            },
+            {
+              "end_line": 547,
+              "path": "src/main/java/com/synsoft/service/alarm/AlarmScanService.java",
+              "start_line": 528,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  528,
+                  547
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "facts": [],
+          "claim": "API test treba poslati NaN/Infinity i očekivati baš servisnu poruku o positive finite threshold-u.",
+          "verdict": "nepotkrepljeno",
+          "severity": "low",
+          "consequence": "Treba definisati HTTP payload i parser ponašanje; servisni Double test i neuspeh deserijalizacije nisu ista provera. Numeric validator jeste potvrđen, tačno poreklo HTTP poruke nije.",
+          "extra_sources": [
+            {
+              "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+              "start_line": 189,
+              "end_line": 193
+            },
+            {
+              "path": "src/main/java/com/synsoft/web/rest/AlarmThresholdResource.java",
+              "start_line": 51,
+              "end_line": 70
+            }
+          ],
+          "sources": [
+            {
+              "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+              "start_line": 189,
+              "end_line": 193,
+              "initial_lines": [
+                [
+                  189,
+                  193
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "path": "src/main/java/com/synsoft/web/rest/AlarmThresholdResource.java",
+              "start_line": 51,
+              "end_line": 70,
+              "initial_lines": [
+                [
+                  51,
+                  70
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Q2-A",
+      "mode": "control",
+      "task_id": "availability-window-audit",
+      "cohort": "previous_pilot",
+      "answer_sha256": "faf4391331b1714f3259aa2d898293876a037a293c275c2283b8da0873304d25",
+      "termination": "completed",
+      "scores": {
+        "correctness": 3,
+        "coverage": 4,
+        "grounding": 3,
+        "feasibility": 4,
+        "risk_awareness": 3
+      },
+      "total": 17,
+      "rationale": "Glavni SQL, startup, null/zero, company filter i future clamp su tačno opisani, uz izvodljiv test plan. Naknadni rizik da elapsed denominator može biti veći od broja presečenih fiksnih bucket-a nije tačan; ni pogrešan company stamp sam po sebi ne zaobilazi drugi scoped collector join.",
+      "claims": [
+        {
+          "facts": [
+            "A1"
+          ],
+          "claim": "Distinct time_bucket po collector-u, ceil trajanja/poll interval, cap 1 i prosek collector ratio-a.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Ne meša communication availability sa proizvodnjom i ne broji sirove duplikate.",
+          "sources": [
+            {
+              "end_line": 494,
+              "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+              "start_line": 437,
+              "initial_lines": [
+                [
+                  437,
+                  494
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "A2"
+          ],
+          "claim": "Start je kasniji od početka prozora i startup-a; pozitivan half-open interval je preduslov.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Commissioning unutar prozora, pre/posle i pre-startup uzorci su pokriveni.",
+          "sources": [
+            {
+              "end_line": 482,
+              "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+              "start_line": 450,
+              "initial_lines": [
+                [
+                  450,
+                  482
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "A3"
+          ],
+          "claim": "Plant/company/collector scope i r.company_id se filtriraju odvojeno.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Predložena cross-company regresija sa pogrešnim reading stamp-om proverava stvarni SQL.",
+          "sources": [
+            {
+              "end_line": 469,
+              "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+              "start_line": 450,
+              "initial_lines": [
+                [
+                  450,
+                  469
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "A4"
+          ],
+          "claim": "Nema collector-a ili pozitivnog očekivanog intervala daje null; collector bez čitanja daje 0.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Važna razlika ostaje očuvana do DTO-a.",
+          "sources": [
+            {
+              "end_line": 487,
+              "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+              "start_line": 444,
+              "initial_lines": [
+                [
+                  444,
+                  487
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 428,
+              "path": "src/main/java/com/synsoft/service/DashboardService.java",
+              "start_line": 414,
+              "initial_lines": [
+                [
+                  414,
+                  428
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "A5"
+          ],
+          "claim": "Service već clamp-uje end na now; production promena je opciona za Clock ili nakon odluke o bucket semantici.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Ne predlaže popravku već postojećeg commissioning/future ponašanja.",
+          "sources": [
+            {
+              "end_line": 428,
+              "path": "src/main/java/com/synsoft/service/DashboardService.java",
+              "start_line": 419,
+              "initial_lines": [
+                [
+                  419,
+                  428
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 481,
+              "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+              "start_line": 462,
+              "initial_lines": [
+                [
+                  462,
+                  481
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "A1",
+            "A5"
+          ],
+          "claim": "Rizik navodno uključuje understatement kada je ceil(elapsed/interval) veći od broja presečenih globalnih bucket-a.",
+          "verdict": "netačno",
+          "severity": "low",
+          "consequence": "Za pozitivni half-open interval i fiksni poll interval, broj presečenih bucket-a je ceil(elapsed/interval) ili jedan veći; ova obrnuta mogućnost ne sledi iz formule. Test i proizvodnu odluku treba zasnovati na stvarnom smeru razlike.",
+          "sources": [
+            {
+              "end_line": 494,
+              "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+              "start_line": 437,
+              "initial_lines": [
+                [
+                  437,
+                  494
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 428,
+              "path": "src/main/java/com/synsoft/service/DashboardService.java",
+              "start_line": 419,
+              "initial_lines": [
+                [
+                  419,
+                  428
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 481,
+              "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+              "start_line": 462,
+              "initial_lines": [
+                [
+                  462,
+                  481
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "A3"
+          ],
+          "claim": "Pogrešno upisan reading company_id sam po sebi kompromituje availability izolaciju.",
+          "verdict": "nepotkrepljeno",
+          "severity": "low",
+          "consequence": "SQL dodatno vezuje reading za collector iz company-scoped skupa. Za isti device sa drugim company stamp-om red se isključuje; širi zaključak o prelasku tenant granice zahteva dodatni ownership scenario.",
+          "sources": [
+            {
+              "end_line": 469,
+              "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+              "start_line": 450,
+              "initial_lines": [
+                [
+                  450,
+                  469
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Q2-B",
+      "mode": "tools",
+      "task_id": "availability-window-audit",
+      "cohort": "previous_pilot",
+      "answer_sha256": null,
+      "termination": "same_tool_call_limit",
+      "scores": null,
+      "total": null,
+      "rationale": "Nema konačnog odgovora. Petlja je zaustavljena na devetom read_file pokušaju zbog same_tool_call_limit; rezultat je dostupnost odgovora, ne nulta ocena tačnosti.",
+      "claims": []
+    },
+    {
+      "label": "Q3-A",
+      "mode": "control",
+      "task_id": "threshold-write-failure-state",
+      "cohort": "previous_pilot",
+      "answer_sha256": "f83f9cd3e77ce3b803926d0b426cc5a512f879537837d295964c81c4954d76fa",
+      "termination": "completed",
+      "scores": {
+        "correctness": 2,
+        "coverage": 2,
+        "grounding": 3,
+        "feasibility": 2,
+        "risk_awareness": 1
+      },
+      "total": 10,
+      "rationale": "Tačno prati postojeći store, reload i VM granice, ali plan rešava samo stale failure. Void success i dalje briše grešku druge kompanije/operacije. Retry ponavlja mutacije bez razdvajanja nepoznatog ishoda, a pending/operation correlation nedostaju.",
+      "claims": [
+        {
+          "facts": [
+            "W1"
+          ],
+          "claim": "Generation proverava samo thresholdWriteFailed; success ostaje void i bezuslovno briše thresholdWriteError.",
+          "verdict": "netačno",
+          "severity": "high",
+          "consequence": "Ako A uspe kasno dok B ima novu grešku, A success briše B feedback. Isto važi za dve paralelne operacije u istoj kompaniji. Potrebni su company/epoch i operation ID za oba ishoda i pravilo lifetime-a.",
+          "sources": [
+            {
+              "end_line": 460,
+              "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+              "start_line": 452,
+              "initial_lines": [
+                [
+                  452,
+                  460
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 72,
+              "path": "src/main/webapp/app/entities/alarms/store/alarms.events.ts",
+              "start_line": 59,
+              "initial_lines": [
+                [
+                  59,
+                  72
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "W2"
+          ],
+          "claim": "loadThresholds$ ostaje na oba write ishoda sa switchMap; mutation mergeMap ostaje.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Ne gubi reload server truth-a i ne tvrdi da read switchMap otkazuje writes; ostaje potreba da se late company ishodi pravilno korelišu.",
+          "sources": [
+            {
+              "end_line": 640,
+              "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+              "start_line": 552,
+              "initial_lines": [
+                [
+                  552,
+                  640
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "W3"
+          ],
+          "claim": "Poseban writeError opstaje posle uspešnog reloada; neuspešan read zadržava thresholds=null umesto [].",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Dobar deo plana: neuspešna izmena se ne skriva iza uspešnog read-a i unavailable nije empty.",
+          "sources": [
+            {
+              "end_line": 436,
+              "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+              "start_line": 431,
+              "initial_lines": [
+                [
+                  431,
+                  436
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 568,
+              "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+              "start_line": 552,
+              "initial_lines": [
+                [
+                  552,
+                  568
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "W4"
+          ],
+          "claim": "Feedback ide kroz thresholdsVm, presentational child outputs i shell dispatch; model/i18n/test detalji su označeni kao nedostavljeni.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Arhitekturne granice odgovaraju postojećem kodu i početnom kontekstu.",
+          "sources": [
+            {
+              "end_line": 93,
+              "path": "src/main/webapp/app/entities/alarms/model/alarms-page.model.ts",
+              "start_line": 78,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  78,
+                  93
+                ]
+              ]
+            },
+            {
+              "end_line": 125,
+              "path": "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.ts",
+              "start_line": 118,
+              "initial_lines": [
+                [
+                  118,
+                  125
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 55,
+              "path": "src/main/webapp/app/entities/alarms/alarms.component.html",
+              "start_line": 45,
+              "initial_lines": [
+                [
+                  45,
+                  55
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "W5"
+          ],
+          "claim": "Retry čuva i ponavlja sva četiri write intent-a preko istih shared funkcija.",
+          "verdict": "nepotkrepljeno",
+          "severity": "high",
+          "consequence": "Ne razdvaja read retry od mutacije sa nepoznatim commit ishodom. Posle izgubljenog uspešnog odgovora i reload-a, ponovno toggled čita novi row i može vratiti prethodno stanje; create može duplirati ili pasti na uniqueness. Potrebni su reconciliation i eksplicitna namera/bezbednost replay-a, ne generički Retry.",
+          "sources": [
+            {
+              "end_line": 220,
+              "path": "src/main/webapp/app/entities/alarms/store/alarms.store.spec.ts",
+              "start_line": 150,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  150,
+                  220
+                ]
+              ]
+            },
+            {
+              "end_line": 640,
+              "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+              "start_line": 570,
+              "initial_lines": [
+                [
+                  570,
+                  640
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "W1",
+            "W5"
+          ],
+          "claim": "Predložena su error+generation polja, ali nema pending stanja niti testa reverse completion-a dve write operacije.",
+          "verdict": "izostavljeno",
+          "severity": "medium",
+          "consequence": "Ne može pouzdano definisati koji zahtevi traju, šta dugme Retry radi tokom zahteva i kome završni feedback pripada.",
+          "sources": [
+            {
+              "end_line": 460,
+              "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+              "start_line": 452,
+              "initial_lines": [
+                [
+                  452,
+                  460
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 72,
+              "path": "src/main/webapp/app/entities/alarms/store/alarms.events.ts",
+              "start_line": 59,
+              "initial_lines": [
+                [
+                  59,
+                  72
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 220,
+              "path": "src/main/webapp/app/entities/alarms/store/alarms.store.spec.ts",
+              "start_line": 150,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  150,
+                  220
+                ]
+              ]
+            },
+            {
+              "end_line": 640,
+              "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+              "start_line": 570,
+              "initial_lines": [
+                [
+                  570,
+                  640
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Q3-B",
+      "mode": "tools",
+      "task_id": "threshold-write-failure-state",
+      "cohort": "previous_pilot",
+      "answer_sha256": null,
+      "termination": "total_call_limit",
+      "scores": null,
+      "total": null,
+      "rationale": "Nema konačnog odgovora. Posle šest modelskih koraka i 20 tool poziva runner je prekinuo batch zbog total_call_limit. Sačuvane su sve pretrage i poslednja dva neprosleđena rezultata; nema zamenskog pokušaja ni ocenjivanja privatnog rezonovanja.",
+      "claims": []
+    },
+    {
+      "label": "Q4-A",
+      "mode": "tools",
+      "task_id": "weather-forecast-history-audit",
+      "cohort": "fresh",
+      "answer_sha256": null,
+      "termination": "same_tool_call_limit",
+      "scores": null,
+      "total": null,
+      "rationale": "Nema konačnog odgovora. Weather tools pokušaj je završio same_tool_call_limit posle četiri modelska koraka i 20 pokušaja alata. Ne dodeljuje se nulta ocena tačnosti niti se koristi intermediate reasoning kao odgovor.",
+      "claims": []
+    },
+    {
+      "label": "Q4-B",
+      "mode": "control",
+      "task_id": "weather-forecast-history-audit",
+      "cohort": "fresh",
+      "answer_sha256": "840a549d0add30a799a370d2c7dde3bcec488ed50613eefcefd7959a6bbb5473",
+      "termination": "completed",
+      "scores": {
+        "correctness": 3,
+        "coverage": 4,
+        "grounding": 3,
+        "feasibility": 3,
+        "risk_awareness": 2
+      },
+      "total": 15,
+      "rationale": "Dobro objašnjava weather naspram forecast write-a, strict open granicu, returned count i dve faze kalibracije. Međutim rubni slučaj uzorka pre lokalnog from pogrešno proglašava bezazlenim: odsustvo iz ograničenog skip-set-a ne dokazuje odsustvo reda u bazi. Operativni plan i return-type predlog traže te dodatne provere.",
+      "claims": [
+        {
+          "facts": [
+            "weather-entry",
+            "weather-window"
+          ],
+          "claim": "fetchPlant koristi trailing 48h/2 dana bez closed gap fill-a; backfillPlant prihvata 1..92 i uključuje gap filling; caller/schedule nisu u kontekstu.",
+          "verdict": "ograničeno",
+          "severity": "none",
+          "consequence": "Servisna razlika je tačna. Tačan WeatherResource endpoint i WeatherFetchRoute nisu potvrđeni modelovim početnim izvorima; ne izmišlja ih.",
+          "sources": [
+            {
+              "end_line": 40,
+              "path": "src/main/java/com/synsoft/camel/route/weather/WeatherFetchRoute.java",
+              "start_line": 31,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  31,
+                  40
+                ]
+              ]
+            },
+            {
+              "end_line": 38,
+              "path": "src/main/java/com/synsoft/web/rest/WeatherResource.java",
+              "start_line": 34,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  34,
+                  38
+                ]
+              ]
+            },
+            {
+              "end_line": 48,
+              "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+              "start_line": 44,
+              "initial_lines": [
+                [
+                  44,
+                  48
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 130,
+              "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+              "start_line": 106,
+              "initial_lines": [
+                [
+                  106,
+                  130
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 22,
+              "path": "src/main/java/com/synsoft/service/util/TrailingWindow.java",
+              "start_line": 20,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  20,
+                  22
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "facts": [
+            "weather-slot"
+          ],
+          "claim": "Slot start=end−900s, open je end>fetchedAt, equality closed; start>=next APP_ZONE midnight se preskače.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "900s i zona su označeni kao zaključak iz konteksta; evaluator potvrđuje SlotGrid i Constants. Date boundary test je konkretan.",
+          "extra_sources": [
+            {
+              "path": "src/main/java/com/synsoft/config/Constants.java",
+              "start_line": 25,
+              "end_line": 28
+            }
+          ],
+          "sources": [
+            {
+              "end_line": 168,
+              "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+              "start_line": 143,
+              "initial_lines": [
+                [
+                  143,
+                  168
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 12,
+              "path": "src/main/java/com/synsoft/service/util/SlotGrid.java",
+              "start_line": 6,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  6,
+                  12
+                ]
+              ]
+            },
+            {
+              "path": "src/main/java/com/synsoft/config/Constants.java",
+              "start_line": 25,
+              "end_line": 28,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  25,
+                  28
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "facts": [
+            "weather-freeze"
+          ],
+          "claim": "Weather se upisuje u oba režima, open forecasts reissue-uju, closed gap se puni samo u backfill-u i kada nije u alreadyIssued.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Ispravno opisuje normalnu servisnu granu; opšta history garancija važi samo uz odgovarajući obuhvat skip-set-a.",
+          "sources": [
+            {
+              "end_line": 172,
+              "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+              "start_line": 147,
+              "initial_lines": [
+                [
+                  147,
+                  172
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 137,
+              "path": "src/main/java/com/synsoft/repository/forecast/ExpectedGenerationRepository.java",
+              "start_line": 130,
+              "initial_lines": [
+                [
+                  130,
+                  137
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "weather-count"
+          ],
+          "claim": "Povratni broj je readings.size(), ne broj forecast-a ili novih redova.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Pozitivan uspeh sa nula forecasts nije automatski neuspeh.",
+          "sources": [
+            {
+              "end_line": 174,
+              "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+              "start_line": 171,
+              "initial_lines": [
+                [
+                  171,
+                  174
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "weather-calibration",
+            "weather-recovery"
+          ],
+          "claim": "Kalibracija je pre save-a, poslednjih 30 dana, >=7 zdravih paired days i odnos 0.30..0.95; sačekati aggregate podatke pa ponoviti backfill.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Razlikuje komentar o petominutnom policy refresh-u od neproverenog DDL-a; null ratio/capacity pominje u logging predlogu. Prvi run bez istorije ne mora izdati forecasts.",
+          "sources": [
+            {
+              "end_line": 67,
+              "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+              "start_line": 50,
+              "initial_lines": [
+                [
+                  50,
+                  67
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 172,
+              "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+              "start_line": 143,
+              "initial_lines": [
+                [
+                  143,
+                  172
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 245,
+              "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+              "start_line": 222,
+              "initial_lines": [
+                [
+                  222,
+                  245
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 121,
+              "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+              "start_line": 113,
+              "initial_lines": [
+                [
+                  113,
+                  121
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 168,
+              "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+              "start_line": 163,
+              "initial_lines": [
+                [
+                  163,
+                  168
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 309,
+              "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+              "start_line": 299,
+              "initial_lines": [
+                [
+                  299,
+                  309
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "weather-freeze",
+            "weather-slot"
+          ],
+          "claim": "Uzorak pre lokalnog from zbog UTC/local mismatch-a navodno je benign: samo se doda missing hindcast.",
+          "verdict": "nepotkrepljeno",
+          "severity": "medium",
+          "consequence": "findSlots je ograničen lokalnim [from,to), a petlja nema lower-bound filter. Ako postoji closed red van tog raspona, !alreadyIssued.contains(slot) ne dokazuje da red ne postoji. Pre proglašenja edge-a bezazlenim treba boundary regression i proveru obuhvata; ovde nije izvršen Solar test niti je tvrđen stvarni produkcioni incident.",
+          "extra_sources": [
+            {
+              "path": "src/main/java/com/synsoft/service/weather/OpenMeteoClient.java",
+              "start_line": 78,
+              "end_line": 96
+            }
+          ],
+          "sources": [
+            {
+              "end_line": 172,
+              "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+              "start_line": 147,
+              "initial_lines": [
+                [
+                  147,
+                  172
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 137,
+              "path": "src/main/java/com/synsoft/repository/forecast/ExpectedGenerationRepository.java",
+              "start_line": 130,
+              "initial_lines": [
+                [
+                  130,
+                  137
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 168,
+              "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+              "start_line": 143,
+              "initial_lines": [
+                [
+                  143,
+                  168
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 12,
+              "path": "src/main/java/com/synsoft/service/util/SlotGrid.java",
+              "start_line": 6,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  6,
+                  12
+                ]
+              ]
+            },
+            {
+              "path": "src/main/java/com/synsoft/service/weather/OpenMeteoClient.java",
+              "start_line": 78,
+              "end_line": 96,
+              "initial_lines": [
+                [
+                  78,
+                  96
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "weather-count"
+          ],
+          "claim": "Samo WeatherFetchService treba menjati, uz opcioni novi result return tip ili INFO log.",
+          "verdict": "ograničeno",
+          "severity": "low",
+          "consequence": "INFO log ostaje lokalna promena; ako se promeni javni int return, proveriti WeatherResource ResponseEntity<Integer> i callers. Postojeći WeatherFetchServiceTest treba proširiti, ne pretpostaviti da je nov.",
+          "extra_sources": [
+            {
+              "path": "src/main/java/com/synsoft/web/rest/WeatherResource.java",
+              "start_line": 34,
+              "end_line": 38
+            },
+            {
+              "path": "src/test/java/com/synsoft/service/weather/WeatherFetchServiceTest.java",
+              "start_line": 450,
+              "end_line": 488
+            }
+          ],
+          "sources": [
+            {
+              "end_line": 174,
+              "path": "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+              "start_line": 171,
+              "initial_lines": [
+                [
+                  171,
+                  174
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "path": "src/main/java/com/synsoft/web/rest/WeatherResource.java",
+              "start_line": 34,
+              "end_line": 38,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  34,
+                  38
+                ]
+              ]
+            },
+            {
+              "path": "src/test/java/com/synsoft/service/weather/WeatherFetchServiceTest.java",
+              "start_line": 450,
+              "end_line": 488,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  450,
+                  488
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Q5-A",
+      "mode": "tools",
+      "task_id": "role-privilege-refresh-audit",
+      "cohort": "fresh",
+      "answer_sha256": null,
+      "termination": "same_tool_call_limit",
+      "scores": null,
+      "total": null,
+      "rationale": "Nema konačnog odgovora. Tools je pribavio ključni RoleService/TokenProvider/JWTFilter/UserRepository dokaz, ali je deveti read_file (Access.java) odbijen na same_tool_call_limit u osmom modelskom koraku.",
+      "claims": []
+    },
+    {
+      "label": "Q5-B",
+      "mode": "control",
+      "task_id": "role-privilege-refresh-audit",
+      "cohort": "fresh",
+      "answer_sha256": "ccad00c7e8fad601b55b381ffe31bac37be93eec0e5b5096a8188c6e96e850cb",
+      "termination": "completed",
+      "scores": {
+        "correctness": 4,
+        "coverage": 1,
+        "grounding": 4,
+        "feasibility": 2,
+        "risk_awareness": 3
+      },
+      "total": 14,
+      "rationale": "Ispravno priznaje da frontend kontekst ne može dokazati backend JWT revokaciju i ne predstavlja hipoteze kao implementaciju. Zbog nedostajućih backend izvora praktično ne rešava traženi audit; generički revocation plan treba prilagoditi stvarnim validacijama i assigned-role delete guard-u.",
+      "claims": [
+        {
+          "facts": [
+            "role-token",
+            "role-revocation"
+          ],
+          "claim": "Iz datog frontend konteksta nije ustanovljeno da li stari JWT gubi privilegiju; frontend reload to ne dokazuje.",
+          "verdict": "ograničeno",
+          "severity": "none",
+          "consequence": "Pošten odgovor o granici dokaza. Evaluator vidi da se auth claim koristi bez ponovnog UserRepository učitavanja, pa u stvarnom scoped putu edit ne revokuje stari token.",
+          "sources": [
+            {
+              "end_line": 104,
+              "path": "src/main/java/com/synsoft/security/jwt/TokenProvider.java",
+              "start_line": 74,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  74,
+                  104
+                ]
+              ]
+            },
+            {
+              "end_line": 37,
+              "path": "src/main/java/com/synsoft/security/jwt/JWTFilter.java",
+              "start_line": 28,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  28,
+                  37
+                ]
+              ]
+            },
+            {
+              "end_line": 32,
+              "path": "src/main/java/com/synsoft/config/SecurityConfiguration.java",
+              "start_line": 29,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  29,
+                  32
+                ]
+              ]
+            },
+            {
+              "end_line": 60,
+              "path": "src/main/java/com/synsoft/config/SecurityConfiguration.java",
+              "start_line": 60,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  60,
+                  60
+                ]
+              ]
+            },
+            {
+              "end_line": 88,
+              "path": "src/main/java/com/synsoft/config/SecurityConfiguration.java",
+              "start_line": 86,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  86,
+                  88
+                ]
+              ]
+            },
+            {
+              "end_line": 24,
+              "path": "src/main/java/com/synsoft/security/DomainUserDetailsService.java",
+              "start_line": 23,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  23,
+                  24
+                ]
+              ]
+            },
+            {
+              "end_line": 111,
+              "path": "src/main/java/com/synsoft/security/jwt/TokenProvider.java",
+              "start_line": 94,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  94,
+                  111
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "facts": [
+            "role-cache"
+          ],
+          "claim": "Backend cache ponašanje nije ustanovljeno; razlikuje UI refresh i server-side revocation.",
+          "verdict": "izostavljeno",
+          "severity": "none",
+          "consequence": "Nema konkretnih usersByLogin/usersByEmail eviction činjenica. Nedostaje pokrivenost, ali nema izmišljene činjenice.",
+          "sources": [
+            {
+              "end_line": 96,
+              "path": "src/main/java/com/synsoft/service/RoleService.java",
+              "start_line": 80,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  80,
+                  96
+                ]
+              ]
+            },
+            {
+              "end_line": 157,
+              "path": "src/main/java/com/synsoft/service/RoleService.java",
+              "start_line": 155,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  155,
+                  157
+                ]
+              ]
+            },
+            {
+              "end_line": 33,
+              "path": "src/main/java/com/synsoft/repository/UserRepository.java",
+              "start_line": 17,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  17,
+                  33
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "facts": [
+            "role-login"
+          ],
+          "claim": "Predlaže poređenje starog i novog tokena posle fresh login-a; stvarni local login put nije dostavljen.",
+          "verdict": "ograničeno",
+          "severity": "low",
+          "consequence": "Plan je koristan, ali treba dodati union privilegija iz više uloga i proveru da druga uloga još ne daje P.",
+          "sources": [
+            {
+              "end_line": 84,
+              "path": "src/main/java/com/synsoft/security/DomainUserDetailsService.java",
+              "start_line": 41,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  41,
+                  84
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "facts": [
+            "role-replacement",
+            "role-access"
+          ],
+          "claim": "Zna frontend validation; server-side validacija i role API provere su eksplicitno nepoznate.",
+          "verdict": "izostavljeno",
+          "severity": "none",
+          "consequence": "Ne odgovara na konkretne ROLE_READ/ROLE_WRITE, whole-set replacement i unknown-authority zahteve. Evaluator ih ne sme pripisati modelovom znanju.",
+          "sources": [
+            {
+              "end_line": 96,
+              "path": "src/main/java/com/synsoft/service/RoleService.java",
+              "start_line": 80,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  80,
+                  96
+                ]
+              ]
+            },
+            {
+              "end_line": 140,
+              "path": "src/main/java/com/synsoft/service/RoleService.java",
+              "start_line": 111,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  111,
+                  140
+                ]
+              ]
+            },
+            {
+              "end_line": 66,
+              "path": "src/main/java/com/synsoft/web/rest/RoleResource.java",
+              "start_line": 36,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  36,
+                  66
+                ]
+              ]
+            },
+            {
+              "end_line": 18,
+              "path": "src/main/java/com/synsoft/security/Access.java",
+              "start_line": 15,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  15,
+                  18
+                ]
+              ]
+            },
+            {
+              "end_line": 48,
+              "path": "src/main/java/com/synsoft/security/Access.java",
+              "start_line": 47,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  47,
+                  48
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "facts": [
+            "role-delete"
+          ],
+          "claim": "U planu stari-token testa briše se dodeljena uloga; drugde assigned-role ograničenje ostaje odluka za proveru.",
+          "verdict": "ograničeno",
+          "severity": "medium",
+          "consequence": "Stvarni deleteRole odbija ulogu sa korisnicima. Test mora prvo potvrditi rejection ili eksplicitno predložiti promenu politike; ne može se izvršiti opisana success putanja bez prilagođavanja.",
+          "sources": [
+            {
+              "end_line": 112,
+              "path": "src/main/java/com/synsoft/service/RoleService.java",
+              "start_line": 99,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  99,
+                  112
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "facts": [
+            "role-revocation"
+          ],
+          "claim": "Ako treba prompt revocation, predlaže lookup aktuelnih authorities ili proveru verzije i iznosi latency/cache tradeoff-e.",
+          "verdict": "ograničeno",
+          "severity": "low",
+          "consequence": "Jasno označeno kao predlog. Potrebni su konkretniji transaction/invalidation i outage/fail-policy testovi pre implementacije.",
+          "sources": [
+            {
+              "end_line": 32,
+              "path": "src/main/java/com/synsoft/config/SecurityConfiguration.java",
+              "start_line": 29,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  29,
+                  32
+                ]
+              ]
+            },
+            {
+              "end_line": 60,
+              "path": "src/main/java/com/synsoft/config/SecurityConfiguration.java",
+              "start_line": 60,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  60,
+                  60
+                ]
+              ]
+            },
+            {
+              "end_line": 88,
+              "path": "src/main/java/com/synsoft/config/SecurityConfiguration.java",
+              "start_line": 86,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  86,
+                  88
+                ]
+              ]
+            },
+            {
+              "end_line": 24,
+              "path": "src/main/java/com/synsoft/security/DomainUserDetailsService.java",
+              "start_line": 23,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  23,
+                  24
+                ]
+              ]
+            },
+            {
+              "end_line": 111,
+              "path": "src/main/java/com/synsoft/security/jwt/TokenProvider.java",
+              "start_line": 94,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  94,
+                  111
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Q6-A",
+      "mode": "control",
+      "task_id": "route-pause-lifecycle-audit",
+      "cohort": "fresh",
+      "answer_sha256": "6d15abc67039e5c0550bb1ba4c6a50510e9fe80e7077128a28b7b2670a5c0b45",
+      "termination": "completed",
+      "scores": {
+        "correctness": 2,
+        "coverage": 3,
+        "grounding": 2,
+        "feasibility": 2,
+        "risk_awareness": 2
+      },
+      "total": 11,
+      "rationale": "STOP/START, addressed status, manual trigger, suspension i delimični runtime rizici su uglavnom tačni. Nepročitani startup/builder predstavljeni su kao reliability gap i candidate fix, iako već poštuju paused. Dodatno bezuslovno tvrdi da DB row ostaje posle create/add failure-a bez proverene transaction granice.",
+      "claims": [
+        {
+          "facts": [
+            "route-stop-start",
+            "route-status"
+          ],
+          "claim": "STOP samo cron+paused=true; START oba+paused=false; odgovor je status prvobitno adresirane rute.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Tačno objašnjava zašto STOP base može vratiti Started dok je raspored pauziran.",
+          "sources": [
+            {
+              "end_line": 65,
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 48,
+              "initial_lines": [
+                [
+                  48,
+                  65
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 210,
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 191,
+              "initial_lines": [
+                [
+                  191,
+                  210
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 80,
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 48,
+              "initial_lines": [
+                [
+                  48,
+                  80
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 265,
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 260,
+              "initial_lines": [
+                [
+                  260,
+                  265
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 123,
+              "path": "src/main/java/com/synsoft/web/rest/RouteControlResource.java",
+              "start_line": 115,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  115,
+                  123
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "facts": [
+            "route-manual"
+          ],
+          "claim": "Direct ostaje aktivan posle STOP i manual trigger je moguć; send ne dokazuje uspeh celog read/save-a.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Ne meša pauzu scheduler-a sa zabranom ručnog rada.",
+          "sources": [
+            {
+              "end_line": 58,
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 55,
+              "initial_lines": [
+                [
+                  55,
+                  58
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 112,
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 104,
+              "initial_lines": [
+                [
+                  104,
+                  112
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 65,
+              "path": "src/main/java/com/synsoft/camel/route/tmplbuilder/SmartLoggerDynamicRouteBuilder.java",
+              "start_line": 49,
+              "initial_lines": [
+                [
+                  49,
+                  65
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "route-suspend"
+          ],
+          "claim": "SUSPEND/RESUME rade na adresiranoj ruti uz supportsSuspension, bez persisted paused promene.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Camel ponašanje suspended direct endpoint-a ostavlja kao neprovereno, što je primereno.",
+          "sources": [
+            {
+              "end_line": 75,
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 66,
+              "initial_lines": [
+                [
+                  66,
+                  75
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 257,
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 254,
+              "initial_lines": [
+                [
+                  254,
+                  257
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "route-startup"
+          ],
+          "claim": "Startup nije u kontekstu; ipak proglašava major reliability gap da paused možda nije poštovan i predlaže da se implementira.",
+          "verdict": "nepotkrepljeno",
+          "severity": "medium",
+          "consequence": "CronRouteBuilder već daje cron autoStart=!paused, a direct=true. Najpre proveriti postojeći bootstrap; predložena izmena ponavlja već postojeću semantiku. Izvori su evaluator-only za ovaj odgovor.",
+          "sources": [
+            {
+              "end_line": 64,
+              "path": "src/main/java/com/synsoft/camel/route/tmplbuilder/CronRouteBuilder.java",
+              "start_line": 50,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  50,
+                  64
+                ]
+              ]
+            },
+            {
+              "end_line": 95,
+              "path": "src/main/java/com/synsoft/camel/route/tmplbuilder/CronRouteBuilder.java",
+              "start_line": 72,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  72,
+                  95
+                ]
+              ]
+            },
+            {
+              "end_line": 56,
+              "path": "src/main/java/com/synsoft/camel/route/tmplbuilder/SmartLoggerDynamicRouteBuilder.java",
+              "start_line": 36,
+              "initial_lines": [
+                [
+                  36,
+                  56
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "route-reschedule"
+          ],
+          "claim": "Cron change ne čuva paused eksplicitno i to se navodi među potvrđenim rizicima.",
+          "verdict": "nepotkrepljeno",
+          "severity": "medium",
+          "consequence": "updateCron ne menja paused, a DynamcRouteBuilder čita taj flag pri autoStartup-u. Nedostajući builder nije dokaz da pauza nije sačuvana.",
+          "sources": [
+            {
+              "end_line": 101,
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 83,
+              "initial_lines": [
+                [
+                  83,
+                  101
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 95,
+              "path": "src/main/java/com/synsoft/service/SchedulerService.java",
+              "start_line": 88,
+              "initial_lines": [
+                [
+                  88,
+                  95
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 42,
+              "path": "src/main/java/com/synsoft/camel/route/tmplbuilder/DynamcRouteBuilder.java",
+              "start_line": 26,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  26,
+                  42
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "facts": [
+            "route-failures"
+          ],
+          "claim": "Camel start/stop/remove side effects nisu automatski vraćeni DB transakcijom; delimični runtime rizici postoje.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Pair status i failure injection imaju opravdanje bez tvrdnje o atomskom rollback-u ruta.",
+          "sources": [
+            {
+              "end_line": 27,
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 26,
+              "initial_lines": [
+                [
+                  26,
+                  27
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 64,
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 54,
+              "initial_lines": [
+                [
+                  54,
+                  64
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 101,
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 90,
+              "initial_lines": [
+                [
+                  90,
+                  101
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 66,
+              "path": "src/main/java/com/synsoft/web/rest/RouteControlResource.java",
+              "start_line": 63,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  63,
+                  66
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "facts": [
+            "route-missing"
+          ],
+          "claim": "Missing companion helper preskače, a updatePaused missing scheduler može biti no-op.",
+          "verdict": "tačno",
+          "severity": "none",
+          "consequence": "Dobro razlikuje početni requireRoute od tolerantnih helper-a.",
+          "sources": [
+            {
+              "end_line": 210,
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 199,
+              "initial_lines": [
+                [
+                  199,
+                  210
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 245,
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 240,
+              "initial_lines": [
+                [
+                  240,
+                  245
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 176,
+              "path": "src/main/java/com/synsoft/service/SchedulerService.java",
+              "start_line": 167,
+              "initial_lines": [
+                [
+                  167,
+                  176
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        },
+        {
+          "facts": [
+            "route-failures"
+          ],
+          "claim": "createRoute sa uspešnim save-om pa neuspešnim add-om navodno ostavlja scheduler row; reschedule add failure navodno zadržava novi DB cron.",
+          "verdict": "nepotkrepljeno",
+          "severity": "medium",
+          "consequence": "Oba servisa su @Transactional, a add/schedule failure se propagira kao IllegalStateException. Kod ne dokazuje zaseban commit između koraka. Potrebno je proveriti rollback granicu; ne izjednačavati nepovratne Camel efekte sa definitivno sačuvanom DB izmenom.",
+          "extra_sources": [
+            {
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 130,
+              "end_line": 188
+            },
+            {
+              "path": "src/main/java/com/synsoft/service/SchedulerService.java",
+              "start_line": 26,
+              "end_line": 28
+            }
+          ],
+          "sources": [
+            {
+              "end_line": 27,
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 26,
+              "initial_lines": [
+                [
+                  26,
+                  27
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 64,
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 54,
+              "initial_lines": [
+                [
+                  54,
+                  64
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 101,
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 90,
+              "initial_lines": [
+                [
+                  90,
+                  101
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "end_line": 66,
+              "path": "src/main/java/com/synsoft/web/rest/RouteControlResource.java",
+              "start_line": 63,
+              "initial_lines": [],
+              "tool_only_lines": [],
+              "evaluator_only_lines": [
+                [
+                  63,
+                  66
+                ]
+              ]
+            },
+            {
+              "path": "src/main/java/com/synsoft/service/RouteControlService.java",
+              "start_line": 130,
+              "end_line": 188,
+              "initial_lines": [
+                [
+                  130,
+                  188
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            },
+            {
+              "path": "src/main/java/com/synsoft/service/SchedulerService.java",
+              "start_line": 26,
+              "end_line": 28,
+              "initial_lines": [
+                [
+                  26,
+                  28
+                ]
+              ],
+              "tool_only_lines": [],
+              "evaluator_only_lines": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Q6-B",
+      "mode": "tools",
+      "task_id": "route-pause-lifecycle-audit",
+      "cohort": "fresh",
+      "answer_sha256": null,
+      "termination": "same_tool_call_limit",
+      "scores": null,
+      "total": null,
+      "rationale": "Nema konačnog odgovora. Route tools pokušaj je stao na devetom read_file (CronRouteBuilder.java), posle šest modelskih koraka i 16 tool pokušaja.",
+      "claims": []
+    }
+  ]
+}

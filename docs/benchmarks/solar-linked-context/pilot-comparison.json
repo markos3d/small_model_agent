@@ -1,0 +1,176 @@
+{
+  "deterministic": true,
+  "format_identity": "offline_linked_context_comparison_v1",
+  "indexed_relationships": 921,
+  "model_invoked": false,
+  "recombined_relationships": 1726,
+  "repository_revision": "6574cd7c7bc06782aca6427982f6bccce65df740",
+  "retrieval": "experimental_lexical_linked_context_v1",
+  "scan_id": "scan_92d5fa9dd627466785d7886424e0f4c1",
+  "tasks": [
+    {
+      "after": {
+        "context_tokens": 30688,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 26051,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/java/com/synsoft/service/DashboardService.java",
+          "src/main/java/com/synsoft/repository/CompanyRepository.java",
+          "src/main/java/com/synsoft/repository/dashboard/FleetSummaryRepository.java",
+          "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+          "src/main/java/com/synsoft/service/dto/dashboard/PlantsOverviewDTO.java",
+          "src/main/java/com/synsoft/repository/forecast/ExpectedGenerationRepository.java",
+          "src/main/java/com/synsoft/repository/SmartLoggerReadingRepository.java",
+          "src/main/java/com/synsoft/repository/revenue/RevenueRepository.java",
+          "src/main/java/com/synsoft/domain/views/TimeSeriesPointView.java",
+          "src/main/java/com/synsoft/repository/weather/WeatherReadingRepository.java"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+          "src/main/java/com/synsoft/service/DashboardService.java"
+        ],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 51310,
+        "duplicate_entries": 0,
+        "paths": [
+          "src/main/java/com/synsoft/repository/CompanyRepository.java",
+          "src/main/webapp/app/entities/reports/store/series-report.util.ts",
+          "src/main/webapp/app/entities/dashboard/store/dashboard.store.ts",
+          "src/main/webapp/app/entities/monitoring/store/monitoring.store.ts",
+          "src/main/java/com/synsoft/repository/dashboard/PlantDailyViewRepository.java",
+          "src/main/java/com/synsoft/config/DateTimeFormatConfiguration.java",
+          "src/main/java/com/synsoft/repository/dashboard/FleetSummaryRepository.java",
+          "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+          "src/main/webapp/app/entities/dashboard/model/dashboard.model.ts",
+          "src/main/java/com/synsoft/repository/PlantRepository.java"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java"
+        ],
+        "unique_files": 10
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+        "src/main/java/com/synsoft/service/DashboardService.java"
+      ],
+      "task_id": "availability-window-audit"
+    },
+    {
+      "after": {
+        "context_tokens": 12578,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 8725,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdMetricDTO.java",
+          "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+          "src/main/java/com/synsoft/repository/alarm/ThresholdRuleRepository.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleUpdateDTO.java",
+          "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleDTO.java",
+          "src/main/java/com/synsoft/domain/alarm/ThresholdRule.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleWriteDTO.java",
+          "src/main/java/com/synsoft/web/rest/AlarmThresholdResource.java"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+          "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+          "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java"
+        ],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 30018,
+        "duplicate_entries": 0,
+        "paths": [
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+          "src/main/webapp/app/shared/model/alarms.model.ts",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdMetricDTO.java",
+          "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+          "src/main/java/com/synsoft/repository/alarm/ThresholdRuleRepository.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleUpdateDTO.java",
+          "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleDTO.java",
+          "src/main/java/com/synsoft/domain/alarm/ThresholdRule.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleWriteDTO.java"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+          "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java"
+        ],
+        "unique_files": 10
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+        "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+        "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java"
+      ],
+      "task_id": "threshold-inheritance-audit"
+    },
+    {
+      "after": {
+        "context_tokens": 51816,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 33008,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/webapp/app/entities/alarms/store/alarms.events.ts",
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+          "src/main/webapp/app/entities/alarms/alarms.component.ts",
+          "src/main/webapp/app/entities/alarms/alarms.component.html",
+          "src/main/webapp/app/entities/alarms/alarms.component.scss",
+          "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.ts",
+          "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.html",
+          "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.scss",
+          "src/main/webapp/app/entities/alarms/components/alarms-analysis/alarms-analysis.component.ts",
+          "src/main/webapp/app/entities/alarms/components/alarms-analysis/alarms-analysis.component.html"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.ts",
+          "src/main/webapp/app/entities/alarms/store/alarms.events.ts",
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts"
+        ],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 44764,
+        "duplicate_entries": 2,
+        "paths": [
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+          "src/main/webapp/app/entities/route-monitor/components/route-events-list/route-events-list.component.ts",
+          "src/main/webapp/app/shared/layout/empty-state.component.ts",
+          "src/main/webapp/app/entities/company-tree/store/company-tree.store.ts",
+          "src/main/webapp/app/entities/dashboard/store/dashboard.store.ts",
+          "src/main/java/com/synsoft/repository/alarm/ThresholdRuleRepository.java",
+          "src/main/webapp/app/entities/data-diagram/store/data-diagram.events.ts",
+          "src/main/webapp/app/shared/layout/empty-state.component.ts",
+          "src/main/webapp/app/entities/data-diagram/store/data-diagram.store.ts",
+          "src/main/webapp/app/entities/route-monitor/components/route-events-list/route-events-list.component.ts"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts"
+        ],
+        "unique_files": 8
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.ts",
+        "src/main/webapp/app/entities/alarms/store/alarms.events.ts",
+        "src/main/webapp/app/entities/alarms/store/alarms.store.ts"
+      ],
+      "task_id": "threshold-write-failure-state"
+    }
+  ]
+}

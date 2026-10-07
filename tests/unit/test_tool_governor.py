@@ -98,3 +98,25 @@ def test_invalid_arguments_are_rejected_before_handler():
     governor = ToolGovernor((definition(),))
     with pytest.raises(ToolPolicyFailure, match="invalid_arguments"):
         governor.call("read_file", {"path": True})
+
+
+def test_budget_inspection_and_validation_do_not_consume_or_reset_limits():
+    calls = []
+    governor = ToolGovernor(
+        (definition(handler=lambda query: calls.append(query.path) or {}),),
+        limits=ToolLimits(max_total_calls=1),
+    )
+    assert governor.remaining_calls() == (1, {"read_file": 8})
+    governor.validate_call("read_file", {"path": "a"})
+    with pytest.raises(ToolPolicyFailure, match="invalid_arguments"):
+        governor.validate_call("read_file", {"path": True})
+    with pytest.raises(ToolPolicyFailure, match="tool_not_allowed"):
+        governor.validate_call("Bash", {"path": "a"})
+    assert governor.remaining_calls() == (1, {"read_file": 8})
+    assert not calls and not governor.traces
+    governor.call("read_file", {"path": "a"})
+    assert governor.remaining_calls() == (0, {"read_file": 7})
+    governor.validate_call("read_file", {"path": "b"})
+    with pytest.raises(ToolPolicyFailure, match="total_call_limit"):
+        governor.call("read_file", {"path": "b"})
+    assert calls == ["a"]

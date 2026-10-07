@@ -1,0 +1,124 @@
+{
+  "format_identity": "tool_loop_live_v2_source_validation_v1",
+  "repository_revision": "6574cd7c7bc06782aca6427982f6bccce65df740",
+  "all_initial_full_files_match_source": true,
+  "all_returned_source_lines_match": true,
+  "all_governor_traces_match_result": true,
+  "all_returned_paths_admitted": true,
+  "control_model_answer_identical_to_v1": true,
+  "control_model_answer_utf8_sha256": "6c1404da618c387f0c763435a620560a1e7969fa159e239926299dad5395cc33",
+  "answer_export_note": "v1 answer.md is exact model text; v2 answer.md adds one LF. Model answers are identical; exported file hashes differ.",
+  "new_content_paths": [
+    "src/main/java/com/synsoft/domain/alarm/AlarmReading.java",
+    "src/main/java/com/synsoft/service/alarm/AlarmScanService.java",
+    "src/main/java/com/synsoft/service/alarm/RaisedAlarm.java",
+    "src/main/java/com/synsoft/service/alarm/ThresholdEvaluator.java",
+    "src/main/java/com/synsoft/service/dto/alarm/ThresholdConfigDTO.java"
+  ],
+  "ranges": [
+    {
+      "tool_call_id": "chatcmpl-tool-ab15cc06ead1ebe7",
+      "path": "src/main/java/com/synsoft/service/alarm/AlarmScanService.java",
+      "first_line": 1,
+      "last_line": 200,
+      "lines_new_to_loop": 200,
+      "already_available_lines": 0
+    },
+    {
+      "tool_call_id": "chatcmpl-tool-82013c3361b66839",
+      "path": "src/main/java/com/synsoft/service/alarm/ThresholdEvaluator.java",
+      "first_line": 1,
+      "last_line": 57,
+      "lines_new_to_loop": 57,
+      "already_available_lines": 0
+    },
+    {
+      "tool_call_id": "chatcmpl-tool-a6f6e841b0e1e7b2",
+      "path": "src/main/java/com/synsoft/service/dto/alarm/ThresholdConfigDTO.java",
+      "first_line": 1,
+      "last_line": 17,
+      "lines_new_to_loop": 17,
+      "already_available_lines": 0
+    },
+    {
+      "tool_call_id": "chatcmpl-tool-97b21e50ed373c81",
+      "path": "src/main/java/com/synsoft/service/alarm/AlarmScanService.java",
+      "first_line": 150,
+      "last_line": 309,
+      "lines_new_to_loop": 109,
+      "already_available_lines": 51
+    },
+    {
+      "tool_call_id": "chatcmpl-tool-82fdb5bbbbf0285a",
+      "path": "src/main/java/com/synsoft/service/alarm/AlarmScanService.java",
+      "first_line": 281,
+      "last_line": 398,
+      "lines_new_to_loop": 89,
+      "already_available_lines": 29
+    },
+    {
+      "tool_call_id": "chatcmpl-tool-82fdb5bbbbf0285a",
+      "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+      "first_line": 1,
+      "last_line": 77,
+      "lines_new_to_loop": 0,
+      "already_available_lines": 77
+    },
+    {
+      "tool_call_id": "chatcmpl-tool-816c63865f100bae",
+      "path": "src/main/java/com/synsoft/domain/alarm/AlarmReading.java",
+      "first_line": 1,
+      "last_line": 87,
+      "lines_new_to_loop": 87,
+      "already_available_lines": 0
+    },
+    {
+      "tool_call_id": "chatcmpl-tool-97d136ab0f9c3eeb",
+      "path": "src/main/java/com/synsoft/service/alarm/RaisedAlarm.java",
+      "first_line": 1,
+      "last_line": 22,
+      "lines_new_to_loop": 22,
+      "already_available_lines": 0
+    },
+    {
+      "tool_call_id": "chatcmpl-tool-a42b7f43bc5e5a49",
+      "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+      "first_line": 60,
+      "last_line": 179,
+      "lines_new_to_loop": 0,
+      "already_available_lines": 120
+    },
+    {
+      "tool_call_id": "chatcmpl-tool-987eccd303fd4763",
+      "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+      "first_line": 180,
+      "last_line": 274,
+      "lines_new_to_loop": 0,
+      "already_available_lines": 95
+    }
+  ],
+  "source_file_sha256": {
+    "src/main/java/com/synsoft/service/AlarmThresholdService.java": "3eadfe44a1c6e11689a030cca274f3f397577529197d267aebac0773bd876dad",
+    "src/main/java/com/synsoft/service/dto/alarm/ThresholdMetricDTO.java": "15d6b3af3e0c687ba8fc3ea8cb2188373e031be7b639bbdbc4484ddefed2a392",
+    "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java": "a6ad9b6831a461b013d19575be95fb85b7ca674fa4371c7f120d4a473e73beb2",
+    "src/main/java/com/synsoft/repository/alarm/ThresholdRuleRepository.java": "0d1948f1ba9025f75c5342a5bc8facecd1f8bb6a3968b4e1f863af5a06a27cbe",
+    "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleUpdateDTO.java": "74f91e0775c8cfa28e459d5d0d902a57664c61d6957f42df00195878a80bb961",
+    "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java": "6f36060aaa694d50137452ae59ff67bd8a2fe3fc16b678a01173dce08cc9d807",
+    "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleDTO.java": "c8dd99904871dd8f6cdddfadbe250cb2c163b9adf540d3911da1144b895e9ef3",
+    "src/main/java/com/synsoft/domain/alarm/ThresholdRule.java": "6f2f8005555d8c612dcde16a2112f829451ccece7012c945c80ac9da3b4b0598",
+    "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleWriteDTO.java": "03aba2ec9b368f2dcb1c894dee5cc1c2914398bbb570d4acddc454a593705ee9",
+    "src/main/java/com/synsoft/web/rest/AlarmThresholdResource.java": "cb93ca9cb5bad187584cc4677991637b3b2b69eddcbdc5f761bfac39e902b411",
+    "src/main/java/com/synsoft/service/alarm/AlarmScanService.java": "42d7baf8cedb8092ed6b7252f93fab96f95b80ad67fd7c51ceeda5d83abb242e",
+    "src/main/java/com/synsoft/service/dto/alarm/ThresholdConfigDTO.java": "84e9fdb240cc4ef298005b5102d7aa01883d86f96787939ecc1338250144b42a",
+    "src/main/java/com/synsoft/service/alarm/ThresholdEvaluator.java": "3e84386706658bb6c5e50a1eebe28e4db8cd375c32142bd1a4da24ae2661f29f",
+    "src/main/java/com/synsoft/service/alarm/RaisedAlarm.java": "eb10eaf461763a008ae644b033d1cf80b01e2da7dae484cadc0df2125db54baf",
+    "src/main/java/com/synsoft/domain/alarm/AlarmReading.java": "da3f201befca50dff1c6d2ab3d990002494c719793e154e8ca53821c3f2b988d",
+    "src/main/java/com/synsoft/domain/smartlogger/Device.java": "046001691df62c4dc6b31bb90ee4ce5a9a2e463a6d218252963a7a2d4164a01d",
+    "src/main/java/com/synsoft/domain/smartlogger/Plant.java": "d1bfe24ab9acb1e11261dc599b1a8e9473602bf8e804394fb604bb4402d93cb1",
+    "src/test/java/com/synsoft/service/alarm/ThresholdRuleResolverTest.java": "8ec784a9830d2d3f6b3e42bdd1921ad514ed2de44ab8660457c31e5dc0d55de6",
+    "src/test/java/com/synsoft/service/alarm/ThresholdEvaluatorTest.java": "3e7cb87dcffde850f16bfe990e6b27d767067951a29f900251e1cc884eeb634f",
+    "src/main/resources/config/liquibase/sql/002-domain-tables.sql": "ad31b27a9172a106452cd4119e1b11c39949e940585b22465cb84034dede3069",
+    "src/main/webapp/app/shared/alarms/alarms-api.util.ts": "33685a429cf610f6ffc8f8aea6a61f066d9c5411828815bf45a54a00e2f96308"
+  },
+  "frontend_mapper_is_admitted": true
+}

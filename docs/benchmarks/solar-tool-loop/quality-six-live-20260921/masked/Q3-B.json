@@ -1,0 +1,5 @@
+{
+  "label": "Q3-B",
+  "prompt": "Plan explicit failure feedback for alarm threshold edits in the Angular SignalStore. Preserve reloading server truth after both successful and failed writes, and keep unavailable data distinct from an empty thresholds list. Address company changes while requests are in flight and retry behavior. Identify the state, events, view bindings and regression tests to change, following the existing architecture. Cite concrete repository symbols, mark uncertainties, and do not implement the change.",
+  "answer": null
+}

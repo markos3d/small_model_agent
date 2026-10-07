@@ -46,6 +46,10 @@ class ToolGovernor:
         self._stopped: str | None = None
 
     @property
+    def limits(self) -> ToolLimits:
+        return self._limits
+
+    @property
     def traces(self) -> list[dict[str, object]]:
         return [dict(item) for item in self._traces]
 
@@ -69,6 +73,34 @@ class ToolGovernor:
             for _, tool in sorted(self._tools.items())
             if self._phase in tool.phases
         ]
+
+    def remaining_calls(self) -> tuple[int, dict[str, int]]:
+        """Read-only counters; callers must still execute through call()."""
+        return (
+            max(0, self._limits.max_total_calls - len(self._traces)),
+            {
+                name: max(0, self._limits.max_same_tool_calls - self._names[name])
+                for name, tool in sorted(self._tools.items())
+                if self._phase in tool.phases
+            },
+        )
+
+    def validate_call(self, name: str, arguments: Mapping[str, object]) -> BaseModel:
+        """Validate visibility/schema without invoking a handler or consuming budget.
+
+        This does not validate source availability or grant execution authority.
+        """
+        tool = self._tools.get(name)
+        if tool is None or self._phase not in tool.phases:
+            raise ToolPolicyFailure("tool_not_allowed")
+        try:
+            parameters = tool.parameters.model_validate(dict(arguments))
+        except ValidationError:
+            raise ToolPolicyFailure("invalid_arguments") from None
+        canonical = json.dumps(parameters.model_dump(mode="json"), sort_keys=True, allow_nan=False)
+        if len(canonical.encode("utf-8")) > 65536:
+            raise ToolPolicyFailure("tool_argument_limit")
+        return parameters
 
     def call(self, name: str, arguments: Mapping[str, object]) -> dict[str, object]:
         signature = "invalid_arguments"
@@ -128,8 +160,11 @@ class ToolGovernor:
                 self._stopped = reason
         except ValidationError:
             reason = "invalid_arguments"
-        except Exception:
-            reason = "tool_failed"
+        except Exception as error:
+            reported = getattr(error, "reason", None)
+            reason = (
+                reported if reported in ("source_changed", "source_unavailable") else "tool_failed"
+            )
         self._failed += 1
         if self._failed >= self._limits.max_failed_calls:
             self._stopped = "failed_call_limit"

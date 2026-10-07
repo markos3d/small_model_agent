@@ -1,0 +1,235 @@
+{
+  "format_identity": {
+    "name": "canonical_manual_file_selection_manifest",
+    "version": 1
+  },
+  "suite_id": "solar-expansion-candidates-20260908",
+  "tasks": [
+    {
+      "task_id": "active-alarm-ack-failure",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/webapp/app/shared/alarms/active-alarms.store.ts",
+        "src/main/webapp/app/shared/alarms/active-alarms.events.ts",
+        "src/main/webapp/app/shared/alarms/alarms-api.service.ts"
+      ]
+    },
+    {
+      "task_id": "availability-window-audit",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/java/com/synsoft/service/DashboardService.java",
+        "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+        "src/main/java/com/synsoft/domain/views/PlantAvailabilityView.java",
+        "src/main/java/com/synsoft/config/Constants.java"
+      ]
+    },
+    {
+      "task_id": "device-host-validation-boundaries",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/webapp/app/entities/monitoring/util/host-validator.util.ts",
+        "src/main/java/com/synsoft/service/dto/smartlogger/DeviceDTO.java"
+      ]
+    },
+    {
+      "task_id": "energy-price-company-switch",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/webapp/app/entities/energy-price/store/energy-price.store.ts",
+        "src/main/webapp/app/entities/energy-price/store/energy-price.events.ts",
+        "src/main/webapp/app/core/workspace/workspace.events.ts",
+        "src/main/webapp/app/entities/energy-price/model/energy-price.model.ts"
+      ]
+    },
+    {
+      "task_id": "forecast-calibration-sparse-slots",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+        "src/main/java/com/synsoft/service/weather/WeatherFetchService.java"
+      ]
+    },
+    {
+      "task_id": "forecast-resolution-contract",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/java/com/synsoft/service/DashboardService.java",
+        "src/main/java/com/synsoft/web/rest/DashboardResource.java",
+        "src/main/webapp/app/entities/dashboard/store/dashboard.store.ts",
+        "src/main/webapp/app/shared/period/utils/period-api.util.ts"
+      ]
+    },
+    {
+      "task_id": "period-series-budget-dst",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/webapp/app/shared/period/utils/period-api.util.ts",
+        "src/main/java/com/synsoft/service/util/TimeSeriesUtil.java",
+        "src/main/java/com/synsoft/domain/TimeResolution.java"
+      ]
+    },
+    {
+      "task_id": "power-curve-live-tail",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/java/com/synsoft/service/PowerCurveService.java",
+        "src/main/java/com/synsoft/service/util/TimeSeriesUtil.java",
+        "src/main/java/com/synsoft/repository/SmartLoggerReadingRepository.java"
+      ]
+    },
+    {
+      "task_id": "price-csv-dst-offsets",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/java/com/synsoft/service/price/EnergyPriceCsvParser.java",
+        "src/main/java/com/synsoft/service/EnergyPriceService.java",
+        "src/main/java/com/synsoft/service/price/PriceFileParseResult.java"
+      ]
+    },
+    {
+      "task_id": "price-entry-range-validation",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/webapp/app/entities/energy-price/components/price-entry/price-entry.component.ts",
+        "src/main/webapp/app/entities/energy-price/components/price-entry/price-entry.component.html",
+        "src/main/webapp/app/entities/energy-price/model/energy-price.model.ts"
+      ]
+    },
+    {
+      "task_id": "price-import-keyboard-focus",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.scss",
+        "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.html",
+        "src/main/webapp/app/entities/energy-price/components/_price-card.scss"
+      ]
+    },
+    {
+      "task_id": "price-import-retry-file",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.ts",
+        "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.html",
+        "src/main/webapp/app/entities/energy-price/store/energy-price.store.ts",
+        "src/main/webapp/app/entities/energy-price/model/energy-price.model.ts"
+      ]
+    },
+    {
+      "task_id": "price-open-tail-correction",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/java/com/synsoft/service/EnergyPriceService.java",
+        "src/main/java/com/synsoft/repository/price/EnergyPriceRepository.java",
+        "src/main/java/com/synsoft/service/revenue/RevenueRollupService.java"
+      ]
+    },
+    {
+      "task_id": "price-open-tail-migration",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/resources/config/liquibase/sql/004-market-and-weather.sql",
+        "src/main/resources/config/liquibase/master.xml",
+        "src/main/java/com/synsoft/service/EnergyPriceService.java",
+        "src/main/java/com/synsoft/repository/price/EnergyPriceRepository.java"
+      ]
+    },
+    {
+      "task_id": "report-mapping-refactor",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/webapp/app/entities/reports/store/series-report.util.ts",
+        "src/main/webapp/app/entities/reports/store/series-report.util.spec.ts",
+        "src/main/webapp/app/entities/reports/store/reports.store.ts"
+      ]
+    },
+    {
+      "task_id": "report-series-alignment",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/webapp/app/entities/reports/store/series-report.util.ts",
+        "src/main/webapp/app/entities/reports/store/reports.store.ts",
+        "src/main/java/com/synsoft/service/util/TimeSeriesUtil.java"
+      ]
+    },
+    {
+      "task_id": "revenue-chart-null-gaps",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/plant-revenue-card.component.ts",
+        "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/revenue-chart.util.ts",
+        "src/main/webapp/app/shared/period/utils/series-data.util.ts"
+      ]
+    },
+    {
+      "task_id": "revenue-query-company-scope",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/java/com/synsoft/repository/revenue/RevenueRepository.java",
+        "src/main/resources/config/liquibase/sql/008-revenue-curve.sql",
+        "src/main/java/com/synsoft/service/revenue/RevenueService.java"
+      ]
+    },
+    {
+      "task_id": "threshold-endpoint-scope",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/java/com/synsoft/web/rest/AlarmThresholdResource.java",
+        "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+        "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleWriteDTO.java",
+        "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleUpdateDTO.java"
+      ]
+    },
+    {
+      "task_id": "threshold-inheritance-audit",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+        "src/main/java/com/synsoft/domain/alarm/ThresholdRule.java",
+        "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+        "src/main/java/com/synsoft/service/AlarmThresholdService.java"
+      ]
+    },
+    {
+      "task_id": "threshold-scope-migration",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/resources/config/liquibase/sql/002-domain-tables.sql",
+        "src/main/resources/config/liquibase/master.xml",
+        "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+        "src/main/java/com/synsoft/domain/alarm/ThresholdRule.java"
+      ]
+    },
+    {
+      "task_id": "threshold-write-failure-state",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+        "src/main/webapp/app/entities/alarms/store/alarms.events.ts",
+        "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.ts",
+        "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.html",
+        "src/main/webapp/app/shared/alarms/alarms-api.service.ts",
+        "src/main/webapp/app/entities/alarms/alarms.component.ts",
+        "src/main/webapp/app/entities/alarms/alarms.component.html",
+        "src/main/webapp/app/entities/alarms/model/alarms-page.model.ts"
+      ]
+    },
+    {
+      "task_id": "thresholds-responsive-focus",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.scss",
+        "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.html",
+        "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.ts"
+      ]
+    },
+    {
+      "task_id": "weather-backfill-endpoint-validation",
+      "repository_version": "6574cd7c7bc06782aca6427982f6bccce65df740",
+      "selected_file_paths": [
+        "src/main/java/com/synsoft/web/rest/WeatherResource.java",
+        "src/main/java/com/synsoft/service/weather/WeatherFetchService.java"
+      ]
+    }
+  ]
+}

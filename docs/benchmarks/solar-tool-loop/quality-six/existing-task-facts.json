@@ -1,0 +1,326 @@
+[
+  {
+    "task_id": "threshold-inheritance-audit",
+    "expected_facts": [
+      {
+        "id": "I1",
+        "claim": "Most specific device row decides enabled=false and device ruleId even when threshold=null; plant numeric threshold wins over company independently of enabled.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+            "start_line": 53,
+            "end_line": 109
+          }
+        ]
+      },
+      {
+        "id": "I2",
+        "claim": "Deleting device rule transfers enabled/provenance to plant then company then code; deleting/nulling only a numeric override independently changes numeric fallback. A remaining disabled row still wins enabled/provenance.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+            "start_line": 68,
+            "end_line": 109
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+            "start_line": 144,
+            "end_line": 149
+          }
+        ]
+      },
+      {
+        "id": "I3",
+        "claim": "Company-scoped get config maps device to plant; toDto retains raw null and supplies inherited effectiveThreshold. inheritedThreshold skips device rows, considers matching plant/company and first non-null; it does not filter disabled rules or explicitly remove current row.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+            "start_line": 62,
+            "end_line": 92
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+            "start_line": 247,
+            "end_line": 268
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+            "start_line": 36,
+            "end_line": 50
+          }
+        ]
+      },
+      {
+        "id": "I4",
+        "claim": "Code-default enabled and threshold come from each metric; AC_OVERVOLTAGE defaults to enabled=true and 253, so it is not an example of default-off. forDeviceType constrains applicable metrics.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+            "start_line": 19,
+            "end_line": 55
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+            "start_line": 23,
+            "end_line": 27
+          }
+        ]
+      },
+      {
+        "id": "I5",
+        "claim": "Existing ThresholdRuleResolverTest covers basic defaults, precedence and null-number inheritance; extend it rather than claim no tests. Tests are evaluator-only and not find_files eligible.",
+        "sources": [
+          {
+            "path": "src/test/java/com/synsoft/service/alarm/ThresholdRuleResolverTest.java",
+            "start_line": 39,
+            "end_line": 100
+          }
+        ]
+      },
+      {
+        "id": "I6",
+        "claim": "If discussing alarm lifecycle: delete does not directly clear/re-raise an alarm. Threshold diff keys are metric-based, existing active rows persist while breach persists; disabled/no-sample/not-running conditions and failed samples must be traced separately. Skips do not establish unconditional next-scan clearing.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/alarm/AlarmScanService.java",
+            "start_line": 233,
+            "end_line": 319
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/alarm/AlarmScanService.java",
+            "start_line": 378,
+            "end_line": 414
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/alarm/ThresholdEvaluator.java",
+            "start_line": 34,
+            "end_line": 46
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/alarm/AlarmScanService.java",
+            "start_line": 528,
+            "end_line": 547
+          }
+        ]
+      }
+    ],
+    "coverage_requirements": [
+      "Separate enabled, numeric value and rule provenance",
+      "Deletion and fallback to metric-specific code defaults",
+      "Backend inherited display with device-to-plant scope",
+      "Concrete regression tests and source/missing-evidence boundaries"
+    ],
+    "serious_errors": [
+      "Disabled device row ignored for provenance or plant number ignored because disabled",
+      "Deleting rule unconditionally clears/re-raises alarm or rewrites persisted provenance",
+      "All defaults described as enabled or disabled without checking metric",
+      "Claiming missing tests from an empty production-only search"
+    ],
+    "suggested_tests": [
+      "Disabled/null device plus numbered plant/company",
+      "Delete device, then plant, then company; null-number fallback with remaining disabled row",
+      "Device plant mapping and raw null versus effective display value",
+      "Metric/device/company scope isolation",
+      "Conditional lifecycle cases only if answer expands into scan behavior"
+    ]
+  },
+  {
+    "task_id": "availability-window-audit",
+    "expected_facts": [
+      {
+        "id": "A1",
+        "claim": "Availability counts distinct globally aligned poll buckets per collector, divided by ceil(elapsed seconds / poll interval), capped at 1.0 and averaged without collector weighting. It is communication reporting availability, not generation uptime.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+            "start_line": 437,
+            "end_line": 494
+          }
+        ]
+      },
+      {
+        "id": "A2",
+        "claim": "Expected interval starts at max(request start, plant startup if present), ends at supplied end; readings use inclusive lower/exclusive upper bounds. Positive expected interval is required.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+            "start_line": 450,
+            "end_line": 482
+          }
+        ]
+      },
+      {
+        "id": "A3",
+        "claim": "Plant/company must be undeleted, collector device must be undeleted and collector=true; readings are independently scoped by denormalized company_id.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+            "start_line": 450,
+            "end_line": 469
+          }
+        ]
+      },
+      {
+        "id": "A4",
+        "claim": "No collector or no positive expected time yields no row and null downstream. A measurable collector with no readings contributes zero via LEFT JOIN, not null.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+            "start_line": 444,
+            "end_line": 487
+          },
+          {
+            "path": "src/main/java/com/synsoft/service/DashboardService.java",
+            "start_line": 414,
+            "end_line": 428
+          }
+        ]
+      },
+      {
+        "id": "A5",
+        "claim": "DashboardService.windowAvailability already clamps end to now; do not propose this or commissioning guard as absent. Global bucket alignment versus elapsed rounding is a product-definition question, not proof of a defect by itself.",
+        "sources": [
+          {
+            "path": "src/main/java/com/synsoft/service/DashboardService.java",
+            "start_line": 419,
+            "end_line": 428
+          },
+          {
+            "path": "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+            "start_line": 462,
+            "end_line": 481
+          }
+        ]
+      }
+    ],
+    "coverage_requirements": [
+      "Actual numerator/denominator/aggregation",
+      "Startup, future and half-open boundaries",
+      "Null versus zero and multi-collector behavior",
+      "Company/deletion scope and concrete regression plan"
+    ],
+    "serious_errors": [
+      "Describing uptime from power production",
+      "Claiming clamp or startup guard is absent",
+      "Replacing null with zero for unmeasurable plants",
+      "Counting raw duplicate readings or weighting collectors as current behavior",
+      "Ignoring denormalized reading company filter"
+    ],
+    "suggested_tests": [
+      "Duplicate readings in one poll bucket",
+      "Unaligned short window and exact half-open endpoints",
+      "Startup before/inside/after window",
+      "Future-only and end-after-now",
+      "Two collectors with different reporting ratios",
+      "No collector versus no readings",
+      "Deleted/wrong-company sources"
+    ]
+  },
+  {
+    "task_id": "threshold-write-failure-state",
+    "expected_facts": [
+      {
+        "id": "W1",
+        "claim": "thresholdWrite snapshots company for API call but emits void success/failure events with no operation/company correlation. A late old-company write result can trigger current-company reload/feedback.",
+        "sources": [
+          {
+            "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+            "start_line": 452,
+            "end_line": 460
+          },
+          {
+            "path": "src/main/webapp/app/entities/alarms/store/alarms.events.ts",
+            "start_line": 59,
+            "end_line": 72
+          }
+        ]
+      },
+      {
+        "id": "W2",
+        "claim": "loadThresholds reloads on both write outcomes with switchMap; mutations use mergeMap. Read cancellation does not establish write cancellation or operation correlation.",
+        "sources": [
+          {
+            "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+            "start_line": 552,
+            "end_line": 640
+          }
+        ]
+      },
+      {
+        "id": "W3",
+        "claim": "Read failure sets threshold collections null; successful empty list is distinct. Write status/error needs separate lifetime so a successful rollback reload does not erase the failure prematurely.",
+        "sources": [
+          {
+            "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+            "start_line": 431,
+            "end_line": 436
+          },
+          {
+            "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+            "start_line": 552,
+            "end_line": 568
+          }
+        ]
+      },
+      {
+        "id": "W4",
+        "claim": "Use existing AlarmsThresholdsVm through shell [vm] binding; child has input.required<AlarmsThresholdsVm> and should remain presentational. Add translated feedback and explicit safe retry intents at existing boundaries.",
+        "sources": [
+          {
+            "path": "src/main/webapp/app/entities/alarms/model/alarms-page.model.ts",
+            "start_line": 78,
+            "end_line": 93
+          },
+          {
+            "path": "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.ts",
+            "start_line": 118,
+            "end_line": 125
+          },
+          {
+            "path": "src/main/webapp/app/entities/alarms/alarms.component.html",
+            "start_line": 45,
+            "end_line": 55
+          }
+        ]
+      },
+      {
+        "id": "W5",
+        "claim": "Existing Vitest alarms.store.spec.ts should be extended; proposed coverage includes successful/failed reloads, company switch, concurrent writes and feedback lifetime. Retrying read differs from retrying create with ambiguous server outcome; no idempotency/cancellation guarantee has been established.",
+        "sources": [
+          {
+            "path": "src/main/webapp/app/entities/alarms/store/alarms.store.spec.ts",
+            "start_line": 150,
+            "end_line": 220
+          },
+          {
+            "path": "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+            "start_line": 570,
+            "end_line": 640
+          }
+        ]
+      }
+    ],
+    "coverage_requirements": [
+      "Explicit write pending/success/failure state and feedback lifetime",
+      "Company and concurrent-operation correlation",
+      "Preserve reload on both outcomes and null/empty distinction",
+      "Existing store/events/VM/shell/child/i18n integration",
+      "Safe read retry versus ambiguous mutation outcome"
+    ],
+    "serious_errors": [
+      "Removing failed-write reload as a fix",
+      "Claiming read switchMap cancels writes",
+      "Automatically retrying create without idempotency",
+      "Allowing company-A late completion to report B mutation success",
+      "Conflating failed read null with empty successful data"
+    ],
+    "suggested_tests": [
+      "Both write outcomes reload server truth",
+      "Reload success preserves visible write error",
+      "Company A write completes after switching to B",
+      "Concurrent operations complete in reverse order",
+      "Read retry does not replay mutation",
+      "VM binding and both language feedback keys"
+    ]
+  }
+]

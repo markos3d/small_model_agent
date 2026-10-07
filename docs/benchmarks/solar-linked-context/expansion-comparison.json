@@ -1,0 +1,1222 @@
+{
+  "deterministic": true,
+  "format_identity": "offline_linked_context_comparison_v1",
+  "indexed_relationships": 921,
+  "model_invoked": false,
+  "recombined_relationships": 1726,
+  "repository_revision": "6574cd7c7bc06782aca6427982f6bccce65df740",
+  "retrieval": "experimental_lexical_linked_context_v1",
+  "scan_id": "scan_92d5fa9dd627466785d7886424e0f4c1",
+  "tasks": [
+    {
+      "after": {
+        "context_tokens": 34152,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 22591,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/webapp/app/entities/alarms/store/alarms.events.ts",
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+          "src/main/webapp/app/entities/alarms/alarms.component.ts",
+          "src/main/webapp/app/entities/alarms/alarms.component.html",
+          "src/main/webapp/app/entities/alarms/alarms.component.scss",
+          "src/main/webapp/app/entities/alarms/model/alarms-page.model.ts",
+          "src/main/webapp/app/entities/alarms/components/alarm-period-controls/alarm-period-controls.component.ts",
+          "src/main/webapp/app/entities/alarms/components/alarm-period-controls/alarm-period-controls.component.html",
+          "src/main/webapp/app/entities/alarms/components/alarm-period-controls/alarm-period-controls.component.scss",
+          "src/main/webapp/app/entities/alarms/components/alarms-analysis/alarms-analysis.component.ts"
+        ],
+        "required_hits": [],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 43548,
+        "duplicate_entries": 0,
+        "paths": [
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+          "src/main/webapp/app/shared/alarms/active-alarms.store.ts",
+          "src/main/webapp/app/entities/dashboard/store/dashboard.store.ts",
+          "src/main/webapp/app/entities/monitoring/store/monitoring.store.ts",
+          "src/main/webapp/app/entities/company-tree/store/company-tree.store.ts",
+          "src/main/java/com/synsoft/service/dto/alarm/AlarmAcknowledgementDTO.java",
+          "src/main/webapp/app/shared/loading-bar/loading-bar.store.ts",
+          "src/main/webapp/app/entities/administrator/store/administrator.store.ts",
+          "src/main/webapp/app/shared/alarms/alarms-api.model.ts",
+          "src/main/webapp/app/entities/company-tree/components/power-limits-dialog/store/power-limits-dialog.store.ts"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/shared/alarms/active-alarms.store.ts"
+        ],
+        "unique_files": 10
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/webapp/app/shared/alarms/active-alarms.store.ts"
+      ],
+      "task_id": "active-alarm-ack-failure"
+    },
+    {
+      "after": {
+        "context_tokens": 30688,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 26051,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/java/com/synsoft/service/DashboardService.java",
+          "src/main/java/com/synsoft/repository/CompanyRepository.java",
+          "src/main/java/com/synsoft/repository/dashboard/FleetSummaryRepository.java",
+          "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+          "src/main/java/com/synsoft/service/dto/dashboard/PlantsOverviewDTO.java",
+          "src/main/java/com/synsoft/repository/forecast/ExpectedGenerationRepository.java",
+          "src/main/java/com/synsoft/repository/SmartLoggerReadingRepository.java",
+          "src/main/java/com/synsoft/repository/revenue/RevenueRepository.java",
+          "src/main/java/com/synsoft/domain/views/TimeSeriesPointView.java",
+          "src/main/java/com/synsoft/repository/weather/WeatherReadingRepository.java"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+          "src/main/java/com/synsoft/service/DashboardService.java"
+        ],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 51310,
+        "duplicate_entries": 0,
+        "paths": [
+          "src/main/java/com/synsoft/repository/CompanyRepository.java",
+          "src/main/webapp/app/entities/reports/store/series-report.util.ts",
+          "src/main/webapp/app/entities/dashboard/store/dashboard.store.ts",
+          "src/main/webapp/app/entities/monitoring/store/monitoring.store.ts",
+          "src/main/java/com/synsoft/repository/dashboard/PlantDailyViewRepository.java",
+          "src/main/java/com/synsoft/config/DateTimeFormatConfiguration.java",
+          "src/main/java/com/synsoft/repository/dashboard/FleetSummaryRepository.java",
+          "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+          "src/main/webapp/app/entities/dashboard/model/dashboard.model.ts",
+          "src/main/java/com/synsoft/repository/PlantRepository.java"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java"
+        ],
+        "unique_files": 10
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java",
+        "src/main/java/com/synsoft/service/DashboardService.java"
+      ],
+      "task_id": "availability-window-audit"
+    },
+    {
+      "after": {
+        "context_tokens": 28183,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 19060,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/webapp/app/entities/monitoring/dialogs/add-device-dialog.ts",
+          "src/main/webapp/app/entities/monitoring/dialogs/add-device-dialog.scss",
+          "src/main/webapp/app/entities/monitoring/dialogs/add-device-dialog.html",
+          "src/main/webapp/app/entities/monitoring/util/host-validator.util.ts",
+          "src/main/webapp/app/entities/monitoring/services/monitoring.service.ts",
+          "src/main/webapp/app/entities/monitoring/model/device-signal-series.model.ts",
+          "src/main/webapp/app/entities/monitoring/store/monitoring.store.ts",
+          "src/main/webapp/app/entities/monitoring/store/monitoring.events.ts",
+          "src/main/webapp/app/entities/monitoring/model/devices-list.model.ts",
+          "src/main/webapp/app/entities/monitoring/model/fleet-overview.model.ts"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/monitoring/util/host-validator.util.ts"
+        ],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 20409,
+        "duplicate_entries": 0,
+        "paths": [
+          "src/main/webapp/app/entities/monitoring/util/host-validator.util.ts",
+          "src/main/webapp/app/entities/monitoring/util/device.util.ts",
+          "src/main/java/com/synsoft/service/DeviceSignalService.java",
+          "src/main/java/com/synsoft/repository/alarm/ThresholdRuleRepository.java",
+          "src/main/java/com/synsoft/repository/smartlogger/DeviceRepository.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/java/com/synsoft/service/errors/InvalidInputException.java",
+          "src/main/java/com/synsoft/service/mapper/DeviceMapper.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleUpdateDTO.java",
+          "src/main/java/com/synsoft/service/smartlogger/DeviceService.java"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/monitoring/util/host-validator.util.ts"
+        ],
+        "unique_files": 10
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/webapp/app/entities/monitoring/util/host-validator.util.ts"
+      ],
+      "task_id": "device-host-validation-boundaries"
+    },
+    {
+      "after": {
+        "context_tokens": 16948,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 12624,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/java/com/synsoft/service/EnergyPriceService.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceImportErrorDTO.java",
+          "src/main/java/com/synsoft/domain/price/EnergyPrice.java",
+          "src/main/java/com/synsoft/service/price/EnergyPriceCsvParser.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceDTO.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceWindowDTO.java",
+          "src/main/java/com/synsoft/web/rest/EnergyPriceResource.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceWriteResultDTO.java",
+          "src/main/java/com/synsoft/domain/price/EnergyPriceId.java"
+        ],
+        "required_hits": [],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 23397,
+        "duplicate_entries": 1,
+        "paths": [
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceImportErrorDTO.java",
+          "src/main/webapp/app/entities/energy-price/store/energy-price.store.ts",
+          "src/main/webapp/app/entities/energy-price/model/energy-price.model.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.ts",
+          "src/main/java/com/synsoft/service/EnergyPriceService.java",
+          "src/main/java/com/synsoft/domain/price/EnergyPrice.java",
+          "src/main/java/com/synsoft/service/price/EnergyPriceCsvParser.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceDTO.java"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/energy-price/store/energy-price.store.ts"
+        ],
+        "unique_files": 9
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/webapp/app/entities/energy-price/store/energy-price.store.ts"
+      ],
+      "task_id": "energy-price-company-switch"
+    },
+    {
+      "after": {
+        "context_tokens": 31212,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 24604,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+          "src/main/java/com/synsoft/domain/views/PlantForecastSlotCalibrationView.java",
+          "src/main/java/com/synsoft/domain/views/PlantForecastCalibrationView.java",
+          "src/main/java/com/synsoft/service/util/SlotGrid.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/java/com/synsoft/service/EnergyPriceService.java",
+          "src/main/java/com/synsoft/repository/PlantRepository.java",
+          "src/main/java/com/synsoft/service/PlantService.java",
+          "src/main/java/com/synsoft/service/PlantMonitoringService.java",
+          "src/main/java/com/synsoft/service/AlarmService.java"
+        ],
+        "required_hits": [],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 39548,
+        "duplicate_entries": 2,
+        "paths": [
+          "src/main/java/com/synsoft/domain/views/PlantForecastSlotCalibrationView.java",
+          "src/main/java/com/synsoft/service/PlantService.java",
+          "src/main/java/com/synsoft/service/PlantMonitoringService.java",
+          "src/main/java/com/synsoft/domain/views/PlantForecastCalibrationView.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/java/com/synsoft/service/dto/smartlogger/PlantForecastAccuracyDTO.java",
+          "src/main/webapp/app/entities/forecast-accuracy/services/forecast-accuracy.service.ts",
+          "src/main/java/com/synsoft/service/PlantMonitoringService.java",
+          "src/main/java/com/synsoft/service/PlantService.java",
+          "src/main/java/com/synsoft/service/DeviceSignalService.java"
+        ],
+        "required_hits": [],
+        "unique_files": 8
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/java/com/synsoft/repository/dashboard/PlantCurrentViewRepository.java"
+      ],
+      "task_id": "forecast-calibration-sparse-slots"
+    },
+    {
+      "after": {
+        "context_tokens": 14320,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 9610,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/webapp/app/entities/dashboard/store/dashboard.store.ts",
+          "src/main/webapp/app/entities/dashboard/store/generation-forecast-series.util.ts",
+          "src/main/webapp/app/entities/dashboard/model/generation-forecast-series.model.ts",
+          "src/main/webapp/app/entities/dashboard/store/generation-consumption-series.util.ts",
+          "src/main/webapp/app/entities/dashboard/components/production-widget/production-widget.component.ts",
+          "src/main/webapp/app/entities/dashboard/components/production-widget/production-widget.component.scss",
+          "src/main/webapp/app/entities/dashboard/components/production-widget/production-widget.component.html",
+          "src/main/webapp/app/entities/dashboard/store/dashboard.events.ts",
+          "src/main/webapp/app/entities/dashboard/model/generation-series.model.ts",
+          "src/main/webapp/app/entities/dashboard/model/generation-consumption-series.model.ts"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/dashboard/store/dashboard.store.ts"
+        ],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 17032,
+        "duplicate_entries": 1,
+        "paths": [
+          "src/main/webapp/app/entities/dashboard/store/generation-forecast-series.util.ts",
+          "src/main/java/com/synsoft/service/dto/dashboard/GenerationForecastSeriesDTO.java",
+          "src/main/webapp/app/entities/dashboard/model/generation-forecast-series.model.ts",
+          "src/main/webapp/app/entities/dashboard/store/dashboard.store.ts",
+          "src/main/webapp/app/entities/dashboard/store/generation-consumption-series.util.ts",
+          "src/main/webapp/app/entities/dashboard/components/production-widget/production-widget.component.ts",
+          "src/main/webapp/app/entities/forecast-accuracy/store/forecast-accuracy.events.ts",
+          "src/main/webapp/app/entities/dashboard/components/plant-list-widget/plant-list-widget.component.ts",
+          "src/main/webapp/app/entities/dashboard/components/plant-list-widget/plant-list-widget.component.ts",
+          "src/main/java/com/synsoft/service/dto/dashboard/GenerationSeriesDTO.java"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/dashboard/store/dashboard.store.ts"
+        ],
+        "unique_files": 9
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/java/com/synsoft/service/DashboardService.java",
+        "src/main/webapp/app/entities/dashboard/store/dashboard.store.ts"
+      ],
+      "task_id": "forecast-resolution-contract"
+    },
+    {
+      "after": {
+        "context_tokens": 14120,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 9487,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/webapp/app/entities/dashboard/store/dashboard.store.ts",
+          "src/main/webapp/app/entities/dashboard/model/generation-consumption-series.model.ts",
+          "src/main/webapp/app/entities/dashboard/store/generation-consumption-series.util.ts",
+          "src/main/webapp/app/entities/dashboard/model/generation-series.model.ts",
+          "src/main/webapp/app/entities/dashboard/model/generation-forecast-series.model.ts",
+          "src/main/webapp/app/entities/dashboard/store/generation-forecast-series.util.ts",
+          "src/main/webapp/app/entities/dashboard/store/hero-series.util.ts",
+          "src/main/webapp/app/entities/dashboard/model/revenue-series.model.ts",
+          "src/main/webapp/app/entities/dashboard/store/revenue-series.util.ts",
+          "src/main/webapp/app/entities/dashboard/components/hero-panel/hero-panel-view.util.ts"
+        ],
+        "required_hits": [],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 19076,
+        "duplicate_entries": 0,
+        "paths": [
+          "src/main/webapp/app/entities/dashboard/model/generation-consumption-series.model.ts",
+          "src/main/webapp/app/entities/dashboard/store/generation-consumption-series.util.ts",
+          "src/main/java/com/synsoft/domain/views/TimeSeriesPointView.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/java/com/synsoft/service/dto/dashboard/GenerationSeriesDTO.java",
+          "src/main/java/com/synsoft/service/dto/dashboard/GenerationForecastSeriesDTO.java",
+          "src/main/java/com/synsoft/service/dto/SeriesPointDTO.java",
+          "src/main/java/com/synsoft/service/dto/dashboard/GenerationConsumptionSeriesDTO.java",
+          "src/main/webapp/app/shared/period/model/series-point.model.ts",
+          "src/main/webapp/app/entities/dashboard/model/generation-series.model.ts"
+        ],
+        "required_hits": [],
+        "unique_files": 10
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/java/com/synsoft/service/util/TimeSeriesUtil.java",
+        "src/main/webapp/app/shared/period/utils/period-api.util.ts"
+      ],
+      "task_id": "period-series-budget-dst"
+    },
+    {
+      "after": {
+        "context_tokens": 38925,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 32141,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/java/com/synsoft/service/util/TimeSeriesUtil.java",
+          "src/main/java/com/synsoft/service/PowerCurveService.java",
+          "src/main/java/com/synsoft/service/DeviceSignalService.java",
+          "src/main/java/com/synsoft/service/EnergyPriceService.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/java/com/synsoft/service/AlarmService.java",
+          "src/main/java/com/synsoft/service/revenue/RevenueService.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceWindowDTO.java",
+          "src/main/java/com/synsoft/service/DashboardService.java",
+          "src/main/java/com/synsoft/service/PlantMonitoringService.java"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/service/PowerCurveService.java"
+        ],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 31040,
+        "duplicate_entries": 1,
+        "paths": [
+          "src/main/java/com/synsoft/service/PowerCurveService.java",
+          "src/main/java/com/synsoft/service/PowerCurveService.java",
+          "src/main/webapp/app/entities/company-tree/components/power-limits-dialog/power-limits-dialog.service.ts",
+          "src/main/java/com/synsoft/service/DeviceSignalService.java",
+          "src/main/java/com/synsoft/service/EnergyPriceService.java",
+          "src/main/java/com/synsoft/service/RouteControlService.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+          "src/main/java/com/synsoft/service/AlarmService.java",
+          "src/main/java/com/synsoft/service/LoggingService.java"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/service/PowerCurveService.java"
+        ],
+        "unique_files": 9
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/java/com/synsoft/service/PowerCurveService.java"
+      ],
+      "task_id": "power-curve-live-tail"
+    },
+    {
+      "after": {
+        "context_tokens": 14510,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 10440,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/java/com/synsoft/service/EnergyPriceService.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/java/com/synsoft/service/price/EnergyPriceCsvParser.java",
+          "src/main/java/com/synsoft/service/price/PriceSlotValue.java",
+          "src/main/java/com/synsoft/domain/price/EnergyPrice.java",
+          "src/main/java/com/synsoft/service/errors/InvalidInputException.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceDTO.java",
+          "src/main/java/com/synsoft/service/util/SlotGrid.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceImportErrorDTO.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceWindowDTO.java"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/service/EnergyPriceService.java",
+          "src/main/java/com/synsoft/service/price/EnergyPriceCsvParser.java"
+        ],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 21052,
+        "duplicate_entries": 0,
+        "paths": [
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/java/com/synsoft/service/price/EnergyPriceCsvParser.java",
+          "src/main/java/com/synsoft/service/price/PriceSlotValue.java",
+          "src/main/webapp/app/entities/energy-price/model/energy-price.model.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-preview/price-preview.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-chart/price-chart.component.ts",
+          "src/main/java/com/synsoft/service/EnergyPriceService.java",
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.ts",
+          "src/main/java/com/synsoft/domain/price/EnergyPrice.java",
+          "src/main/java/com/synsoft/service/errors/InvalidInputException.java"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/service/EnergyPriceService.java",
+          "src/main/java/com/synsoft/service/price/EnergyPriceCsvParser.java"
+        ],
+        "unique_files": 10
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/java/com/synsoft/service/EnergyPriceService.java",
+        "src/main/java/com/synsoft/service/price/EnergyPriceCsvParser.java"
+      ],
+      "task_id": "price-csv-dst-offsets"
+    },
+    {
+      "after": {
+        "context_tokens": 23192,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 14530,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/webapp/app/entities/energy-price/model/energy-price.model.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-entry/price-entry.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-entry/price-entry.component.html",
+          "src/main/webapp/app/entities/energy-price/components/price-entry/price-entry.component.scss",
+          "src/main/webapp/app/entities/energy-price/components/price-chart/price-chart.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-preview/price-preview.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-preview/price-preview.component.html",
+          "src/main/webapp/app/entities/energy-price/components/price-preview/price-preview.component.scss",
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.html"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/energy-price/components/price-entry/price-entry.component.ts"
+        ],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 27227,
+        "duplicate_entries": 3,
+        "paths": [
+          "src/main/webapp/app/entities/energy-price/components/price-entry/price-entry.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-entry/price-entry.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-chart/price-chart.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-preview/price-preview.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.ts",
+          "src/main/webapp/app/entities/energy-price/energy-price.component.ts",
+          "src/main/webapp/app/shared/layout/empty-state.component.ts",
+          "src/main/webapp/app/shared/form/components/lookup-autocomplete/lookup-autocomplete.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-preview/price-preview.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-chart/price-chart.component.ts"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/energy-price/components/price-entry/price-entry.component.ts"
+        ],
+        "unique_files": 7
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/webapp/app/entities/energy-price/components/price-entry/price-entry.component.ts"
+      ],
+      "task_id": "price-entry-range-validation"
+    },
+    {
+      "after": {
+        "context_tokens": 26899,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 17637,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/webapp/app/entities/energy-price/energy-price.service.ts",
+          "src/main/webapp/app/entities/energy-price/model/energy-price.model.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.scss",
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.html",
+          "src/main/webapp/app/entities/energy-price/store/energy-price.store.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-preview/price-preview.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-preview/price-preview.component.scss",
+          "src/main/webapp/app/entities/energy-price/components/price-preview/price-preview.component.html",
+          "src/main/webapp/app/entities/energy-price/components/price-chart/price-chart.component.ts"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.scss"
+        ],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 38162,
+        "duplicate_entries": 1,
+        "paths": [
+          "src/main/webapp/app/entities/energy-price/model/energy-price.model.ts",
+          "build-plugins/i18n-esbuild.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.ts",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceImportErrorDTO.java",
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.ts",
+          "src/main/webapp/app/entities/energy-price/store/energy-price.store.ts",
+          "src/main/java/com/synsoft/service/price/PriceFileParseResult.java",
+          "src/main/java/com/synsoft/web/rest/errors/RequestedFileNotFoundException.java",
+          "src/main/webapp/app/shared/navigation/external-link.directive.ts"
+        ],
+        "required_hits": [],
+        "unique_files": 9
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.scss"
+      ],
+      "task_id": "price-import-keyboard-focus"
+    },
+    {
+      "after": {
+        "context_tokens": 16948,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 12624,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/java/com/synsoft/service/EnergyPriceService.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/java/com/synsoft/service/price/EnergyPriceCsvParser.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceImportErrorDTO.java",
+          "src/main/java/com/synsoft/domain/price/EnergyPrice.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceDTO.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceWindowDTO.java",
+          "src/main/java/com/synsoft/web/rest/EnergyPriceResource.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceWriteResultDTO.java",
+          "src/main/java/com/synsoft/domain/price/EnergyPriceId.java"
+        ],
+        "required_hits": [],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 50145,
+        "duplicate_entries": 1,
+        "paths": [
+          "src/main/webapp/app/entities/energy-price/model/energy-price.model.ts",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/java/com/synsoft/service/price/EnergyPriceCsvParser.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceImportErrorDTO.java",
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.ts",
+          "src/main/webapp/app/entities/energy-price/store/energy-price.store.ts",
+          "src/main/java/com/synsoft/security/DomainUserDetailsService.java",
+          "src/main/java/com/synsoft/service/EnergyPriceService.java",
+          "src/main/java/com/synsoft/domain/price/EnergyPrice.java"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.ts"
+        ],
+        "unique_files": 9
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.ts"
+      ],
+      "task_id": "price-import-retry-file"
+    },
+    {
+      "after": {
+        "context_tokens": 28293,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 18731,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/webapp/app/entities/energy-price/model/energy-price.model.ts",
+          "src/main/webapp/app/entities/energy-price/store/energy-price.store.ts",
+          "src/main/webapp/app/entities/energy-price/store/energy-price.helper.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-preview/price-preview.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-preview/price-preview.component.scss",
+          "src/main/webapp/app/entities/energy-price/components/price-preview/price-preview.component.html",
+          "src/main/webapp/app/entities/energy-price/components/price-chart/price-chart.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.scss",
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.html"
+        ],
+        "required_hits": [],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 27081,
+        "duplicate_entries": 0,
+        "paths": [
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/webapp/app/entities/energy-price/store/energy-price.store.ts",
+          "src/main/webapp/app/entities/energy-price/model/energy-price.model.ts",
+          "src/main/webapp/app/entities/energy-price/store/energy-price.helper.ts",
+          "src/main/webapp/app/entities/energy-price/components/price-preview/price-preview.component.ts",
+          "src/main/java/com/synsoft/domain/revenue/Revenue.java",
+          "src/main/java/com/synsoft/service/revenue/RevenueService.java",
+          "src/main/webapp/app/entities/energy-price/components/price-chart/price-chart.component.ts",
+          "src/main/java/com/synsoft/service/EnergyPriceService.java",
+          "src/main/webapp/app/entities/energy-price/components/price-import/price-import.component.ts"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/service/EnergyPriceService.java"
+        ],
+        "unique_files": 10
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/java/com/synsoft/service/EnergyPriceService.java"
+      ],
+      "task_id": "price-open-tail-correction"
+    },
+    {
+      "after": {
+        "context_tokens": 15938,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 11870,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/java/com/synsoft/web/rest/EnergyPriceResource.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/java/com/synsoft/service/EnergyPriceService.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceWriteResultDTO.java",
+          "src/main/java/com/synsoft/service/price/EnergyPriceCsvParser.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceDTO.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceImportErrorDTO.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceWindowDTO.java",
+          "src/main/java/com/synsoft/service/price/PriceSlotValue.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceEntryDTO.java"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/service/EnergyPriceService.java"
+        ],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 46967,
+        "duplicate_entries": 1,
+        "paths": [
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/java/com/synsoft/service/EnergyPriceService.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceWriteResultDTO.java",
+          "src/main/webapp/app/entities/energy-price/energy-price.service.ts",
+          "src/main/webapp/app/entities/energy-price/model/energy-price.model.ts",
+          "src/main/java/com/synsoft/service/EnergyPriceService.java",
+          "src/main/java/com/synsoft/service/PlantService.java",
+          "src/main/java/com/synsoft/service/PlantMonitoringService.java",
+          "src/main/webapp/app/entities/energy-price/store/energy-price.store.ts",
+          "src/main/java/com/synsoft/service/price/EnergyPriceCsvParser.java"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/service/EnergyPriceService.java"
+        ],
+        "unique_files": 9
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/java/com/synsoft/service/EnergyPriceService.java",
+        "src/main/resources/config/liquibase/sql/004-market-and-weather.sql"
+      ],
+      "task_id": "price-open-tail-migration"
+    },
+    {
+      "after": {
+        "context_tokens": 41413,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 26495,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/webapp/app/entities/reports/store/reports.events.ts",
+          "src/main/webapp/app/entities/reports/store/series-report.util.ts",
+          "src/main/webapp/app/entities/reports/model/reports.model.ts",
+          "src/main/webapp/app/entities/reports/components/report-builder/report-builder.component.ts",
+          "src/main/webapp/app/entities/reports/components/report-builder/report-builder.component.html",
+          "src/main/webapp/app/entities/reports/components/report-builder/report-builder.component.scss",
+          "src/main/webapp/app/entities/reports/store/reports.helper.ts",
+          "src/main/webapp/app/entities/reports/reports.component.ts",
+          "src/main/webapp/app/entities/reports/reports.component.html",
+          "src/main/webapp/app/entities/reports/reports.component.scss"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/reports/store/series-report.util.ts"
+        ],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 29058,
+        "duplicate_entries": 1,
+        "paths": [
+          "src/main/webapp/app/entities/reports/store/series-report.util.ts",
+          "src/main/webapp/app/entities/reports/model/reports.model.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-production-card/production-chart.util.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-production-card/plant-production-card.component.ts",
+          "src/main/java/com/synsoft/domain/views/PlantConsumptionPointView.java",
+          "src/main/webapp/app/entities/company-tree/components/plant/plant-dialog/plant-dialog.util.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-production-card/plant-production-card.component.ts",
+          "src/main/webapp/app/entities/company-tree/company-tree.model.ts",
+          "src/main/webapp/app/shared/model/plant.model.ts",
+          "src/main/webapp/app/entities/monitoring/model/plant-energy-series.model.ts"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/reports/store/series-report.util.ts"
+        ],
+        "unique_files": 9
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/webapp/app/entities/reports/store/series-report.util.ts"
+      ],
+      "task_id": "report-mapping-refactor"
+    },
+    {
+      "after": {
+        "context_tokens": 17309,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 12998,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/java/com/synsoft/service/EnergyPriceService.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/java/com/synsoft/domain/price/EnergyPrice.java",
+          "src/main/java/com/synsoft/service/price/EnergyPriceCsvParser.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceDTO.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceImportErrorDTO.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceWindowDTO.java",
+          "src/main/java/com/synsoft/web/rest/EnergyPriceResource.java",
+          "src/main/java/com/synsoft/service/revenue/RevenueRollupService.java",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceWriteResultDTO.java"
+        ],
+        "required_hits": [],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 31446,
+        "duplicate_entries": 0,
+        "paths": [
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/webapp/app/entities/dashboard/store/revenue-series.util.ts",
+          "src/main/webapp/app/entities/reports/store/series-report.util.ts",
+          "src/main/webapp/app/entities/energy-price/model/energy-price.model.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/revenue-chart.util.ts",
+          "src/main/webapp/app/entities/monitoring/model/plant-energy-series.model.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-production-card/production-chart.util.ts",
+          "src/main/webapp/app/entities/energy-price/store/energy-price.events.ts",
+          "src/main/java/com/synsoft/domain/revenue/Revenue.java",
+          "src/main/java/com/synsoft/service/revenue/RevenueService.java"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/reports/store/series-report.util.ts"
+        ],
+        "unique_files": 10
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/webapp/app/entities/reports/store/series-report.util.ts"
+      ],
+      "task_id": "report-series-alignment"
+    },
+    {
+      "after": {
+        "context_tokens": 15148,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 8742,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/webapp/app/entities/monitoring/model/plant-revenue-series.model.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/revenue-chart.util.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/plant-revenue-card.component.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/plant-revenue-card.component.scss",
+          "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/plant-revenue-card.component.html",
+          "src/main/webapp/app/entities/monitoring/components/plant-overview/plant-overview.component.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-overview/plant-overview.component.scss",
+          "src/main/webapp/app/entities/monitoring/components/plant-overview/plant-overview.component.html",
+          "src/main/webapp/app/entities/monitoring/components/plant-production-card/plant-production-card.component.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-production-card/plant-production-card.component.scss"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/revenue-chart.util.ts"
+        ],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 20728,
+        "duplicate_entries": 2,
+        "paths": [
+          "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/revenue-chart.util.ts",
+          "src/main/java/com/synsoft/service/dto/smartlogger/PlantRevenueSeriesDTO.java",
+          "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/plant-revenue-card.component.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/plant-revenue-card.component.ts",
+          "src/main/webapp/app/entities/dashboard/components/revenue-chart/revenue-chart.component.ts",
+          "src/main/webapp/app/entities/dashboard/components/revenue-chart/revenue-chart.component.ts",
+          "src/main/java/com/synsoft/domain/views/PlantRevenueTotalView.java",
+          "src/main/webapp/app/entities/dashboard/components/revenue-widget/revenue-widget.component.ts",
+          "src/main/java/com/synsoft/service/dto/revenue/PlantRevenueDTO.java",
+          "src/main/webapp/app/entities/dashboard/model/dashboard.model.ts"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/revenue-chart.util.ts"
+        ],
+        "unique_files": 8
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/revenue-chart.util.ts"
+      ],
+      "task_id": "revenue-chart-null-gaps"
+    },
+    {
+      "after": {
+        "context_tokens": 24911,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 17049,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/webapp/app/entities/monitoring/components/plant-overview/plant-overview.component.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-overview/plant-overview.component.scss",
+          "src/main/webapp/app/entities/monitoring/components/plant-overview/plant-overview.component.html",
+          "src/main/webapp/app/entities/monitoring/model/plant-revenue-series.model.ts",
+          "src/main/webapp/app/entities/monitoring/model/plant-energy-series.model.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/plant-revenue-card.component.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/plant-revenue-card.component.scss",
+          "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/plant-revenue-card.component.html",
+          "src/main/webapp/app/entities/monitoring/store/monitoring.store.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/revenue-chart.util.ts"
+        ],
+        "required_hits": [],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 25269,
+        "duplicate_entries": 1,
+        "paths": [
+          "src/main/webapp/app/entities/monitoring/model/plant-revenue-series.model.ts",
+          "src/main/java/com/synsoft/service/dto/smartlogger/PlantRevenueSeriesDTO.java",
+          "src/main/webapp/app/entities/monitoring/model/plant-energy-series.model.ts",
+          "src/main/java/com/synsoft/repository/dashboard/PlantDailyViewRepository.java",
+          "src/main/webapp/app/entities/dashboard/model/revenue-series.model.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/plant-revenue-card.component.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-revenue-card/plant-revenue-card.component.ts",
+          "src/main/webapp/app/entities/dashboard/store/revenue-series.util.ts",
+          "src/main/webapp/app/entities/reports/store/series-report.util.ts",
+          "src/main/webapp/app/shared/period/model/time-resolution.model.ts"
+        ],
+        "required_hits": [],
+        "unique_files": 9
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/java/com/synsoft/repository/revenue/RevenueRepository.java"
+      ],
+      "task_id": "revenue-query-company-scope"
+    },
+    {
+      "after": {
+        "context_tokens": 11688,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 7865,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleUpdateDTO.java",
+          "src/main/java/com/synsoft/domain/alarm/ThresholdRule.java",
+          "src/main/java/com/synsoft/repository/alarm/ThresholdRuleRepository.java",
+          "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleDTO.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleWriteDTO.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdMetricDTO.java",
+          "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdConfigDTO.java"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/service/AlarmThresholdService.java"
+        ],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 20586,
+        "duplicate_entries": 2,
+        "paths": [
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleUpdateDTO.java",
+          "src/main/webapp/app/shared/alarms/alarms-api.model.ts",
+          "src/main/java/com/synsoft/domain/alarm/ThresholdRule.java",
+          "src/main/java/com/synsoft/repository/alarm/ThresholdRuleRepository.java",
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+          "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+          "src/main/webapp/app/shared/create-company-dialog/create-company-dialog.ts",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleDTO.java",
+          "src/main/webapp/app/shared/create-company-dialog/create-company-dialog.ts",
+          "src/main/java/com/synsoft/domain/alarm/ThresholdRule.java"
+        ],
+        "required_hits": [],
+        "unique_files": 8
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+        "src/main/java/com/synsoft/web/rest/AlarmThresholdResource.java"
+      ],
+      "task_id": "threshold-endpoint-scope"
+    },
+    {
+      "after": {
+        "context_tokens": 12578,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 8725,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdMetricDTO.java",
+          "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+          "src/main/java/com/synsoft/repository/alarm/ThresholdRuleRepository.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleUpdateDTO.java",
+          "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleDTO.java",
+          "src/main/java/com/synsoft/domain/alarm/ThresholdRule.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleWriteDTO.java",
+          "src/main/java/com/synsoft/web/rest/AlarmThresholdResource.java"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+          "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+          "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java"
+        ],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 30018,
+        "duplicate_entries": 0,
+        "paths": [
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+          "src/main/webapp/app/shared/model/alarms.model.ts",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdMetricDTO.java",
+          "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+          "src/main/java/com/synsoft/repository/alarm/ThresholdRuleRepository.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleUpdateDTO.java",
+          "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleDTO.java",
+          "src/main/java/com/synsoft/domain/alarm/ThresholdRule.java",
+          "src/main/java/com/synsoft/service/dto/alarm/ThresholdRuleWriteDTO.java"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+          "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java"
+        ],
+        "unique_files": 10
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/java/com/synsoft/domain/alarm/ThresholdMetric.java",
+        "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+        "src/main/java/com/synsoft/service/alarm/ThresholdRuleResolver.java"
+      ],
+      "task_id": "threshold-inheritance-audit"
+    },
+    {
+      "after": {
+        "context_tokens": 54733,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 33609,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/webapp/app/entities/alarms/alarms.component.ts",
+          "src/main/webapp/app/entities/alarms/alarms.component.html",
+          "src/main/webapp/app/entities/alarms/alarms.component.scss",
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+          "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.ts",
+          "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.html",
+          "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.scss",
+          "src/main/webapp/app/entities/alarms/components/alarms-analysis/alarms-analysis.component.ts",
+          "src/main/webapp/app/entities/alarms/components/alarms-analysis/alarms-analysis.component.html",
+          "src/main/webapp/app/entities/alarms/components/alarms-analysis/alarms-analysis.component.scss"
+        ],
+        "required_hits": [],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 39936,
+        "duplicate_entries": 0,
+        "paths": [
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+          "src/main/webapp/app/entities/monitoring/store/monitoring.store.ts",
+          "src/main/webapp/app/entities/dashboard/store/dashboard.store.ts",
+          "src/main/webapp/app/entities/monitoring/util/device.util.ts",
+          "src/main/webapp/app/shared/model/alarms.model.ts",
+          "src/main/webapp/app/entities/company-tree/components/device/device-dialog.component.ts",
+          "src/main/webapp/app/entities/company-tree/store/company-tree.store.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-devices/add-device-menu.component.ts"
+        ],
+        "required_hits": [],
+        "unique_files": 8
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+        "src/main/resources/config/liquibase/sql/002-domain-tables.sql"
+      ],
+      "task_id": "threshold-scope-migration"
+    },
+    {
+      "after": {
+        "context_tokens": 51816,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 33008,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/webapp/app/entities/alarms/store/alarms.events.ts",
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+          "src/main/webapp/app/entities/alarms/alarms.component.ts",
+          "src/main/webapp/app/entities/alarms/alarms.component.html",
+          "src/main/webapp/app/entities/alarms/alarms.component.scss",
+          "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.ts",
+          "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.html",
+          "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.scss",
+          "src/main/webapp/app/entities/alarms/components/alarms-analysis/alarms-analysis.component.ts",
+          "src/main/webapp/app/entities/alarms/components/alarms-analysis/alarms-analysis.component.html"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.ts",
+          "src/main/webapp/app/entities/alarms/store/alarms.events.ts",
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts"
+        ],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 44764,
+        "duplicate_entries": 2,
+        "paths": [
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+          "src/main/webapp/app/entities/route-monitor/components/route-events-list/route-events-list.component.ts",
+          "src/main/webapp/app/shared/layout/empty-state.component.ts",
+          "src/main/webapp/app/entities/company-tree/store/company-tree.store.ts",
+          "src/main/webapp/app/entities/dashboard/store/dashboard.store.ts",
+          "src/main/java/com/synsoft/repository/alarm/ThresholdRuleRepository.java",
+          "src/main/webapp/app/entities/data-diagram/store/data-diagram.events.ts",
+          "src/main/webapp/app/shared/layout/empty-state.component.ts",
+          "src/main/webapp/app/entities/data-diagram/store/data-diagram.store.ts",
+          "src/main/webapp/app/entities/route-monitor/components/route-events-list/route-events-list.component.ts"
+        ],
+        "required_hits": [
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts"
+        ],
+        "unique_files": 8
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.ts",
+        "src/main/webapp/app/entities/alarms/store/alarms.events.ts",
+        "src/main/webapp/app/entities/alarms/store/alarms.store.ts"
+      ],
+      "task_id": "threshold-write-failure-state"
+    },
+    {
+      "after": {
+        "context_tokens": 32410,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 22869,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/webapp/app/entities/alarms/model/alarms-page.model.ts",
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+          "src/main/webapp/app/entities/alarms/components/alarm-period-controls/alarm-period-controls.component.ts",
+          "src/main/webapp/app/entities/alarms/components/alarm-period-controls/alarm-period-controls.component.html",
+          "src/main/webapp/app/entities/alarms/components/alarm-period-controls/alarm-period-controls.component.scss",
+          "src/main/webapp/app/entities/alarms/components/alarms-table/alarms-table.component.ts",
+          "src/main/webapp/app/entities/alarms/components/alarms-table/alarms-table.component.html",
+          "src/main/webapp/app/entities/alarms/components/alarms-table/alarms-table.component.scss",
+          "src/main/webapp/app/entities/alarms/components/alarms-analysis/alarms-analysis.component.ts",
+          "src/main/webapp/app/entities/alarms/components/alarms-analysis/alarms-analysis.component.html"
+        ],
+        "required_hits": [],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 28652,
+        "duplicate_entries": 0,
+        "paths": [
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+          "src/main/webapp/app/entities/alarms/components/alarm-period-controls/alarm-period-controls.component.ts",
+          "src/main/webapp/app/entities/runtime-info/components/runtime-info-table/runtime-info-table.component.ts",
+          "src/main/java/com/synsoft/service/AlarmThresholdService.java",
+          "src/main/java/com/synsoft/service/dto/alarm/AlarmSeverityCountsDTO.java",
+          "src/main/webapp/app/entities/alarms/components/alarms-table/alarms-table.component.ts",
+          "src/main/webapp/app/entities/forecast-accuracy/components/accuracy-table/accuracy-table.component.ts",
+          "src/main/webapp/app/entities/administrator/components/roles-table/roles-table.component.ts",
+          "src/main/webapp/app/entities/administrator/components/users-table/users-table.component.ts",
+          "src/main/webapp/app/entities/monitoring/components/plant-overview/alarm-summary.component.ts"
+        ],
+        "required_hits": [],
+        "unique_files": 10
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/webapp/app/entities/alarms/components/alarms-thresholds/alarms-thresholds.component.scss"
+      ],
+      "task_id": "thresholds-responsive-focus"
+    },
+    {
+      "after": {
+        "context_tokens": 14161,
+        "duplicate_entries": 0,
+        "evidence_capacity_tokens": 36373,
+        "evidence_estimated_tokens": 10254,
+        "exclusions": [],
+        "forbidden_hits": [],
+        "paths": [
+          "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+          "src/main/java/com/synsoft/web/rest/WeatherResource.java",
+          "src/main/java/com/synsoft/service/errors/InvalidInputException.java",
+          "src/main/java/com/synsoft/camel/route/weather/WeatherFetchRoute.java",
+          "src/main/java/com/synsoft/repository/weather/WeatherReadingRepository.java",
+          "src/main/java/com/synsoft/domain/weather/WeatherReadingId.java",
+          "src/main/java/com/synsoft/domain/weather/WeatherReading.java",
+          "src/main/java/com/synsoft/service/weather/OpenMeteoClient.java",
+          "src/main/java/com/synsoft/service/RoleService.java",
+          "src/main/java/com/synsoft/repository/PlantRepository.java"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+          "src/main/java/com/synsoft/web/rest/WeatherResource.java"
+        ],
+        "unique_files": 10
+      },
+      "before": {
+        "context_tokens": 40302,
+        "duplicate_entries": 0,
+        "paths": [
+          "src/main/java/com/synsoft/web/rest/WeatherResource.java",
+          "src/main/webapp/app/entities/alarms/store/alarms.store.ts",
+          "src/main/webapp/app/entities/energy-price/model/energy-price.model.ts",
+          "src/main/webapp/app/entities/monitoring/store/monitoring.store.ts",
+          "src/main/java/com/synsoft/service/dto/price/EnergyPriceSlotEditDTO.java",
+          "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+          "src/main/java/com/synsoft/service/errors/InvalidInputException.java",
+          "src/main/java/com/synsoft/camel/route/weather/WeatherFetchRoute.java",
+          "src/main/java/com/synsoft/repository/weather/WeatherReadingRepository.java",
+          "src/main/java/com/synsoft/service/dto/alarm/AlarmSeverityCountsDTO.java"
+        ],
+        "required_hits": [
+          "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+          "src/main/java/com/synsoft/web/rest/WeatherResource.java"
+        ],
+        "unique_files": 10
+      },
+      "maximum_context_tokens": 98304,
+      "required_paths": [
+        "src/main/java/com/synsoft/service/weather/WeatherFetchService.java",
+        "src/main/java/com/synsoft/web/rest/WeatherResource.java"
+      ],
+      "task_id": "weather-backfill-endpoint-validation"
+    }
+  ]
+}

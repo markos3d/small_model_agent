@@ -111,6 +111,26 @@ Its identity remains `qwen35_27b_context_json_tokenizer` version 1. It is a cont
 estimate, separate from the model server's API token usage. The implementation rejects
 other tokenizer artifacts; replacing the estimator requires an explicit versioned change.
 
+Provision this exact artifact explicitly into a new file in an existing directory:
+
+```bash
+uv run python scripts/provision_benchmark_tokenizer.py /models/tokenizer.json
+```
+
+The script downloads from an immutable public Qwen revision, checks the existing digest
+and a 32 MiB limit, and refuses to overwrite any destination. It needs outbound HTTPS
+and a filesystem supporting hard links. Benchmark execution itself never downloads it.
+See the [artifact provenance and actual pilot results](20-benchmark-preflight-and-pilot.md).
+
+Before model calls, run the shared offline preflight. It checks every task with the
+production input preparers and compares repeated message hashes; failures return code 15.
+See [preflight and the pilot](20-benchmark-preflight-and-pilot.md) for diagnostic limits
+and the complete human-scoring handoff.
+
+```bash
+uv run smc benchmark preflight /repo --suite /experiment/suite.json --manifest /experiment/manual.json --plan /experiment/smc-plan.json --tokenizer /models/tokenizer.json --format json
+```
+
 Once the server and documents are ready, run the same suite under all four baselines:
 
 ```bash

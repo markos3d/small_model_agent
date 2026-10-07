@@ -1,0 +1,5 @@
+{
+  "label": "Q6-B",
+  "prompt": "Audit the pause lifecycle of a SmartLogger scheduled/direct route pair. Starting with both routes running, explain STOP and START when addressed by the base ID or its _CRON companion, the status returned by the API, and whether a direct/manual trigger remains possible. Compare SUSPEND/RESUME, application startup from a paused scheduler row, and changing the cron while paused. Identify partial-failure risks between runtime route operations and persisted scheduler state. Give a focused plan to make operator behavior reliable and tests for the important transitions; distinguish current intended behavior from any proposed change. Cite production code. Do not modify files.",
+  "answer": null
+}

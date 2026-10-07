@@ -27,6 +27,36 @@ from smc.domain.scan import ScanRecord, ScanStatus
 BASE_TIME = datetime(2026, 7, 25, 10, 0, tzinfo=UTC)
 
 
+def test_latest_scan_lookup_does_not_create_missing_database(tmp_path: Path) -> None:
+    path = tmp_path / "missing.sqlite"
+    with pytest.raises(sqlite3.OperationalError):
+        SQLiteArtifactIndex(path).load_latest_completed_scan("repo-1")
+    assert not path.exists()
+
+
+def test_latest_scan_lookup_uses_read_only_connection_and_closes_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "index # č.sqlite"
+    index = SQLiteArtifactIndex(path)
+    index.initialize()
+    original_connect = sqlite3.connect
+    connections = []
+
+    def observe_connect(*args, **kwargs):
+        connection = original_connect(*args, **kwargs)
+        with pytest.raises(sqlite3.OperationalError, match="readonly"):
+            connection.execute("CREATE TABLE unwanted(value TEXT)")
+        connections.append(connection)
+        return connection
+
+    monkeypatch.setattr(sqlite3, "connect", observe_connect)
+    assert index.load_latest_completed_scan("repo-1") is None
+    assert len(connections) == 1
+    with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+        connections[0].execute("SELECT 1")
+
+
 def _scan(
     scan_id: str,
     repository_id: str = "repo-1",

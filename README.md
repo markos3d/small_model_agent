@@ -41,6 +41,14 @@ SMC attempts to make model behavior more reliable by controlling those inputs.
 
 ## Project status
 
+For practical use in Serbian, start with the [user manual](docs/21-korisnicki-manual.md):
+setup, daily planning, saved sessions, controlled changes, benchmarking and next steps.
+
+To continue development after the live quality evaluation and offline budget fix, use the
+[next-session prompt](docs/29-next-session-prompt.md). The
+[reserved final-answer step](docs/28-budget-finalization.md) passes offline checks;
+its effect on model answer quality has not yet been measured.
+
 The read-only repository/context runtime and four-baseline benchmark infrastructure are
 implemented. Phase 5 empirical validation is still open; model-serving infrastructure and
 real-work benchmark data are not included. See the [first benchmark guide](docs/14-first-benchmark.md)
@@ -50,6 +58,30 @@ for document preparation, execution, automated measurements, and remaining evalu
 from stored runs for all four baselines. `smc benchmark compare-metrics` compares two runs
 over the same complete suite, with exact differences and explicit missing measurements.
 Both commands work without a model connection or completed human-scoring sheets.
+
+`smc benchmark preflight` now checks every A–D task input offline through the production
+preparers and compares message hashes across repeated preparation. It reports missing
+tokenizers and other blockers before model calls. A three-task real-work pilot draft and
+human-scoring handoff are described in [the preflight guide](docs/20-benchmark-preflight-and-pilot.md).
+These checks do not establish empirical benchmark success.
+
+The [Solar technical pilot](docs/22-solar-technical-pilot-results.md) now has 24 stored
+model attempts: 20 returned answers and four timed out; all six baseline-B answers
+attempt unavailable tools. Two separate longer-timeout diagnostics completed. An offline
+human-review page and a 24-task expansion are prepared; human scores and empirical
+acceptance remain open. Tasks and C selections are explicitly assistant-prepared.
+
+A separate [AI evaluation pilot](docs/benchmarks/solar-ai-evaluation/README.md) now scores
+the ten distinct saved answers against source-backed criteria. It includes per-answer
+rationales and an executable RxJS counterexample to one proposed plan. This retrospective
+assessment preserves missing answers and human scoring sheets; it does not establish
+independent human acceptance or a general baseline winner.
+
+A separate [experimental tool loop](docs/benchmarks/solar-tool-loop/README.md) now sends
+real function schemas, executes admitted repository tools through `ToolGovernor`, and
+returns results with their call IDs. Its frozen tool-free controls and per-step event
+journals remain separate from canonical A–D runs. Preparation works offline; named
+SMC verification commands require separate explicit configuration and inclusion.
 
 `smc plan "task" --project PATH` now gathers indexed production-source excerpts and asks
 the configured local model for a read-only proposal. Qwen3.8 planning uses the server's

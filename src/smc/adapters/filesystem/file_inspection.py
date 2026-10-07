@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import stat
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -59,10 +60,17 @@ def inspect_text_file(
     max_size_bytes: int,
 ) -> tuple[str | None, InspectionFailure | None]:
     try:
-        size_bytes = path.stat().st_size
+        file_stat = path.stat()
     except OSError as exc:
         return None, InspectionFailure(SourceSkipReason.UNREADABLE, str(exc))
 
+    if not stat.S_ISREG(file_stat.st_mode):
+        return None, InspectionFailure(
+            SourceSkipReason.UNREADABLE,
+            "source is not a regular file",
+        )
+
+    size_bytes = file_stat.st_size
     if size_bytes > max_size_bytes:
         return None, InspectionFailure(
             SourceSkipReason.FILE_TOO_LARGE,
@@ -76,9 +84,16 @@ def inspect_text_file(
         )
 
     try:
-        content = path.read_bytes()
+        with path.open("rb") as stream:
+            content = stream.read(max_size_bytes + 1)
     except OSError as exc:
         return None, InspectionFailure(SourceSkipReason.UNREADABLE, str(exc))
+
+    if len(content) > max_size_bytes:
+        return None, InspectionFailure(
+            SourceSkipReason.FILE_TOO_LARGE,
+            f"file content exceeds maximum {max_size_bytes} bytes",
+        )
 
     if _looks_binary(content):
         return None, InspectionFailure(

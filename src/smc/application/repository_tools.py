@@ -1,6 +1,8 @@
 """Narrow indexed repository tools exposed exclusively through a ToolGovernor."""
 
-from pydantic import BaseModel, ConfigDict, Field
+from fnmatch import fnmatchcase
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from smc.application.plan_repository_task import PlanningSource
 from smc.application.planning_evidence import retrieve_planning_evidence
@@ -25,6 +27,18 @@ class FileQuery(BaseModel):
     maximum_lines: int = Field(default=90, ge=1, le=200)
 
 
+class FilePattern(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    pattern: str = Field(min_length=1, max_length=500)
+
+    @field_validator("pattern")
+    @classmethod
+    def relative_pattern(cls, value: str) -> str:
+        if "\\" in value or ":" in value or any(p in ("", ".", "..") for p in value.split("/")):
+            raise ValueError("repository_relative_pattern_required")
+        return value
+
+
 class PatternComparison(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     pattern_ids: list[str] = Field(min_length=2, max_length=4)
@@ -38,6 +52,8 @@ class RepositoryTools:
         relationships: tuple[ArtifactRelationship, ...],
         knowledge: tuple[KnowledgeItem, ...],
         patterns: tuple[Pattern, ...],
+        *,
+        verify_metadata: bool = False,
     ) -> None:
         unsafe = {
             item.path for item in artifacts if not production_pattern_eligibility(item).eligible
@@ -46,9 +62,19 @@ class RepositoryTools:
         self._paths = sorted({item.path for item in self._artifacts})
         self._source, self._relationships = source, relationships
         self._knowledge, self._patterns = knowledge, patterns
+        self._verify_metadata = verify_metadata
 
     def definitions(self) -> tuple[ToolDefinition, ...]:
         return (
+            ToolDefinition(
+                "find_files",
+                "Match admitted indexed paths with case-sensitive shell wildcards; * spans /. "
+                "Test artifacts and other ineligible or unindexed files are unavailable. "
+                "Results never establish repository-wide absence.",
+                READ_PHASES,
+                FilePattern,
+                self._files,
+            ),
             ToolDefinition(
                 "search_code",
                 "Search indexed production source.",
@@ -107,6 +133,35 @@ class RepositoryTools:
             ),
         )
 
+    def _verify_paths(self, paths: list[str]) -> None:
+        if self._verify_metadata:
+            for path in sorted(set(paths)):
+                self._source.read(path)
+
+    def _files(self, parameters: BaseModel) -> dict[str, object]:
+        assert isinstance(parameters, FilePattern)
+        paths = [path for path in self._paths if fnmatchcase(path, parameters.pattern)]
+        self._verify_paths(paths[:100])
+        result: dict[str, object] = {
+            "paths": paths[:100],
+            "truncated": len(paths) > 100,
+            "scope": {
+                "kind": "admitted_index",
+                "repository_complete": False,
+                "eligible_path_count": len(self._paths),
+            },
+        }
+        if not paths:
+            result.update(
+                empty_result_reason="no_matches_in_admitted_index",
+                note=(
+                    "No matching paths in the admitted index. This does not establish "
+                    "repository absence. Tests and other excluded or unindexed files are "
+                    "unavailable; changing the pattern cannot expose them."
+                ),
+            )
+        return result
+
     def _read(self, parameters: BaseModel) -> dict[str, object]:
         assert isinstance(parameters, FileQuery)
         if parameters.path not in self._paths:
@@ -134,6 +189,14 @@ class RepositoryTools:
     def _symbols(self, parameters: BaseModel) -> dict[str, object]:
         assert isinstance(parameters, ToolQuery)
         query = parameters.query.casefold()
+        self._verify_paths(
+            [
+                item.path
+                for item in self._artifacts
+                if query in item.path.casefold()
+                or any(query in name.casefold() for name in item.symbols)
+            ]
+        )
         return {
             "matches": [
                 {"path": item.path, "symbols": item.symbols}
@@ -153,6 +216,16 @@ class RepositoryTools:
             if query in item.path.casefold()
             or any(query in name.casefold() for name in item.symbols)
         }
+        self._verify_paths(
+            [
+                ids[endpoint].path
+                for edge in self._relationships
+                if edge.source_id in ids
+                and edge.target_id in ids
+                and (edge.source_id in selected or edge.target_id in selected)
+                for endpoint in (edge.source_id, edge.target_id)
+            ]
+        )
         return {
             "relationships": [
                 item.model_dump(mode="json")

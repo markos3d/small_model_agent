@@ -4,6 +4,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from smc.application.incremental_fingerprints import IncrementalScanPlan
+from smc.application.java_import_relationships import java_import_relationships
 from smc.application.ports.source_parser import ParseResult, SourceParserPort
 from smc.domain.artifact import RepositoryArtifact
 from smc.domain.classification import ClassifiedSource
@@ -148,6 +149,7 @@ def _combine(
         if relationship.source_id in artifact_ids and relationship.target_id in artifact_ids
     }
     warnings = {warning for result in file_results for warning in result.warnings}
+    relationships.update(java_import_relationships(artifacts, imports))
     for result in file_results:
         for relationship in result.relationships:
             if (

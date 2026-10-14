@@ -84,6 +84,28 @@ def production_pattern_eligibility(artifact: RepositoryArtifact) -> EligibilityD
     return EligibilityDecision(True, "artifact satisfies the production-pattern safety policy")
 
 
+def planning_source_eligibility(
+    artifact: RepositoryArtifact, *, migration_evidence: bool = False
+) -> EligibilityDecision:
+    """Admit safe migration evidence only for an explicitly scoped read-only task.
+
+    Reading existing SQL does not approve it as a reusable production pattern.
+    """
+    if artifact.classification.role is not ArtifactRole.MIGRATION:
+        return production_pattern_eligibility(artifact)
+    if not migration_evidence:
+        return EligibilityDecision(False, "migration evidence requires explicit task scope")
+    if _artifact_safety_evidence_codes(artifact):
+        return EligibilityDecision(False, "classification safety evidence excludes migration")
+    if artifact.classification.quality not in (
+        ArtifactQuality.APPROVED,
+        ArtifactQuality.APPROVED_CANDIDATE,
+        ArtifactQuality.NEUTRAL,
+    ):
+        return EligibilityDecision(False, "migration quality is not eligible for planning evidence")
+    return EligibilityDecision(True, "safe migration evidence for an explicitly scoped task")
+
+
 def repository_artifact_hard_filter(
     artifact: RepositoryArtifact,
     classification: TaskClassification,

@@ -84,6 +84,48 @@ def test_analyze_help_is_available() -> None:
     assert "--format" in result.stdout
 
 
+@pytest.mark.parametrize("second_module", ["./../model/item.model", "../model/item.model"])
+def test_analysis_merges_imports_to_the_same_file(tmp_path: Path, second_module: str) -> None:
+    root = tmp_path / "repository"
+    (root / "src/store").mkdir(parents=True)
+    (root / "src/model").mkdir()
+    (root / "src/model/item.model.ts").write_text(
+        "export interface Item {}\nexport interface ItemFilter {}\n", encoding="utf-8"
+    )
+    (root / "src/store/item.actions.ts").write_text(
+        "import { Item } from '../model/item.model';\n"
+        f"import {{ ItemFilter }} from '{second_module}';\n",
+        encoding="utf-8",
+    )
+    assert runner.invoke(app, ["init", str(root)]).exit_code == 0
+
+    # The full scan and the cached scan must both persist one logical graph edge.
+    source_before = _source_bytes(root)
+    first_graph = None
+    for _ in range(2):
+        payload = _analyze_json(root)
+        graph = json.loads((root / ".smc/graph.json").read_text(encoding="utf-8"))
+        imports = [edge for edge in graph["relationships"] if edge["kind"] == "imports"]
+        assert len(imports) == 1
+        assert "../model/item.model" in imports[0]["reason"]
+        assert second_module in imports[0]["reason"]
+        if first_graph is not None:
+            assert payload["fingerprint_counts"] == {"unchanged": 2}
+        index = SQLiteArtifactIndex(root / ".smc/smc.db")
+        results = index.load_latest_completed_parse_results(str(payload["repository_id"]))
+        actions = next(item for item in results if item.path == "src/store/item.actions.ts")
+        assert {item.module for item in actions.imports} == {"../model/item.model", second_module}
+        assert {binding.imported_name for item in actions.imports for binding in item.bindings} == {
+            "Item",
+            "ItemFilter",
+        }
+        if first_graph is None:
+            first_graph = imports
+        else:
+            assert imports == first_graph
+    assert _source_bytes(root) == source_before
+
+
 def test_fixture_analysis_json_and_manifests_are_consistent(tmp_path: Path) -> None:
     root = _initialized_fixture(tmp_path)
     payload = _analyze_json(root)

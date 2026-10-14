@@ -1,5 +1,75 @@
 # 11 — Implementation Roadmap
 
+## Consolidated status — 2026-10-13
+
+The agreed scoped implementation is complete. The [final handoff](53-implementation-closeout-20261013.md)
+records 1,991 passing tests, 15 Windows skips, real planning/session checks, isolated live
+patch generation/apply/verification/exact rollback, automatic rollback on test failure, and
+an imported wheel verified against every current Python module and SQL migration.
+[Current implementation status](16-remaining-implementation.md) separates human acceptance
+and explicitly deferred extensions. Earlier slice counts below are historical evidence.
+
+Latest [claim-check reliability work](52-claim-assessment-repair-20261013.md) adds one bounded
+assessment repair and rationale-first grading. Full checks pass 1,989 tests, with 15 Windows
+skips. Small diagnostic calibrations improve to 8/8 and 4/4; semantic acceptance stays open.
+
+Latest [planning improvements, 2026-10-13](51-planning-improvements-20261013.md): exact
+declaration completion, optional support checks, configured profiles and bounded retries.
+Current full checks pass 1,984 tests with 15 Windows skips. Semantic/human acceptance remains open.
+
+## Current completion status (2026-10-12)
+
+The [agent-run user testing](50-agent-run-user-testing-20261012.md) exercises four real CLI
+journeys and fixes blank/padded task input in the bootstrap. A fifth live invocation and
+six boundary cases confirm the fix. Latest checks pass 1,959 tests with 15 Windows skips;
+model content remains unverified and the earlier testing ZIPs remain snapshots.
+
+The [autonomous quality work](48-autonomous-quality-20261012.md) binds generated citations to
+actual supplied lines, blocks implementation while evidence gaps remain, and supports CSS
+follow-up identifiers. The latest complete checks pass 1,955 tests and 15 Windows skips;
+192 canonical preparations remain unchanged. The tested internal-server profile uses 64k
+caller context with lexical excerpts; parser selection remains optional.
+The [current user testing guide](49-quality-user-testing-20261012.md) accompanies 24 valid
+final-profile records (23 initial plus one explicit retry), all blocked for missing evidence.
+This is controlled read-only testing readiness, with 32/36 expected paths, not semantic acceptance.
+
+The [cited-context correction](47-balanced-followup-evidence-20261012.md) prevents a
+broad follow-up search from automatically replacing nearly all original context. Remaining
+original files cited by the validated proposal receive priority alongside new sources.
+The broader balanced candidate is rejected; the retained implementation prioritizes citations.
+Full checks pass 1,942 tests and 15 Windows skips, with 192 unchanged canonical preparations.
+This does not close semantic or human acceptance.
+
+The [parser-backed excerpt experiment](46-source-excerpt-experiments-20261012.md) is available
+through explicit configuration. Existing lexical compaction remains the default; the experiment
+improves some body coverage but does not establish semantic acceptance.
+
+Phases 0–4 and the scoped implementations of phases 6–8 are delivered. The detailed
+slice history below includes earlier boundaries; use
+[remaining implementation](16-remaining-implementation.md) for current runtime scope.
+Phase 5 remains open for empirical acceptance, including attributable human review;
+passing code checks alone cannot close it. Phase 9 is optional and remains deferred.
+
+The autonomous evaluation now includes a [complete canonical AI review](43-canonical-ai-review-20261012.md)
+and [complete 24-task live semantic review](44-live-semantic-review-20261012.md), with source-bound
+rationales and preserved missing/invalid results. Consolidated recommendations and commands are
+in the [user testing package](45-user-testing-package-20261012.md); human scoring remains separate.
+
+The latest implementation closes the outdated Phase 1-only provider diagnostics:
+`smc doctor` now reports effective LLM, semantic retrieval, MCP and execution
+configuration, including actionable warnings for unused services and missing patch
+verification commands. These checks are offline, not service health probes.
+
+The [October 10 live planning validation](38-live-planning-validation-20261010.md)
+also verifies bounded excerpt compaction, short technical follow-up identifiers,
+evidence-gap coverage and three schema/citation-valid live CLI plans with durable
+session round trips. Human empirical acceptance remains outstanding.
+
+The [final implementation audit](39-implementation-completion-20261010.md) verifies
+all 24 tasks through production token budgeting: 35/36 required path occurrences remain,
+with no loss of retrieved required evidence. One transient tokenizer failure and its
+separate successful retry are retained. The scoped technical implementation is complete.
+
 ## Phase 0 — Repository and test harness
 
 Deliverables:

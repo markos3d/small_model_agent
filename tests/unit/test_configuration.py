@@ -25,6 +25,45 @@ def test_default_configuration_round_trips(tmp_path: Path) -> None:
     assert config.knowledge.stack == (tmp_path / "knowledge/stack").resolve()
     assert config.patterns == (tmp_path / "patterns").resolve()
     assert config.benchmark.runner == DEFAULT_BENCHMARK_RUNNER_ENDPOINT
+    assert config.planning.excerpt_selection == "lexical"
+
+
+@pytest.mark.parametrize("selection", ["lexical", "syntax"])
+def test_planning_excerpt_selection_is_explicit_and_validated(
+    tmp_path: Path, selection: str
+) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        f"schema_version: 1\nplanning:\n  excerpt_selection: {selection}\n", encoding="utf-8"
+    )
+    assert YamlConfigLoader().load(config_path).planning.excerpt_selection == selection
+
+
+def test_unknown_planning_excerpt_selection_is_rejected(tmp_path: Path) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        "schema_version: 1\nplanning:\n  excerpt_selection: guess\n", encoding="utf-8"
+    )
+    with pytest.raises(ConfigurationError):
+        YamlConfigLoader().load(config_path)
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        "maximum_tokens: 8192\n  maximum_output: 8192",
+        "request_retries: 3",
+        "request_retries: true",
+        "verify_claims: 1",
+        "thinking: 1",
+        "evidence_rounds: 3",
+    ],
+)
+def test_invalid_planning_profile_is_rejected(tmp_path: Path, fields: str):
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text("schema_version: 1\nplanning:\n  " + fields + "\n", encoding="utf-8")
+    with pytest.raises(ConfigurationError):
+        YamlConfigLoader().load(config_path)
 
 
 def test_benchmark_trace_database_path_defaults_for_existing_configuration(

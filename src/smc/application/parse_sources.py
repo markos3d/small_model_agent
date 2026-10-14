@@ -287,7 +287,7 @@ def _combine(
         file_results=file_results,
         artifacts=artifacts,
         imports=imports,
-        relationships=tuple(sorted(relationships, key=_relationship_key)),
+        relationships=_merge_import_relationships(relationships),
         warnings=tuple(sorted(warnings, key=_warning_key)),
     )
 
@@ -444,6 +444,31 @@ def _unique_artifacts(items: Iterable[ParsedArtifact]) -> tuple[ParsedArtifact, 
 
 def _artifact_key(item: ParsedArtifact) -> tuple[str, str, str]:
     return (item.path, item.kind.value, item.symbol or "")
+
+
+def _merge_import_relationships(
+    relationships: Iterable[ArtifactRelationship],
+) -> tuple[ArtifactRelationship, ...]:
+    """One import edge may have multiple spellings of the same resolved target.
+
+    Merge explanations only for equally confident import edges. Other kinds and
+    conflicting confidence remain subject to the strict snapshot validation.
+    File-level parse results retain every original import for cached scans.
+    """
+    groups: dict[tuple[str, str, float], list[ArtifactRelationship]] = {}
+    merged: list[ArtifactRelationship] = []
+    for item in relationships:
+        if item.kind is RelationshipKind.IMPORTS:
+            groups.setdefault((item.source_id, item.target_id, item.confidence), []).append(item)
+        else:
+            merged.append(item)
+    for items in groups.values():
+        merged.append(
+            items[0].model_copy(
+                update={"reason": "; ".join(sorted({item.reason for item in items}))}
+            )
+        )
+    return tuple(sorted(merged, key=_relationship_key))
 
 
 def _relationship_key(item: ArtifactRelationship) -> tuple[str, str, str, str]:

@@ -1,5 +1,14 @@
 # Read-only planning with the served Qwen model
 
+The [claim-assessment repair](52-claim-assessment-repair-20261013.md) retains up to two
+strictly validated attempts over identical evidence, with separate budgets and summed usage.
+Duplicate JSON members remain invalid; no repair grants semantic approval.
+
+The [October 13 improvements](51-planning-improvements-20261013.md) add exact declaration
+follow-ups, optional claim-support assessment, saved budgets and bounded transport retries.
+`blocked_claim_support` withholds unsupported findings and implementation instructions;
+raw proposals remain unchanged. Supported assessments are not semantic approval.
+
 `smc plan` lets SMC gather repository evidence and ask the configured model for an
 investigation or implementation proposal. The model receives no tools, shell, database
 connection, patch writer, or test runner. Its answer is a proposal, not verified bug evidence.
@@ -18,7 +27,13 @@ Configure `base_url` as the server root, for example `http://192.168.30.62:8080`
 ## Source selection
 
 The planner reads the last completed SMC scan. Source files must pass the existing
-production-pattern eligibility policy; a path with any ineligible artifact is excluded.
+planning-source eligibility policy; a path with any ineligible artifact is excluded.
+Ordinary sources retain the production-pattern policy. Existing migrations with approved,
+approved-candidate or neutral quality can additionally be read when the original task
+explicitly names migrations, database/SQL schema or constraints, or schema changes.
+Mock, test, generated, deprecated and forbidden evidence remains excluded. JSON schema
+alone does not open migration scope; model follow-up terms cannot widen it. Reading a
+migration neither approves a reusable pattern nor authorizes changing applied SQL.
 Every source read checks its parser-text SHA-256 against the recorded fingerprint.
 Changed, unreadable, oversized, or escaping paths fail before generation. Source reads
 are limited to 2 MiB per file. Root `AGENTS.md` and ancestor-directory `AGENTS.md` files
@@ -26,20 +41,47 @@ for selected sources are read separately, bounded to 128 KiB in total. Root abse
 explicit. Instructions carry their paths, content digests and applicable source paths;
 deeper scopes take precedence for those paths. Sibling-directory rules are excluded.
 
-Search grounds task words in indexed symbol names and camel-case components when
-possible, retains explicit underscore identifiers, and matches both ordinary and
-camel-case tokens in source text. Scores reward underscore identifiers and repeated
-matches, with occurrence counts capped at five. Files tie-break by normalized path.
+Search grounds task words in eligible indexed paths, symbol names and camel-case
+components when possible, retaining explicit underscore identifiers, short uppercase
+technical identifiers such as CSV/SQL, and hyphenated names matching eligible paths.
+Original query words also survive when they appear on the same eligible source line
+as an initially grounded term. Grammatical and generic planning words do not serve as
+anchors for this extension; it does not recursively widen the query or add unrequested words.
+Snake-case parts and acronym boundaries such as `CSVParser` are searchable while exact
+identifier matches are retained.
+Snake-case queries also match contiguous normalized camel-case components: `plant_id`
+finds `getPlantId()` while `plantIds()` and separated `plant.getId()` do not qualify.
+Equivalent spellings count only once per line and retain the original query term in traces.
+Boundary-aware matches cover both source text and paths. Scores discount terms frequent across eligible
+nonempty files, retain the underscore-identifier boost, cap content occurrences at five
+and count each path match once with weight three. Files tie-break by normalized path.
 Each file contributes up to eight matched regions, with 35 preceding and 54 following
-lines, merged when overlapping. At most 16 files reach budget evaluation.
+lines, merged when overlapping. A path-only match supplies the first 90 real source lines.
+Empty and whitespace-only files supply no evidence and do not contribute to document
+frequency. At most 16 files reach budget evaluation.
 
 Live planning defaults to hybrid retrieval over lexical matches and indexed graph edges.
 Graph proximity is weighted by the anchor's degree so ubiquitous imports do not dominate.
-Up to two strong underscore-identifier matches remain first even with a reranker. Exact
+Multiple indexed relationships between the same file pair use their strongest confidence,
+independent of edge order or direction. Same-file and zero-confidence edges do not
+contribute candidates or dilute that degree. Lexical anchors retain deterministic order.
+Up to two strong underscore or hyphenated identifier matches remain first even with a reranker.
+Within the original task's migration scope, up to two lexically matching migration files
+with visible table-definition hints follow those anchors. Comments, quoted identifiers,
+string literals and dollar-quoted bodies are excluded from this lexical hint. It is
+not a SQL validity check. This bounded coverage also survives reranking; it does not
+apply to ordinary lexical-only selection or admit sources rejected by policy. Exact
 duplicate contents are excluded before optional embedding calls. The optional semantic
 and reranker adapters require separately configured services; the Qwen generation endpoint
 does not imply that these services exist. Recency is explicitly unavailable. Historical
 Git diffs and full call resolution remain outside this path.
+
+The current trace identity is `live_hybrid_retrieval_v6`; migration scope, path-match terms and their
+lexical score contribution are exposed. Strong identifier anchors are ordered by their
+content score, so filename boosts do not displace explicit source-symbol evidence.
+Migration definition anchors are identified explicitly in candidate traces.
+See [the v6 retrieval comparison](37-live-retrieval-v6.md) for measured scope and
+remaining omissions. Canonical benchmark D retains its original retrieval contracts.
 
 Referenced `.github/instructions/*.instructions.md` documents are loaded when linked from
 the selected AGENTS documents and matched by their `applyTo` globs. Reads remain bounded
@@ -53,6 +95,14 @@ excerpt digests, scoped instructions and exact prompt digests. This live path re
 independent of the canonical benchmark retrieval and token-estimator lineages.
 
 ## Structured answers and bounded follow-up
+
+Production generation constrains each citation to a supplied source/line/quote combination.
+Local validation still checks the complete answer. Missing evidence blocks implementation
+steps in the served schema and the displayed answer shows investigations instead of raw
+change recommendations. Inspect `implementation_status`: `blocked_missing_evidence`,
+`unverified_proposal` or `unavailable`. Raw `proposal`/`raw_answer` remain review artifacts;
+neither a no-gap status nor citation validity establishes semantic approval. See the
+[quality work and tested profile](48-autonomous-quality-20261012.md).
 
 The model must return one JSON object following `grounded_plan_v1`. It separates findings,
 hypotheses, missing evidence, a recommendation, implementation steps and proposed regression
@@ -74,17 +124,32 @@ can still require more investigation. Tests and implementation steps remain prop
 
 By default, `--evidence-rounds 2` allows one follow-up after a valid, complete first answer.
 The model can request precise code identifiers in `missing_evidence.search_terms`. SMC
-searches up to six new identifiers over the same fingerprint-checked production sources,
-merges excerpts, keeps the first two original source files as anchors, and evaluates the
+searches up to six new identifiers over the same fingerprint-checked production sources.
+Terms are taken in rounds across the model's separate evidence-gap lists, preserving
+their order and removing duplicates, so one gap does not consume the entire limit.
+Two- or three-character uppercase technical identifiers such as `UI`, `SQL` and `P1D`
+are valid alongside ordinary identifiers of four or more characters. Lowercase short
+words, one-character terms and path expressions remain invalid. SMC then
+merges excerpts and keeps the first two original source files as anchors. The highest-ranked
+genuinely new file follows them, then remaining original files cited by the validated
+first-round proposal, then remaining new files and uncited original files. Repeated paths
+enrich existing excerpts without consuming new-file slots. This prioritizes cited context
+during broad follow-up searches while admitting new evidence; the 16-file cap and
+actual token budget can still exclude files or lines. The planner evaluates the
 context budget again with the applicable instructions. It calls the model again only if
 additional source lines fit. `--evidence-rounds 1` disables this follow-up. Each generation
 has its own `--maximum-output` allowance, so two rounds can consume twice that allowance.
 Invalid or truncated answers never trigger evidence expansion. Repairs default to zero.
 `--repair-attempts 1` permits at most one additional generation across the entire task after
 schema or citation rejection. It retains the invalid attempt, adds validation feedback,
-recounts the exact new messages, and stops if the revised prompt cannot fit. Truncation and
+recounts the exact new messages, and uses at most the remaining output capacity when the
+full configured output allowance no longer fits. It stops if no output capacity remains.
+Truncation and
 transport failures are not retried. With two evidence rounds and one repair, at most three
-generations are possible; each has its own output allowance.
+generations are possible; each has its own output allowance. `generation_output_limit`
+records the actual cap for each attempt, round and final result; `maximum_output` remains
+the configured upper bound. A repair with a smaller cap can still truncate, and is retained
+as incomplete rather than retried or accepted without validation.
 
 The `read_only_repository_plan_v2` result preserves each invoked round's exact messages,
 prompt digest, selected evidence, raw answer, citation validation and token usage. Top-level
@@ -107,10 +172,20 @@ bounded output. No local tokenizer file is required for this command.
 
 The default complete window is 32,768 tokens, with 8,192 reserved for generation.
 `--maximum-tokens` and `--maximum-output` can change them. The server-reported context
-window is an additional upper bound. If needed, the planner drops the lowest-ranked
-whole source file and counts again, including the instructions applicable to the retained
-sources. It never trims applicable instruction contents. No fitting
+window is an additional upper bound. When full excerpts exceed it, the planner first
+tries at most 180, 90, 45, 24 and 12 supplied lines per file, retaining up to eight strong
+matching lines and nearby available lines. Path-only evidence retains initial lines.
+It preserves exact text and real line numbers; gaps do not imply contiguous code.
+Every changed representation is counted again with the same applicable instructions.
+Only after these bounded steps does it drop the lowest-ranked whole source file and
+recount, including instructions applicable to the retained sources. Mandatory knowledge
+and instruction contents are never trimmed. `maximum_excerpt_lines` records the last
+applied excerpt cap, or null when full excerpts fit. No fitting
 source evidence means a closed failure, not an ungrounded model request.
+
+The [October 10 live validation](38-live-planning-validation-20261010.md) records
+three production CLI tasks, complete API-object captures, preserved failures and
+validated durable sessions. These are technical diagnostics rather than human quality scores.
 
 This live protocol does not alter immutable benchmark documents or pretend the old
 `qwen35_27b_context_json_tokenizer` is Qwen3.8. The legacy `smc context` and canonical SMC

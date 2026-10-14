@@ -6,6 +6,7 @@ import sqlite3
 from pathlib import Path
 
 import pytest
+from ruamel.yaml import YAML
 from typer.testing import CliRunner
 
 from smc.adapters.diagnostics.local_environment import LocalEnvironmentProbe
@@ -30,6 +31,11 @@ EXPECTED_ORDER = [
     "benchmark-traces-schema",
     "repository-traversal",
     "configured-stacks",
+    "llm-configuration",
+    "embeddings-configuration",
+    "reranker-configuration",
+    "mcp-configuration",
+    "execution-configuration",
     "deferred-providers",
 ]
 
@@ -72,6 +78,90 @@ def test_doctor_human_output_is_concise(tmp_path: Path) -> None:
     assert "deferred-providers: not_configured" in result.stdout
 
 
+@pytest.mark.parametrize(
+    ("retrieval", "providers", "enabled", "commands", "provider_status", "execution_status"),
+    [
+        ("hybrid", False, False, False, "not_configured", "not_configured"),
+        ("hybrid", True, False, False, "passed", "not_configured"),
+        ("lexical", True, False, False, "warning", "not_configured"),
+        ("hybrid", False, True, False, "not_configured", "warning"),
+        ("hybrid", True, True, True, "passed", "passed"),
+    ],
+)
+def test_doctor_reports_effective_runtime_configuration_without_network_or_execution(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    retrieval: str,
+    providers: bool,
+    enabled: bool,
+    commands: bool,
+    provider_status: str,
+    execution_status: str,
+) -> None:
+    assert runner.invoke(app, ["init", str(tmp_path)]).exit_code == 0
+    config_path = tmp_path / ".smc/config.yaml"
+    yaml = YAML()
+    config = yaml.load(config_path.read_text(encoding="utf-8"))
+    endpoint = {
+        "base_url": "http://127.0.0.1:9",
+        "served_model_id": "private-model-identifier",
+        "request_timeout_ms": 1000,
+    }
+    config["benchmark"]["runner"] = endpoint
+    config["planning"] = {
+        "retrieval": retrieval,
+        "embeddings": endpoint if providers else None,
+        "reranker": endpoint if providers else None,
+        "mcp_read_tools": [
+            {
+                "local_name": "mcp_search",
+                "remote_name": "private-tool-name",
+                "endpoint": "http://127.0.0.1:9/private-endpoint",
+                "read_only": True,
+            }
+        ]
+        if providers
+        else [],
+    }
+    config["execution"] = {
+        "enabled": enabled,
+        "test_commands": {"unit": ["must-not-execute", "private-argument"]} if commands else {},
+    }
+    with config_path.open("w", encoding="utf-8") as stream:
+        yaml.dump(config, stream)
+
+    def forbidden(*args: object, **kwargs: object) -> None:
+        pytest.fail("Offline doctor must not contact services or run verification commands")
+
+    monkeypatch.setattr("socket.create_connection", forbidden)
+    monkeypatch.setattr("subprocess.Popen", forbidden)
+    before = {path: path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
+    result = runner.invoke(app, ["doctor", str(tmp_path), "--format", "json"])
+
+    assert result.exit_code == 0, result.stdout
+    payload = json.loads(result.stdout)
+    checks = {check["name"]: check for check in payload["checks"]}
+    assert checks["llm-configuration"]["status"] == "passed"
+    assert "not checked" in checks["llm-configuration"]["message"]
+    assert checks["embeddings-configuration"]["status"] == provider_status
+    assert checks["reranker-configuration"]["status"] == provider_status
+    assert checks["execution-configuration"]["status"] == execution_status
+    assert checks["mcp-configuration"]["status"] == ("passed" if providers else "not_configured")
+    for check in checks.values():
+        if check["status"] == "warning" and check["name"] != "configured-stacks":
+            assert check["corrective_action"]
+    assert "127.0.0.1" not in result.stdout
+    assert "private-" not in result.stdout
+    assert "must-not-execute" not in result.stdout
+    assert before == {path: path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
+    human = runner.invoke(app, ["doctor", str(tmp_path)])
+    assert human.exit_code == 0, human.stdout
+    if execution_status == "warning":
+        assert "execution.test_commands" in human.stdout
+    if provider_status == "warning":
+        assert "planning.retrieval to hybrid" in human.stdout
+
+
 def test_doctor_has_actionable_failure_before_initialization(tmp_path: Path) -> None:
     result = runner.invoke(app, ["doctor", str(tmp_path), "--format", "json"])
 
@@ -96,6 +186,7 @@ def test_doctor_returns_configuration_exit_code_for_invalid_config(tmp_path: Pat
     )
     assert config_check["status"] == "failed"
     assert config_check["corrective_action"]
+    assert not any(check["name"] == "llm-configuration" for check in payload["checks"])
 
 
 def test_malformed_configuration_uses_invalid_configuration_exit_code(

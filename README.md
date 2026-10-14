@@ -1,5 +1,11 @@
 # SMC — Small Model Coding Runtime
 
+The agreed scoped implementation through Phase 8 is complete. The
+[current handoff](docs/53-implementation-closeout-20261013.md) records 1,991 passing tests,
+the isolated live patch/verification/rollback checks and the built wheel. Human Phase 5
+acceptance and model semantic correctness remain open; see
+[the consolidated status](docs/16-remaining-implementation.md).
+
 SMC is a terminal-first runtime for improving the effectiveness of smaller local language models on company-specific software development tasks.
 
 The first target environment is:
@@ -41,13 +47,23 @@ SMC attempts to make model behavior more reliable by controlling those inputs.
 
 ## Project status
 
+The [user testing package](docs/45-user-testing-package-20261012.md) includes the completed
+canonical and production live AI evaluations, source-grounded recommendations and concrete
+PowerShell commands. AI scores remain separate from human Phase 5 acceptance.
+
 For practical use in Serbian, start with the [user manual](docs/21-korisnicki-manual.md):
 setup, daily planning, saved sessions, controlled changes, benchmarking and next steps.
 
-To continue development after the live quality evaluation and offline budget fix, use the
-[next-session prompt](docs/29-next-session-prompt.md). The
-[reserved final-answer step](docs/28-budget-finalization.md) passes offline checks;
-its effect on model answer quality has not yet been measured.
+For current implementation scope and outstanding acceptance work, use the
+[completion audit](docs/16-remaining-implementation.md). The
+[reserved final-answer step](docs/28-budget-finalization.md) has now been evaluated in
+[the October live run](docs/benchmarks/solar-tool-loop/quality-six-budget-live-20261006/README.md):
+tools produced 5/6 final answers with mixed AI quality judgments; human acceptance remains open.
+`smc doctor` reports effective runtime provider and execution configuration offline.
+
+The [24-task A–D expansion](docs/32-phase5-expansion-20261008.md) has now completed
+96 attempts: A/B/C/D saved 24/17/22/22 nonempty answers. D included 20/36 predeclared
+required paths; explicit C selections included 36/36. Human evaluation remains open.
 
 The read-only repository/context runtime and four-baseline benchmark infrastructure are
 implemented. Phase 5 empirical validation is still open; model-serving infrastructure and

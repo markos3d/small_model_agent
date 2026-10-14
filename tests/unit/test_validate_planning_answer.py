@@ -95,6 +95,34 @@ def test_insufficient_evidence_can_be_reported_without_inventing_findings():
     assert validate_planning_answer(json.dumps(value), {}).status == "valid"
 
 
+@pytest.mark.parametrize("identifier", ["P1D", "SQL", "UI", "CSV"])
+def test_follow_up_can_request_short_uppercase_technical_identifiers(identifier):
+    value = proposal()
+    value["missing_evidence"][0]["search_terms"] = [identifier]
+    assert validate_planning_answer(json.dumps(value), SOURCES).status == "valid"
+
+
+@pytest.mark.parametrize("identifier", ["A", "id", "sql", "1D", "../", "A B"])
+def test_short_follow_up_terms_still_reject_noise_and_non_identifiers(identifier):
+    value = proposal()
+    value["missing_evidence"][0]["search_terms"] = [identifier]
+    assert validate_planning_answer(json.dumps(value), SOURCES).status == "invalid_schema"
+
+
+@pytest.mark.parametrize("identifier", ["focus-visible", "sample-link", "--sys-primary"])
+def test_followup_accepts_css_identifiers(identifier):
+    value = proposal()
+    value["missing_evidence"][0]["search_terms"] = [identifier]
+    assert validate_planning_answer(json.dumps(value), SOURCES).status == "valid"
+
+
+@pytest.mark.parametrize("identifier", ["../styles", "src/styles.scss", "x;DROP", "--"])
+def test_css_followup_does_not_allow_paths_or_commands(identifier):
+    value = proposal()
+    value["missing_evidence"][0]["search_terms"] = [identifier]
+    assert validate_planning_answer(json.dumps(value), SOURCES).status == "invalid_schema"
+
+
 def test_one_character_proposal_from_live_run_is_not_a_usable_plan():
     value = proposal()
     value.update(

@@ -42,6 +42,12 @@ uv run smc doctor $targetProject
 `analyze` skenira kod i osvežava lokalni indeks. `doctor` proverava lokalnu konfiguraciju
 i skladište. Uspešan `doctor` nije potvrda da je model server dostupan.
 
+`doctor` posebno prikazuje konfiguraciju LLM-a, embeddings/reranker servisa, MCP veza
+i primene izmena. Upozorava kada su servisi podešeni, ali ih `lexical` pretraga ne
+koristi, ili kada je primena izmena uključena bez `execution.test_commands`.
+Upozorenja sadrže predlog podešavanja i ne menjaju izlazni kod u grešku. Provera
+ne poziva mrežu, model ni test komande; `passed` za servis znači validnu konfiguraciju.
+
 Postojeći `qwen-worktree` već je inicijalizovan. Za svakodnevni rad uglavnom je dovoljno
 ponovo pokrenuti `analyze` posle promena koda ili prelaska na drugu granu.
 

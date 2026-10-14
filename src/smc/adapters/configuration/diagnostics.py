@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 
+from smc.adapters.configuration.model import SmcConfig
 from smc.adapters.configuration.yaml_loader import YamlConfigLoader
 from smc.application.dto import (
     ConfigurationDiagnosticResult,
@@ -44,7 +45,7 @@ class YamlConfigurationProbe:
                         status=DiagnosticStatus.FAILED,
                         message=str(error),
                         corrective_action=(
-                            "Correct `.smc/config.yaml` using the documented Phase 0/1 schema."
+                            "Correct `.smc/config.yaml` using the documented configuration schema."
                         ),
                     ),
                 ),
@@ -87,6 +88,87 @@ class YamlConfigurationProbe:
                     status=stack_status,
                     message=stack_message,
                 ),
+                *self._runtime_checks(config),
             ),
             resolved,
         )
+
+    @staticmethod
+    def _runtime_checks(config: SmcConfig) -> tuple[DiagnosticCheck, ...]:
+        """Report effective configuration without contacting or claiming healthy services."""
+        checks = [
+            DiagnosticCheck(
+                name="llm-configuration",
+                status=DiagnosticStatus.PASSED,
+                message=(
+                    "LLM configuration is valid via benchmark.runner for planning, patch "
+                    "generation and benchmarks; endpoint availability, served model and "
+                    "chat tokenizer are not checked"
+                ),
+            ),
+        ]
+        for name, provider in (
+            ("embeddings", config.planning.embeddings),
+            ("reranker", config.planning.reranker),
+        ):
+            if provider is None:
+                status = DiagnosticStatus.NOT_CONFIGURED
+                message = f"Optional planning.{name} is not configured"
+                action = None
+            elif config.planning.retrieval == "lexical":
+                status = DiagnosticStatus.WARNING
+                message = f"planning.{name} is configured but unused by lexical retrieval"
+                action = "Set planning.retrieval to hybrid to use the configured provider."
+            else:
+                status = DiagnosticStatus.PASSED
+                message = (
+                    f"planning.{name} configuration is valid for hybrid retrieval; "
+                    "service availability and served model are not checked"
+                )
+                action = None
+            checks.append(DiagnosticCheck(f"{name}-configuration", status, message, action))
+
+        bindings = len(config.planning.mcp_read_tools)
+        checks.append(
+            DiagnosticCheck(
+                name="mcp-configuration",
+                status=DiagnosticStatus.PASSED if bindings else DiagnosticStatus.NOT_CONFIGURED,
+                message=(
+                    f"{bindings} read-only MCP bindings configured; remote availability and "
+                    "tool capabilities are not checked"
+                    if bindings
+                    else "No optional read-only MCP bindings are configured"
+                ),
+            )
+        )
+        if not config.execution.enabled:
+            checks.append(
+                DiagnosticCheck(
+                    name="execution-configuration",
+                    status=DiagnosticStatus.NOT_CONFIGURED,
+                    message="Patch application is disabled; patch preview remains available",
+                )
+            )
+        elif not config.execution.test_commands:
+            checks.append(
+                DiagnosticCheck(
+                    name="execution-configuration",
+                    status=DiagnosticStatus.WARNING,
+                    message="Patch application is enabled without verification commands",
+                    corrective_action=(
+                        "Configure execution.test_commands to verify applied patches."
+                    ),
+                )
+            )
+        else:
+            checks.append(
+                DiagnosticCheck(
+                    name="execution-configuration",
+                    status=DiagnosticStatus.PASSED,
+                    message=(
+                        f"Patch application is enabled with {len(config.execution.test_commands)} "
+                        "verification commands; executables and test outcomes are not checked"
+                    ),
+                )
+            )
+        return tuple(checks)

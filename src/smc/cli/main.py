@@ -5,7 +5,7 @@ from typing import Annotated
 import typer
 
 from smc import __version__
-from smc.application.dto import DiagnosticFailureKind, DiagnosticStatus
+from smc.application.dto import DiagnosticFailureKind
 from smc.application.execute_and_store_contextual_baseline_suite import (
     ContextualBaselineRunResult,
 )
@@ -277,7 +277,7 @@ def doctor_command(
     lines = [f"SMC doctor: {'healthy' if report.healthy else 'failed'}"]
     for check in report.checks:
         lines.append(f"- {check.name}: {check.status.value} — {check.message}")
-        if check.status is DiagnosticStatus.FAILED:
+        if check.corrective_action:
             lines.append(f"  Action: {check.corrective_action}")
     writer.write(payload, "\n".join(lines))
     if not report.healthy:
@@ -393,17 +393,17 @@ def plan_command(
         str, typer.Argument(help="Read-only repository investigation or planning task.")
     ],
     project: Annotated[Path, typer.Option("--project")] = Path("."),
-    maximum_tokens: Annotated[int, typer.Option("--maximum-tokens", min=2)] = 32768,
-    maximum_output: Annotated[int, typer.Option("--maximum-output", min=1)] = 8192,
+    maximum_tokens: Annotated[int | None, typer.Option("--maximum-tokens", min=2)] = None,
+    maximum_output: Annotated[int | None, typer.Option("--maximum-output", min=1)] = None,
     evidence_rounds: Annotated[
-        int,
+        int | None,
         typer.Option(
             "--evidence-rounds",
             min=1,
             max=2,
             help="Maximum model rounds, including one optional missing-evidence follow-up.",
         ),
-    ] = 2,
+    ] = None,
     repair_attempts: Annotated[
         int | None,
         typer.Option(
@@ -414,11 +414,14 @@ def plan_command(
         ),
     ] = None,
     thinking: Annotated[
-        bool,
+        bool | None,
         typer.Option(
             "--thinking/--no-thinking", help="Enable or disable the served model's thinking mode."
         ),
-    ] = True,
+    ] = None,
+    verify_claims: Annotated[
+        bool | None, typer.Option("--verify-claims/--no-verify-claims")
+    ] = None,
     prepare_only: Annotated[
         bool,
         typer.Option("--prepare-only", help="Prepare source context without contacting the model."),
@@ -447,6 +450,7 @@ def plan_command(
             enable_thinking=thinking,
             evidence_rounds=evidence_rounds,
             repair_attempts=repair_attempts,
+            verify_claims=verify_claims,
         )
     except PlanningFailure as error:
         actions = {
@@ -454,6 +458,9 @@ def plan_command(
             "no_source_evidence": "Include code identifiers and check the repository scan.",
             "context_budget_exceeded": "Increase the context budget or reduce the output reserve.",
             "server_unavailable": "Check the Qwen server address, process and network/VPN.",
+            "server_timeout": "The model request timed out; check server load and request timeout.",
+            "server_rejected": "The server rejected the request; check model and schema support.",
+            "server_busy": "The server is busy or temporarily unavailable; try again later.",
             "invalid_server_response": "Check vLLM tokenization and chat-completion support.",
             "source_changed": "Run smc analyze again; indexed source content has changed.",
             "source_unavailable": "Check source access, UTF-8 encoding and path boundaries.",
@@ -465,6 +472,11 @@ def plan_command(
                 "status": "failed",
                 "reason": error.reason,
                 "corrective_action": actions[error.reason],
+                **(
+                    {"transport_events": list(error.transport_events)}
+                    if error.transport_events
+                    else {}
+                ),
             },
             actions[error.reason],
         )

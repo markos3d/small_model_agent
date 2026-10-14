@@ -20,7 +20,13 @@ QuoteText = Annotated[
     str, StringConstraints(min_length=1, max_length=4000), AfterValidator(_nonblank)
 ]
 SearchIdentifier = Annotated[
-    str, StringConstraints(min_length=4, max_length=80, pattern=r"^[A-Za-z_][A-Za-z_0-9]*$")
+    str,
+    StringConstraints(
+        min_length=2,
+        max_length=80,
+        pattern=r"^(?:[A-Za-z_][A-Za-z_0-9]{3,}|[A-Z][A-Z0-9]{1,2}|"
+        r"(?:--)?[A-Za-z_][A-Za-z_0-9]*(?:-[A-Za-z_0-9]+)+|--[A-Za-z_][A-Za-z_0-9]*)$",
+    ),
 ]
 
 

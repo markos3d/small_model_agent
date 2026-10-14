@@ -2,13 +2,18 @@
 
 import hashlib
 import math
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import Protocol
 
-from smc.application.planning_evidence import PlanningEvidence, retrieve_planning_evidence
-from smc.domain.artifact import ArtifactQuality, RepositoryArtifact
-from smc.domain.policies import production_pattern_eligibility
+from smc.application.planning_evidence import (
+    PlanningEvidence,
+    identifier_weight,
+    retrieve_planning_evidence,
+)
+from smc.domain.artifact import ArtifactQuality, ArtifactRole, RepositoryArtifact
+from smc.domain.policies import planning_source_eligibility
 from smc.domain.relationship import ArtifactRelationship
 
 
@@ -33,7 +38,13 @@ class HybridPlanningSearch:
         self._embeddings, self._reranker = embeddings, reranker
         self.trace: dict[str, object] = {}
 
-    def search(self, contents: Mapping[str, str], terms: tuple[str, ...]) -> list[PlanningEvidence]:
+    def search(
+        self,
+        contents: Mapping[str, str],
+        terms: tuple[str, ...],
+        *,
+        migration_evidence: bool = False,
+    ) -> list[PlanningEvidence]:
         by_path: dict[str, list[RepositoryArtifact]] = {}
         by_id = {item.id: item for item in self._artifacts}
         for artifact in self._artifacts:
@@ -43,7 +54,8 @@ class HybridPlanningSearch:
         digests: set[str] = set()
         for path, text in sorted(contents.items()):
             if path not in by_path or not all(
-                production_pattern_eligibility(item).eligible for item in by_path[path]
+                planning_source_eligibility(item, migration_evidence=migration_evidence).eligible
+                for item in by_path[path]
             ):
                 exclusions.append({"path": path, "reason": "hard_filter"})
                 continue
@@ -54,13 +66,23 @@ class HybridPlanningSearch:
             digests.add(digest)
             safe[path] = text
         lexical = {item.path: item for item in retrieve_planning_evidence(safe, terms)}
-        anchors = set(list(lexical)[:2])
+        anchors = tuple(lexical)[:2]
         adjacency: dict[str, dict[str, float]] = {}
         for edge in self._relationships:
             left, right = by_id.get(edge.source_id), by_id.get(edge.target_id)
-            if left and right and left.path in safe and right.path in safe:
-                adjacency.setdefault(left.path, {})[right.path] = edge.confidence
-                adjacency.setdefault(right.path, {})[left.path] = edge.confidence
+            if (
+                left
+                and right
+                and left.path in safe
+                and right.path in safe
+                and left.path != right.path
+                and edge.confidence > 0
+            ):
+                # Several symbol/kind edges can describe the same file pair.
+                # Preserve the strongest evidence without rewarding duplicates.
+                confidence = max(adjacency.get(left.path, {}).get(right.path, 0.0), edge.confidence)
+                adjacency.setdefault(left.path, {})[right.path] = confidence
+                adjacency.setdefault(right.path, {})[left.path] = confidence
         graph: dict[str, float] = {}
         for anchor in anchors:
             adjacent = adjacency.get(anchor, {})
@@ -70,9 +92,22 @@ class HybridPlanningSearch:
         # An explicit identifier must not disappear behind broad graph connectivity.
         identifier_anchors = [
             item.path
-            for item in lexical.values()
-            if any("_" in term for term in item.matched_terms)
+            for item in sorted(
+                lexical.values(), key=lambda item: (-(item.score - item.path_score), item.path)
+            )
+            if any(identifier_weight(term) > 1 for term in item.matched_terms)
         ][:2]
+        migration_anchors = (
+            [
+                item.path
+                for item in lexical.values()
+                if any(a.classification.role is ArtifactRole.MIGRATION for a in by_path[item.path])
+                and _has_table_definition(safe[item.path])
+            ][:2]
+            if migration_evidence
+            else []
+        )
+        protected_anchors = list(dict.fromkeys([*identifier_anchors, *migration_anchors]))
         semantic: dict[str, float] = {}
         query = " ".join(terms)
         paths = list(safe)
@@ -124,7 +159,9 @@ class HybridPlanningSearch:
         evidence.sort(key=lambda item: (-item.score, item.path))
         evidence.sort(
             key=lambda item: (
-                identifier_anchors.index(item.path) if item.path in identifier_anchors else 2,
+                protected_anchors.index(item.path)
+                if item.path in protected_anchors
+                else len(protected_anchors),
             )
         )
         evidence = evidence[:100]
@@ -137,11 +174,14 @@ class HybridPlanningSearch:
             evidence.sort(key=lambda item: (-rerank_scores[item.path], -item.score, item.path))
             evidence.sort(
                 key=lambda item: (
-                    identifier_anchors.index(item.path) if item.path in identifier_anchors else 2,
+                    protected_anchors.index(item.path)
+                    if item.path in protected_anchors
+                    else len(protected_anchors),
                 )
             )
         self.trace = {
-            "identity": "live_hybrid_retrieval_v1",
+            "identity": "live_hybrid_retrieval_v6",
+            "migration_evidence": migration_evidence,
             "search_terms": terms,
             "semantic_enabled": self._embeddings is not None,
             "reranker_enabled": self._reranker is not None,
@@ -155,7 +195,10 @@ class HybridPlanningSearch:
                     "graph_neighbor": item.path in neighbors,
                     "graph_score": graph.get(item.path, 0.0),
                     "identifier_anchor": item.path in identifier_anchors,
+                    "migration_definition_anchor": item.path in migration_anchors,
                     "lexical_score": lexical[item.path].score if item.path in lexical else 0,
+                    "path_matched_terms": item.path_matched_terms,
+                    "path_score": item.path_score,
                     "reranker_score": rerank_scores.get(item.path),
                     "rank": index,
                 }
@@ -163,6 +206,56 @@ class HybridPlanningSearch:
             ],
         }
         return evidence
+
+
+def _has_table_definition(text: str) -> bool:
+    """A lexical DDL hint, excluding comments and quoted SQL bodies."""
+    visible: list[str] = []
+    index = 0
+    while index < len(text):
+        if text.startswith("--", index):
+            end = text.find("\n", index + 2)
+            index = len(text) if end < 0 else end
+        elif text.startswith("/*", index):
+            depth = 1
+            index += 2
+            while index < len(text) and depth:
+                if text.startswith("/*", index):
+                    depth += 1
+                    index += 2
+                elif text.startswith("*/", index):
+                    depth -= 1
+                    index += 2
+                else:
+                    index += 1
+            visible.append(" ")
+        elif text[index] in "\"'":
+            quote = text[index]
+            index += 1
+            while index < len(text):
+                if text[index] == quote:
+                    index += 1
+                    if index < len(text) and text[index] == quote:
+                        index += 1
+                        continue
+                    break
+                if text[index] == "\\" and quote == "'":
+                    index += 1
+                index += 1
+            visible.append(" ")
+        elif text[index] == "$" and (
+            tag := re.match(r"\$(?:[A-Za-z_][A-Za-z_0-9]*)?\$", text[index:])
+        ):
+            delimiter = tag.group()
+            end = text.find(delimiter, index + len(delimiter))
+            index = len(text) if end < 0 else end + len(delimiter)
+            visible.append(" ")
+        else:
+            visible.append(text[index])
+            index += 1
+    return bool(
+        re.search(r"\bCREATE\s+(?:(?:TEMP(?:ORARY)?|UNLOGGED)\s+)?TABLE\b", "".join(visible), re.I)
+    )
 
 
 def _cosine(left: list[float], right: list[float]) -> float:

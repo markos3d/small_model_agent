@@ -1,13 +1,115 @@
 import json
+import shutil
 from pathlib import Path
 
 import pytest
+from ruamel.yaml import YAML
 from typer.testing import CliRunner
 
 import smc.cli.main as main
 from smc.application.plan_repository_task import PlanningFailure
 
 runner = CliRunner()
+
+
+@pytest.mark.parametrize("task", ["", " ", "\t\n"])
+def test_blank_task_has_actionable_error_before_loading_project(tmp_path: Path, task: str):
+    project = tmp_path / "not-initialized"
+    result = runner.invoke(main.app, ["plan", task, "--project", str(project), "--format", "json"])
+    assert result.exit_code == 1
+    payload = json.loads(result.stdout)
+    assert payload["reason"] == "invalid_request"
+    assert "Provide a task" in payload["corrective_action"]
+    assert not project.exists()
+
+
+def test_surrounding_task_whitespace_is_normalized_through_real_preparation(tmp_path: Path):
+    project = tmp_path / "repository"
+    fixture = Path(__file__).parents[1] / "fixtures/angular_spring_repository"
+    shutil.copytree(fixture, project)
+    assert runner.invoke(main.app, ["init", str(project), "--format", "json"]).exit_code == 0
+    analyzed = runner.invoke(main.app, ["analyze", str(project), "--format", "json"])
+    assert analyzed.exit_code == 0, analyzed.stdout
+    result = runner.invoke(
+        main.app,
+        [
+            "plan",
+            " \tSpring service\n",
+            "--project",
+            str(project),
+            "--prepare-only",
+            "--format",
+            "json",
+        ],
+    )
+    assert result.exit_code == 0, result.stdout
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "prepared"
+    assert payload["plan"]["task"] == "Spring service"
+    assert payload["plan"]["model_invoked"] is False
+
+
+def test_configured_planning_profile_is_used_and_cli_flags_override_it(tmp_path: Path):
+    project = tmp_path / "repository"
+    fixture = Path(__file__).parents[1] / "fixtures/angular_spring_repository"
+    shutil.copytree(fixture, project)
+    assert runner.invoke(main.app, ["init", str(project), "--format", "json"]).exit_code == 0
+    assert runner.invoke(main.app, ["analyze", str(project), "--format", "json"]).exit_code == 0
+    yaml = YAML()
+    path = project / ".smc/config.yaml"
+    config = yaml.load(path)
+    config["planning"] = {
+        "maximum_tokens": 65536,
+        "maximum_output": 4096,
+        "thinking": False,
+        "evidence_rounds": 1,
+        "repair_attempts": 1,
+    }
+    with path.open("w", encoding="utf-8") as stream:
+        yaml.dump(config, stream)
+    prepared = runner.invoke(
+        main.app,
+        ["plan", "Spring service", "--project", str(project), "--prepare-only", "--format", "json"],
+    )
+    assert prepared.exit_code == 0, prepared.stdout
+    result = json.loads(prepared.stdout)["plan"]
+    assert (
+        result["maximum_tokens"],
+        result["maximum_output"],
+        result["maximum_evidence_rounds"],
+        result["maximum_repair_attempts"],
+        result["enable_thinking"],
+    ) == (65536, 4096, 1, 1, False)
+    overridden = runner.invoke(
+        main.app,
+        [
+            "plan",
+            "Spring service",
+            "--project",
+            str(project),
+            "--prepare-only",
+            "--maximum-tokens",
+            "32768",
+            "--maximum-output",
+            "2048",
+            "--thinking",
+            "--evidence-rounds",
+            "2",
+            "--repair-attempts",
+            "0",
+            "--format",
+            "json",
+        ],
+    )
+    assert overridden.exit_code == 0, overridden.stdout
+    result = json.loads(overridden.stdout)["plan"]
+    assert (
+        result["maximum_tokens"],
+        result["maximum_output"],
+        result["maximum_evidence_rounds"],
+        result["maximum_repair_attempts"],
+        result["enable_thinking"],
+    ) == (32768, 2048, 2, 0, True)
 
 
 def test_plan_saves_full_utf8_answer_and_renders_literal_model_text(monkeypatch, tmp_path: Path):

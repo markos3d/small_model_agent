@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from smc.adapters.runners.openai_compatible_user_prompt_only_runner import (
     OpenAiCompatibleRunnerEndpointConfiguration,
@@ -69,6 +69,14 @@ class McpReadToolConfig(StrictModel):
 
 class PlanningConfig(StrictModel):
     retrieval: Literal["lexical", "hybrid"] = "hybrid"
+    excerpt_selection: Literal["lexical", "syntax"] = "lexical"
+    maximum_tokens: int = Field(default=32768, ge=2, strict=True)
+    maximum_output: int = Field(default=8192, ge=1, strict=True)
+    evidence_rounds: int = Field(default=2, ge=1, le=2, strict=True)
+    thinking: bool = Field(default=True, strict=True)
+    request_retries: int = Field(default=0, ge=0, le=2, strict=True)
+    verify_claims: bool = Field(default=False, strict=True)
+    follow_up_declarations: bool = Field(default=True, strict=True)
     embeddings: OpenAiCompatibleRunnerEndpointConfiguration | None = None
     reranker: OpenAiCompatibleRunnerEndpointConfiguration | None = None
     task_intents: tuple[str, ...] = ()
@@ -77,6 +85,12 @@ class PlanningConfig(StrictModel):
     persist_sessions: bool = True
     tool_limits: ToolLimits = ToolLimits()
     mcp_read_tools: tuple[McpReadToolConfig, ...] = ()
+
+    @model_validator(mode="after")
+    def validate_budget(self) -> "PlanningConfig":
+        if self.maximum_output >= self.maximum_tokens:
+            raise ValueError("planning output reserve must be smaller than context")
+        return self
 
 
 class ExecutionConfig(StrictModel):

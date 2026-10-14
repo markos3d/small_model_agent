@@ -34,6 +34,11 @@ class DiagnoseProject:
                 "benchmark-traces-schema",
                 "repository-traversal",
                 "configured-stacks",
+                "llm-configuration",
+                "embeddings-configuration",
+                "reranker-configuration",
+                "mcp-configuration",
+                "execution-configuration",
                 "deferred-providers",
             )
         )
@@ -62,10 +67,7 @@ class DiagnoseProject:
             DiagnosticCheck(
                 name="deferred-providers",
                 status=DiagnosticStatus.NOT_CONFIGURED,
-                message=(
-                    "Redis, vLLM, embedding, reranking, and LLM providers are deferred "
-                    "beyond Phase 1"
-                ),
+                message=("Redis remains optional and deferred until shared workers are required"),
             ),
         ]
         checks.sort(key=lambda check: self._ORDER[check.name])

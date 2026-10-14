@@ -1,5 +1,16 @@
 # 09 — CLI and Configuration
 
+Planning accepts saved `maximum_tokens`, `maximum_output`, `evidence_rounds`, `thinking`,
+`request_retries`, `follow_up_declarations` and `verify_claims` settings. Explicit CLI options
+override them. `--verify-claims/--no-verify-claims` controls the optional bounded claim-support
+pass; it is not semantic approval. See [profile and measured limits](51-planning-improvements-20261013.md).
+
+`planning.excerpt_selection` accepts `lexical` (the unchanged default) or `syntax`
+(experimental Java/TypeScript method and event-pipeline body selection). Set it explicitly
+in `.smc/config.yaml` only for an experiment; it is independent of `planning.retrieval`.
+The [measured results and limits](46-source-excerpt-experiments-20261012.md) explain why
+syntax selection is not enabled by default.
+
 ## 1. Commands
 
 ### Initialize
@@ -151,6 +162,16 @@ smc doctor
 smc sessions list
 smc sessions clean
 ```
+
+`smc doctor` checks local configuration and storage without contacting providers or
+executing verification commands. Its ordered runtime checks are `llm-configuration`,
+`embeddings-configuration`, `reranker-configuration`, `mcp-configuration`, and
+`execution-configuration`. A provider `passed` result means its configuration is valid,
+not that its endpoint, model, tokenizer or capabilities have been verified. Optional
+absent providers and disabled patch application report `not_configured`. Configured
+semantic providers unused by lexical retrieval and enabled application without test
+commands produce actionable warnings, retaining exit code 0 if required checks pass.
+`deferred-providers` now refers only to optional Redis.
 
 ## 2. Configuration
 

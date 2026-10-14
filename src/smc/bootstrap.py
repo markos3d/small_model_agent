@@ -42,6 +42,7 @@ from smc.adapters.git.patch_workspace import GitPatchWorkspace
 from smc.adapters.git.repository_metadata import GitRepositoryMetadata
 from smc.adapters.knowledge.markdown_source import MarkdownKnowledgeSource
 from smc.adapters.parsers.java_parser import JavaSpringParser
+from smc.adapters.parsers.planning_regions import TreeSitterPlanningRegions
 from smc.adapters.parsers.typescript_parser import TypeScriptAngularParser
 from smc.adapters.patterns.proposal_support import FilesystemPatternProposalSupport
 from smc.adapters.patterns.yaml_source import YamlPatternSource
@@ -139,7 +140,7 @@ from smc.application.initialize_human_scorer_registry import (
 from smc.application.initialize_project import InitializeProject
 from smc.application.list_knowledge import ListKnowledge
 from smc.application.list_patterns import ListPatterns
-from smc.application.plan_repository_task import ReadOnlyRepositoryPlanner
+from smc.application.plan_repository_task import PlanningFailure, ReadOnlyRepositoryPlanner
 from smc.application.planning_knowledge import planning_knowledge
 from smc.application.ports.contextual_baseline_input_preparation import (
     ContextualBaselineInputPreparationPort,
@@ -778,14 +779,18 @@ def build_contextual_human_scorer_provenance_report(
 def run_read_only_plan(
     root: Path,
     task: str,
-    maximum_tokens: int,
-    maximum_output: int,
+    maximum_tokens: int | None,
+    maximum_output: int | None,
     *,
     prepare_only: bool = False,
-    enable_thinking: bool = True,
-    evidence_rounds: int = 2,
+    enable_thinking: bool | None = None,
+    evidence_rounds: int | None = None,
     repair_attempts: int | None = None,
+    verify_claims: bool | None = None,
 ) -> dict[str, object]:
+    task = task.strip()
+    if not task:
+        raise PlanningFailure("invalid_request")
     requested_root = root.resolve(strict=True)
     config = YamlConfigLoader().load(requested_root / ".smc/config.yaml")
     repository = GitRepositoryMetadata().describe(config.project.root)
@@ -794,6 +799,11 @@ def run_read_only_plan(
         raise ValueError("run smc analyze before planning")
     endpoint = config.benchmark.runner
     planning = config.planning
+    maximum_tokens = planning.maximum_tokens if maximum_tokens is None else maximum_tokens
+    maximum_output = planning.maximum_output if maximum_output is None else maximum_output
+    evidence_rounds = planning.evidence_rounds if evidence_rounds is None else evidence_rounds
+    enable_thinking = planning.thinking if enable_thinking is None else enable_thinking
+    verify_claims = planning.verify_claims if verify_claims is None else verify_claims
     knowledge = MarkdownKnowledgeSource(
         project_root=config.project.root,
         locations={
@@ -805,15 +815,19 @@ def run_read_only_plan(
     patterns = YamlPatternSource(project_root=config.project.root, location=config.patterns).load()
     embeddings = planning.embeddings if not prepare_only else None
     reranker = planning.reranker if not prepare_only else None
+    model = VllmPlanningModel(
+        endpoint.base_url,
+        endpoint.served_model_id,
+        endpoint.request_timeout_ms / 1000,
+        enable_thinking=enable_thinking,
+        retry_attempts=planning.request_retries,
+    )
     planner = ReadOnlyRepositoryPlanner(
         IndexedPlanningSource(config.project.root, snapshot.fingerprints),
-        VllmPlanningModel(
-            endpoint.base_url,
-            endpoint.served_model_id,
-            endpoint.request_timeout_ms / 1000,
-            enable_thinking=enable_thinking,
-        ),
+        model,
         snapshot.artifacts,
+        regions=TreeSitterPlanningRegions() if planning.excerpt_selection == "syntax" else None,
+        follow_up_regions=TreeSitterPlanningRegions() if planning.follow_up_declarations else None,
         search=HybridPlanningSearch(
             snapshot.artifacts,
             snapshot.relationships,
@@ -849,6 +863,7 @@ def run_read_only_plan(
         prepare_only=prepare_only,
         evidence_rounds=evidence_rounds,
         repair_attempts=planning.repair_attempts if repair_attempts is None else repair_attempts,
+        verify_claims=verify_claims,
     )
     result.update(
         {
@@ -856,6 +871,7 @@ def run_read_only_plan(
             "scan_id": snapshot.scan.id,
             "served_model": endpoint.served_model_id,
             "enable_thinking": enable_thinking,
+            "transport_events": model.transport_events,
         }
     )
     if planning.persist_sessions and not prepare_only:
